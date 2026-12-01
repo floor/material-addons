@@ -92,10 +92,8 @@ export const withArea =
      * Update the handle position and color
      */
     const updateHandle = (): void => {
-      const x = (state.hsv.s / 100) * area.offsetWidth;
-      const y = ((100 - state.hsv.v) / 100) * area.offsetHeight;
-      handle.style.left = `${x}px`;
-      handle.style.top = `${y}px`;
+      handle.style.left = `${state.hsv.s}%`;
+      handle.style.top = `${100 - state.hsv.v}%`;
       handle.style.backgroundColor = state.hex;
       handle.style.borderColor = getContrastColor(state.hex);
     };
@@ -104,7 +102,7 @@ export const withArea =
      * Handle mouse/touch move on area
      */
     const handleAreaMove = (clientX: number, clientY: number): void => {
-      const rect = area.getBoundingClientRect();
+      const rect = gradient.getBoundingClientRect();
       const x = clamp(clientX - rect.left, 0, rect.width);
       const y = clamp(clientY - rect.top, 0, rect.height);
 
