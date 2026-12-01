@@ -45,10 +45,13 @@ for (const engine of [chromium, firefox, webkit]) {
       viewport: { width: 1000, height: 800 },
       reducedMotion: "reduce",
     });
+    page.on("pageerror", (error) => {
+      failures.push(`${engine.name()} pageerror: ${error.message}`);
+    });
     await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body></body></html>`);
     await page.addScriptTag({ content: js });
 
-    const { results, drags } = await page.evaluate(async () => {
+    const results = await page.evaluate(async () => {
       const create = window.createColorPicker;
       const VALUE = "#33cccc"; // HSV(180, 75, 80) -> area (75%, 20%), hue (50%)
       const OPACITY = 0.5;     // opacity (50%)
@@ -206,114 +209,150 @@ for (const engine of [chromium, firefox, webkit]) {
         trigger.remove();
       }
 
-      // 6. Bordered area (280x160 outer, 252x138 gradient) & bordered hue/opacity bars: drag to visible corners/ends
-      const dragCases = [];
-      {
-        const host = document.createElement("div");
-        document.body.appendChild(host);
-        const picker = create({
-          value: VALUE,
-          opacity: OPACITY,
-          showOpacity: true,
-          showInput: false,
-          showSwatches: false,
-        });
-        host.appendChild(picker.element);
+      return cases;
+    });
 
-        const area = picker.element.querySelector(".mtrl-colorpicker__area");
-        const gradient = picker.element.querySelector(".mtrl-colorpicker__area-gradient");
+    // 6. Bordered area (280x160 outer, 252x138 gradient) & bordered hue/opacity bars: trusted mouse drags to visible corners/ends
+    const targets = await page.evaluate(() => {
+      const host = document.createElement("div");
+      host.id = "bordered-host";
+      document.body.appendChild(host);
+      const picker = window.createColorPicker({
+        value: "#33cccc",
+        opacity: 0.5,
+        showOpacity: true,
+        showInput: false,
+        showSwatches: false,
+      });
+      host.appendChild(picker.element);
+      window.borderedPicker = picker;
+
+      const area = picker.element.querySelector(".mtrl-colorpicker__area");
+      const gradient = picker.element.querySelector(".mtrl-colorpicker__area-gradient");
+      area.style.boxSizing = "border-box";
+      area.style.borderStyle = "solid";
+      area.style.borderWidth = "11px 14px"; // 280x160 outer -> 252x138 gradient
+
+      const hue = picker.element.querySelector(".mtrl-colorpicker__hue");
+      const hueTrack = picker.element.querySelector(".mtrl-colorpicker__hue-slider");
+      hue.style.boxSizing = "border-box";
+      hue.style.borderStyle = "solid";
+      hue.style.borderWidth = "2px 14px"; // 280x20 outer -> 252x16 track
+
+      const opacity = picker.element.querySelector(".mtrl-colorpicker__opacity");
+      const opacityTrack = picker.element.querySelector(".mtrl-colorpicker__opacity-track");
+      opacity.style.boxSizing = "border-box";
+      opacity.style.borderStyle = "solid";
+      opacity.style.borderWidth = "2px 14px"; // 280x12 outer -> 252x8 track
+
+      const gRect = gradient.getBoundingClientRect();
+      const hRect = hueTrack.getBoundingClientRect();
+      const oRect = opacityTrack.getBoundingClientRect();
+
+      return {
+        area: {
+          startX: gRect.left + gRect.width / 2,
+          startY: gRect.top + gRect.height / 2,
+          corners: [
+            { name: "area-top-left", x: gRect.left, y: gRect.top, expS: 0, expV: 100 },
+            { name: "area-top-right", x: gRect.right, y: gRect.top, expS: 100, expV: 100 },
+            { name: "area-bottom-right", x: gRect.right, y: gRect.bottom, expS: 100, expV: 0 },
+            { name: "area-bottom-left", x: gRect.left, y: gRect.bottom, expS: 0, expV: 0 },
+          ],
+        },
+        hue: {
+          startX: hRect.left + hRect.width / 2,
+          startY: hRect.top + hRect.height / 2,
+          ends: [
+            { name: "hue-start", x: hRect.left, y: hRect.top + hRect.height / 2, expH: 0 },
+            { name: "hue-end", x: hRect.right, y: hRect.top + hRect.height / 2, expH: 360 },
+          ],
+        },
+        opacity: {
+          startX: oRect.left + oRect.width / 2,
+          startY: oRect.top + oRect.height / 2,
+          ends: [
+            { name: "opacity-start", x: oRect.left, y: oRect.top + oRect.height / 2, expO: 0 },
+            { name: "opacity-end", x: oRect.right, y: oRect.top + oRect.height / 2, expO: 1 },
+          ],
+        },
+      };
+    });
+
+    const drags = [];
+    for (const c of targets.area.corners) {
+      await page.mouse.move(targets.area.startX, targets.area.startY);
+      await page.mouse.down();
+      await page.mouse.move(c.x, c.y);
+      await page.mouse.up();
+      const d = await page.evaluate((c) => {
+        const picker = window.borderedPicker;
+        const hsv = picker.getHSV();
         const areaHandle = picker.element.querySelector(".mtrl-colorpicker__area-handle");
-        area.style.boxSizing = "border-box";
-        area.style.borderStyle = "solid";
-        area.style.borderWidth = "11px 14px"; // 280x160 outer -> 252x138 gradient
+        const hRect = areaHandle.getBoundingClientRect();
+        const cx = hRect.left + hRect.width / 2;
+        const cy = hRect.top + hRect.height / 2;
+        const dist = Math.round(Math.hypot(cx - c.x, cy - c.y) * 100) / 100;
+        return {
+          target: c.name,
+          reported: `S${hsv.s}/V${hsv.v}`,
+          expected: `S${c.expS}/V${c.expV}`,
+          offsetPx: dist,
+          pass: hsv.s === c.expS && hsv.v === c.expV && dist <= 0.5,
+        };
+      }, c);
+      drags.push(d);
+    }
 
-        const hue = picker.element.querySelector(".mtrl-colorpicker__hue");
-        const hueTrack = picker.element.querySelector(".mtrl-colorpicker__hue-slider");
+    for (const hCase of targets.hue.ends) {
+      await page.mouse.move(targets.hue.startX, targets.hue.startY);
+      await page.mouse.down();
+      await page.mouse.move(hCase.x, hCase.y);
+      await page.mouse.up();
+      const d = await page.evaluate((hCase) => {
+        const picker = window.borderedPicker;
+        const hsv = picker.getHSV();
         const hueHandle = picker.element.querySelector(".mtrl-colorpicker__hue-handle");
-        hue.style.boxSizing = "border-box";
-        hue.style.borderStyle = "solid";
-        hue.style.borderWidth = "2px 14px"; // 280x20 outer -> 252x16 track
+        const knob = hueHandle.getBoundingClientRect();
+        const cx = knob.left + knob.width / 2;
+        const dist = Math.round(Math.abs(cx - hCase.x) * 100) / 100;
+        return {
+          target: hCase.name,
+          reported: `H${hsv.h}`,
+          expected: `H${hCase.expH}`,
+          offsetPx: dist,
+          pass: hsv.h === hCase.expH && dist <= 0.5,
+        };
+      }, hCase);
+      drags.push(d);
+    }
 
-        const opacity = picker.element.querySelector(".mtrl-colorpicker__opacity");
-        const opacityTrack = picker.element.querySelector(".mtrl-colorpicker__opacity-track");
+    for (const oCase of targets.opacity.ends) {
+      await page.mouse.move(targets.opacity.startX, targets.opacity.startY);
+      await page.mouse.down();
+      await page.mouse.move(oCase.x, oCase.y);
+      await page.mouse.up();
+      const d = await page.evaluate((oCase) => {
+        const picker = window.borderedPicker;
+        const op = picker.getOpacity();
         const opacityHandle = picker.element.querySelector(".mtrl-colorpicker__opacity-handle");
-        opacity.style.boxSizing = "border-box";
-        opacity.style.borderStyle = "solid";
-        opacity.style.borderWidth = "2px 14px"; // 280x12 outer -> 252x8 track
+        const knob = opacityHandle.getBoundingClientRect();
+        const cx = knob.left + knob.width / 2;
+        const dist = Math.round(Math.abs(cx - oCase.x) * 100) / 100;
+        return {
+          target: oCase.name,
+          reported: `A${op}`,
+          expected: `A${oCase.expO}`,
+          offsetPx: dist,
+          pass: op === oCase.expO && dist <= 0.5,
+        };
+      }, oCase);
+      drags.push(d);
+    }
 
-        const gRect = gradient.getBoundingClientRect();
-        const corners = [
-          { name: "area-top-left", x: gRect.left, y: gRect.top, expS: 0, expV: 100 },
-          { name: "area-top-right", x: gRect.right, y: gRect.top, expS: 100, expV: 100 },
-          { name: "area-bottom-right", x: gRect.right, y: gRect.bottom, expS: 100, expV: 0 },
-          { name: "area-bottom-left", x: gRect.left, y: gRect.bottom, expS: 0, expV: 0 },
-        ];
-
-        for (const c of corners) {
-          area.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientX: gRect.left + gRect.width / 2, clientY: gRect.top + gRect.height / 2 }));
-          document.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: c.x, clientY: c.y }));
-          document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: c.x, clientY: c.y }));
-          const hsv = picker.getHSV();
-          const hRect = areaHandle.getBoundingClientRect();
-          const cx = hRect.left + hRect.width / 2;
-          const cy = hRect.top + hRect.height / 2;
-          const dist = Math.round(Math.hypot(cx - c.x, cy - c.y) * 100) / 100;
-          dragCases.push({
-            target: c.name,
-            reported: `S${hsv.s}/V${hsv.v}`,
-            expected: `S${c.expS}/V${c.expV}`,
-            offsetPx: dist,
-            pass: hsv.s === c.expS && hsv.v === c.expV && dist <= 0.5,
-          });
-        }
-
-        const hRect = hueTrack.getBoundingClientRect();
-        for (const hCase of [
-          { name: "hue-start", x: hRect.left, expH: 0 },
-          { name: "hue-end", x: hRect.right, expH: 360 },
-        ]) {
-          hue.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, clientX: hRect.left + hRect.width / 2 }));
-          hue.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, clientX: hCase.x }));
-          hue.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, clientX: hCase.x }));
-          const hsv = picker.getHSV();
-          const knob = hueHandle.getBoundingClientRect();
-          const cx = knob.left + knob.width / 2;
-          const dist = Math.round(Math.abs(cx - hCase.x) * 100) / 100;
-          dragCases.push({
-            target: hCase.name,
-            reported: `H${hsv.h}`,
-            expected: `H${hCase.expH}`,
-            offsetPx: dist,
-            pass: hsv.h === hCase.expH && dist <= 0.5,
-          });
-        }
-
-        const oRect = opacityTrack.getBoundingClientRect();
-        for (const oCase of [
-          { name: "opacity-start", x: oRect.left, expO: 0 },
-          { name: "opacity-end", x: oRect.right, expO: 1 },
-        ]) {
-          opacity.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, clientX: oRect.left + oRect.width / 2 }));
-          opacity.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, clientX: oCase.x }));
-          opacity.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, clientX: oCase.x }));
-          const op = picker.getOpacity();
-          const knob = opacityHandle.getBoundingClientRect();
-          const cx = knob.left + knob.width / 2;
-          const dist = Math.round(Math.abs(cx - oCase.x) * 100) / 100;
-          dragCases.push({
-            target: oCase.name,
-            reported: `A${op}`,
-            expected: `A${oCase.expO}`,
-            offsetPx: dist,
-            pass: op === oCase.expO && dist <= 0.5,
-          });
-        }
-
-        picker.destroy();
-        host.remove();
-      }
-
-      return { results: cases, drags: dragCases };
+    await page.evaluate(() => {
+      window.borderedPicker.destroy();
+      document.getElementById("bordered-host")?.remove();
     });
 
     for (const c of results) {
