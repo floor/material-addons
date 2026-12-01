@@ -92,10 +92,8 @@ export const withArea =
      * Update the handle position and color
      */
     const updateHandle = (): void => {
-      const x = (state.hsv.s / 100) * area.offsetWidth;
-      const y = ((100 - state.hsv.v) / 100) * area.offsetHeight;
-      handle.style.left = `${x}px`;
-      handle.style.top = `${y}px`;
+      handle.style.left = `${state.hsv.s}%`;
+      handle.style.top = `${100 - state.hsv.v}%`;
       handle.style.backgroundColor = state.hex;
       handle.style.borderColor = getContrastColor(state.hex);
     };

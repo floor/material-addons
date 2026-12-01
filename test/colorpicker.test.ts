@@ -60,4 +60,39 @@ describe("ColorPicker element configuration", () => {
       });
     }
   }
+
+  test("positions area, hue, and opacity handles as percentages while detached and after append or updates", () => {
+    const picker = createColorPicker({
+      value: "#33cccc",
+      opacity: 0.5,
+      showOpacity: true,
+      showInput: false,
+      showSwatches: false,
+    });
+    try {
+      const areaHandle = picker.element.querySelector<HTMLElement>(".mtrl-colorpicker__area-handle")!;
+      const hueHandle = picker.element.querySelector<HTMLElement>(".mtrl-colorpicker__hue-handle")!;
+      const opacityHandle = picker.element.querySelector<HTMLElement>(".mtrl-colorpicker__opacity-handle")!;
+
+      // Initial detached state (offsetWidth/offsetHeight are 0 in JSDOM and detached trees)
+      expect(areaHandle.style.left).toBe("75%");
+      expect(areaHandle.style.top).toBe("20%");
+      expect(hueHandle.style.left).toBe("50%");
+      expect(opacityHandle.style.left).toBe("50%");
+
+      document.body.appendChild(picker.element);
+      expect(areaHandle.style.left).toBe("75%");
+      expect(areaHandle.style.top).toBe("20%");
+
+      picker.setHSV({ h: 90, s: 40, v: 60 });
+      expect(areaHandle.style.left).toBe("40%");
+      expect(areaHandle.style.top).toBe("40%");
+      expect(hueHandle.style.left).toBe("25%");
+
+      picker.setOpacity(0.25);
+      expect(opacityHandle.style.left).toBe("25%");
+    } finally {
+      picker.destroy();
+    }
+  });
 });
