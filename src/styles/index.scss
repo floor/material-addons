@@ -34,3 +34,6 @@
 
 @forward "./components/navigation-tabs";
 @forward "./elements/navigation-tabs";
+
+// The shared chart core: series styling, plot, text alternative and focus
+@forward "./core/charts";

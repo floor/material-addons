@@ -295,6 +295,16 @@ const EXPECTED_PATHS = [
   "dist/core/layout/jsx.d.ts",
   "dist/core/layout/schema.d.ts",
   "dist/core/layout/types.d.ts",
+  "dist/core/charts/a11y.d.ts",
+  "dist/core/charts/contrast.d.ts",
+  "dist/core/charts/index.d.ts",
+  "dist/core/charts/index.mjs",
+  "dist/core/charts/legend.d.ts",
+  "dist/core/charts/navigate.d.ts",
+  "dist/core/charts/scale.d.ts",
+  "dist/core/charts/svg.d.ts",
+  "dist/core/charts/theme.d.ts",
+  "dist/core/charts/types.d.ts",
   "dist/elements/avatar.d.ts",
   "dist/elements/avatar.mjs",
   "dist/elements/css/avatar.css",
@@ -352,6 +362,7 @@ const EXPECTED_PATHS = [
   "src/styles/components/_form.scss",
   "src/styles/components/_stepper.scss",
   "src/styles/core/_layout.scss",
+  "src/styles/core/_charts.scss",
   "src/styles/elements/_avatar.scss",
   "src/styles/elements/_preupgrade.scss",
   "src/styles/elements/_rating.scss",
@@ -441,7 +452,7 @@ try {
       }
     }
   }
-  assert.equal(specifiers.length, 51);
+  assert.equal(specifiers.length, 52);
   run(process.execPath, ["--input-type=module", "-e", `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';

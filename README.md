@@ -871,6 +871,27 @@ defineNavigationTabs();
 
 The React, Solid, and Svelte entries export `NavigationTabs`. The Vue entry exports `MNavigationTabs`. Give them an `ariaLabel`, an optional `current` href, and the links as children.
 
+## Charts
+
+The shared chart core is the base the chart components will assemble. It supplies theme-derived series styling, inline SVG rendering with responsive scales, the accessible text alternative and point navigation, so a first chart import pays this cost once.
+
+Series ids take colour slots in first-seen order: primary, secondary and tertiary, then the same order again with a distinguishable dash, marker shape or hatch. Bind each series to its marks, legend sample and table column so the three never disagree.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createSeriesStyles, createLegend } from 'material-addons/charts';
+
+const series = [{ id: 'north', label: 'North' }, { id: 'south', label: 'South' }];
+const styles = createSeriesStyles(series);
+const legend = createLegend(styles, { label: (style) => style.label ?? style.id });
+
+document.querySelector('#chart').append(legend.element);
+```
+
+The core provides band, linear and time scales for position and a radial scale for pie, gauge and radar geometry, an inline SVG plot surface that follows its container, a native data table, a polite live status, a point explorer on a single tab stop, and a contrast guard that adds a definition stroke when a role colour misses 3:1 against the plot surface.
+
 ## Layout
 
 `createLayout` takes an array: a tag or a factory, a name when the item is to be read back, its options, then its children. It returns the root element and each named component.
@@ -954,6 +975,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The skeleton factory and types | `material-addons/components/skeleton` |
 | The expansion panel factories | `material-addons/components/expansion-panel` |
 | The layout | `material-addons/layout` |
+| The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
 | The gestures | `material-addons/gestures` |
 | The playground factory, server renderers, surface helpers and types | `material-addons/playground` |
 | Playground frame layouts and schema validation | `material-addons/playground/layouts`, `material-addons/playground/schema` |

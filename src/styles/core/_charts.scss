@@ -1,0 +1,215 @@
+// src/styles/core/_charts.scss
+//
+// The shared chart core's styles. Every value is a `--mtrl-chart-*` token
+// mapped to a material system role, so light, dark, an explicit theme contrast
+// and the system preference apply the way the rest of material does. The
+// series slots keep the same assignments across modes; a theme or a forced
+// colour palette may remap a slot without touching the renderer.
+
+.mtrl-chart {
+  --mtrl-chart-series-1: var(--mtrl-sys-color-primary);
+  --mtrl-chart-series-2: var(--mtrl-sys-color-secondary);
+  --mtrl-chart-series-3: var(--mtrl-sys-color-tertiary);
+  --mtrl-chart-surface: var(--mtrl-sys-color-surface, #ffffff);
+  --mtrl-chart-text: var(--mtrl-sys-color-on-surface, #1c1b1f);
+  --mtrl-chart-text-muted: var(--mtrl-sys-color-on-surface-variant, #49454f);
+  --mtrl-chart-line: var(--mtrl-sys-color-outline, #79747e);
+  --mtrl-chart-grid: var(--mtrl-sys-color-outline-variant, #cac4d0);
+  --mtrl-chart-definition: var(--mtrl-chart-text);
+  --mtrl-chart-radius: var(--mtrl-sys-shape-corner-extra-small, 4px);
+  --mtrl-chart-gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mtrl-chart-gap);
+  color: var(--mtrl-chart-text);
+  background: var(--mtrl-chart-surface);
+  font-family: var(--mtrl-sys-typescale-body-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-body-small-font-size, 0.75rem);
+  line-height: var(--mtrl-sys-typescale-body-small-line-height, 1rem);
+  letter-spacing: var(--mtrl-sys-typescale-body-small-letter-spacing, 0.4px);
+}
+
+.mtrl-chart:focus-visible {
+  outline: 2px solid var(--mtrl-sys-color-secondary, #625b71);
+  outline-offset: 2px;
+}
+
+.mtrl-chart__title {
+  margin: 0;
+  font-family: var(--mtrl-sys-typescale-title-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-title-small-font-size, 0.875rem);
+  font-weight: var(--mtrl-sys-typescale-title-small-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-title-small-line-height, 1.25rem);
+  letter-spacing: var(--mtrl-sys-typescale-title-small-letter-spacing, 0.1px);
+}
+
+.mtrl-chart__summary,
+.mtrl-chart__caption {
+  margin: 0;
+  color: var(--mtrl-chart-text-muted);
+}
+
+.mtrl-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mtrl-chart-text);
+  font-size: var(--mtrl-sys-typescale-label-medium-font-size, 0.75rem);
+  font-weight: var(--mtrl-sys-typescale-label-medium-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-label-medium-line-height, 1rem);
+}
+
+.mtrl-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mtrl-chart__sample {
+  flex: none;
+  overflow: visible;
+}
+
+.mtrl-chart__figure {
+  position: relative;
+  min-height: 0;
+}
+
+.mtrl-chart__plot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mtrl-chart__axis-line {
+  stroke: var(--mtrl-chart-line);
+  stroke-width: 1;
+  fill: none;
+}
+
+.mtrl-chart__grid-line {
+  stroke: var(--mtrl-chart-grid);
+  stroke-width: 1;
+  fill: none;
+}
+
+.mtrl-chart__tick-label,
+.mtrl-chart__axis-title {
+  fill: var(--mtrl-chart-text);
+  font-size: var(--mtrl-sys-typescale-label-small-font-size, 0.6875rem);
+  font-weight: var(--mtrl-sys-typescale-label-small-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-label-small-line-height, 1rem);
+}
+
+.mtrl-chart__mark {
+  stroke: none;
+}
+
+.mtrl-chart__mark--line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* A contiguous fill is separated from its neighbour by a stroke of the plot
+   surface, so two marks that each clear 3:1 against the surface still read as
+   two marks. */
+.mtrl-chart__mark--separated {
+  stroke: var(--mtrl-chart-surface);
+  stroke-width: 1;
+}
+
+/* The definition stroke: for a line or marker whose role colour misses 3:1
+   against the surface, an on-surface outline carries the boundary. */
+.mtrl-chart__mark--definition {
+  stroke: var(--mtrl-chart-definition);
+  stroke-width: 1;
+}
+
+/* The focus marker is the same for focus, hover and touch. */
+.mtrl-chart__focus {
+  fill: none;
+  stroke: var(--mtrl-chart-definition);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.mtrl-chart__focus[hidden] {
+  display: none;
+}
+
+/* One polite status line for point navigation, read but not shown. */
+.mtrl-chart__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mtrl-chart__table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--mtrl-sys-typescale-body-small-font-size, 0.75rem);
+}
+
+.mtrl-chart__table caption {
+  text-align: start;
+  padding-bottom: 4px;
+}
+
+.mtrl-chart__table th,
+.mtrl-chart__table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--mtrl-chart-grid);
+  text-align: start;
+}
+
+.mtrl-chart__table thead th {
+  font-weight: var(--mtrl-sys-typescale-label-medium-font-weight, 500);
+}
+
+@media (forced-colors: active) {
+  .mtrl-chart {
+    --mtrl-chart-series-1: CanvasText;
+    --mtrl-chart-series-2: CanvasText;
+    --mtrl-chart-series-3: CanvasText;
+    --mtrl-chart-definition: CanvasText;
+    --mtrl-chart-surface: Canvas;
+    --mtrl-chart-text: CanvasText;
+    --mtrl-chart-text-muted: CanvasText;
+    --mtrl-chart-line: CanvasText;
+    --mtrl-chart-grid: GrayText;
+    forced-color-adjust: none;
+  }
+  .mtrl-chart__mark,
+  .mtrl-chart__axis-line,
+  .mtrl-chart__grid-line {
+    stroke: CanvasText;
+  }
+  .mtrl-chart__focus {
+    stroke: Highlight;
+    stroke-width: 3;
+  }
+  .mtrl-chart:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mtrl-chart,
+  .mtrl-chart * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
