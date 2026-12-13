@@ -77,6 +77,7 @@ export function createPointExplorer(options: PointExplorerOptions): PointExplore
 
   const previousTabIndex = root.getAttribute("tabindex");
   const previousRole = root.getAttribute("role");
+  const previousLabel = root.getAttribute("aria-label");
   root.setAttribute("tabindex", "0");
   root.setAttribute("role", "group");
   if (options.label) root.setAttribute("aria-label", options.label);
@@ -131,7 +132,13 @@ export function createPointExplorer(options: PointExplorerOptions): PointExplore
     placeMarker(point);
     options.tooltip?.removeAttribute("hidden");
     if (!silent) {
-      status?.announce(`${describePoint(detailOf(point, source))}${positionOf(point)}`);
+      // Pointer hover moves the marker, the tooltip and the detail, but it is
+      // routine movement: a live region that announced every hovered point
+      // would talk over the reader. Keyboard and touch are deliberate and do
+      // announce.
+      if (source !== "pointer") {
+        status?.announce(`${describePoint(detailOf(point, source))}${positionOf(point)}`);
+      }
       options.onChange?.(detailOf(point, source));
     }
   };
@@ -262,6 +269,8 @@ export function createPointExplorer(options: PointExplorerOptions): PointExplore
       else root.setAttribute("tabindex", previousTabIndex);
       if (previousRole === null) root.removeAttribute("role");
       else root.setAttribute("role", previousRole);
+      if (previousLabel === null) root.removeAttribute("aria-label");
+      else root.setAttribute("aria-label", previousLabel);
       placeMarker(null);
     },
   };

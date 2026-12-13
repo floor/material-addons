@@ -76,8 +76,16 @@ export function createDataTable(model: TableModel): HTMLTableElement {
 
 /** Replaces a table's body from a new model, keeping the same table element. */
 export function updateDataTable(table: HTMLTableElement, model: TableModel): void {
+  if (model.caption) {
+    const caption = table.caption ?? table.createCaption();
+    caption.className = "mtrl-chart__caption";
+    caption.textContent = model.caption;
+  } else if (table.caption) {
+    table.deleteCaption();
+  }
   const headRow = table.tHead?.rows[0];
   if (headRow) {
+    if (headRow.cells[0]) headRow.cells[0].textContent = model.rowHeader ?? "";
     while (headRow.cells.length > 1) headRow.deleteCell(1);
     for (const series of model.series) {
       const cell = document.createElement("th");

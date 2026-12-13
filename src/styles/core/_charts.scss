@@ -10,11 +10,11 @@
   --mtrl-chart-series-1: var(--mtrl-sys-color-primary);
   --mtrl-chart-series-2: var(--mtrl-sys-color-secondary);
   --mtrl-chart-series-3: var(--mtrl-sys-color-tertiary);
-  --mtrl-chart-surface: var(--mtrl-sys-color-surface, #ffffff);
-  --mtrl-chart-text: var(--mtrl-sys-color-on-surface, #1c1b1f);
-  --mtrl-chart-text-muted: var(--mtrl-sys-color-on-surface-variant, #49454f);
-  --mtrl-chart-line: var(--mtrl-sys-color-outline, #79747e);
-  --mtrl-chart-grid: var(--mtrl-sys-color-outline-variant, #cac4d0);
+  --mtrl-chart-surface: var(--mtrl-sys-color-surface, Canvas);
+  --mtrl-chart-text: var(--mtrl-sys-color-on-surface, CanvasText);
+  --mtrl-chart-text-muted: var(--mtrl-sys-color-on-surface-variant, GrayText);
+  --mtrl-chart-line: var(--mtrl-sys-color-outline, CanvasText);
+  --mtrl-chart-grid: var(--mtrl-sys-color-outline-variant, GrayText);
   --mtrl-chart-definition: var(--mtrl-chart-text);
   --mtrl-chart-radius: var(--mtrl-sys-shape-corner-extra-small, 4px);
   --mtrl-chart-gap: 8px;
@@ -30,7 +30,7 @@
 }
 
 .mtrl-chart:focus-visible {
-  outline: 2px solid var(--mtrl-sys-color-secondary, #625b71);
+  outline: 2px solid var(--mtrl-sys-color-secondary, CanvasText);
   outline-offset: 2px;
 }
 
@@ -97,12 +97,18 @@
   fill: none;
 }
 
-.mtrl-chart__tick-label,
-.mtrl-chart__axis-title {
+.mtrl-chart__tick-label {
   fill: var(--mtrl-chart-text);
   font-size: var(--mtrl-sys-typescale-label-small-font-size, 0.6875rem);
   font-weight: var(--mtrl-sys-typescale-label-small-font-weight, 500);
   line-height: var(--mtrl-sys-typescale-label-small-line-height, 1rem);
+}
+
+.mtrl-chart__axis-title {
+  fill: var(--mtrl-chart-text);
+  font-size: var(--mtrl-sys-typescale-label-medium-font-size, 0.75rem);
+  font-weight: var(--mtrl-sys-typescale-label-medium-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-label-medium-line-height, 1rem);
 }
 
 .mtrl-chart__mark {

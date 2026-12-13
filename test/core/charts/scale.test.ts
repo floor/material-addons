@@ -113,6 +113,7 @@ describe("time scale", () => {
       expect(tick.getTime()).toBeLessThanOrEqual(end.getTime());
     }
     expect(scale.invert(350).getTime()).toBeCloseTo(start.getTime() + 3.5 * 86_400_000, -6);
+    expect(typeof scale.format).toBe("function");
   });
 });
 

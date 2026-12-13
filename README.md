@@ -884,8 +884,9 @@ import 'material-addons/styles';
 import { createSeriesStyles, createLegend } from 'material-addons/charts';
 
 const series = [{ id: 'north', label: 'North' }, { id: 'south', label: 'South' }];
+const label = Object.fromEntries(series.map((item) => [item.id, item.label]));
 const styles = createSeriesStyles(series);
-const legend = createLegend(styles, { label: (style) => style.label ?? style.id });
+const legend = createLegend(styles, { label: (style) => label[style.id] ?? style.id });
 
 document.querySelector('#chart').append(legend.element);
 ```

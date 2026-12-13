@@ -4,7 +4,7 @@
 <title>Shared chart core fixture</title>
 <style>
   body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
-  #fixture { width: 640px; }
+  #fixture { width: 640px; display: grid; gap: 24px; }
 </style>
 <div id="fixture"></div>
 <script type="module">
@@ -18,7 +18,9 @@
 
   // A production-shaped column chart: six regions over four quarters. Six
   // series cross the three-role cycle, so the palette repeats and the pattern
-  // fallback carries the distinction.
+  // fallback carries the distinction. Two charts share series ids on purpose:
+  // every generated id must still be document-unique and every reference must
+  // resolve to its own definitions.
   const SERIES = [
     { id: "north", label: "North" },
     { id: "south", label: "South" },
@@ -34,32 +36,25 @@
     { id: "q4", label: "Q4 2026", cells: { north: 41, south: 33, east: 26, west: 20, central: 14, remote: 11 } },
   ];
   const UNIT = "M";
-  const labelOf = (id) => SERIES.find((series) => series.id === id)?.label ?? id;
   const styles = createSeriesStyles(SERIES);
   const styleOf = (id) => styles.find((style) => style.id === id);
+  const labelOf = (id) => SERIES.find((series) => series.id === id)?.label ?? id;
 
-  let explorer = null;
-  let data = null;
-
-  function render() {
-    const host = document.getElementById("fixture");
-    explorer?.destroy();
-    host.replaceChildren();
-
+  function buildChart(host, chartId, heading) {
     const root = document.createElement("figure");
     root.className = "mtrl-chart";
-    root.id = "chart";
+    root.id = chartId;
     root.style.margin = "0";
 
     const title = document.createElement("h2");
     title.className = "mtrl-chart__title";
-    title.textContent = "Revenue by region";
+    title.textContent = heading;
     const summary = document.createElement("p");
     summary.className = "mtrl-chart__summary";
     summary.textContent = "Revenue grows every quarter, led by North and South.";
 
     const legend = createLegend(styles, { label: (style) => labelOf(style.id) });
-    legend.element.id = "chart-legend";
+    legend.element.id = `${chartId}-legend`;
 
     const figure = document.createElement("div");
     figure.className = "mtrl-chart__figure";
@@ -78,7 +73,7 @@
       rows: ROWS,
       unit: UNIT,
     });
-    table.id = "chart-table";
+    table.id = `${chartId}-table`;
     const details = document.createElement("details");
     const tableSummary = document.createElement("summary");
     tableSummary.textContent = "Data table";
@@ -87,12 +82,13 @@
     const status = createLiveStatus();
     const takeaway = document.createElement("p");
     takeaway.className = "mtrl-chart__summary";
-    takeaway.id = "chart-takeaway";
+    takeaway.id = `${chartId}-takeaway`;
     takeaway.textContent = "Q4 2026, North: 41 M";
 
     root.append(title, summary, legend.element, figure, details, status.element, takeaway);
 
     const max = Math.max(...ROWS.flatMap((row) => Object.values(row.cells))) * 1.1;
+    let plotPoints = [];
     const draw = () => {
       const { plotWidth, plotHeight } = surface;
       if (plotWidth <= 0 || plotHeight <= 0) return;
@@ -117,10 +113,10 @@
         class: "mtrl-chart__axis-line", x1: 0, x2: plotWidth, y1: plotHeight, y2: plotHeight,
       }, surface.plot);
 
-      // Hatches are drawn in the surface's own <defs>, once per render.
+      // Hatches are drawn in this surface's own <defs>, once per render.
       const hatches = createHatches(surface.svg, styles);
       const barWidth = Math.max(2, (band.bandwidth / SERIES.length) * 0.86);
-      const points = [];
+      plotPoints = [];
 
       for (const row of ROWS) {
         const x0 = band(row.id) ?? 0;
@@ -130,19 +126,22 @@
           const style = styleOf(series.id);
           const x = x0 + (band.bandwidth - barWidth * SERIES.length) / 2 + at * barWidth;
           const y = value(cell);
+          const pointId = `${row.id}:${series.id}`;
           const mark = createSvg("rect", {
             // Bars are contiguous fills: a stroke of the plot surface
             // separates each mark from its neighbour.
             class: "mtrl-chart__mark mtrl-chart__mark--separated",
             x, y, width: Math.max(1, barWidth - 1.5), height: Math.max(0, plotHeight - y),
             "data-series": series.id,
-            "data-point": `${row.id}:${series.id}`,
+            "data-point": pointId,
             "data-hatch": style.hatch,
             fill: hatches.get(series.id) ?? style.color,
           }, surface.plot);
           mark.dataset.paint = hatches.get(series.id) ?? style.color;
-          points.push({
-            id: `${row.id}:${series.id}`,
+          // Hover moves the marker and the detail, never the live region.
+          mark.addEventListener("pointerenter", () => explorer?.point(pointId, "pointer"));
+          plotPoints.push({
+            id: pointId,
             seriesId: series.id,
             seriesLabel: series.label,
             label: row.label,
@@ -153,16 +152,16 @@
           });
         });
       }
-      explorer?.setPoints(points);
+      explorer?.setPoints(plotPoints);
     };
 
-    explorer = createPointExplorer({
+    const explorer = createPointExplorer({
       root,
       points: [],
       marker,
       status,
       tooltip: takeaway,
-      label: "Revenue by region",
+      label: heading,
       onChange: (detail) => {
         takeaway.textContent = describePoint(detail, { unit: UNIT });
       },
@@ -174,6 +173,7 @@
     // series' fill reaches 3:1 against the plot surface on its own. A series
     // that misses it adds the on-surface definition stroke, keeping its dash,
     // shape and hatch.
+    let data = null;
     const refreshGuards = () => {
       const surfaceColor = getComputedStyle(root).backgroundColor;
       data = guardSeriesPaints(root, styles, { surface: surfaceColor, threshold: 3 }).map((entry) => {
@@ -206,13 +206,36 @@
 
     measure();
 
+    return { id: chartId, root, table, status, takeaway, explorer, surface, legend: legend.element,
+      data: () => data, refreshGuards };
+  }
+
+  let charts = [];
+
+  function render() {
+    const host = document.getElementById("fixture");
+    charts.forEach((chart) => chart.explorer?.destroy());
+    host.replaceChildren();
+    charts = [
+      buildChart(host, "chart", "Revenue by region"),
+      buildChart(host, "chart-b", "Revenue by region, second chart"),
+    ];
+
     window.chartFixture = {
-      data: () => data,
-      surface: () => getComputedStyle(root).backgroundColor,
+      data: () => charts[0].data(),
+      surface: () => getComputedStyle(charts[0].root).backgroundColor,
       refresh: render,
-      explorer: () => explorer,
-      root: () => root,
-      table: () => table,
+      explorer: () => charts[0].explorer,
+      root: () => charts[0].root,
+      table: () => charts[0].table,
+      second: {
+        id: () => charts[1].id,
+        root: () => charts[1].root,
+        table: () => charts[1].table,
+        data: () => charts[1].data(),
+        explorer: () => charts[1].explorer,
+        status: () => charts[1].status.element.textContent,
+      },
       setTheme(theme, contrast, mode) {
         document.documentElement.dataset.theme = theme;
         if (contrast) document.documentElement.dataset.themeContrast = contrast;
@@ -220,7 +243,7 @@
         if (mode) document.documentElement.dataset.themeMode = mode;
         else delete document.documentElement.dataset.themeMode;
         render();
-        return data;
+        return charts[0].data();
       },
     };
     window.chartReady = true;

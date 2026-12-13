@@ -159,7 +159,7 @@ try {
     return {
       data: window.chartFixture.data(),
       focus: getComputedStyle(root.querySelector(".mtrl-chart__focus")).stroke,
-      hatches: [...root.querySelectorAll("[data-hatch]")].map((node) => node.dataset.hatch),
+      hatches: [...root.querySelectorAll(".mtrl-chart__marks [data-hatch]")].map((node) => node.dataset.hatch),
     };
   });
   check(forced.data.every((series) => /^rgb\((0, 0, 0|255, 255, 255)\)$/.test(series.stroke)),
@@ -168,6 +168,62 @@ try {
   await page.emulateMedia({ forcedColors: "none" });
 
   await page.evaluate(() => window.chartFixture.setTheme("baseline"));
+
+  // Two charts with matching series ids must still produce unique ids, and
+  // every url(#…) reference must resolve to a definition in its own <svg>.
+  const identity = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
+    const duplicates = ids.filter((id, at) => ids.indexOf(id) !== at);
+    const broken = [];
+    for (const svg of document.querySelectorAll("svg")) {
+      for (const node of svg.querySelectorAll("[fill^='url('], [stroke^='url(']")) {
+        for (const attr of ["fill", "stroke"]) {
+          const value = node.getAttribute(attr) ?? "";
+          if (!value.startsWith("url(#")) continue;
+          const target = svg.querySelector(`#${value.slice(5, -1)}`);
+          if (!target) broken.push(`${node.getAttribute("data-series") ?? "?"} ${attr} -> ${value}`);
+        }
+      }
+    }
+    return {
+      duplicates,
+      broken,
+      patterns: document.querySelectorAll("pattern").length,
+      charts: document.querySelectorAll("figure.mtrl-chart").length,
+    };
+  });
+  check(identity.charts === 2, `expected two charts, saw ${identity.charts}`);
+  check(identity.duplicates.length === 0, `duplicate ids in the document: ${identity.duplicates.join(", ")}`);
+  check(identity.broken.length === 0, `unresolved paint references: ${identity.broken.join("; ")}`);
+  check(identity.patterns >= 6, `two charts should generate at least six patterns, saw ${identity.patterns}`);
+
+  // The legend sample matches the mark it names: same hatch family and paint.
+  const legends = await page.evaluate(() => [...document.querySelectorAll("figure.mtrl-chart")].map((root) => ({
+    chart: root.id,
+    entries: [...root.querySelectorAll(".mtrl-chart__legend [data-series]")].map((item) => {
+      // The swatch itself, not a <pattern> inside its <defs>.
+      const sample = item.querySelector("rect[data-paint]") ?? item.querySelector("path[data-marker], [data-dash]");
+      return {
+        id: item.dataset.series,
+        hatch: sample?.dataset.hatch ?? null,
+        paint: sample?.dataset.paint ?? null,
+      };
+    }),
+    marks: [...root.querySelectorAll(".mtrl-chart__marks [data-series]")].map((mark) => ({
+      id: mark.dataset.series, hatch: mark.dataset.hatch ?? null, paint: mark.dataset.paint ?? null,
+    })),
+  })));
+  for (const chart of legends) {
+    check(chart.entries.length === 6, `${chart.chart}: legend has ${chart.entries.length} items`);
+    for (const entry of chart.entries) {
+      const mark = chart.marks.find((item) => item.id === entry.id);
+      check(entry.hatch === mark?.hatch,
+        `${chart.chart}: legend ${entry.id} hatch ${entry.hatch} does not match the mark ${mark?.hatch}`);
+      const samePaint = entry.paint === mark?.paint
+        || (String(entry.paint).startsWith("url(#") && String(mark?.paint).startsWith("url(#"));
+      check(samePaint, `${chart.chart}: legend ${entry.id} paint ${entry.paint} does not match the mark ${mark?.paint}`);
+    }
+  }
 
   // The text alternative.
   const table = await page.evaluate(() => {
@@ -219,6 +275,29 @@ try {
   check(navigation.home === "q1:north", `Home moved to ${navigation.home}`);
   check(navigation.status === "", `Escape left the status reading "${navigation.status}"`);
 
+  // Hover updates the marker and the detail but never speaks to the live
+  // region; keyboard navigation announces. The navigation pass above ended on
+  // the first point with the status cleared.
+  await page.hover('#chart .mtrl-chart__marks [data-point="q3:east"]');
+  const hover = await page.evaluate(() => ({
+    status: window.chartFixture.root().querySelector(".mtrl-chart__status").textContent,
+    takeaway: document.querySelector("#chart-takeaway").textContent,
+    active: window.chartFixture.explorer().activeId,
+  }));
+  check(hover.status === "", `pointer hover announced "${hover.status}"`);
+  check(hover.active === "q3:east", `hover selected ${hover.active}, not q3:east`);
+  check(hover.takeaway.includes("17"), `hover detail reads "${hover.takeaway}", not the East Q3 value`);
+
+  await page.keyboard.press("ArrowRight");
+  const spoken = await page.evaluate(() => ({
+    status: window.chartFixture.root().querySelector(".mtrl-chart__status").textContent,
+    active: window.chartFixture.explorer().activeId,
+  }));
+  check(spoken.status !== "", "keyboard navigation did not announce the point");
+  check(spoken.active === "q4:east", `keyboard moved to ${spoken.active}, not q4:east`);
+  check(spoken.status.includes("East, Q4 2026, 26 M"),
+    `keyboard announcement reads "${spoken.status}"`);
+
   check(errors.length === 0, `page errors: ${errors.join("; ")}`);
 
   console.log("Chart core browser conformance");
@@ -226,6 +305,8 @@ try {
   console.log("|---|---|---|");
   console.log(rows.join("\n"));
   console.log(`Table: ${table.columns.length} columns, ${table.rows.length} rows.`);
+  console.log(`Identity: ${identity.charts} charts, ${identity.patterns} patterns, ${identity.duplicates.length} duplicate ids, ${identity.broken.length} unresolved references.`);
+  console.log(`Hover: status "${hover.status || "(silent)"}", detail "${hover.takeaway}"; keyboard: "${spoken.status}".`);
   console.log(`Navigation: ${navigation.start} -> ${navigation.right} -> ${navigation.down}; End ${navigation.end}; Home ${navigation.home}.`);
 
   if (failures.length > 0) {

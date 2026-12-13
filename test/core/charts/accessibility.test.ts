@@ -36,12 +36,22 @@ describe("data table", () => {
     const table = createDataTable(model());
     updateDataTable(table, {
       ...model(),
+      caption: "Revenue, thousands",
+      rowHeader: "Period",
       series: [{ id: "north", label: "North" }, { id: "west", label: "West" }],
       rows: [{ id: "q1", label: "Q1", cells: { north: 1, west: 2 } }],
     });
-    expect([...table.tHead!.rows[0].cells].map((cell) => cell.textContent)).toEqual(["Quarter", "North", "West"]);
+    expect(table.caption?.textContent).toBe("Revenue, thousands");
+    expect([...table.tHead!.rows[0].cells].map((cell) => cell.textContent)).toEqual(["Period", "North", "West"]);
     expect(table.tBodies[0].rows.length).toBe(1);
     expect(table.tBodies[0].rows[0].cells[2].textContent).toBe("2 M");
+  });
+
+  test("drops the caption when a model has none", () => {
+    const table = createDataTable(model());
+    const { caption: _caption, ...uncaptioned } = model();
+    updateDataTable(table, uncaptioned);
+    expect(table.caption).toBeNull();
   });
 
   test("formats a missing measurement as a dash", () => {
@@ -86,9 +96,11 @@ describe("point explorer", () => {
     root.appendChild(tooltip);
     document.body.appendChild(root);
     const changes: string[] = [];
+    const status = createLiveStatus();
     const explorer = createPointExplorer({
       root,
       points,
+      status,
       tooltip,
       onChange: (detail) => changes.push(`${detail.id}:${detail.source}`),
     });
@@ -97,7 +109,7 @@ describe("point explorer", () => {
       root.dispatchEvent(event);
       return event;
     };
-    return { root, tooltip, explorer, changes, press };
+    return { root, tooltip, explorer, changes, press, status };
   };
 
   test("is one tab stop and selects the first point on focus", () => {
@@ -158,6 +170,22 @@ describe("point explorer", () => {
     explorer.point("q1:south");
     expect(explorer.activeId).toBe("q1:south");
     expect(document.activeElement).toBe(before);
+  });
+
+  test("pointer hover updates silently; keyboard and touch announce", () => {
+    const { root, explorer, status, changes, press } = setup();
+    root.focus();
+    status.clear();
+    const before = changes.length;
+    explorer.point("q1:south", "pointer");
+    expect(explorer.activeId).toBe("q1:south");
+    expect(changes.length).toBe(before + 1);
+    expect(status.element.textContent).toBe("");
+    explorer.point("q2:north", "touch");
+    expect(status.element.textContent).toContain("North");
+    status.clear();
+    press("ArrowDown");
+    expect(status.element.textContent).toContain("South");
   });
 
   test("destroy restores the tabindex and the marker", () => {

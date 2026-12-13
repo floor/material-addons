@@ -151,6 +151,8 @@ export interface TimeScale {
   readonly range: readonly [number, number];
   ticks: (count?: number) => Date[];
   invert: (pixel: number) => Date;
+  /** The label formatter attached to this scale, as a renderer reads it. */
+  readonly format: (value: Date) => string;
 }
 
 const TIME_STEPS: { ms: number; unit: "second" | "minute" | "hour" | "day" | "month" | "year" }[] = [

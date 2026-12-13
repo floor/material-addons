@@ -7,6 +7,16 @@
 
 export const SVG_NS = "http://www.w3.org/2000/svg";
 
+// One monotonic counter for every generated id. SVG `url(#id)` resolves in
+// document order, so a plot, a legend sample and a second chart on the same
+// page must never share an id.
+let generated = 0;
+
+/** A document-unique id for a generated `<svg>`, `<pattern>` or `<defs>` owner. */
+export function nextChartId(prefix = "mtrl-chart"): string {
+  return `${prefix}-${(++generated).toString(36)}`;
+}
+
 type Attrs = Record<string, string | number | boolean | null | undefined>;
 
 /** Attaches a creator to an element's own document, so an iframe works too. */
@@ -127,11 +137,10 @@ export function createPlotSurface(host: HTMLElement, options: PlotSurfaceOptions
   const margin: PlotMargin = {
     top: 8, right: 8, bottom: 8, left: 8, ...options.margin,
   };
-  const createdAt = Date.now();
-  let tick = 0;
-  const id = `mtrl-chart-${createdAt.toString(36)}-${(++tick).toString(36)}`;
+  const id = nextChartId();
   const svg = createSvg("svg", {
     class: "mtrl-chart__plot",
+    id,
     role: options.decorative === false ? "img" : undefined,
     "aria-label": options.decorative === false ? options.label : undefined,
     "aria-hidden": options.decorative === false ? undefined : "true",
@@ -172,8 +181,6 @@ export function createPlotSurface(host: HTMLElement, options: PlotSurfaceOptions
       svg.remove();
     },
   };
-  // A stable element id for `<defs>` and `aria-labelledby` references.
-  svg.setAttribute("id", id);
   return surface;
 }
 
@@ -217,7 +224,7 @@ export function createHatches(
       paints.set(style.id, null);
       continue;
     }
-    const patternId = `mtrl-chart-hatch-${sanitize(style.id)}-${defs.childNodes.length}`;
+    const patternId = nextChartId("mtrl-chart-hatch");
     const pattern = createSvg("pattern", {
       id: patternId,
       patternUnits: "userSpaceOnUse",
@@ -247,5 +254,3 @@ export function createHatches(
   }
   return paints;
 }
-
-const sanitize = (value: string): string => String(value).replace(/[^A-Za-z0-9_-]/g, "-");

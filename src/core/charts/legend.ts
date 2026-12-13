@@ -34,12 +34,16 @@ export function createLegendSample(style: SeriesStyle, kind: SeriesKind = "bar")
       stroke: "var(--mtrl-sys-color-surface)", "stroke-width": 1, "data-marker": style.marker,
     }, svg);
   } else {
+    // The filled swatch uses the same paint and separation stroke as a filled
+    // mark in the plot: the hatch when the cycle repeats a role, and the plot
+    // surface as the boundary colour.
     createSvg("rect", {
       x: 1, y: 1, width: WIDTH - 2, height: HEIGHT - 2, rx: 2,
       fill: hatch ?? style.color,
-      stroke: "var(--mtrl-chart-mark-definition, transparent)",
+      stroke: "var(--mtrl-chart-surface)",
       "stroke-width": 1,
       "data-hatch": style.hatch,
+      "data-paint": hatch ?? style.color,
     }, svg);
   }
   return svg;
