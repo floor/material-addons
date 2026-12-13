@@ -38,6 +38,9 @@ const externalEntry = (filter, path) => ({
 
 const MODULES = [
   {
+    name: "checkbox group", entry: "src/components/checkbox-group/index.ts", outDir: "dist/components/checkbox-group",
+  },
+  {
     name: "context menu", entry: "src/components/context-menu/index.ts", outDir: "dist/components/context-menu",
   },
   {

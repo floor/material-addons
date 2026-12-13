@@ -171,3 +171,6 @@ export * from "./navigation-tabs";
 
 export { createContextMenu } from "./context-menu";
 export type { ContextMenuComponent, ContextMenuConfig, ContextMenuItem } from "./context-menu";
+
+export { createCheckboxGroup } from "./checkbox-group";
+export type { CheckboxGroupComponent, CheckboxGroupConfig, CheckboxGroupOption } from "./checkbox-group";
