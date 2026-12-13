@@ -25,6 +25,19 @@
       "types": "./dist/core/gestures/index.d.ts",
       "import": "./dist/core/gestures/index.mjs"
     },
+    "./playground": {
+      "types": "./dist/components/playground/index.d.ts",
+      "import": "./dist/components/playground/index.mjs"
+    },
+    "./playground/layouts": {
+      "types": "./dist/components/playground/layouts.d.ts",
+      "import": "./dist/components/playground/layouts.mjs"
+    },
+    "./playground/schema": {
+      "types": "./dist/components/playground/schema.d.ts",
+      "import": "./dist/components/playground/schema.mjs"
+    },
+    "./playground/styles": "./dist/components/playground/playground.css",
     "./components": {
       "types": "./dist/components/index.d.ts",
       "import": "./dist/components/index.mjs"

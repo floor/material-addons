@@ -942,6 +942,14 @@ The gestures:
 | `pinch` | Two fingers moving together or apart |
 | `rotate` | Two fingers turning |
 
+## Playground
+
+Render live component examples with `renderPlayground` or `renderPlaygrounds` on the server. In the browser, use `createPlayground` to add the corner tools and fit the preview to its block. Import `material-addons/playground/styles` through a bundler that handles CSS, alongside the Material styles for the components you show.
+
+Put `FIRST_FIT` in the page head to fit server-rendered figures while the browser parses the page.
+
+Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to open a preview again, report its state and apply code edits.
+
 ## Entry points
 
 | Import | From |
@@ -964,6 +972,9 @@ The gestures:
 | The expansion panel factories | `material-addons/components/expansion-panel` |
 | The layout | `material-addons/layout` |
 | The gestures | `material-addons/gestures` |
+| The playground factory, server renderers, surface helpers and types | `material-addons/playground` |
+| Playground frame layouts and schema validation | `material-addons/playground/layouts`, `material-addons/playground/schema` |
+| The playground stylesheet | `material-addons/playground/styles` |
 | The same components, without the layout and gesture exports | `material-addons/components` |
 | The React adapter | `material-addons/react` |
 | The Vue adapter | `material-addons/vue` |
