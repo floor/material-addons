@@ -9,6 +9,28 @@ import { releasePack } from "./release-pack.mjs";
 // Recorded before the first commit on this branch, from
 // `fnm exec --using=22 -- npm pack --dry-run --json` after a production build.
 const EXPECTED_PATHS = [
+  "dist/adapters/navigation-tabs/contract.d.ts",
+  "dist/adapters/navigation-tabs/react.d.ts",
+  "dist/adapters/navigation-tabs/solid.d.ts",
+  "dist/adapters/navigation-tabs/svelte.d.ts",
+  "dist/adapters/navigation-tabs/vue.d.ts",
+  "dist/components/navigation-tabs/config.d.ts",
+  "dist/components/navigation-tabs/constants.d.ts",
+  "dist/components/navigation-tabs/index.d.ts",
+  "dist/components/navigation-tabs/navigation-tabs.d.ts",
+  "dist/components/navigation-tabs/render.d.ts",
+  "dist/components/navigation-tabs/types.d.ts",
+  "dist/components/navigation-tabs/index.mjs",
+  "dist/elements/navigation-tabs.d.ts",
+  "dist/elements/navigation-tabs.mjs",
+  "dist/elements/css/navigation-tabs.css",
+  "dist/elements/css/navigation-tabs.d.ts",
+  "dist/elements/css/navigation-tabs.js",
+  "dist/svelte/NavigationTabs.svelte",
+  "dist/svelte/NavigationTabs.svelte.d.ts",
+  "dist/svelte/navigation-tabs-runtime.mjs",
+  "src/styles/components/_navigation-tabs.scss",
+  "src/styles/elements/_navigation-tabs.scss",
   "dist/adapters/alert/contract.d.ts",
   "dist/adapters/alert/react.d.ts",
   "dist/adapters/alert/solid.d.ts",
@@ -87,6 +109,25 @@ const EXPECTED_PATHS = [
   "dist/components/paginator/paginator.d.ts",
   "dist/components/paginator/types.d.ts",
   "dist/components/paginator/index.mjs",
+  "dist/components/playground/adapters.d.ts",
+  "dist/components/playground/api.d.ts",
+  "dist/components/playground/config.d.ts",
+  "dist/components/playground/constants.d.ts",
+  "dist/components/playground/edit.d.ts",
+  "dist/components/playground/features.d.ts",
+  "dist/components/playground/fit.d.ts",
+  "dist/components/playground/index.d.ts",
+  "dist/components/playground/index.mjs",
+  "dist/components/playground/layouts.d.ts",
+  "dist/components/playground/layouts.mjs",
+  "dist/components/playground/playground.css",
+  "dist/components/playground/playground.d.ts",
+  "dist/components/playground/render.d.ts",
+  "dist/components/playground/renderers/layers.d.ts",
+  "dist/components/playground/schema.d.ts",
+  "dist/components/playground/schema.mjs",
+  "dist/components/playground/surface.d.ts",
+  "dist/components/playground/types.d.ts",
   "dist/elements/css/paginator.css",
   "dist/elements/css/paginator.d.ts",
   "dist/elements/css/paginator.js",
@@ -426,10 +467,18 @@ try {
       }
     }
   }
-  assert.equal(specifiers.length, 49);
+  assert.equal(specifiers.length, 55);
   run(process.execPath, ["--input-type=module", "-e", `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';
+    assert.equal(process.versions.bun, undefined);
+    for (const name of ['window', 'document', 'HTMLElement', 'customElements']) {
+      assert.equal(typeof globalThis[name], 'undefined', name);
+    }
+    const { FIRST_FIT, SURFACE_EVENTS, surfaceKit } = await import('material-addons/playground');
+    assert.match(FIRST_FIT, /window\.playgroundFirstFit/);
+    assert.deepEqual(SURFACE_EVENTS, { OPEN: 'playground:open', STATE: 'playground:state', EDIT: 'playground:edit' });
+    assert.equal(typeof surfaceKit, 'function');
     const require = createRequire(import.meta.url);
     for (const specifier of ${JSON.stringify(specifiers)}) {
       const esm = await import(specifier);
@@ -451,6 +500,7 @@ try {
       assert.ok(adapter.${prefix}Avatar);
       assert.ok(adapter.${prefix}Alert);
       assert.ok(adapter.${prefix}Rating);
+      assert.ok(adapter.${prefix}NavigationTabs);
     `], fixture);
   }
   assert.match(readFileSync(join(addon, "dist/react/index.mjs"), "utf8"), /^"use client";/);

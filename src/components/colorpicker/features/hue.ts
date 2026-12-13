@@ -85,7 +85,7 @@ export const withHue =
      * Calculate hue from mouse/touch position
      */
     const getHueFromPosition = (clientX: number): number => {
-      const rect = hueBar.getBoundingClientRect();
+      const rect = track.getBoundingClientRect();
       const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
       const percent = x / rect.width;
       return Math.round(percent * 360);
