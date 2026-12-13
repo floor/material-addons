@@ -80,6 +80,17 @@ try {
       await closed();
       await expectFocus("target");
 
+      // The scope itself has no tab stop. Traverse from the focused child.
+      for (const [key, destination] of [["Tab", "editable"], ["Shift+Tab", "outside"]]) {
+        await target.focus();
+        await page.keyboard.press("Shift+F10");
+        await open();
+        await expectFocus("preview");
+        await page.keyboard.press(key);
+        await closed();
+        await expectFocus(destination);
+      }
+
       await page.mouse.click(638, 478, { button: "right" });
       await open();
       const edge = await menu.boundingBox();
@@ -133,7 +144,7 @@ try {
       assert.equal(await page.locator("#scope").getAttribute("aria-controls"), "previous");
       assert.equal(await page.locator("#scope").getAttribute("aria-haspopup"), null);
       assert.deepEqual(errors, []);
-      console.log(`${engine.name()}: native behavior, pointer and keyboard positioning, navigation, focus, touch cancellation, fitting, and teardown passed.`);
+      console.log(`${engine.name()}: pointer and keyboard positioning, arrow navigation, Tab and Shift+Tab traversal, Escape focus return, native behavior, touch cancellation, fitting, and teardown passed.`);
     } finally {
       await browser.close();
     }

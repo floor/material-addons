@@ -902,7 +902,7 @@ actions.addEventListener('click', () => menu.open());
 menu.open();
 ```
 
-Arrow keys move through actions, and Escape closes the menu and restores focus. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
+Arrow keys move through actions, and Escape closes the menu and restores focus. Tab and Shift+Tab continue from the control that opened it. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
 
 ## Layout
 

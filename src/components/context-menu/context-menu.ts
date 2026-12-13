@@ -114,6 +114,7 @@ export function createContextMenu({ trigger, items, ariaLabel, onSelect }: Conte
     if (menu.isOpen()) menu.close(event, false);
     anchor = next;
     focusTarget = focus;
+    menu.element.inert = false;
     menu.open(event, via);
     position();
   };
@@ -173,6 +174,17 @@ export function createContextMenu({ trigger, items, ariaLabel, onSelect }: Conte
   const endPress = (event: PointerEvent) => { if (press?.id === event.pointerId) cancelPress(); };
   view.addEventListener("pointerup", endPress, capture);
   view.addEventListener("pointercancel", endPress, capture);
+  view.addEventListener("keydown", event => {
+    if (event.key !== "Tab" || event.defaultPrevented || !menu.isOpen()) return;
+    const fromMenu = event.composedPath().includes(menu.element);
+    // Let the browser tab from the invoker while the old popup animates out.
+    menu.element.inert = true;
+    menu.close(event, false);
+    if (fromMenu) {
+      event.stopPropagation();
+      restoreFocus();
+    }
+  }, capture);
   view.addEventListener("blur", cancelPress, listeners);
   view.addEventListener("resize", position, listeners);
   view.addEventListener("scroll", event => {
