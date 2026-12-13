@@ -104,7 +104,7 @@ export const withOpacity =
      * Calculate opacity from mouse/touch position
      */
     const getOpacityFromPosition = (clientX: number): number => {
-      const rect = opacityBar.getBoundingClientRect();
+      const rect = track.getBoundingClientRect();
       const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
       const percent = x / rect.width;
       return Math.round(percent * 100) / 100; // Round to 2 decimal places

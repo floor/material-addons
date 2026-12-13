@@ -457,6 +457,46 @@ prints the rows.
 The targets were the spec note's estimates; the row records what was
 measured.
 
+## Data grid
+
+Each column has a `key` for the field it reads and a `label` for its header. Give every row a unique string `id` so the grid can keep the same rows selected when the order changes.
+
+<!-- example: run, shows "Maya Chen" -->
+```javascript
+import 'material/styles';
+import 'vlist/styles';
+import 'vlist/styles/table';
+import 'material-addons/styles';
+import 'material/elements/css/checkbox';
+import { defineCheckbox } from 'material/elements';
+import { createDataGrid } from 'material-addons/components/data-grid';
+
+defineCheckbox();
+
+const grid = createDataGrid({
+  ariaLabel: 'Team scores',
+  columns: [
+    { key: 'name', label: 'Name', width: 220, sortable: true },
+    { key: 'score', label: 'Score', width: 100, align: 'end', sortable: true },
+  ],
+  items: [
+    { id: 'maya', name: 'Maya Chen', score: 82 },
+    { id: 'eli', name: 'Eli Brooks', score: 94 },
+    { id: 'nora', name: 'Nora Patel', score: 77 },
+  ],
+  selection: 'multiple',
+  values: ['maya'],
+});
+
+grid.element.style.height = '240px';
+document.body.append(grid.element);
+grid.setSort('score', 'desc');
+```
+
+Give the grid a height for its scrollable rows. The row checkboxes select by ID, and the header checkbox toggles all rows. Read the selected IDs with `grid.getValues()`.
+
+Activate a sortable header to cycle through ascending, descending, and the original row order. The grid compares numbers numerically and other values as text.
+
 ## Colour picker
 
 <!-- example: run, shows "#6750a4" -->
@@ -887,6 +927,14 @@ The gestures:
 | `pinch` | Two fingers moving together or apart |
 | `rotate` | Two fingers turning |
 
+## Playground
+
+Render live component examples with `renderPlayground` or `renderPlaygrounds` on the server. In the browser, use `createPlayground` to add the corner tools and fit the preview to its block. Import `material-addons/playground/styles` through a bundler that handles CSS, alongside the Material styles for the components you show.
+
+Put `FIRST_FIT` in the page head to fit server-rendered figures while the browser parses the page.
+
+Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to open a preview again, report its state and apply code edits.
+
 ## Entry points
 
 | Import | From |
@@ -900,12 +948,16 @@ The gestures:
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
 | The avatar factory and types | `material-addons/components/avatar` |
 | The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
+| The data grid factory and types | `material-addons/components/data-grid` |
 | The pre-upgrade styles | `material-addons/elements/preupgrade.css` |
 | The stepper factory | `material-addons/components/stepper` |
 | The skeleton factory and types | `material-addons/components/skeleton` |
 | The expansion panel factories | `material-addons/components/expansion-panel` |
 | The layout | `material-addons/layout` |
 | The gestures | `material-addons/gestures` |
+| The playground factory, server renderers, surface helpers and types | `material-addons/playground` |
+| Playground frame layouts and schema validation | `material-addons/playground/layouts`, `material-addons/playground/schema` |
+| The playground stylesheet | `material-addons/playground/styles` |
 | The same components, without the layout and gesture exports | `material-addons/components` |
 | The React adapter | `material-addons/react` |
 | The Vue adapter | `material-addons/vue` |
