@@ -6,8 +6,11 @@ import type { BAR_CHART_EVENTS } from "./constants";
 
 /** One bar. `category` is the bar's position on the category axis. */
 export interface BarChartPoint {
-  /** Stable for the lifetime of the chart; the navigation id and the DOM key. */
-  id: string;
+  /**
+   * Stable for the lifetime of the chart; the navigation id and the DOM key.
+   * When omitted, `category:seriesId` is the deterministic fallback.
+   */
+  id?: string;
   category: string;
   /** A finite number, or null for a missing measurement. */
   value: number | null;
@@ -33,7 +36,8 @@ export type BarChartOrientation = "vertical" | "horizontal";
 
 /** The detail emitted for a focused or activated bar. */
 export interface BarChartPointDetail extends PointDetail {
-  category?: string;
+  /** The bar's position on the category axis. */
+  category: string;
 }
 
 export interface BarChartEvents {
@@ -52,9 +56,9 @@ export interface BarChartOptions {
   summary?: string;
   /** Accessible name when the title is omitted. @default "Bar chart" */
   ariaLabel?: string;
-  /** Unit appended to values in ticks and the table. */
+  /** Unit appended to table cells, the tooltip and point details when no `formatValue` is set. */
   unit?: string;
-  /** Formats a value for ticks, the table and the tooltip. */
+  /** Formats a value for ticks, the table and the tooltip; the formatter owns any unit text. */
   formatValue?: (value: number) => string;
   /** Show the legend. @default true */
   legend?: boolean;

@@ -1,7 +1,7 @@
 // test/components/bar-chart.test.ts - the bar chart on the shared core
 import { beforeEach, describe, expect, test } from "bun:test";
 import { createBarChart } from "../../src/components/bar-chart";
-import type { BarChartConfig, BarChartData } from "../../src/components/bar-chart/types";
+import type { BarChartConfig, BarChartData, BarChartPointDetail } from "../../src/components/bar-chart/types";
 import { installDom } from "../utils/dom";
 
 installDom();
@@ -141,6 +141,129 @@ describe("bar chart updates", () => {
     chart.setOptions({ stacked: true });
     expect(chart.getOptions().title).toBe("Revenue");
     expect(chart.getOptions().stacked).toBe(true);
+    chart.destroy();
+  });
+});
+
+describe("bar chart point identity", () => {
+  const custom: BarChartData = {
+    categories: ["q1", "q2"],
+    series: [{
+      id: "north",
+      label: "North",
+      points: [
+        { id: "custom-pt-1", category: "q1", value: 12, unit: "kg" },
+        { id: "custom-pt-2", category: "q2", value: 18 },
+      ],
+    }],
+  };
+
+  test("keeps caller-supplied point ids and point units in marks and details", () => {
+    const chart = createBarChart({ data: custom, options: { unit: "M" } });
+    document.body.appendChild(chart.element);
+    expect(marks(chart).map((mark) => mark.getAttribute("data-point"))).toEqual(["custom-pt-1", "custom-pt-2"]);
+
+    const focused: BarChartPointDetail[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail));
+    chart.element.focus();
+    expect(focused[0]).toEqual(expect.objectContaining({
+      id: "custom-pt-1", category: "q1", unit: "kg", value: 12,
+    }));
+    const tooltip = chart.element.querySelector<HTMLElement>(".mtrl-bar-chart__tooltip");
+    expect(tooltip?.textContent).toBe("North, q1, 12 kg");
+    chart.destroy();
+  });
+
+  test("falls back to a deterministic category:series id when a point has none", () => {
+    const chart = createBarChart({
+      data: { series: [{ id: "south", points: [{ category: "q1", value: 4 }] }] },
+    });
+    document.body.appendChild(chart.element);
+    expect(marks(chart)[0]?.getAttribute("data-point")).toBe("q1:south");
+    const focused: string[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail.id));
+    chart.element.focus();
+    expect(focused[0]).toBe("q1:south");
+    chart.destroy();
+  });
+
+  test("keeps focus by point id across update and refreshes the detail silently", () => {
+    const chart = createBarChart({ data: custom });
+    document.body.appendChild(chart.element);
+    const focused: string[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail.id));
+    chart.element.focus();
+    chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(focused.at(-1)).toBe("custom-pt-2");
+
+    const activated: BarChartPointDetail[] = [];
+    chart.on("pointactivate", (detail) => activated.push(detail));
+    const focusedBefore = focused.length;
+    chart.update({
+      data: {
+        ...custom,
+        series: [{
+          ...custom.series[0],
+          points: [
+            { id: "custom-pt-1", category: "q1", value: 12 },
+            { id: "custom-pt-2", category: "q2", value: 30 },
+          ],
+        }],
+      },
+    });
+    // The redraw is not a move: nothing new is announced, the marker stays on
+    // the same point id, and the visible detail shows the new value.
+    expect(focused.length).toBe(focusedBefore);
+    expect(chart.element.querySelector(".mtrl-chart__focus")?.getAttribute("data-active")).toBe("custom-pt-2");
+    const tooltip = chart.element.querySelector<HTMLElement>(".mtrl-bar-chart__tooltip");
+    expect(tooltip?.textContent).toBe("North, q2, 30");
+    chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(activated[0]).toEqual(expect.objectContaining({ id: "custom-pt-2", category: "q2", value: 30 }));
+    chart.destroy();
+  });
+});
+
+describe("bar chart options contract", () => {
+  const axisTitles = (chart: ReturnType<typeof mount>) =>
+    [...chart.element.querySelectorAll(".mtrl-chart__axis-title")].map((node) => node.textContent).sort();
+
+  test("renders both axis titles in vertical and horizontal layouts", () => {
+    const vertical = mount({ options: { categoryAxisLabel: "Quarter", valueAxisLabel: "Revenue" } });
+    expect(axisTitles(vertical)).toEqual(["Quarter", "Revenue"]);
+    vertical.destroy();
+    const horizontal = mount({
+      options: { categoryAxisLabel: "Quarter", valueAxisLabel: "Revenue", orientation: "horizontal" },
+    });
+    expect(axisTitles(horizontal)).toEqual(["Quarter", "Revenue"]);
+    horizontal.destroy();
+  });
+
+  test("formatValue reaches ticks, table cells and the tooltip", () => {
+    const chart = mount({ options: { formatValue: (value) => `$${value}` } });
+    const ticks = [...chart.element.querySelectorAll(".mtrl-chart__tick-label")].map((node) => node.textContent);
+    expect(ticks.some((text) => text?.startsWith("$"))).toBe(true);
+    expect(chart.element.querySelector("tbody tr td")?.textContent).toBe("$12");
+    chart.element.focus();
+    expect(chart.element.querySelector(".mtrl-bar-chart__tooltip")?.textContent).toBe("North, Q1, $12");
+    chart.destroy();
+  });
+
+  test("unit formats table cells and the tooltip when no formatter is set", () => {
+    const chart = mount({ options: { unit: "kg" } });
+    expect(chart.element.querySelector("tbody tr td")?.textContent).toBe("12 kg");
+    chart.element.focus();
+    expect(chart.element.querySelector(".mtrl-bar-chart__tooltip")?.textContent).toBe("North, Q1, 12 kg");
+    chart.destroy();
+  });
+
+  test("fluent methods return the same public API", () => {
+    const chart = mount();
+    expect(chart.setOptions({ stacked: true })).toBe(chart);
+    expect(chart.setData(data)).toBe(chart);
+    expect(chart.update({ options: { legend: false } })).toBe(chart);
+    const handler = () => {};
+    expect(chart.on("pointfocus", handler)).toBe(chart);
+    expect(chart.off("pointfocus", handler)).toBe(chart);
     chart.destroy();
   });
 });

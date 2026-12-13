@@ -36,6 +36,7 @@ import type {
   BarChartConfig,
   BarChartData,
   BarChartOptions,
+  BarChartPoint,
   BarChartPointDetail,
   BarChartSeries,
 } from "./types";
@@ -56,6 +57,7 @@ interface PointRect {
 interface BarChartCore {
   settings: BarChartSettings;
   render: () => void;
+  update: (next: { data?: BarChartData; options?: BarChartOptions }) => void;
   setData: (data: BarChartData) => void;
   setOptions: (options: BarChartOptions) => void;
   getData: () => BarChartData;
@@ -112,6 +114,8 @@ const withBarChartCore =
     const marker = createSvg("circle", { class: "mtrl-chart__focus", hidden: "", r: 5 }, surface.svg);
 
     let rects = new Map<string, PointRect>();
+    // The category each drawn point id belongs to, for the typed event detail.
+    let pointCategories = new Map<string, string>();
     let table: HTMLTableElement | null = null;
 
     const positionTooltip = (detail: PointDetail): void => {
@@ -123,8 +127,16 @@ const withBarChartCore =
       tooltip.hidden = false;
       tooltip.style.left = `${Math.round(surface.margin.left + rect.x)}px`;
       tooltip.style.top = `${Math.round(surface.margin.top + rect.y)}px`;
-      tooltip.textContent = describePoint(detail, { unit: current.options.unit });
+      tooltip.textContent = describePoint(detail, {
+        unit: detail.unit ?? current.options.unit,
+        format: current.options.formatValue,
+      });
     };
+
+    const pointPayload = (detail: PointDetail): BarChartPointDetail => ({
+      ...detail,
+      category: pointCategories.get(detail.id) ?? "",
+    });
 
     const explorer = createPointExplorer({
       root,
@@ -135,13 +147,13 @@ const withBarChartCore =
       label: current.options.ariaLabel,
       onChange: (detail) => {
         positionTooltip(detail);
-        const payload = detail as BarChartPointDetail;
+        const payload = pointPayload(detail);
         component.emit(BAR_CHART_EVENTS.POINT_FOCUS, payload);
         current.onPointFocus?.(payload);
         current.on?.[BAR_CHART_EVENTS.POINT_FOCUS]?.(payload);
       },
       onActivate: (detail) => {
-        const payload = detail as BarChartPointDetail;
+        const payload = pointPayload(detail);
         component.emit(BAR_CHART_EVENTS.POINT_ACTIVATE, payload);
         current.onPointActivate?.(payload);
         current.on?.[BAR_CHART_EVENTS.POINT_ACTIVATE]?.(payload);
@@ -161,10 +173,8 @@ const withBarChartCore =
       }
       return category;
     };
-    const valueAt = (series: BarChartSeries, category: string): number | null => {
-      const point = series.points.find((entry) => entry.category === category);
-      return point ? point.value : null;
-    };
+    const pointAt = (series: BarChartSeries, category: string): BarChartPoint | null =>
+      series.points.find((entry) => entry.category === category) ?? null;
 
     const drawAxes = (
       width: number,
@@ -183,7 +193,7 @@ const withBarChartCore =
           y: horizontal ? height + 16 : at + 3,
           "text-anchor": horizontal ? "middle" : "end",
         }, surface.plot);
-        text.textContent = current.options.formatValue(tick);
+        text.textContent = current.options.formatValue ? current.options.formatValue(tick) : String(tick);
         createSvg("line", {
           class: "mtrl-chart__grid-line",
           x1: horizontal ? at : 0,
@@ -211,6 +221,35 @@ const withBarChartCore =
           text.textContent = labelFor(key);
         }
       }
+      const margin = surface.margin;
+      const title = (text: string, x: number, y: number, vertical = false): void => {
+        const node = createSvg("text", {
+          class: "mtrl-chart__axis-title",
+          x,
+          y,
+          "text-anchor": "middle",
+          transform: vertical ? `rotate(-90 ${x} ${y})` : undefined,
+        }, surface.plot);
+        node.textContent = text;
+      };
+      // Each axis title sits outside its tick labels: the value axis on the
+      // left for columns and at the bottom for horizontal bars, and the
+      // category axis on the other edge.
+      if (horizontal) {
+        if (current.options.categoryAxisLabel) {
+          title(current.options.categoryAxisLabel, -(margin.left - 14), height / 2, true);
+        }
+        if (current.options.valueAxisLabel) {
+          title(current.options.valueAxisLabel, width / 2, height + margin.bottom - 6);
+        }
+      } else {
+        if (current.options.valueAxisLabel) {
+          title(current.options.valueAxisLabel, -(margin.left - 14), height / 2, true);
+        }
+        if (current.options.categoryAxisLabel) {
+          title(current.options.categoryAxisLabel, width / 2, height + margin.bottom - 6);
+        }
+      }
     };
 
     const draw = (): void => {
@@ -218,6 +257,7 @@ const withBarChartCore =
       surface.plot.replaceChildren();
       surface.svg.querySelectorAll("defs").forEach((node) => node.remove());
       rects = new Map();
+      pointCategories = new Map();
       if (width <= 0 || height <= 0) {
         explorer.setPoints([]);
         return;
@@ -244,10 +284,10 @@ const withBarChartCore =
           let positive = 0;
           let negative = 0;
           for (const entry of series) {
-            const value = valueAt(entry, key);
-            if (value === null) continue;
-            if (value >= 0) positive += value;
-            else negative += value;
+            const point = pointAt(entry, key);
+            if (!point || point.value === null) continue;
+            if (point.value >= 0) positive += point.value;
+            else negative += point.value;
           }
           max = Math.max(max, positive);
           min = Math.min(min, negative);
@@ -288,9 +328,10 @@ const withBarChartCore =
           const depth = Math.max(2, thickness * 0.72);
           const offset = start + (thickness - depth) / 2;
           series.forEach((entry) => {
-            const value = valueAt(entry, key);
-            if (value === null) return;
-            const pointId = `${key}:${entry.id}`;
+            const point = pointAt(entry, key);
+            if (!point || point.value === null) return;
+            const value = point.value;
+            const pointId = point.id ?? `${key}:${entry.id}`;
             let from = 0;
             let to = 0;
             if (value >= 0) {
@@ -320,9 +361,11 @@ const withBarChartCore =
             const centerX = horizontal ? (a + b) / 2 : offset + depth / 2;
             const centerY = horizontal ? offset + depth / 2 : (a + b) / 2;
             rects.set(pointId, { x: centerX, y: centerY });
+            pointCategories.set(pointId, point.category);
             points.push({
               id: pointId, seriesId: entry.id, seriesLabel: labelOf(entry), label: labelFor(key),
-              value, unit: current.options.unit, x: surface.margin.left + centerX, y: surface.margin.top + centerY,
+              value, unit: point.unit ?? current.options.unit,
+              x: surface.margin.left + centerX, y: surface.margin.top + centerY,
             });
           });
           return;
@@ -332,9 +375,10 @@ const withBarChartCore =
         const barWidth = Math.max(2, (thickness / count) * 0.86);
         const groupStart = start + (thickness - barWidth * count) / 2;
         series.forEach((entry, at) => {
-          const value = valueAt(entry, key);
-          if (value === null) return;
-          const pointId = `${key}:${entry.id}`;
+          const point = pointAt(entry, key);
+          if (!point || point.value === null) return;
+          const value = point.value;
+          const pointId = point.id ?? `${key}:${entry.id}`;
           const end = valueScale(value);
           const zero = valueScale(0);
           const mark = createSvg("rect", {
@@ -353,14 +397,30 @@ const withBarChartCore =
           const centerX = horizontal ? (zero + end) / 2 : groupStart + at * barWidth + (barWidth - 1.5) / 2;
           const centerY = horizontal ? groupStart + at * barWidth + (barWidth - 1.5) / 2 : (zero + end) / 2;
           rects.set(pointId, { x: centerX, y: centerY });
+          pointCategories.set(pointId, point.category);
           points.push({
             id: pointId, seriesId: entry.id, seriesLabel: labelOf(entry), label: labelFor(key),
-            value, unit: current.options.unit, x: surface.margin.left + centerX, y: surface.margin.top + centerY,
+            value, unit: point.unit ?? current.options.unit,
+            x: surface.margin.left + centerX, y: surface.margin.top + centerY,
           });
         });
       });
 
       explorer.setPoints(points);
+      // A redraw is not a move: keep the visible detail in step with the
+      // active point's new value without announcing it again.
+      const active = explorer.getActive();
+      if (active && !tooltip.hidden) {
+        positionTooltip({
+          id: active.id,
+          seriesId: active.seriesId,
+          seriesLabel: active.seriesLabel,
+          label: active.label,
+          value: active.value,
+          unit: active.unit,
+          source: "keyboard",
+        });
+      }
 
       // Flags a series whose role colour misses 3:1 against the plot surface;
       // every mark keeps its stroke, dash, shape and hatch.
@@ -373,7 +433,10 @@ const withBarChartCore =
     };
 
     const attach = (mark: SVGElement, pointId: string): void => {
-      mark.addEventListener("pointerenter", () => explorer.point(pointId, "pointer"));
+      mark.addEventListener("pointerenter", (event) => {
+        const pointerType = (event as PointerEvent).pointerType;
+        explorer.point(pointId, pointerType === "touch" ? "touch" : "pointer");
+      });
       mark.addEventListener("click", () => explorer.activate(pointId));
     };
 
@@ -401,7 +464,7 @@ const withBarChartCore =
       const rows = categories().map((category) => ({
         id: category,
         label: labelFor(category),
-        cells: Object.fromEntries(seriesList().map((entry) => [entry.id, valueAt(entry, category)])),
+        cells: Object.fromEntries(seriesList().map((entry) => [entry.id, pointAt(entry, category)?.value ?? null])),
       }));
       const model = {
         caption: current.options.title ?? current.options.ariaLabel,
@@ -409,6 +472,7 @@ const withBarChartCore =
         series,
         rows,
         unit: current.options.unit,
+        format: current.options.formatValue,
       };
       if (table) updateDataTable(table, model);
       else {
@@ -428,11 +492,16 @@ const withBarChartCore =
       summary.hidden = !options.summary;
       if (options.summary) summary.textContent = options.summary;
 
+      const horizontalLayout = options.orientation === "horizontal";
       const margin = surface.margin;
       margin.top = 16;
       margin.right = 12;
-      margin.left = options.orientation === "horizontal" ? 96 : 48;
-      margin.bottom = 32;
+      // The left margin holds its tick labels and their rotated axis title; the
+      // bottom margin holds its tick labels and their horizontal title.
+      const leftLabel = horizontalLayout ? options.categoryAxisLabel : options.valueAxisLabel;
+      const bottomLabel = horizontalLayout ? options.valueAxisLabel : options.categoryAxisLabel;
+      margin.left = (horizontalLayout ? 96 : 48) + (leftLabel ? 18 : 0);
+      margin.bottom = 32 + (bottomLabel ? 18 : 0);
       figure.style.height = `${options.height}px`;
 
       // A table carries the data; without one the plot is the accessible image.
@@ -470,6 +539,15 @@ const withBarChartCore =
         return current;
       },
       render,
+      update(next) {
+        current = {
+          ...current,
+          data: next.data !== undefined ? normalizeData(next.data) : current.data,
+          options: next.options !== undefined ? resolveOptions(next.options, current.options) : current.options,
+        };
+        // One state update and one render when both are supplied.
+        render();
+      },
       setData(data) {
         current = { ...current, data: normalizeData(data) };
         render();
@@ -497,7 +575,7 @@ const withBarChartCore =
 /** Adds the public method surface to the composed bar chart. */
 const withAPI =
   (component: unknown) =>
-  (host: Record<string, unknown>): BarChartComponent => {
+  (_host: Record<string, unknown>): BarChartComponent => {
     const chart = (component as { chart: BarChartCore }).chart;
     const element = (component as { element: HTMLElement }).element;
     const events = component as {
@@ -505,12 +583,12 @@ const withAPI =
       off: (name: string, handler: (payload: never) => void) => unknown;
       lifecycle: { destroy: () => void };
     };
-    const self = (): BarChartComponent => host as unknown as BarChartComponent;
+    // Fluent methods answer with the public API, so calls chain.
+    const self = (): BarChartComponent => api;
     const api: BarChartComponent = {
       element: element as HTMLElement,
       update: (next) => {
-        if (next.data !== undefined) chart.setData(next.data);
-        if (next.options !== undefined) chart.setOptions(next.options);
+        chart.update(next);
         return self();
       },
       setData: (data) => {

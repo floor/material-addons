@@ -21,7 +21,7 @@ export interface ResolvedBarChartOptions {
   summary?: string;
   ariaLabel: string;
   unit?: string;
-  formatValue: (value: number) => string;
+  formatValue?: (value: number) => string;
   legend: boolean;
   table: boolean;
   categoryAxisLabel?: string;
@@ -46,7 +46,11 @@ const finiteValue = (value: unknown): number | null => {
   return Number.isFinite(number) ? number : null;
 };
 
-/** Keeps the series and points that carry a stable id, and every finite value or null. */
+/**
+ * Keeps the series and points that carry a stable series id and a category,
+ * and every finite value or null. A point without an id gets the deterministic
+ * `category:seriesId` fallback, so navigation and focus stay addressable.
+ */
 export function normalizeData(data: BarChartData | undefined): BarChartData {
   const input: readonly BarChartSeries[] = Array.isArray(data?.series) ? data.series : [];
   const series = input
@@ -55,13 +59,13 @@ export function normalizeData(data: BarChartData | undefined): BarChartData {
       id: entry.id,
       label: entry.label,
       points: entry.points
-        .filter((point) => point && typeof point.id === "string" && point.id !== "" && typeof point.category === "string")
+        .filter((point) => point && typeof point.category === "string")
         .map((point) => ({
-          id: point.id,
+          id: typeof point.id === "string" && point.id !== "" ? point.id : `${point.category}:${entry.id}`,
           category: point.category,
           value: finiteValue(point.value),
           label: point.label,
-          unit: point.unit,
+          unit: typeof point.unit === "string" && point.unit !== "" ? point.unit : undefined,
         })),
     }));
   const categories = Array.isArray(data?.categories)
@@ -86,7 +90,6 @@ export function resolveOptions(patched: BarChartOptions = {}, base?: ResolvedBar
     orientation: BAR_CHART_DEFAULTS.ORIENTATION as BarChartOrientation,
     stacked: BAR_CHART_DEFAULTS.STACKED,
     ariaLabel: BAR_CHART_DEFAULTS.ARIA_LABEL,
-    formatValue: (value: number) => String(value),
     legend: BAR_CHART_DEFAULTS.LEGEND,
     table: BAR_CHART_DEFAULTS.TABLE,
     height: BAR_CHART_DEFAULTS.HEIGHT,
