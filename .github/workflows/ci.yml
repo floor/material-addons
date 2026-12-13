@@ -35,8 +35,10 @@ jobs:
         run: bun scripts/check-playground-build.mjs
       - name: Packed exports
         run: bun run check:package
-      - name: Chromium and WebKit for the browser checks
-        run: npx playwright install --with-deps chromium webkit
+      - name: Chromium, Firefox, and WebKit for the browser checks
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Color picker handle positioning and trusted drags
+        run: bun scripts/check-colorpicker-handle.mjs
       - name: README examples, as written, against the packed package
         run: bun run readme:check
       - name: Autocomplete browser behavior
