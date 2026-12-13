@@ -946,6 +946,8 @@ The gestures:
 
 Render live component examples with `renderPlayground` or `renderPlaygrounds` on the server. In the browser, use `createPlayground` to add the corner tools and fit the preview to its block. Import `material-addons/playground/styles` through a bundler that handles CSS, alongside the Material styles for the components you show.
 
+Put `FIRST_FIT` in the page head to fit server-rendered figures while the browser parses the page.
+
 Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to open a preview again, report its state and apply code edits.
 
 ## Entry points

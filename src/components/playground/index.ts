@@ -13,7 +13,7 @@
  */
 import createPlayground from './playground';
 export { createPlayground, createPlayground as default };
-export { renderPlayground, renderPlaygrounds, type PlaygroundCorner, type PlaygroundTools, type PlaygroundValue, type PlaygroundsOptions } from './render';
+export { FIRST_FIT, renderPlayground, renderPlaygrounds, type PlaygroundCorner, type PlaygroundTools, type PlaygroundValue, type PlaygroundsOptions } from './render';
 export { surfaceKit, SETTLE_STYLES, type SurfaceKit } from './surface';
 export { rootAppearance, rootFramework, clipboardCopy, type AppearanceAdapter, type FrameworkAdapter } from './adapters';
 export { PLAYGROUND_CLASSES, SURFACE_EVENTS, type SurfaceState } from './constants';

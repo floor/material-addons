@@ -31,6 +31,8 @@ jobs:
         run: bun test
       - name: Build
         run: bun run build --production
+      - name: Playground server entries in Bun
+        run: bun scripts/check-playground-build.mjs
       - name: Packed exports
         run: bun run check:package
       - name: Chromium and WebKit for the browser checks

@@ -475,7 +475,8 @@ try {
     for (const name of ['window', 'document', 'HTMLElement', 'customElements']) {
       assert.equal(typeof globalThis[name], 'undefined', name);
     }
-    const { SURFACE_EVENTS, surfaceKit } = await import('material-addons/playground');
+    const { FIRST_FIT, SURFACE_EVENTS, surfaceKit } = await import('material-addons/playground');
+    assert.match(FIRST_FIT, /window\.playgroundFirstFit/);
     assert.deepEqual(SURFACE_EVENTS, { OPEN: 'playground:open', STATE: 'playground:state', EDIT: 'playground:edit' });
     assert.equal(typeof surfaceKit, 'function');
     const require = createRequire(import.meta.url);
