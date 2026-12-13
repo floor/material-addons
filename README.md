@@ -973,6 +973,34 @@ menu.open();
 
 Arrow keys move through actions, and Escape closes the menu and restores focus. Tab and Shift+Tab continue from the control that opened it. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
 
+## Number field
+
+Type a number or step with the buttons or Arrow Up and Arrow Down. Steps stay within the configured bounds. The step grid starts at the minimum or, when there is no minimum, at the initial number. An empty field uses zero before stepping.
+
+<!-- example: run, shows "Sample weight" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createNumberField } from 'material-addons/components/number-field';
+
+const form = document.createElement('form');
+const weight = createNumberField({
+  label: 'Sample weight',
+  name: 'weight',
+  value: 0.2,
+  min: 0,
+  max: 1,
+  step: 0.1,
+});
+
+form.append(weight.element);
+document.body.append(form);
+```
+
+`getValue()` returns a number or `null` for empty input and incomplete edits. Use `setValue()` for silent programmatic updates. The `input` event reports edits as they happen, and `change` reports committed edits.
+
+Pass `name` to submit the number with a form. Native validation checks the range, step and required state on submission. Set `readOnly` to allow submission and lock editing, or set `disabled` to omit the field from submission.
+
 ## Layout
 
 `createLayout` takes an array: a tag or a factory, a name when the item is to be read back, its options, then its children. It returns the root element and each named component.
@@ -1049,6 +1077,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
 | The context menu factory and types | `material-addons/components/context-menu` |
+| The number field factory and types | `material-addons/components/number-field` |
 | The avatar factory and types | `material-addons/components/avatar` |
 | The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
 | The data grid factory and types | `material-addons/components/data-grid` |

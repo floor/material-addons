@@ -38,6 +38,9 @@ const externalEntry = (filter, path) => ({
 
 const MODULES = [
   {
+    name: "number field", entry: "src/components/number-field/index.ts", outDir: "dist/components/number-field",
+  },
+  {
     name: "context menu", entry: "src/components/context-menu/index.ts", outDir: "dist/components/context-menu",
   },
   {
