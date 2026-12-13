@@ -24,6 +24,10 @@
       "types": "./dist/core/gestures/index.d.ts",
       "import": "./dist/core/gestures/index.mjs"
     },
+    "./charts": {
+      "types": "./dist/core/charts/index.d.ts",
+      "import": "./dist/core/charts/index.mjs"
+    },
     "./playground": {
       "types": "./dist/components/playground/index.d.ts",
       "import": "./dist/components/playground/index.mjs"
@@ -248,7 +252,9 @@
     "check:expansion-panel": "node scripts/check-expansion-panel.mjs",
     "check:paginator": "node scripts/check-paginator.mjs",
     "check:breadcrumb": "node scripts/check-breadcrumb.mjs",
-    "check:data-grid": "node scripts/check-data-grid.mjs"
+    "check:data-grid": "node scripts/check-data-grid.mjs",
+    "check:charts": "node scripts/check-charts.mjs",
+    "size:charts": "bun scripts/chart-core-size.mjs"
   },
   "repository": {
     "type": "git",

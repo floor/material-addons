@@ -185,6 +185,11 @@ const MODULES = [
     outDir: "dist/core/gestures",
   },
   {
+    name: "charts",
+    entry: "src/core/charts/index.ts",
+    outDir: "dist/core/charts",
+  },
+  {
     name: "components",
     entry: "src/components/index.ts",
     outDir: "dist/components",
