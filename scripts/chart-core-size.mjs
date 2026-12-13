@@ -45,7 +45,9 @@ const compare = (bytes) => {
 
 console.log("| Artifact | Measured | Budget guess | Result |");
 console.log("|---|---|---|---|");
-console.log(`| \`material-addons/charts\` JS | ${kb(jsBytes)} KB gzip | ${kb(GUESS)} KB gzip (whole core) | ${compare(total)} |`);
+console.log(`| \`material-addons/charts\` JS | ${kb(jsBytes)} KB gzip | — | — |`);
 console.log(`| \`_charts.scss\` (compiled) | ${kb(cssBytes)} KB gzip | — | — |`);
-console.log(`| Combined core | ${kb(total)} KB gzip | ${kb(GUESS)} KB gzip | ${compare(total)} |`);
+// The decisions' guess is for the core's JavaScript and CSS together, so the
+// comparison belongs to this row alone.
+console.log(`| Combined core (JS + CSS) | ${kb(total)} KB gzip | ${kb(GUESS)} KB gzip | ${compare(total)} |`);
 console.log(`\nRaw bundle: ${(await core.text()).length} B minified; ${css.length} B compressed CSS.`);
