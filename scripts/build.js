@@ -41,6 +41,9 @@ const MODULES = [
     name: "checkbox group", entry: "src/components/checkbox-group/index.ts", outDir: "dist/components/checkbox-group",
   },
   {
+    name: "number field", entry: "src/components/number-field/index.ts", outDir: "dist/components/number-field",
+  },
+  {
     name: "context menu", entry: "src/components/context-menu/index.ts", outDir: "dist/components/context-menu",
   },
   {

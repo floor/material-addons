@@ -1,0 +1,36 @@
+.mtrl-number-field {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--mtrl-number-field-gap, 4px);
+  max-inline-size: 100%;
+}
+
+.mtrl-number-field__field {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.mtrl-number-field__controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-block-size: var(--mtrl-text-field-height, 56px);
+}
+
+// The Material controls replace the platform spinner while the input keeps
+// its native numeric semantics, editable value, and form participation.
+.mtrl-number-field input[type="number"] {
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.mtrl-number-field__step[aria-disabled="true"]:not(:disabled) {
+  color: var(--mtrl-sys-color-on-surface);
+  opacity: var(--mtrl-sys-state-disabled-content-opacity, 0.38);
+  cursor: default;
+}
