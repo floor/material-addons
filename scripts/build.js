@@ -124,6 +124,16 @@ const MODULES = [
     plugins: [externalEntry(/^\.\.\/components\/rating$/, "../components/rating/index.mjs")],
   },
   {
+    name: "bar chart", entry: "src/components/bar-chart/index.ts", outDir: "dist/components/bar-chart",
+    // A chart imports the shared core from its own entry, so the first chart
+    // pays the core once and the bar bundle carries only its increment.
+    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
+  },
+  {
+    name: "bar chart element", entry: "src/elements/bar-chart.ts", outDir: "dist/elements", basename: "bar-chart",
+    plugins: [externalEntry(/^\.\.\/components\/bar-chart$/, "../components/bar-chart/index.mjs")],
+  },
+  {
     name: "form constants",
     entry: "src/components/form/constants.ts",
     outDir: "dist/components/form",
@@ -382,8 +392,12 @@ const buildStyles = async () => {
 const buildElementStyles = async () => {
   const dir = join(DIST_DIR, "elements/css");
   await mkdir(dir, { recursive: true });
-  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs"]) {
-    const source = `src/styles/components/_${name}.scss`;
+  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart"]) {
+    // The bar chart composes the shared chart core, so its shadow sheet is the
+    // elements entry that imports both.
+    const source = name === "bar-chart"
+      ? `src/styles/elements/_${name}.scss`
+      : `src/styles/components/_${name}.scss`;
     const result = Bun.spawn(
       ["npx", "sass", source, "--style=compressed", "--no-source-map", "--load-path=node_modules"],
       { cwd: ROOT_DIR, stdio: ["inherit", "pipe", "pipe"] },

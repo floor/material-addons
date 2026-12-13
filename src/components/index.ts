@@ -167,4 +167,6 @@ export type {
 
 export * from "./rating";
 
+export * from "./bar-chart";
+
 export * from "./navigation-tabs";
