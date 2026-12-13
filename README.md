@@ -871,6 +871,39 @@ defineNavigationTabs();
 
 The React, Solid, and Svelte entries export `NavigationTabs`. The Vue entry exports `MNavigationTabs`. Give them an `ariaLabel`, an optional `current` href, and the links as children.
 
+## Context menu
+
+Attach a context menu to a focusable element. Secondary-click and touch hold open it at the pointer. The Context Menu key and Shift+F10 open it beside the focused element. Touch movement, scrolling, or cancellation stops a pending hold. Editable controls keep their native menus.
+
+<!-- example: run, shows "File actions" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createContextMenu } from 'material-addons/components/context-menu';
+
+const file = document.createElement('p');
+file.textContent = 'Project notes';
+file.tabIndex = 0;
+const actions = document.createElement('button');
+actions.textContent = 'File actions';
+const result = document.createElement('output');
+document.body.append(file, actions, result);
+
+const menu = createContextMenu({
+  trigger: file,
+  ariaLabel: 'File actions',
+  items: [
+    { id: 'preview', text: 'Preview' },
+    { id: 'rename', text: 'Rename' },
+  ],
+  onSelect: id => { result.textContent = `Selected ${id}`; },
+});
+actions.addEventListener('click', () => menu.open());
+menu.open();
+```
+
+Arrow keys move through actions, and Escape closes the menu and restores focus. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
+
 ## Layout
 
 `createLayout` takes an array: a tag or a factory, a name when the item is to be read back, its options, then its children. It returns the root element and each named component.
@@ -946,6 +979,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The rating element and its shadow styles | `material-addons/elements/rating`, `material-addons/elements/css/rating` |
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
+| The context menu factory and types | `material-addons/components/context-menu` |
 | The avatar factory and types | `material-addons/components/avatar` |
 | The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
 | The data grid factory and types | `material-addons/components/data-grid` |
