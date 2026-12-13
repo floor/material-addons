@@ -1,0 +1,156 @@
+/* The property block (index.ts): one value of a component's property in a block of its own on its Overview,
+   with icon buttons to open it again, show its code in every framework, and switch its own light or dark mode
+   (the owner, 2026-11-28). Material's ripple comes from every page's sheet (css.ts, mtrl-ripple). */
+
+/* ─── Blocks: one under the other, touching; side by side in a row ───────── */
+/* The blocks' outer corners, as every other stage on the Overview (styles/catalog.css): material's medium corner. */
+.playground-group { display: grid; gap: 0; --property-corner: var(--mtrl-sys-shape-corner-medium, 12px); }
+.playground-group > .catalog-visual.property-stage { border-radius: 0; }
+.playground-group > .catalog-visual.property-stage:first-child { border-radius: var(--property-corner) var(--property-corner) 0 0; }
+.playground-group > .catalog-visual.property-stage:last-child { border-radius: 0 0 var(--property-corner) var(--property-corner); }
+.playground-group > .catalog-visual.property-stage:only-child { border-radius: var(--property-corner); }
+@media (min-width: 840px) {
+  /* The row shares the content's width, never more: a figure wider than its block is zoomed (features.ts, withFit). */
+  .playground-group--row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .playground-group--row > .catalog-visual.property-stage:first-child { border-radius: var(--property-corner) 0 0 var(--property-corner); }
+  .playground-group--row > .catalog-visual.property-stage:last-child { border-radius: 0 var(--property-corner) var(--property-corner) 0; }
+  .playground-group--row > .catalog-visual.property-stage:only-child { border-radius: var(--property-corner); }
+  .playground-group--row > .playground .property-value { grid-template-columns: 2.5em auto; }
+}
+.playground { position: relative; min-width: 0;
+  /* The code view's font size (the owner, 2026-11-28): a page sets its own here. */
+  --playground-code-size: 13px;
+  /* How far the buttons sit from the block's edges (the owner, 2026-11-28: on the edge). */
+  --playground-edge: 6px;
+  /* The buttons' size (the owner, 2026-11-28: slightly smaller than material's smallest, 32px). */
+  --playground-button-size: 28px; }
+.playground :is(.playground__tool, .playground__copy).mtrl-icon-button { width: var(--playground-button-size); height: var(--playground-button-size); min-width: 0; min-height: 0; padding: 0; }
+.playground :is(.playground__tool, .playground__copy).mtrl-icon-button :is(.mtrl-icon, svg) { width: calc(var(--playground-button-size) * 0.64); height: calc(var(--playground-button-size) * 0.64); }
+.playground > [hidden] { display: none !important; }
+/* The number beside the value. */
+.playground .property-value { grid-template-columns: 6em auto; align-items: center; justify-items: start; gap: 16px; }
+.playground .property-value figcaption { grid-column: 1; grid-row: 1; justify-self: end; }
+/* On a phone the number goes under its value, as in a set: its column would take a third of the block. */
+@media (max-width: 599px) {
+  .playground > .property-value { grid-template-columns: minmax(0, auto); justify-items: center; gap: 12px; margin-inline: auto; }
+  .playground > .property-value figcaption { grid-row: auto; justify-self: center; }
+}
+/* A set: a property's values on one stage, their numbers under them. */
+.playground__set { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px 48px; width: 100%; }
+.playground__set > .property-value { grid-template-columns: auto; justify-items: center; gap: 12px; }
+.playground__set > .property-value figcaption { grid-row: auto; justify-self: center; }
+/* Two to a row, from the width of a tablet. */
+@media (min-width: 600px) { .playground__set--pairs { display: grid; grid-template-columns: repeat(2, auto); justify-items: center; } }
+/* Four to a row, a line across two: each circle has its wavy one beside it, under its line. On a
+   phone, two to a row: a line on its own, a circle beside its wavy one. */
+.playground__set--quads { display: grid; grid-template-columns: repeat(2, auto); justify-items: center; }
+.playground__set--quads > .property-value:not(:has(m-progress[variant="circular"])) { grid-column: span 2; }
+@media (min-width: 600px) { .playground__set--quads { grid-template-columns: repeat(4, auto); } }
+.playground__set--stack { flex-direction: column; flex-wrap: nowrap; gap: 20px; width: max-content; min-width: 100%; }
+.playground__set--stack > .property-value { grid-template-columns: 6em auto 6em; align-items: center; gap: 16px; }
+@media (max-width: 839px) { .playground__set--stack { align-items: flex-start; width: 100%; min-width: 0; } .playground__set--stack > .property-value { grid-template-columns: auto minmax(0, auto); max-width: 100%; } .playground__set--stack > .property-value > * { max-width: 100%; } }
+.playground__set--stack > .property-value figcaption { grid-column: 1; grid-row: 1; justify-self: end; }
+/* Alone in its place (a page header): one row, zoomed to fit. */
+.playground__set--row { flex-wrap: nowrap; gap: 20px; width: max-content; }
+/* A block in its own mode: material's colours follow on it (the theme sheets match its attributes). */
+.playground[data-theme-mode] { color: var(--mtrl-sys-color-on-surface); }
+
+/* ─── Icon buttons: open at the top left, code at the top right, mode at the bottom left ─ */
+.playground > .playground__corner { position: absolute; z-index: 3; display: flex; gap: 4px; pointer-events: none; }
+.playground__corner > * { pointer-events: auto; }
+.playground > .playground__corner { height: auto; width: auto; inset: auto; }
+.playground > .playground__corner--top-start { top: var(--playground-edge); inset-inline-start: var(--playground-edge); }
+.playground > .playground__corner--top-end { top: var(--playground-edge); inset-inline-end: var(--playground-edge); flex-direction: row-reverse; }
+.playground > .playground__corner--bottom-start { bottom: var(--playground-edge); inset-inline-start: var(--playground-edge); }
+.playground > .playground__corner--bottom-end { bottom: var(--playground-edge); inset-inline-end: var(--playground-edge); flex-direction: row-reverse; }
+/* Nothing scrolls in a block, save what no zoom fits: a figure is fitted to it (fit.ts). Where a narrow stage scrolls (styles/catalog.css), the
+   buttons' 48px targets, past its edge, made it scroll by 4px (the owner, 2026-11-30). */
+.catalog-visual.property-stage.playground { overflow: visible; justify-content: safe center; }
+.catalog-visual.property-stage.playground[data-playground-wide] { overflow: auto hidden; }
+/* An option's button is a filled toggle: material colours its icon, on and off. */
+.playground .playground__tool:not(.playground__tool--option) { color: var(--mtrl-sys-color-on-surface-variant); }
+/* It stays round when on, as the block's other buttons (the owner, 2026-12-04): material's selected shape token. */
+.playground .playground__tool--option { --mtrl-icon-button-shape-selected: var(--mtrl-sys-shape-corner-full, 9999px); }
+.playground .playground__tool .mtrl-icon { position: relative; z-index: 1; }
+/* Disabled (the open button while its component is open): material's 38%. */
+.playground .playground__tool:disabled { opacity: 0.38; }
+/* They show when the pointer enters the block or keyboard focus reaches it; a click leaves focus on a button,
+   which is not keyboard focus, so they still go when the pointer leaves. A touch screen keeps them shown. */
+@media (hover: hover) {
+  .playground .playground__reveal, .playground .playground__reveal:disabled { opacity: 0; transition: opacity 150ms linear; }
+  .playground:is(:hover, :has(:focus-visible), [data-playground-menu]) .playground__reveal { opacity: 1; }
+  .playground:is(:hover, :has(:focus-visible), [data-playground-menu]) .playground__reveal:disabled { opacity: 0.38; }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) { .playground .playground__reveal { transition: none; } }
+
+/* ─── Code view: the code in the value's place, filling the block, in the site's mode ───── */
+.playground.playground--code { overflow: hidden; }
+.playground.playground--code > :not(.playground__corner, .playground__code), .playground.playground--code .playground__corner > :is(.playground__tool--open, .playground__tool--mode, .playground__tool--option) { display: none; }
+.playground > .playground__code { position: absolute; inset: 0; display: flex; border-radius: inherit; }
+/* One pre per framework; the block shows the site's (features.ts). Long lines wrap: nothing runs off. */
+.playground__code > .playground__source { flex: 1; min-width: 0; height: 100%; box-sizing: border-box; margin: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 44px 16px 16px; border-radius: inherit; background: var(--bg-code); font-size: var(--playground-code-size) !important; line-height: 1.6; text-align: left;
+  white-space: pre-wrap; overflow-wrap: anywhere; }
+.playground__code > .playground__source code { white-space: inherit; font-size: inherit !important; }
+.playground__code > .playground__status-message { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 44px 16px 16px; border-radius: inherit; background: var(--bg-code); color: var(--mtrl-sys-color-on-surface-variant); font-size: 13px; line-height: 1.5; }
+.playground__code > .playground__status-message--error { color: var(--mtrl-sys-color-error, #b3261e); }
+.playground__code > .playground__copy.mtrl-icon-button { position: absolute; top: var(--playground-edge); right: calc(var(--playground-edge) + var(--playground-button-size) + 4px); z-index: 2; }
+/* The copy's acknowledgement: a check in the success colour (a page sets --playground-success), a cross in the error colour. */
+.playground__copy[data-state="copied"], .playground__copy[data-state="copied"] .mtrl-icon { color: var(--playground-success, #1b873f); }
+.playground__copy[data-state="failed"], .playground__copy[data-state="failed"] .mtrl-icon { color: var(--mtrl-sys-color-error, #b3261e); }
+.playground__copy[data-state] svg { fill: currentColor; }
+/* At the code's start, away from copy and close (the owner, 2026-11-29). */
+.playground__code > .playground__tool--framework { position: absolute; top: var(--playground-edge); inset-inline-start: var(--playground-edge); z-index: 2; }
+.playground__code > .playground__tool--framework svg { width: 20px; height: 20px; }
+
+/* ─── The framework menu (features.ts): material's dense menu, logo and name ──────────── */
+/* A page's reset (* { padding: 0; margin: 0 }) would win over material's layered styles: its own values again. */
+.playground__framework-menu, .playground__framework-menu * { padding: revert-layer; margin: revert-layer; }
+.playground__framework-menu .mtrl-menu__item-icon { display: grid; place-items: center; width: 20px; height: 20px; }
+.playground__framework-menu .mtrl-menu__item-icon svg { width: 20px; height: 20px; }
+
+/* ─── Frames (layouts.ts): a plain window, or a device's outline, whole or cropped ─────── */
+.playground__frame { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: var(--playground-frame-width, auto); height: var(--playground-frame-height, auto); overflow: hidden; background: var(--mtrl-sys-color-surface); color: var(--mtrl-sys-color-on-surface); text-align: start; }
+.playground__screen { position: relative; flex: 1; min-height: 0; overflow: hidden; transform: translateZ(0); }
+.playground__frame--screen { border-radius: 12px; box-shadow: 0 0 0 1px var(--mtrl-sys-color-outline-variant); }
+.playground__frame--phone, .playground__frame--tablet { --playground-device-radius: 24px; border: 8px solid color-mix(in srgb, var(--mtrl-sys-color-outline) 70%, transparent); border-radius: var(--playground-device-radius); }
+.playground__frame--tablet { --playground-device-radius: 28px; }
+.playground__frame--crop-top { border-bottom: 0; border-radius: var(--playground-device-radius) var(--playground-device-radius) 0 0; }
+.playground__frame--crop-bottom { border-top: 0; border-radius: 0 0 var(--playground-device-radius) var(--playground-device-radius); }
+.playground__status { display: flex; justify-content: space-between; align-items: center; flex: none; height: 32px; padding: 0 20px; font: 500 13px/1 Roboto, sans-serif; color: var(--mtrl-sys-color-on-surface); background: var(--mtrl-sys-color-surface); }
+.playground__status .status-icons { height: 14px; width: auto; }
+.playground__home { position: absolute; inset-inline: 0; bottom: 8px; display: flex; justify-content: center; z-index: 100; pointer-events: none; }
+.playground__home span { width: 108px; height: 4px; border-radius: 2px; background: var(--mtrl-sys-color-on-surface); }
+
+/* ─── A scene (render.ts): its items in the page's flat layout ─────────────────────────── */
+.playground--scene { position: relative; overflow: hidden; }
+.playground__scene { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; padding: 32px 16px; }
+.playground--scene .playground__item { pointer-events: auto; }
+.playground--scene:focus-visible { outline: 2px solid var(--mtrl-sys-color-secondary); outline-offset: -2px; }
+/* The layers view (renderers/layers.ts): the cards stay; each component's side view is drawn in its place. */
+.playground__layers { position: absolute; inset: 0; pointer-events: none; }
+.playground__layer { position: absolute; border-radius: 1px; }
+/* The layers view's annotations (renderers/layers.ts), as M3's elevation figures: pink measures, a ruler. */
+.playground__notes { position: absolute; overflow: visible; pointer-events: none; --playground-note: #e94b7a; }
+.playground__note-base { stroke: var(--mtrl-sys-color-on-surface); stroke-width: 1.5; }
+.playground__note-guide { stroke: var(--mtrl-sys-color-on-surface-variant); stroke-width: 1; stroke-dasharray: 4 3; }
+.playground__note-measure { stroke: var(--playground-note); stroke-width: 1.5; }
+.playground__note-tick { stroke: var(--mtrl-sys-color-outline); stroke-width: 1; }
+.playground__note-label { fill: var(--playground-note); font: 500 10px/1 Roboto, sans-serif; text-anchor: middle; }
+/* A device cropped at one edge runs off the block there, as M3's figures: a phone's bottom half sticks to the
+   block's top (the owner, 2026-11-28), a phone's top half to its bottom. */
+.playground:has(> .property-value .playground__frame--crop-bottom, > .playground__frame--crop-bottom) { padding-top: 0; align-items: flex-start; }
+.playground:has(> .property-value .playground__frame--crop-top, > .playground__frame--crop-top) { padding-bottom: 0; align-items: flex-end; }
+/* A figure's images are part of its screen: they are not dragged out (features.ts stops it in Firefox). */
+.playground img { -webkit-user-drag: none; user-select: none; }
+/* No background of its own (render.ts, background: 'none'): the place it stands in keeps its own. */
+.playground.playground--no-background, .catalog-visual.property-stage.playground--no-background { background: none; box-shadow: none; }
+.playground.playground--no-background::before, .catalog-visual.property-stage.playground--no-background::before { content: none; }
+/* Until it is fitted (features.ts, withFit), a block's figure is not shown: it would show unzoomed, then jump. */
+@media (scripting: enabled) { .playground:not(.playground--material, [data-playground-fitted]) > :not(.playground__corner) { visibility: hidden; opacity: 0; } }
+/* The code view's scrollbar, 2px (the owner, 2026-11-28): Chromium and WebKit draw it so; Firefox, which cannot
+   size it, makes it thin (set only there: the standard properties would turn the 2px one off in Chromium). */
+.playground__code > .playground__source::-webkit-scrollbar { width: 2px; height: 2px; }
+.playground__code > .playground__source::-webkit-scrollbar-track { background: transparent; }
+.playground__code > .playground__source::-webkit-scrollbar-thumb { border-radius: 1px; background: color-mix(in srgb, var(--mtrl-sys-color-on-surface) 50%, transparent); }
+@supports not selector(::-webkit-scrollbar) { .playground__code > .playground__source { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--mtrl-sys-color-on-surface) 50%, transparent) transparent; } }
