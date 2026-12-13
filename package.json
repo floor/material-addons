@@ -150,6 +150,10 @@
       "types": "./dist/components/navigation-tabs/index.d.ts",
       "import": "./dist/components/navigation-tabs/index.mjs"
     },
+    "./components/number-field": {
+      "types": "./dist/components/number-field/index.d.ts",
+      "import": "./dist/components/number-field/index.mjs"
+    },
     "./components/rating": {
       "types": "./dist/components/rating/index.d.ts",
       "import": "./dist/components/rating/index.mjs"
@@ -228,6 +232,7 @@
     "link:material": "node scripts/link-material.mjs",
     "check:package": "node scripts/check-package.mjs",
     "readme:check": "node scripts/check-readme.mjs",
+    "check:number-field": "node scripts/check-number-field.mjs",
     "check:stepper": "node scripts/check-stepper.mjs",
     "check:stepper-label-width": "bun scripts/check-stepper-label-width.ts",
     "check:skeleton": "node scripts/check-skeleton.mjs",

@@ -39,6 +39,8 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Color picker handle positioning and trusted drags
         run: bun scripts/check-colorpicker-handle.mjs
+      - name: Number field editing, stepping, and form behavior
+        run: bun run check:number-field
       - name: README examples, as written, against the packed package
         run: bun run readme:check
       - name: Stepper browser behavior

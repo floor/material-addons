@@ -168,3 +168,6 @@ export type {
 export * from "./rating";
 
 export * from "./navigation-tabs";
+
+export { createNumberField } from "./number-field";
+export type { NumberFieldComponent, NumberFieldConfig, NumberFieldEvent, NumberFieldValue } from "./number-field";
