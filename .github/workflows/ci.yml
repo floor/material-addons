@@ -41,6 +41,8 @@ jobs:
         run: bun scripts/check-colorpicker-handle.mjs
       - name: Context menu triggers, navigation, fitting, and teardown
         run: bun run check:context-menu
+      - name: Popover keyboard, dismissal and viewport behavior
+        run: bun run check:popover
       - name: README examples, as written, against the packed package
         run: bun run readme:check
       - name: Stepper browser behavior

@@ -154,6 +154,10 @@
       "types": "./dist/components/navigation-tabs/index.d.ts",
       "import": "./dist/components/navigation-tabs/index.mjs"
     },
+    "./components/popover": {
+      "types": "./dist/components/popover/index.d.ts",
+      "import": "./dist/components/popover/index.mjs"
+    },
     "./components/context-menu": {
       "types": "./dist/components/context-menu/index.d.ts",
       "import": "./dist/components/context-menu/index.mjs"
@@ -237,6 +241,7 @@
     "check:package": "node scripts/check-package.mjs",
     "readme:check": "node scripts/check-readme.mjs",
     "check:context-menu": "node scripts/check-context-menu.mjs",
+    "check:popover": "node scripts/check-popover.mjs",
     "check:stepper": "node scripts/check-stepper.mjs",
     "check:stepper-label-width": "bun scripts/check-stepper-label-width.ts",
     "check:skeleton": "node scripts/check-skeleton.mjs",

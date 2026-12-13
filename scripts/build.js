@@ -38,6 +38,9 @@ const externalEntry = (filter, path) => ({
 
 const MODULES = [
   {
+    name: "popover", entry: "src/components/popover/index.ts", outDir: "dist/components/popover",
+  },
+  {
     name: "context menu", entry: "src/components/context-menu/index.ts", outDir: "dist/components/context-menu",
   },
   {

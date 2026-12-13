@@ -171,3 +171,6 @@ export * from "./navigation-tabs";
 
 export { createContextMenu } from "./context-menu";
 export type { ContextMenuComponent, ContextMenuConfig, ContextMenuItem } from "./context-menu";
+
+export { createPopover } from "./popover";
+export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popover";
