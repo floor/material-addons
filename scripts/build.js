@@ -40,6 +40,16 @@ const externalEntry = (filter, path) => ({
 
 const MODULES = [
   {
+    name: "playground", entry: "src/components/playground/index.ts", outDir: "dist/components/playground",
+  },
+  {
+    name: "playground layouts", entry: "src/components/playground/layouts.ts", outDir: "dist/components/playground", basename: "layouts",
+  },
+  {
+    name: "playground schema", entry: "src/components/playground/schema.ts", outDir: "dist/components/playground", basename: "schema",
+    plugins: [externalEntry(/^\.\/layouts$/, "./layouts.mjs")],
+  },
+  {
     name: "navigation tabs", entry: "src/components/navigation-tabs/index.ts", outDir: "dist/components/navigation-tabs",
   },
   {
@@ -365,6 +375,9 @@ const buildStyles = async () => {
       "",
     ].join("\n"));
     await Bun.write(join(DIST_DIR, "elements/autocomplete-css.d.ts"), "export {};\n");
+    await Bun.write(join(DIST_DIR, "components/playground/playground.css"), Bun.file(
+      join(ROOT_DIR, "src/components/playground/playground.css"),
+    ));
 
     console.log("✓ SCSS build successful");
     console.log(`  CSS bundle: ${cssSize.toFixed(2)} KB`);
