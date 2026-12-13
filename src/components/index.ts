@@ -168,3 +168,6 @@ export type {
 export * from "./rating";
 
 export * from "./navigation-tabs";
+
+export { createContextMenu } from "./context-menu";
+export type { ContextMenuComponent, ContextMenuConfig, ContextMenuItem } from "./context-menu";
