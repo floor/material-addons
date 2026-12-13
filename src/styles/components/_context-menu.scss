@@ -1,0 +1,18 @@
+// Keep Material's menu surface and items. Place the surface at the invocation
+// point instead of using the normal menu's opener-relative inline positioning.
+.mtrl-menu.mtrl-context-menu {
+  position: fixed !important;
+  inset: var(--mtrl-context-menu-top, 8px) auto auto var(--mtrl-context-menu-left, 8px) !important;
+  min-inline-size: min(112px, calc(100dvw - 16px));
+  max-inline-size: min(280px, calc(100dvw - 16px));
+  max-block-size: calc(100dvh - 16px) !important;
+}
+
+.mtrl-context-menu-trigger {
+  -webkit-touch-callout: none;
+
+  &:is(input, textarea, select, [contenteditable], [role="textbox"]),
+  :is(input, textarea, select, [contenteditable], [role="textbox"]) {
+    -webkit-touch-callout: default;
+  }
+}

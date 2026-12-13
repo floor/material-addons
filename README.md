@@ -871,6 +871,61 @@ defineNavigationTabs();
 
 The React, Solid, and Svelte entries export `NavigationTabs`. The Vue entry exports `MNavigationTabs`. Give them an `ariaLabel`, an optional `current` href, and the links as children.
 
+## Charts
+
+The shared chart core is the base the chart components will assemble. It supplies theme-derived series styling, inline SVG rendering with responsive scales, the accessible text alternative and point navigation, so a first chart import pays this cost once.
+
+Series ids take colour slots in first-seen order: primary, secondary and tertiary, then the same order again with a distinguishable dash, marker shape or hatch. Bind each series to its marks, legend sample and table column so the three never disagree.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createSeriesStyles, createLegend } from 'material-addons/charts';
+
+const series = [{ id: 'north', label: 'North' }, { id: 'south', label: 'South' }];
+const label = Object.fromEntries(series.map((item) => [item.id, item.label]));
+const styles = createSeriesStyles(series);
+const legend = createLegend(styles, { label: (style) => label[style.id] ?? style.id });
+
+document.querySelector('#chart').append(legend.element);
+```
+
+The core provides band, linear and time scales for position and a radial scale for pie, gauge and radar geometry, an inline SVG plot surface that follows its container, a native data table, a polite live status, a point explorer on a single tab stop, and a contrast guard that adds a definition stroke when a role colour misses 3:1 against the plot surface.
+
+## Context menu
+
+Attach a context menu to a focusable element. Secondary-click and touch hold open it at the pointer. The Context Menu key and Shift+F10 open it beside the focused element. Touch movement, scrolling, or cancellation stops a pending hold. Editable controls keep their native menus.
+
+<!-- example: run, shows "File actions" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createContextMenu } from 'material-addons/components/context-menu';
+
+const file = document.createElement('p');
+file.textContent = 'Project notes';
+file.tabIndex = 0;
+const actions = document.createElement('button');
+actions.textContent = 'File actions';
+const result = document.createElement('output');
+document.body.append(file, actions, result);
+
+const menu = createContextMenu({
+  trigger: file,
+  ariaLabel: 'File actions',
+  items: [
+    { id: 'preview', text: 'Preview' },
+    { id: 'rename', text: 'Rename' },
+  ],
+  onSelect: id => { result.textContent = `Selected ${id}`; },
+});
+actions.addEventListener('click', () => menu.open());
+menu.open();
+```
+
+Arrow keys move through actions, and Escape closes the menu and restores focus. Tab and Shift+Tab continue from the control that opened it. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
+
 ## Number field
 
 Type a number or step with the buttons or Arrow Up and Arrow Down. Steps stay within the configured bounds. The step grid starts at the minimum or, when there is no minimum, at the initial number. An empty field uses zero before stepping.
@@ -974,6 +1029,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The rating element and its shadow styles | `material-addons/elements/rating`, `material-addons/elements/css/rating` |
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
+| The context menu factory and types | `material-addons/components/context-menu` |
 | The number field factory and types | `material-addons/components/number-field` |
 | The avatar factory and types | `material-addons/components/avatar` |
 | The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
@@ -983,6 +1039,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The skeleton factory and types | `material-addons/components/skeleton` |
 | The expansion panel factories | `material-addons/components/expansion-panel` |
 | The layout | `material-addons/layout` |
+| The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
 | The gestures | `material-addons/gestures` |
 | The playground factory, server renderers, surface helpers and types | `material-addons/playground` |
 | Playground frame layouts and schema validation | `material-addons/playground/layouts`, `material-addons/playground/schema` |

@@ -41,6 +41,9 @@ const MODULES = [
     name: "number field", entry: "src/components/number-field/index.ts", outDir: "dist/components/number-field",
   },
   {
+    name: "context menu", entry: "src/components/context-menu/index.ts", outDir: "dist/components/context-menu",
+  },
+  {
     name: "playground", entry: "src/components/playground/index.ts", outDir: "dist/components/playground",
   },
   {
@@ -183,6 +186,11 @@ const MODULES = [
     name: "gestures",
     entry: "src/core/gestures/index.ts",
     outDir: "dist/core/gestures",
+  },
+  {
+    name: "charts",
+    entry: "src/core/charts/index.ts",
+    outDir: "dist/core/charts",
   },
   {
     name: "components",
