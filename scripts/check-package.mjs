@@ -9,6 +9,10 @@ import { releasePack } from "./release-pack.mjs";
 // Recorded before the first commit on this branch, from
 // `fnm exec --using=22 -- npm pack --dry-run --json` after a production build.
 const EXPECTED_PATHS = [
+  "dist/components/navigation-menu/index.d.ts",
+  "dist/components/navigation-menu/index.mjs",
+  "dist/components/navigation-menu/navigation-menu.d.ts",
+  "src/styles/components/_navigation-menu.scss",
   "dist/components/field-wrapper/field-wrapper.d.ts",
   "dist/components/field-wrapper/index.d.ts",
   "dist/components/field-wrapper/index.mjs",

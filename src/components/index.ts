@@ -221,3 +221,6 @@ export type { FieldWrapperComponent, FieldWrapperConfig, FieldWrapperControl } f
 
 export { createGauge } from "./gauge";
 export type { GaugeComponent, GaugeConfig, GaugeData, GaugeOptions } from "./gauge";
+
+export { createNavigationMenu } from "./navigation-menu";
+export type { NavigationMenuComponent, NavigationMenuConfig, NavigationMenuDisclosure, NavigationMenuItem, NavigationMenuLink } from "./navigation-menu";

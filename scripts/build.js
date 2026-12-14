@@ -38,6 +38,9 @@ const externalEntry = (filter, path) => ({
 
 const MODULES = [
   {
+    name: "navigation menu", entry: "src/components/navigation-menu/index.ts", outDir: "dist/components/navigation-menu",
+  },
+  {
     name: "field wrapper", entry: "src/components/field-wrapper/index.ts", outDir: "dist/components/field-wrapper",
   },
   {
