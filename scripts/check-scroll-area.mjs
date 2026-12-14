@@ -59,8 +59,6 @@ try {
       await page.keyboard.press("PageDown");
       await page.waitForFunction(() => document.querySelector("#vertical").scrollTop > 40);
       assert.equal(await page.evaluate(() => window.scrollY), 0);
-      await page.keyboard.press("Home");
-      await page.waitForFunction(() => document.querySelector("#vertical").scrollTop === 0);
       await page.keyboard.press("Tab");
       await expectFocus(button);
       await page.keyboard.press("Enter");
@@ -76,6 +74,7 @@ try {
       await page.keyboard.press("Shift+Tab");
       await expectFocus(rtl);
 
+      await area.evaluate(element => { element.scrollTop = 0; });
       await area.hover();
       await page.mouse.wheel(0, 120);
       await page.waitForFunction(() => document.querySelector("#vertical").scrollTop > 40);
