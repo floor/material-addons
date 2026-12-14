@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>OTP field fixture</title>
+<style>
+  #mount { max-inline-size: 210px; }
+</style>
+<button id="before" type="button">Before the code</button>
+<form id="verification">
+  <div id="mount"></div>
+  <button type="submit">Verify</button>
+  <button type="reset">Reset code</button>
+</form>
+<div id="backup"></div>
+<label>Clipboard source <textarea id="clipboard-source"></textarea></label>
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/styles';
+  import { createOtpField } from 'material-addons/components/otp-field';
+
+  window.otp = createOtpField({ label: 'Verification code', name: 'code', value: '00', required: true });
+  window.backup = createOtpField({ label: 'Backup code', length: 4 });
+  document.querySelector('#mount').append(window.otp.element);
+  document.querySelector('#backup').append(window.backup.element);
+  window.submissions = [];
+  window.edits = [];
+  window.pastes = [];
+  document.querySelector('#verification').addEventListener('submit', event => {
+    event.preventDefault();
+    window.submissions.push(Object.fromEntries(new FormData(event.currentTarget)));
+  });
+  for (const type of ['input', 'change']) {
+    window.otp.element.addEventListener(type, event => {
+      window.edits.push({ type, trusted: event.isTrusted, value: window.otp.getValue() });
+    });
+  }
+  window.otp.input.addEventListener('paste', event => {
+    window.pastes.push({ trusted: event.isTrusted, text: event.clipboardData?.getData('text/plain') });
+  });
+</script>
+</html>

@@ -1,0 +1,82 @@
+@use "material/src/styles/abstract/mixins" as m;
+@use "material/src/styles/abstract/theme" as t;
+
+.mtrl-otp-field {
+  min-inline-size: 0;
+  color: t.color("on-surface");
+
+  &__label {
+    display: block;
+  }
+
+  &__title {
+    @include m.typography("label-large");
+    display: block;
+    margin-block-end: 4px;
+  }
+
+  &__control {
+    // Leave room for the visible native caret after the last digit.
+    --mtrl-otp-field-caret-room: 1.125rem;
+    display: grid;
+    inline-size: min(100%, calc(var(--mtrl-otp-field-length) * 2.5rem + var(--mtrl-otp-field-caret-room)));
+    direction: ltr;
+    container-type: inline-size;
+  }
+
+  &__slots,
+  &__input {
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    min-inline-size: 0;
+  }
+
+  &__slots {
+    display: grid;
+    inline-size: calc(100% - var(--mtrl-otp-field-caret-room));
+    grid-template-columns: repeat(var(--mtrl-otp-field-length), minmax(0, 1fr));
+    pointer-events: none;
+
+    > span {
+      margin-inline: 2px;
+      border: 1px solid t.color("outline");
+      border-radius: 6px;
+      background: t.color("surface");
+    }
+  }
+
+  &__input {
+    --mtrl-otp-field-step: calc((100cqi - var(--mtrl-otp-field-caret-room)) / var(--mtrl-otp-field-length));
+    z-index: 1;
+    inline-size: 100%;
+    block-size: 3rem;
+    padding: 0;
+    padding-inline-start: max(0px, calc((var(--mtrl-otp-field-step) - 1ch) / 2));
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: 500 1.125rem / 1.5 ui-monospace, monospace;
+    letter-spacing: max(0px, calc(var(--mtrl-otp-field-step) - 1ch));
+
+    &:focus-visible {
+      outline: 2px solid t.color("primary");
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: var(--mtrl-sys-state-disabled-content-opacity, 0.38);
+    }
+  }
+
+  &__control:has(&__input:user-invalid) &__slots > span {
+    border-color: t.color("error");
+  }
+
+  &__hint {
+    @include m.typography("body-small");
+    margin: 4px 0 0;
+    color: t.color("on-surface-variant");
+  }
+}
