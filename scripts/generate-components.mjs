@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { readComponents, root } from "./component-inventory.mjs";
+import { componentElements, readComponents, root } from "./component-inventory.mjs";
 
 const check = process.argv.includes("--check");
 const components = readComponents();
@@ -26,6 +26,14 @@ const blocks = components.filter(component => component.barrel)
   .map(({ barrel }) => barrel.join("\n"));
 output(barrel, [header, ...blocks].join("\n\n") + "\n");
 
+const elements = componentElements();
+const elementBarrel = "src/elements/index.ts";
+output(elementBarrel, replaceRegion(read(elementBarrel),
+  "// BEGIN GENERATED ELEMENT EXPORTS\n",
+  "// END GENERATED ELEMENT EXPORTS",
+  elements.filter(element => element.barrel).map(({ barrel }) => barrel.join("\n")).join("\n\n").split("\n"),
+));
+
 const packageFile = "package.json";
 const pkg = JSON.parse(read(packageFile));
 const factoryKey = /^\.\/components\/([a-z0-9-]+)$/;
@@ -35,12 +43,21 @@ const entries = new Map(components.filter(component => component.public).map(({ 
     import: `./dist/components/${slug}/index.mjs`,
   },
 ]));
+for (const { slug, shadow } of elements) {
+  entries.set(`./elements/${slug}`, {
+    types: `./dist/elements/${slug}.d.ts`,
+    import: `./dist/elements/${slug}.mjs`,
+  });
+  if (shadow) entries.set(`./elements/css/${slug}`, {
+    types: `./dist/elements/css/${slug}.d.ts`,
+    import: `./dist/elements/css/${slug}.js`,
+  });
+}
 for (const key of Object.keys(pkg.exports)) {
-  if (!factoryKey.test(key)) continue;
   if (entries.has(key)) {
     pkg.exports[key] = entries.get(key);
     entries.delete(key);
-  } else {
+  } else if (factoryKey.test(key)) {
     delete pkg.exports[key];
   }
 }

@@ -1170,6 +1170,37 @@ document.querySelector('#chart').append(chart.element);
 
 The `<m-radar-chart>` element takes the data and options as properties, and these display settings as attributes: title, summary, unit, height, aria-label, no-legend and no-table. It emits `pointfocus` and `pointactivate` with the vertex detail.
 
+## Meter
+
+`createMeter` shows one static measured reading in a known range. Use it for a value that sits at a point on a scale, such as storage used or a quality score, and use the core progress indicators when the value reports task completion. The control is a native `<meter>` element, so the platform carries the meter semantics and the low/high/optimum bands, and the value, range and optional unit are printed beside it.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createMeter } from 'material-addons/components/meter';
+
+const meter = createMeter({
+  data: { value: 42 },
+  options: {
+    min: 0,
+    max: 100,
+    low: 20,
+    high: 80,
+    optimum: 90,
+    unit: 'GB',
+    title: 'Storage used',
+    ariaLabel: 'Storage used',
+  },
+});
+
+document.querySelector('#meter').append(meter.element);
+```
+
+`update({ data, options })` replaces the reading and patches supplied options; `destroy` empties the figure. A degenerate range falls back to 0–100, an out-of-range reading is clamped, and thresholds are clamped into the range.
+
+The `<m-meter>` element takes the data and options as properties, and these display settings as attributes: value, min, max, low, high, optimum, unit, title, summary and aria-label. It is static and emits no events.
+
 ## Context menu
 
 Attach a context menu to a focusable element. Secondary-click and touch hold open it at the pointer. The Context Menu key and Shift+F10 open it beside the focused element. Touch movement, scrolling, or cancellation stops a pending hold. Editable controls keep their native menus.
@@ -1564,6 +1595,8 @@ What each release changed, and what 0.8.0 removed (the virtual list and the view
 ## Development
 
 The component lists are generated from each component's `component.json`. Set `public` to create the standard package entry and use `barrel` for the exports that belong in the shared barrel. Add an entry-point row with `docs`. The usual stylesheet lives at `src/styles/components/_<name>.scss`. To include a browser check, add its title to `checks` and put the script at `scripts/check-<name>.mjs`.
+
+To ship a custom element, add `element` to the metadata and put the wrapper at `src/elements/<name>.ts`. Its optional `barrel` lists the exports to include in the shared element entry. A matching `src/styles/elements/_<name>.scss` ships as registered shadow styles and as plain CSS.
 
 Run `node scripts/generate-components.mjs` after changing those inputs and commit the generated files. The build and packed check discover the conventional module and its output paths. Existing special entries keep their explicit configuration.
 

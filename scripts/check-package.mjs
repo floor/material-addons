@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 import ts from "typescript";
-import { componentModules, readComponents } from "./component-inventory.mjs";
+import { componentElements, componentModules, readComponents } from "./component-inventory.mjs";
 import { releasePack } from "./release-pack.mjs";
 
 const root = process.cwd();
@@ -34,7 +34,17 @@ const expectedComponentPaths = () => {
   const styles = components
     .map(({ slug }) => `src/styles/components/_${slug}.scss`)
     .filter(file => existsSync(join(root, file)));
-  return [...declarations, ...runtime, ...styles];
+  const elementFiles = componentElements().flatMap(({ slug, shadow }) => [
+    `dist/elements/${slug}.d.ts`,
+    `dist/elements/${slug}.mjs`,
+    ...(shadow ? [
+      shadow,
+      `dist/elements/css/${slug}.css`,
+      `dist/elements/css/${slug}.d.ts`,
+      `dist/elements/css/${slug}.js`,
+    ] : []),
+  ]);
+  return [...declarations, ...runtime, ...styles, ...elementFiles];
 };
 
 // Other paths and component bundles with special build behavior stay explicit.

@@ -1,4 +1,4 @@
-import { componentModules } from "./component-inventory.mjs";
+import { componentElements, componentModules } from "./component-inventory.mjs";
 import { writeSvelteAdapters } from "./generate-adapters.mjs";
 // build.js
 import { mkdir, rm } from "fs/promises";
@@ -37,8 +37,16 @@ const externalEntry = (filter, path) => ({
   setup(build) { build.onResolve({ filter }, () => ({ path, external: true })); },
 });
 
+const elements = componentElements();
 const MODULES = [
   ...componentModules(),
+  ...elements.map(({ slug, entry }) => ({
+    name: `${slug} element`,
+    entry,
+    outDir: "dist/elements",
+    basename: slug,
+    plugins: [externalEntry(new RegExp(`^\\.\\./components/${slug}$`), `../components/${slug}/index.mjs`)],
+  })),
   {
     name: "playground schema", entry: "src/components/playground/schema.ts", outDir: "dist/components/playground", basename: "schema",
     plugins: [externalEntry(/^\.\/layouts$/, "./layouts.mjs")],
@@ -344,12 +352,15 @@ const buildStyles = async () => {
 const buildElementStyles = async () => {
   const dir = join(DIST_DIR, "elements/css");
   await mkdir(dir, { recursive: true });
-  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart", "sparkline", "gauge", "scatter-chart", "radar-chart"]) {
-    // Charts compose the shared chart core, so their shadow sheet is the
-    // elements entry that imports both.
-    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart" || name === "sparkline" || name === "gauge" || name === "scatter-chart" || name === "radar-chart"
-      ? `src/styles/elements/_${name}.scss`
-      : `src/styles/components/_${name}.scss`;
+  const componentSheets = ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs"];
+  const chartSheets = ["bar-chart", "line-chart", "pie-chart", "sparkline", "gauge", "scatter-chart", "radar-chart"];
+  const sheets = [
+    ...componentSheets.map(slug => ({ slug, source: `src/styles/components/_${slug}.scss` })),
+    // Charts compose their component styles with shared chart styles.
+    ...chartSheets.map(slug => ({ slug, source: `src/styles/elements/_${slug}.scss` })),
+    ...elements.filter(element => element.shadow).map(({ slug, shadow }) => ({ slug, source: shadow })),
+  ];
+  for (const { slug: name, source } of sheets) {
     const result = Bun.spawn(
       ["npx", "sass", source, "--style=compressed", "--no-source-map", "--load-path=node_modules"],
       { cwd: ROOT_DIR, stdio: ["inherit", "pipe", "pipe"] },

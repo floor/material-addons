@@ -13,6 +13,7 @@ export function readComponents() {
     .flatMap(slug => {
       const file = join(parent, slug, "component.json");
       if (!existsSync(file)) return [];
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`Invalid component name: ${slug}`);
       return [{ ...JSON.parse(readFileSync(file, "utf8")), slug }];
     });
 }
@@ -30,4 +31,15 @@ export function componentModules() {
       };
     }),
   );
+}
+
+export function componentElements() {
+  return readComponents().filter(component => component.element).map(({ slug, element, public: isPublic }) => {
+    const entry = `src/elements/${slug}.ts`;
+    const shadow = `src/styles/elements/_${slug}.scss`;
+    if (!isPublic || !existsSync(join(root, entry))) {
+      throw new Error(`Component element ${slug} requires a public component and ${entry}`);
+    }
+    return { slug, entry, barrel: element.barrel, shadow: existsSync(join(root, shadow)) ? shadow : undefined };
+  });
 }
