@@ -9,6 +9,8 @@
 <div id="fixture">
   <div id="chart-pie"></div>
   <div id="chart-doughnut"></div>
+  <div id="chart-full"></div>
+  <div id="chart-full-doughnut"></div>
   <div id="chart-empty"></div>
   <m-pie-chart id="chart-element" title="Element chart" unit="M" doughnut></m-pie-chart>
 </div>
@@ -38,6 +40,14 @@
       { id: "south", label: "South", value: 0 },
     ],
   };
+  // One positive slice among zeros is a 100% share: its full-circle sweep must
+  // stay visible instead of collapsing to a degenerate arc.
+  const FULL = {
+    slices: [
+      { id: "all", label: "All regions", value: 10 },
+      { id: "none", label: "No share", value: 0 },
+    ],
+  };
 
   const events = [];
   const mount = (hostId, chartData, options) => {
@@ -59,6 +69,8 @@
     doughnut: true,
     formatValue: (value) => `$${value}`,
   });
+  const full = mount("chart-full", FULL, { title: "Full circle" });
+  const fullDoughnut = mount("chart-full-doughnut", FULL, { title: "Full circle, doughnut", doughnut: true });
   const empty = mount("chart-empty", EMPTY, { title: "Nothing to show" });
 
   definePieChart();
@@ -66,7 +78,7 @@
   element.data = DATA;
   element.addEventListener("pointfocus", (event) => events.push(["element-focus", event.detail.id, event.detail.share]));
 
-  const charts = [pie, doughnut, empty];
+  const charts = [pie, doughnut, full, fullDoughnut, empty];
 
   window.pieFixture = {
     events,

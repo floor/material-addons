@@ -49,6 +49,29 @@ describe("pie chart rendering", () => {
     pie.destroy();
   });
 
+  test("draws a single positive slice as a full circle, pie and doughnut", () => {
+    const full: PieChartData = {
+      slices: [
+        { id: "all", label: "All", value: 10 },
+        { id: "none", label: "None", value: 0 },
+      ],
+    };
+    const pie = createPieChart({ data: full });
+    document.body.appendChild(pie.element);
+    const piePath = slices(pie)[0].getAttribute("d") ?? "";
+    expect((piePath.match(/A /g) ?? []).length).toBe(2);
+    expect(piePath.includes("NaN")).toBe(false);
+    pie.destroy();
+
+    const doughnut = createPieChart({ data: full, options: { doughnut: true } });
+    document.body.appendChild(doughnut.element);
+    const doughnutPath = slices(doughnut)[0].getAttribute("d") ?? "";
+    expect((doughnutPath.match(/A /g) ?? []).length).toBe(4);
+    expect((doughnutPath.match(/M /g) ?? []).length).toBe(2);
+    expect(doughnutPath.includes("NaN")).toBe(false);
+    doughnut.destroy();
+  });
+
   test("shows an empty state when the total is zero", () => {
     const chart = createPieChart({
       data: { slices: [{ id: "north", label: "North", value: 0 }] },

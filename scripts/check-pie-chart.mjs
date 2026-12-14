@@ -179,6 +179,32 @@ try {
   check(modes.pieArcs === 1 && modes.doughnutArcs === 2, `arc counts read pie ${modes.pieArcs}, doughnut ${modes.doughnutArcs}`);
   check(modes.doughnutClass && !modes.pieClass, "the doughnut modifier is wrong");
 
+  // A 100% single slice (with zero slices alongside) must render: two
+  // semicircles instead of a degenerate arc, a nonzero bounding box in the
+  // production renderer, and the doughnut's inner ring preserved.
+  const full = await page.evaluate(() => {
+    const read = (id) => {
+      const path = document.querySelector(`#${id} .mtrl-chart__marks .mtrl-chart__mark--slice`);
+      if (!path) return null;
+      const box = path.getBBox();
+      const d = path.getAttribute("d") ?? "";
+      return {
+        width: box.width,
+        height: box.height,
+        arcs: (d.match(/A /g) ?? []).length,
+        starts: (d.match(/M /g) ?? []).length,
+      };
+    };
+    return { pie: read("chart-full-chart"), doughnut: read("chart-full-doughnut-chart") };
+  });
+  check(full.pie !== null && full.pie.width > 0 && full.pie.height > 0,
+    `the 100% pie bounding box reads ${full.pie?.width} x ${full.pie?.height}`);
+  check(full.doughnut !== null && full.doughnut.width > 0 && full.doughnut.height > 0,
+    `the 100% doughnut bounding box reads ${full.doughnut?.width} x ${full.doughnut?.height}`);
+  check(full.pie?.arcs === 2, `the 100% pie has ${full.pie?.arcs} arcs`);
+  check(full.doughnut?.arcs === 4 && full.doughnut?.starts === 2,
+    `the 100% doughnut has ${full.doughnut?.arcs} arcs and ${full.doughnut?.starts} subpaths`);
+
   // A zero slice draws no wedge, but stays in the legend and the table.
   const zero = await page.evaluate(() => {
     const root = document.getElementById("chart-pie-chart");
@@ -357,6 +383,8 @@ try {
   console.log("|---|---|---|");
   console.log(rows.join("\n"));
   console.log(`Modes: pie ${modes.pieArcs} arc, doughnut ${modes.doughnutArcs} arcs, doughnut class ${modes.doughnutClass}.`);
+  console.log(`Full circle: pie ${full.pie?.width} x ${full.pie?.height} (${full.pie?.arcs} arcs), `
+    + `doughnut ${full.doughnut?.width} x ${full.doughnut?.height} (${full.doughnut?.arcs} arcs, ${full.doughnut?.starts} subpaths).`);
   console.log(`Zero slice: no wedge, legend ${zero.legend ? "present" : "missing"}, row ${JSON.stringify(zero.row)}.`);
   console.log(`Empty total: ${empty.marks} wedges, text "${empty.text}", ${empty.rows} table rows, NaN ${empty.nan}.`);
   console.log(`Table: ${table.columns.length} columns, ${table.rows.length} rows, caption "${table.caption}".`);

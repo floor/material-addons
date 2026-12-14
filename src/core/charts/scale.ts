@@ -264,9 +264,29 @@ export function createRadialScale(options: RadialScaleOptions): RadialScale {
   const arc = (start: number, end: number, inner: number, outer: number): string => {
     const sweep = end - start;
     if (outer <= 0 || sweep <= 0) return "";
-    const large = sweep > Math.PI ? 1 : 0;
     const [ox0, oy0] = point(start, outer);
     const [ox1, oy1] = point(end, outer);
+    // A full sweep closes on its own start point; one arc command there is
+    // degenerate and some renderers omit it. Two semicircles keep the circle
+    // visible, and the annulus draws its inner ring in the opposite direction
+    // so the nonzero fill rule keeps the hole.
+    if (sweep >= TAU - 1e-6) {
+      const [oxm, oym] = point(start + Math.PI, outer);
+      if (inner <= 0) {
+        return `M ${center[0]} ${center[1]} L ${ox0} ${oy0}`
+          + ` A ${outer} ${outer} 0 0 1 ${oxm} ${oym}`
+          + ` A ${outer} ${outer} 0 0 1 ${ox0} ${oy0} Z`;
+      }
+      const [ix0, iy0] = point(start, inner);
+      const [ixm, iym] = point(start + Math.PI, inner);
+      return `M ${ox0} ${oy0}`
+        + ` A ${outer} ${outer} 0 0 1 ${oxm} ${oym}`
+        + ` A ${outer} ${outer} 0 0 1 ${ox0} ${oy0} Z`
+        + ` M ${ix0} ${iy0}`
+        + ` A ${inner} ${inner} 0 0 0 ${ixm} ${iym}`
+        + ` A ${inner} ${inner} 0 0 0 ${ix0} ${iy0} Z`;
+    }
+    const large = sweep > Math.PI ? 1 : 0;
     if (inner <= 0) {
       return `M ${center[0]} ${center[1]} L ${ox0} ${oy0} A ${outer} ${outer} 0 ${large} 1 ${ox1} ${oy1} Z`;
     }
