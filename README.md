@@ -1195,6 +1195,36 @@ A nonempty draft must contain exactly the configured number of digits to pass fo
 
 `getValue()` returns the draft. `setValue()` updates it without dispatching events. Listen for native input and change events on the input. Its disabled and read-only states follow browser behavior, and form reset restores the initial value.
 
+## Fieldset
+
+Group related controls under a visible legend. Add a description when the group needs supporting text. Append the fieldset to the form that owns the controls.
+
+<!-- example: run, shows "Delivery preferences" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createFieldset } from 'material-addons/components/fieldset';
+
+const form = document.createElement('form');
+const city = document.createElement('input');
+city.name = 'city';
+const label = document.createElement('label');
+label.append('City ', city);
+
+const group = createFieldset({
+  legend: 'Delivery preferences',
+  description: 'Used to prepare your delivery.',
+  children: [label],
+});
+
+form.append(group.element);
+document.body.append(form);
+```
+
+Set `group.element.disabled` to disable or re-enable the group. The browser handles inheritance for nested groups and retains each child's own disabled state. Submission and reset use normal form behavior.
+
+Call `destroy()` to remove the fieldset, legend, and description. If the fieldset is mounted, its controls move into the same position in the parent. If it has no parent, its controls are released as detached nodes.
+
 ## Number field
 
 Type a number or step with the buttons or Arrow Up and Arrow Down. Steps stay within the configured bounds. The step grid starts at the minimum or, when there is no minimum, at the initial number. An empty field uses zero before stepping.
@@ -1356,6 +1386,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The context menu factory and types | `material-addons/components/context-menu` |
 | The field wrapper factory and types | `material-addons/components/field-wrapper` |
 | The OTP field factory and types | `material-addons/components/otp-field` |
+| The fieldset factory and types | `material-addons/components/fieldset` |
 | The number field factory and types | `material-addons/components/number-field` |
 | The checkbox group factory and types | `material-addons/components/checkbox-group` |
 | The popover factory and types | `material-addons/components/popover` |

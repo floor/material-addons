@@ -162,6 +162,10 @@
       "types": "./dist/components/otp-field/index.d.ts",
       "import": "./dist/components/otp-field/index.mjs"
     },
+    "./components/fieldset": {
+      "types": "./dist/components/fieldset/index.d.ts",
+      "import": "./dist/components/fieldset/index.mjs"
+    },
     "./components/number-field": {
       "types": "./dist/components/number-field/index.d.ts",
       "import": "./dist/components/number-field/index.mjs"
@@ -323,6 +327,7 @@
     "check:context-menu": "node scripts/check-context-menu.mjs",
     "check:field-wrapper": "node scripts/check-field-wrapper.mjs",
     "check:otp-field": "node scripts/check-otp-field.mjs",
+    "check:fieldset": "node scripts/check-fieldset.mjs",
     "check:number-field": "node scripts/check-number-field.mjs",
     "check:checkbox-group": "node scripts/check-checkbox-group.mjs",
     "check:popover": "node scripts/check-popover.mjs",
