@@ -9,6 +9,10 @@ import { releasePack } from "./release-pack.mjs";
 // Recorded before the first commit on this branch, from
 // `fnm exec --using=22 -- npm pack --dry-run --json` after a production build.
 const EXPECTED_PATHS = [
+  "dist/components/table/index.d.ts",
+  "dist/components/table/index.mjs",
+  "dist/components/table/table.d.ts",
+  "src/styles/components/_table.scss",
   "dist/components/popover/index.d.ts",
   "dist/components/popover/index.mjs",
   "dist/components/popover/popover.d.ts",
@@ -507,7 +511,7 @@ try {
       }
     }
   }
-  assert.equal(specifiers.length, 65);
+  assert.equal(specifiers.length, 66);
   run(process.execPath, ["--input-type=module", "-e", `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';

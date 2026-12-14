@@ -202,3 +202,6 @@ export type {
 
 export { createPopover } from "./popover";
 export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popover";
+
+export { createTable } from "./table";
+export type { TableCellValue, TableColumn, TableConfig } from "./table";
