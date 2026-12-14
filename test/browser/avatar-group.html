@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Avatar group fixture</title>
+<style>
+  #mount { display: grid; justify-items: start; gap: 12px; margin: 16px; }
+</style>
+<button id="before" type="button">Before</button>
+<div id="mount"></div>
+<button id="after" type="button">After</button>
+
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/styles';
+  import { createAvatarGroup } from 'material-addons/components/avatar-group';
+
+  const items = [
+    { name: 'Ada Lovelace', src: '/missing-avatar-group.png' },
+    { name: 'Grace Hopper', initials: 'GH' },
+    { name: 'Katherine Johnson', src: '/never-rendered-avatar.png' },
+    { name: 'Dorothy Vaughan' },
+  ];
+  const team = createAvatarGroup({ label: 'Project team', items, maxVisible: 2 });
+  const individual = createAvatarGroup({ label: 'Individual', items: [{ name: 'Mary Jackson' }] });
+  const hidden = createAvatarGroup({ label: 'Hidden team', items: [{ name: 'Annie Easley' }], maxVisible: 0 });
+  const empty = createAvatarGroup({ label: 'Empty team', items: [] });
+  document.querySelector('#mount').append(team.element, individual.element, hidden.element, empty.element);
+  window.team = team;
+</script>
+</html>

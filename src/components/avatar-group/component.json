@@ -1,0 +1,13 @@
+{
+  "public": true,
+  "barrel": [
+    "export { createAvatarGroup } from \"./avatar-group\";",
+    "export type { AvatarGroupComponent, AvatarGroupConfig, AvatarGroupItem } from \"./avatar-group\";"
+  ],
+  "docs": [
+    "| The avatar group factory and types | `material-addons/components/avatar-group` |"
+  ],
+  "checks": [
+    { "title": "Avatar group labels, overflow, image fallback and RTL layout" }
+  ]
+}
