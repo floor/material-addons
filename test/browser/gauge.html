@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Gauge fixture</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+  #fixture { width: 640px; display: grid; gap: 24px; }
+</style>
+<div id="fixture">
+  <div id="chart-default"></div>
+  <div id="chart-min"></div>
+  <div id="chart-max"></div>
+  <div id="chart-over"></div>
+  <div id="chart-invalid"></div>
+  <div id="chart-format"></div>
+  <m-gauge id="chart-element" value="42" min="0" max="100" unit="kg" thresholds="60,80" title="Element gauge"></m-gauge>
+</div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createGauge } from "material-addons/components/gauge";
+  import { defineGauge } from "material-addons/elements/gauge";
+  import "material-addons/elements/css/gauge";
+
+  const BOUNDS = { min: 0, max: 100, unit: "kg", thresholds: [60, 80] };
+  const events = [];
+  const mount = (hostId, value, options) => {
+    const host = document.getElementById(hostId);
+    const chart = createGauge({
+      data: { value },
+      options: { ...BOUNDS, ...options },
+    });
+    chart.element.id = `${hostId}-chart`;
+    host.append(chart.element);
+    return chart;
+  };
+
+  const defaults = mount("chart-default", 42, { title: "Storage used" });
+  const min = mount("chart-min", 0, {});
+  const max = mount("chart-max", 100, {});
+  const over = mount("chart-over", 150, {});
+  const invalid = mount("chart-invalid", Number.NaN, {});
+  const formatted = mount("chart-format", 42, { formatValue: (value) => `$${value}` });
+
+  defineGauge();
+  const element = document.getElementById("chart-element");
+  for (const name of ["pointfocus", "pointactivate", "change", "input"]) {
+    element.addEventListener(name, (event) => events.push([name, event.detail ?? null]));
+  }
+
+  const charts = [defaults, min, max, over, invalid, formatted];
+
+  window.gaugeFixture = {
+    events,
+    setTheme(theme, contrast, mode) {
+      document.documentElement.dataset.theme = theme;
+      if (contrast) document.documentElement.dataset.themeContrast = contrast;
+      else delete document.documentElement.dataset.themeContrast;
+      if (mode) document.documentElement.dataset.themeMode = mode;
+      else delete document.documentElement.dataset.themeMode;
+      for (const chart of charts) chart.setOptions({});
+      element.options = {};
+    },
+    // Programmatic updates must not announce or emit anything.
+    update() {
+      defaults.setData({ value: 55 });
+      element.setAttribute("value", "55");
+    },
+    chart: (index) => charts[index],
+    element: () => element,
+  };
+  window.gaugeReady = true;
+</script>

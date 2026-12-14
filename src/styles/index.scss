@@ -8,6 +8,8 @@
 @forward "./components/form";
 @forward "./components/colorpicker";
 @forward "./components/context-menu";
+@forward "./components/field-wrapper";
+@forward "./components/otp-field";
 @forward "./components/fieldset";
 @forward "./components/number-field";
 @forward "./components/checkbox-group";
@@ -52,3 +54,9 @@
 
 // The pie and doughnut chart on the shared core
 @forward "./components/pie-chart";
+
+// The sparkline on the shared core
+@forward "./components/sparkline";
+
+// The gauge on the shared core
+@forward "./components/gauge";
