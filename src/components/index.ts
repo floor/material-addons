@@ -205,3 +205,6 @@ export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popove
 
 export { createTable } from "./table";
 export type { TableCellValue, TableColumn, TableConfig } from "./table";
+
+export { createOtpField } from "./otp-field";
+export type { OtpFieldComponent, OtpFieldConfig } from "./otp-field";

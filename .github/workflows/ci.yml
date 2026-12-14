@@ -41,6 +41,8 @@ jobs:
         run: bun scripts/check-colorpicker-handle.mjs
       - name: Context menu triggers, navigation, fitting, and teardown
         run: bun run check:context-menu
+      - name: OTP field editing, paste and native forms
+        run: bun run check:otp-field
       - name: Number field editing, stepping, and form behavior
         run: bun run check:number-field
       - name: Checkbox group selection, keyboard and form behavior

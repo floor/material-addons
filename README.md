@@ -1080,6 +1080,34 @@ menu.open();
 
 Arrow keys move through actions, and Escape closes the menu and restores focus. Tab and Shift+Tab continue from the control that opened it. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
 
+## OTP field
+
+Use a verification-code field to collect a fixed number of ASCII digits. Set `length` from 1 to 12, or use the default of 6. The code is a string, so it keeps any leading zeros.
+
+<!-- example: run, shows "Verification code" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createOtpField } from 'material-addons/components/otp-field';
+
+const form = document.createElement('form');
+const code = createOtpField({
+  label: 'Verification code',
+  name: 'code',
+  length: 6,
+  required: true,
+});
+
+form.append(code.element);
+document.body.append(form);
+```
+
+The segments frame a single text input with native selection, keyboard editing and paste. The input requests a numeric keyboard and exposes the one-time-code autocomplete hint to supporting browsers.
+
+A nonempty draft must contain exactly the configured number of digits to pass form validation. Invalid or overlong text stays visible so the user can correct it. An empty field is valid unless required.
+
+`getValue()` returns the draft. `setValue()` updates it without dispatching events. Listen for native input and change events on the input. Its disabled and read-only states follow browser behavior, and form reset restores the initial value.
+
 ## Number field
 
 Type a number or step with the buttons or Arrow Up and Arrow Down. Steps stay within the configured bounds. The step grid starts at the minimum or, when there is no minimum, at the initial number. An empty field uses zero before stepping.
@@ -1239,6 +1267,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
 | The context menu factory and types | `material-addons/components/context-menu` |
+| The OTP field factory and types | `material-addons/components/otp-field` |
 | The number field factory and types | `material-addons/components/number-field` |
 | The checkbox group factory and types | `material-addons/components/checkbox-group` |
 | The popover factory and types | `material-addons/components/popover` |

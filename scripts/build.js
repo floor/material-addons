@@ -38,6 +38,9 @@ const externalEntry = (filter, path) => ({
 
 const MODULES = [
   {
+    name: "OTP field", entry: "src/components/otp-field/index.ts", outDir: "dist/components/otp-field",
+  },
+  {
     name: "table", entry: "src/components/table/index.ts", outDir: "dist/components/table",
   },
   {
