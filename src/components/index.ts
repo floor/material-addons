@@ -215,3 +215,6 @@ export type {
   SparklinePoint,
   SparklinePointDetail,
 } from "./sparkline";
+
+export { createGauge } from "./gauge";
+export type { GaugeComponent, GaugeConfig, GaugeData, GaugeOptions } from "./gauge";

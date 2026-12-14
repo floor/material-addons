@@ -69,6 +69,8 @@ jobs:
         run: bun run check:pie-chart
       - name: Sparkline contrast, gaps, flat domains, table and navigation in Chromium
         run: bun run check:sparkline
+      - name: Gauge value, bounds, thresholds and forced colors in Chromium
+        run: bun run check:gauge
       - name: Tree browser behavior
         run: bun run check:tree
       - name: Skeleton browser behavior
