@@ -1233,6 +1233,35 @@ document.querySelector('#timeline').append(timeline.element);
 
 The `<m-timeline>` element takes the data and options as properties, and these display settings as attributes: title, summary, locale, order and aria-label. It is read-only and emits no events.
 
+## Image list
+
+`createImageList` renders a labelled gallery of images. Each item carries its own alternative text and can add a caption and a link. The gallery is a native unordered list of figures in a responsive CSS grid, so it reflows from several columns to one without script; linked images are native anchors, and images load with the browser's standard `<img>` loading.
+
+Material Design 3 has no dedicated Image list component, so this gallery makes no component-level conformance claim. It is an original composition that follows the general M3 guidance for colour, shape and type: surface-container-low cards, the medium corner, and title-small and body-small type.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createImageList } from 'material-addons/components/image-list';
+
+const gallery = createImageList({
+  data: {
+    items: [
+      { id: 'harbour', src: '/photos/harbour.jpg', alt: 'Boats in the harbour at dawn', caption: 'Harbour', href: '/photos/harbour' },
+      { id: 'hills', src: '/photos/hills.jpg', alt: 'Rolling green hills', caption: 'Hills' },
+    ],
+  },
+  options: { title: 'Walk photos', summary: 'Pictures from the harbour walk', ariaLabel: 'Walk photos' },
+});
+
+document.querySelector('#gallery').append(gallery.element);
+```
+
+`update({ data, options })` replaces the items and patches the title, summary and accessible name without emitting interaction events; a focused link keeps its focus when its item survives. `destroy` empties the gallery.
+
+The `<m-image-list>` element takes the data and options as properties, and these display settings as attributes: title, summary and aria-label. It emits no events.
+
 ## Context menu
 
 Attach a context menu to a focusable element. Secondary-click and touch hold open it at the pointer. The Context Menu key and Shift+F10 open it beside the focused element. Touch movement, scrolling, or cancellation stops a pending hold. Editable controls keep their native menus.

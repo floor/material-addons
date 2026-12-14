@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Image list fixture</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+  #fixture { width: 640px; display: grid; gap: 24px; }
+  #gallery-narrow { width: 260px; }
+</style>
+<div id="fixture">
+  <div id="gallery-default"></div>
+  <div id="gallery-empty"></div>
+  <div id="gallery-narrow"></div>
+  <m-image-list id="gallery-element" title="Element gallery" summary="From the element" aria-label="Element photos"></m-image-list>
+</div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createImageList } from "material-addons/components/image-list";
+  import { defineImageList } from "material-addons/elements/image-list";
+  import "material-addons/elements/css/image-list";
+
+  const picture = (fill) => `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="${fill}"/></svg>`,
+  )}`;
+
+  const longCaption =
+    "A long caption that keeps wrapping across several lines inside the card without clipping, truncating or overflowing its item";
+
+  const makeItems = () => [
+    {
+      id: "dawn",
+      src: picture("#6750a4"),
+      alt: "Boats in the harbour at dawn",
+      caption: "Harbour at dawn",
+      href: "#harbour",
+    },
+    {
+      id: "hills",
+      src: picture("#386a20"),
+      alt: "Rolling green hills under a clear sky",
+      caption: longCaption,
+    },
+    {
+      id: "market",
+      src: picture("#7d5260"),
+      alt: "Market stalls in the square",
+      caption: "Market day",
+      href: "#market",
+    },
+    {
+      id: "pattern",
+      src: picture("#e8def8"),
+      alt: "",
+    },
+    {
+      id: "courtyard",
+      src: picture("#ffd8e4"),
+      alt: "Quiet courtyard with a fountain",
+      caption: "Courtyard",
+    },
+    // No id: dropped at normalisation rather than rendered without a key.
+    { src: picture("#ffd8e4"), alt: "Missing an id" },
+  ];
+
+  const narrowItems = () => [
+    {
+      id: "narrow-one",
+      src: picture("#6750a4"),
+      alt: "First narrow picture",
+      caption: longCaption,
+      href: "#narrow-one",
+    },
+    {
+      id: "narrow-two",
+      src: picture("#386a20"),
+      alt: "Second narrow picture",
+      caption: longCaption,
+      href: "#narrow-two",
+    },
+  ];
+
+  const events = [];
+  const listen = (node) => {
+    for (const name of ["change", "input", "pointfocus", "pointactivate", "click"]) {
+      node.addEventListener(name, () => events.push(name));
+    }
+  };
+
+  const mount = (hostId, items, options) => {
+    const host = document.getElementById(hostId);
+    const gallery = createImageList({ data: { items }, options });
+    gallery.element.id = `${hostId}-gallery`;
+    host.append(gallery.element);
+    listen(gallery.element);
+    return gallery;
+  };
+
+  const defaults = mount("gallery-default", makeItems(), {
+    title: "Walk photos",
+    summary: "Pictures from the harbour walk",
+    ariaLabel: "Walk photos",
+  });
+  const empty = mount("gallery-empty", [], { title: "Nothing yet" });
+  const narrow = mount("gallery-narrow", narrowItems(), { title: "Narrow", ariaLabel: "Narrow photos" });
+
+  defineImageList();
+  const element = document.getElementById("gallery-element");
+  element.data = { items: narrowItems() };
+  listen(element);
+
+  const galleries = [defaults, empty, narrow];
+
+  window.imageListFixture = {
+    events,
+    setTheme(theme, contrast, mode) {
+      document.documentElement.dataset.theme = theme;
+      if (contrast) document.documentElement.dataset.themeContrast = contrast;
+      else delete document.documentElement.dataset.themeContrast;
+      if (mode) document.documentElement.dataset.themeMode = mode;
+      else delete document.documentElement.dataset.themeMode;
+      for (const gallery of galleries) gallery.setOptions({});
+      element.options = {};
+    },
+    // Same ids with changed captions: the DOM updates and focus stays put.
+    update() {
+      const items = makeItems().map((item) => item.id === "dawn" ? { ...item, caption: "Harbour at midday" } : item);
+      defaults.setData({ items });
+      element.data = { items: narrowItems() };
+    },
+    gallery: () => defaults,
+    element: () => element,
+  };
+  window.imageListReady = true;
+</script>
