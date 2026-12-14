@@ -1289,7 +1289,7 @@ document.querySelector('#list').append(list.element);
 
 The list has one tab stop. Arrow keys move the focused row, skipping section headings; Home and End reach the first and last row, and PageUp and PageDown move by a viewport. Focus follows the row's id: a focused row stays focused when the rows update or reorder or the rendered window recycles around it, and a removed focused row hands focus to the nearest surviving row.
 
-Rows expose list item semantics with their position and the full item count, and section headings are native headings at `headingLevel`. `headingLevel` and `height` are options, along with `title`, `summary` and `ariaLabel`.
+Rows expose list item semantics with their position and the full item count, and section headings are native headings at `headingLevel`. `headingLevel` and `height` are options, as are the title, summary and accessible name.
 
 `update({ data, options })` replaces the rows and patches supplied options without emitting custom events; `destroy` releases the list and its nodes.
 

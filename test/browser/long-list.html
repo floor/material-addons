@@ -38,7 +38,7 @@
       title: "Activity",
       summary: "A thousand deterministic rows",
       ariaLabel: "Activity rows",
-      height: 320,
+      height: 300,
     },
   });
   defaultList.element.id = "default-list";
@@ -59,6 +59,11 @@
   listen(element);
 
   const all = () => [...makeItems()];
+  let items = makeItems();
+  const replace = (next) => {
+    items = next;
+    defaultList.setData({ items: items.map((item) => ({ ...item })) });
+  };
 
   window.longListFixture = {
     events,
@@ -66,27 +71,25 @@
     emptyList,
     list: () => defaultList,
     element: () => element,
-    setItems(items) {
-      defaultList.setData({ items });
+    setItems(next) {
+      replace(next);
     },
     // Move one keyed row to the far end of the collection.
     reorder(id) {
-      const items = all();
       const moved = items.find((item) => item.id === id);
-      const reordered = [...items.filter((item) => item.id !== id), moved].filter(Boolean);
-      defaultList.setData({ items: reordered });
+      replace([...items.filter((item) => item.id !== id), moved].filter(Boolean));
     },
     // Change one row's text in place; ids and order stay the same.
     edit(id, headline) {
-      const items = all().map((item) => item.id === id ? { ...item, headline } : item);
-      defaultList.setData({ items });
+      replace(items.map((item) => item.id === id ? { ...item, headline } : item));
     },
     // Remove one keyed row from the collection.
     remove(id) {
-      defaultList.setData({ items: all().filter((item) => item.id !== id) });
+      replace(items.filter((item) => item.id !== id));
     },
     reset() {
-      defaultList.setData({ items: all() });
+      items = makeItems();
+      defaultList.setData({ items: items.map((item) => ({ ...item })) });
       element.data = { items: all().slice(0, 300) };
     },
     updateElement(headline) {

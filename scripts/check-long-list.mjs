@@ -76,12 +76,13 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`http://127.0.0.1:${port}/test/browser/long-list.html`);
   await page.waitForFunction(() => window.longListReady === true);
-  await page.waitForFunction(() => document.querySelectorAll(`${STAGE} .mtrl-long-list__list-item`).length > 0);
+  await page.waitForFunction((selector) => document.querySelectorAll(selector).length > 0, ROW);
 
   const activeRow = () => page.evaluate(() => {
     const active = document.activeElement;
     return {
       row: active?.getAttribute?.("data-id") ?? null,
+      role: active?.getAttribute?.("role") ?? "",
       cls: active?.className ?? "",
       tag: active?.tagName ?? "",
     };
@@ -128,7 +129,7 @@ try {
   check(initial.contentRole === "list" && initial.label === "Activity rows",
     `the list semantics read role "${initial.contentRole}", label "${initial.label}"`);
   check(initial.tabindex === "0", `the list content tabindex reads "${initial.tabindex}"`);
-  check(initial.height === "320px", `the list height reads "${initial.height}"`);
+  check(initial.height === "300px", `the list height reads "${initial.height}"`);
   check(initial.title === "Activity" && initial.summary === "A thousand deterministic rows",
     `the title and summary read "${initial.title}" / "${initial.summary}"`);
   check(initial.head[0]?.role === "presentation" && initial.head[0]?.heading === "Section 1" && initial.headingTag === "H3",
@@ -364,7 +365,8 @@ try {
     `scrolling away left focus on "${parked.cls}" with ${parked.rendered} rows`);
   await page.evaluate(() => window.longListFixture.backToTop());
   await waitRow("row-2");
-  check((await activeRow()).row === "row-2", "scrolling back did not restore focus to row-2");
+  const restoredRow = (await activeRow()).row;
+  check(restoredRow === "row-2", "scrolling back did not restore focus to row-2");
 
   // ── Theme changes ───────────────────────────────────────────────
   const rowsTable = [];
@@ -511,7 +513,7 @@ try {
   console.log(`Keyboard: Tab -> content; arrows -> row-0..row-14; End -> row-999; Home -> row-0; focus marker ${firstFocus.outline} ${firstFocus.width}.`);
   console.log(`Overscan boundary: row-5 mounted at ${Math.round(boundaryBefore.top)} below viewport ${Math.round(boundaryBefore.portBottom)}; PageDown scrolled to ${boundaryAfter.scrollTop} with row visible.`);
   console.log(`Reorder: row-14 stayed focused at ${reordered.posinset}/${reordered.setsize} with ${reordered.rendered} rendered; edit focused "${edited.row}"; removal fell to "${removed.id}".`);
-  console.log(`Window change: scrolled away parked focus on "${parked.cls}"; scroll back focused "${(await activeRow()).row}".`);
+  console.log(`Window change: scrolled away parked focus on "${parked.cls}"; scroll back focused "${restoredRow}".`);
   console.log(`Forced colours: headline ${hex(forced.text)}, border ${forced.border} ${forced.borderWidth}, focused "${forced.rowId}" outline ${forced.outline} ${forced.outlineWidth}.`);
   console.log(`Element: <ul> "${element.label}", ${element.rows} rows mounted, ${element.rendered} rendered, focus "${elementFocus}".`);
   console.log(`Empty: "${empty.text}"; custom events: ${events}.`);
