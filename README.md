@@ -1110,6 +1110,35 @@ menu.open();
 
 Arrow keys move through actions, and Escape closes the menu and restores focus. Tab and Shift+Tab continue from the control that opened it. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
 
+## Field wrapper
+
+Wrap an existing form control with a visible label, a description, and optional error text. Pass a native input, select, or textarea. You can also pass a Material text field that exposes its element and native input.
+
+<!-- example: run, shows "Workspace name" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createFieldWrapper } from 'material-addons/components/field-wrapper';
+
+const form = document.createElement('form');
+const input = document.createElement('input');
+input.name = 'workspace';
+input.required = true;
+
+const field = createFieldWrapper({
+  control: input,
+  label: 'Workspace name',
+  description: 'This name is visible to your teammates.',
+});
+
+form.append(field.element);
+document.body.append(form);
+```
+
+The wrapper uses the control's existing ID when present. It adds its messages to the control's accessible description and preserves other description references. Use `setDescription()` and `setError()` to update or clear the text.
+
+The error text marks the control as invalid for assistive technology. Use the control's native constraints for form validation. Call `destroy()` to remove the wrapper and its associations while keeping the control.
+
 ## Number field
 
 Type a number or step with the buttons or Arrow Up and Arrow Down. Steps stay within the configured bounds. The step grid starts at the minimum or, when there is no minimum, at the initial number. An empty field uses zero before stepping.
@@ -1269,6 +1298,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
 | The context menu factory and types | `material-addons/components/context-menu` |
+| The field wrapper factory and types | `material-addons/components/field-wrapper` |
 | The number field factory and types | `material-addons/components/number-field` |
 | The checkbox group factory and types | `material-addons/components/checkbox-group` |
 | The popover factory and types | `material-addons/components/popover` |
