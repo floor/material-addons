@@ -52,3 +52,6 @@ export type { PieChartElement, PieChartElementEventMap, PieChartSpec } from "./p
 
 export { sparklineElement, defineSparkline, sparklineElementEventNames } from "./sparkline";
 export type { SparklineElement, SparklineElementEventMap, SparklineSpec } from "./sparkline";
+
+export { gaugeElement, defineGauge, gaugeElementEventNames } from "./gauge";
+export type { GaugeElement, GaugeElementEventMap, GaugeSpec } from "./gauge";

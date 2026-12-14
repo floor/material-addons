@@ -218,3 +218,6 @@ export type {
 
 export { createFieldWrapper } from "./field-wrapper";
 export type { FieldWrapperComponent, FieldWrapperConfig, FieldWrapperControl } from "./field-wrapper";
+
+export { createGauge } from "./gauge";
+export type { GaugeComponent, GaugeConfig, GaugeData, GaugeOptions } from "./gauge";

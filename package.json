@@ -287,6 +287,18 @@
     "./elements/css/sparkline": {
       "types": "./dist/elements/css/sparkline.d.ts",
       "import": "./dist/elements/css/sparkline.js"
+    },
+    "./components/gauge": {
+      "types": "./dist/components/gauge/index.d.ts",
+      "import": "./dist/components/gauge/index.mjs"
+    },
+    "./elements/gauge": {
+      "types": "./dist/elements/gauge.d.ts",
+      "import": "./dist/elements/gauge.mjs"
+    },
+    "./elements/css/gauge": {
+      "types": "./dist/elements/css/gauge.d.ts",
+      "import": "./dist/elements/css/gauge.js"
     }
   },
   "files": [
@@ -335,7 +347,9 @@
     "check:pie-chart": "node scripts/check-pie-chart.mjs",
     "size:pie-chart": "bun scripts/pie-chart-size.mjs",
     "check:sparkline": "node scripts/check-sparkline.mjs",
-    "size:sparkline": "bun scripts/sparkline-size.mjs"
+    "size:sparkline": "bun scripts/sparkline-size.mjs",
+    "check:gauge": "node scripts/check-gauge.mjs",
+    "size:gauge": "bun scripts/gauge-size.mjs"
   },
   "repository": {
     "type": "git",
