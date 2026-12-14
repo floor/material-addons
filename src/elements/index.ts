@@ -46,3 +46,6 @@ export type { NavigationTabsElement, NavigationTabsElementEventMap, NavigationTa
 
 export { lineChartElement, defineLineChart, lineChartElementEventNames } from "./line-chart";
 export type { LineChartElement, LineChartElementEventMap, LineChartSpec } from "./line-chart";
+
+export { pieChartElement, definePieChart, pieChartElementEventNames } from "./pie-chart";
+export type { PieChartElement, PieChartElementEventMap, PieChartSpec } from "./pie-chart";
