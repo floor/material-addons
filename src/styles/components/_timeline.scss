@@ -1,0 +1,87 @@
+// src/styles/components/_timeline.scss
+//
+// The timeline's own rules. A read-only list: native <ol> and <time> carry the
+// order and the dates, and the theme tokens only style the presentation.
+
+.mtrl-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--mtrl-sys-color-on-surface, CanvasText);
+  font-family: var(--mtrl-sys-typescale-body-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-body-small-font-size, 0.75rem);
+  line-height: var(--mtrl-sys-typescale-body-small-line-height, 1rem);
+  letter-spacing: var(--mtrl-sys-typescale-body-small-letter-spacing, 0.4px);
+}
+
+.mtrl-timeline__title {
+  margin: 0;
+  font-family: var(--mtrl-sys-typescale-title-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-title-small-font-size, 0.875rem);
+  font-weight: var(--mtrl-sys-typescale-title-small-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-title-small-line-height, 1.25rem);
+  letter-spacing: var(--mtrl-sys-typescale-title-small-letter-spacing, 0.1px);
+}
+
+.mtrl-timeline__summary {
+  margin: 0;
+  color: var(--mtrl-sys-color-on-surface-variant, CanvasText);
+}
+
+.mtrl-timeline__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-inline-start: 1px solid var(--mtrl-sys-color-outline-variant, CanvasText);
+}
+
+.mtrl-timeline__item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-inline-start: 16px;
+}
+
+/* The marker dot on the rule. Decorative: the time element carries the data. */
+.mtrl-timeline__item::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -4px;
+  top: 0.4em;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--mtrl-sys-color-primary, CanvasText);
+}
+
+.mtrl-timeline__time {
+  flex: none;
+  color: var(--mtrl-sys-color-on-surface-variant, CanvasText);
+  font-family: var(--mtrl-sys-typescale-label-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-label-small-font-size, 0.6875rem);
+  font-weight: var(--mtrl-sys-typescale-label-small-font-weight, 500);
+  white-space: nowrap;
+}
+
+.mtrl-timeline__content {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .mtrl-timeline {
+    color: CanvasText;
+  }
+  .mtrl-timeline__list {
+    border-inline-start-color: CanvasText;
+  }
+  .mtrl-timeline__item::before {
+    background: CanvasText;
+  }
+}
