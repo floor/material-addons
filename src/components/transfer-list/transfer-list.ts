@@ -72,10 +72,11 @@ const withTransferListCore =
     let destroyed = false;
     let sourceSelection = new Set<string>();
     let targetSelection = new Set<string>();
-    const handlers = new Set<TransferListEvents["change"]>();
-    const directHandlers = new Set<TransferListEvents["change"]>();
-    if (config.onChange) directHandlers.add(config.onChange);
-    if (config.on?.change) directHandlers.add(config.on.change);
+    // One subscription set: onChange, on.change and on("change") are the same
+    // registration, so a shared callback runs once and off() removes it.
+    const changeHandlers = new Set<TransferListEvents["change"]>();
+    if (config.onChange) changeHandlers.add(config.onChange);
+    if (config.on?.change) changeHandlers.add(config.on.change);
 
     const idPrefix = `mtrl-transfer-list-${++instances}`;
 
@@ -152,11 +153,7 @@ const withTransferListCore =
     };
 
     const emitChange = (detail: TransferChangeEvent): void => {
-      for (const handler of [...directHandlers]) {
-        if (destroyed) return;
-        handler(detail);
-      }
-      for (const handler of [...handlers]) {
+      for (const handler of [...changeHandlers]) {
         if (destroyed) return;
         handler(detail);
       }
@@ -285,7 +282,7 @@ const withTransferListCore =
         update({ options });
       },
       getData: () => cloneData(current.data),
-      getOptions: () => current.options,
+      getOptions: () => ({ ...current.options }),
       getSelection(pane) {
         const items = current.data[pane];
         const selection = pane === "source" ? sourceSelection : targetSelection;
@@ -303,12 +300,12 @@ const withTransferListCore =
       },
       on(event, handler) {
         if (event === TRANSFER_LIST_EVENTS.CHANGE) {
-          handlers.add(handler as TransferListEvents["change"]);
+          changeHandlers.add(handler as TransferListEvents["change"]);
         }
       },
       off(event, handler) {
         if (event === TRANSFER_LIST_EVENTS.CHANGE) {
-          handlers.delete(handler as TransferListEvents["change"]);
+          changeHandlers.delete(handler as TransferListEvents["change"]);
         }
       },
       destroy() {
@@ -316,8 +313,7 @@ const withTransferListCore =
         destroyed = true;
         root.removeEventListener("keydown", blockNonTabKey, true);
         root.removeEventListener("click", blockClick, true);
-        handlers.clear();
-        directHandlers.clear();
+        changeHandlers.clear();
         panes.source.destroy();
         panes.target.destroy();
         controlsHost.remove();

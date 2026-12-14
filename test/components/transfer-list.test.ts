@@ -158,7 +158,8 @@ describe("transfer list rendering", () => {
   test("defaults its labels and height and applies option patches", () => {
     const list = createTransferList({ data });
     document.body.append(list.element);
-    expect(list.getOptions()).toEqual({
+    const defaults = list.getOptions();
+    expect(defaults).toEqual({
       sourceLabel: "Available",
       targetLabel: "Selected",
       moveToTargetLabel: "Move to selected",
@@ -167,6 +168,10 @@ describe("transfer list rendering", () => {
       disabled: false,
       height: 240,
     });
+    defaults.sourceLabel = "Mutated";
+    defaults.height = 1;
+    expect(list.getOptions()).toMatchObject({ sourceLabel: "Available", height: 240 });
+    expect(pane(list, "source").querySelector(".mtrl-transfer-list__label")?.textContent).toBe("Available");
     expect(list.setOptions({
       sourceLabel: "Left",
       targetLabel: "Right",
@@ -373,6 +378,21 @@ describe("transfer list controlled moves", () => {
     seen.length = 0;
     control(list, "to-target").click();
     expect(seen).toEqual(["config:to-target", "on:to-target"]);
+    list.destroy();
+  });
+
+  test("one subscription set: a shared callback runs once and off removes config registrations", () => {
+    const seen: TransferChangeEvent[] = [];
+    const shared = (detail: TransferChangeEvent) => seen.push(detail);
+    const list = mount({ onChange: shared, on: { change: shared } });
+    list.on("change", shared);
+    action(list, "source", "a").click();
+    control(list, "to-target").click();
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.movedIds).toEqual(["a"]);
+    list.off("change", shared);
+    control(list, "to-target").click();
+    expect(seen).toHaveLength(1);
     list.destroy();
   });
 });
