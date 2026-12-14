@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Pie chart fixture</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+  #fixture { width: 640px; display: grid; gap: 24px; }
+</style>
+<div id="fixture">
+  <div id="chart-pie"></div>
+  <div id="chart-doughnut"></div>
+  <div id="chart-full"></div>
+  <div id="chart-full-doughnut"></div>
+  <div id="chart-empty"></div>
+  <m-pie-chart id="chart-element" title="Element chart" unit="M" doughnut></m-pie-chart>
+</div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createPieChart } from "material-addons/components/pie-chart";
+  import { definePieChart } from "material-addons/elements/pie-chart";
+  import "material-addons/elements/css/pie-chart";
+
+  // Six slices cross the three-role cycle, so the palette repeats and the
+  // hatch fallback carries the distinction. One slice has no share and draws
+  // no wedge, but stays in the legend and the table.
+  const DATA = {
+    slices: [
+      { id: "north", label: "North", value: 32 },
+      { id: "south", label: "South", value: 27 },
+      { id: "east", label: "East", value: 21 },
+      { id: "west", label: "West", value: 13 },
+      { id: "central", label: "Central", value: 5 },
+      { id: "remote", label: "Remote", value: 0 },
+    ],
+  };
+  const EMPTY = {
+    slices: [
+      { id: "north", label: "North", value: 0 },
+      { id: "south", label: "South", value: 0 },
+    ],
+  };
+  // One positive slice among zeros is a 100% share: its full-circle sweep must
+  // stay visible instead of collapsing to a degenerate arc.
+  const FULL = {
+    slices: [
+      { id: "all", label: "All regions", value: 10 },
+      { id: "none", label: "No share", value: 0 },
+    ],
+  };
+
+  const events = [];
+  const mount = (hostId, chartData, options) => {
+    const host = document.getElementById(hostId);
+    const chart = createPieChart({
+      data: chartData,
+      options: { unit: "M", summary: "Revenue share by region.", ...options },
+    });
+    chart.element.id = `${hostId}-chart`;
+    chart.on("pointfocus", (detail) => events.push(["focus", detail.id, detail.share]));
+    chart.on("pointactivate", (detail) => events.push(["activate", detail.id, detail.share]));
+    host.append(chart.element);
+    return chart;
+  };
+
+  const pie = mount("chart-pie", DATA, { title: "Revenue share" });
+  const doughnut = mount("chart-doughnut", DATA, {
+    title: "Revenue share, doughnut",
+    doughnut: true,
+    formatValue: (value) => `$${value}`,
+  });
+  const full = mount("chart-full", FULL, { title: "Full circle" });
+  const fullDoughnut = mount("chart-full-doughnut", FULL, { title: "Full circle, doughnut", doughnut: true });
+  const empty = mount("chart-empty", EMPTY, { title: "Nothing to show" });
+
+  definePieChart();
+  const element = document.getElementById("chart-element");
+  element.data = DATA;
+  element.addEventListener("pointfocus", (event) => events.push(["element-focus", event.detail.id, event.detail.share]));
+
+  const charts = [pie, doughnut, full, fullDoughnut, empty];
+
+  window.pieFixture = {
+    events,
+    setTheme(theme, contrast, mode) {
+      document.documentElement.dataset.theme = theme;
+      if (contrast) document.documentElement.dataset.themeContrast = contrast;
+      else delete document.documentElement.dataset.themeContrast;
+      if (mode) document.documentElement.dataset.themeMode = mode;
+      else delete document.documentElement.dataset.themeMode;
+      // A redraw re-resolves the contrast guard for the new palette.
+      for (const chart of charts) chart.setOptions({});
+      element.options = {};
+    },
+    // A programmatic update keeps the active slice and the same ids.
+    update() {
+      pie.setData(DATA);
+      element.data = DATA;
+    },
+    chart: (index) => charts[index],
+    element: () => element,
+  };
+  window.pieReady = true;
+</script>

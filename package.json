@@ -259,6 +259,18 @@
     "./elements/css/line-chart": {
       "types": "./dist/elements/css/line-chart.d.ts",
       "import": "./dist/elements/css/line-chart.js"
+    },
+    "./components/pie-chart": {
+      "types": "./dist/components/pie-chart/index.d.ts",
+      "import": "./dist/components/pie-chart/index.mjs"
+    },
+    "./elements/pie-chart": {
+      "types": "./dist/elements/pie-chart.d.ts",
+      "import": "./dist/elements/pie-chart.mjs"
+    },
+    "./elements/css/pie-chart": {
+      "types": "./dist/elements/css/pie-chart.d.ts",
+      "import": "./dist/elements/css/pie-chart.js"
     }
   },
   "files": [
@@ -302,7 +314,9 @@
     "check:bar-chart": "node scripts/check-bar-chart.mjs",
     "size:bar-chart": "bun scripts/bar-chart-size.mjs",
     "check:line-chart": "node scripts/check-line-chart.mjs",
-    "size:line-chart": "bun scripts/line-chart-size.mjs"
+    "size:line-chart": "bun scripts/line-chart-size.mjs",
+    "check:pie-chart": "node scripts/check-pie-chart.mjs",
+    "size:pie-chart": "bun scripts/pie-chart-size.mjs"
   },
   "repository": {
     "type": "git",

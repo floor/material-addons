@@ -190,6 +190,16 @@ export type {
   LineChartSeries,
 } from "./line-chart";
 
+export { createPieChart } from "./pie-chart";
+export type {
+  PieChartComponent,
+  PieChartConfig,
+  PieChartData,
+  PieChartOptions,
+  PieChartPointDetail,
+  PieChartSlice,
+} from "./pie-chart";
+
 export { createPopover } from "./popover";
 export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popover";
 

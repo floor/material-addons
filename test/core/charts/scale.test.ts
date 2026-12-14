@@ -137,6 +137,24 @@ describe("radial scale", () => {
     expect(path.endsWith("Z")).toBe(true);
     expect(scale.arc(0, 0, 10, 40)).toBe("");
   });
+
+  test("draws a full sweep as two semicircles, never a degenerate arc", () => {
+    const scale = createRadialScale({ width: 100, height: 100, innerRadius: 0 });
+    const start = scale.angle(0);
+    const end = scale.angle(1);
+    const pie = scale.arc(start, end, 0, 40);
+    // One arc from the start to its own start point is omitted by float32
+    // renderers; two semicircles keep a 100% slice visible.
+    expect((pie.match(/A 40 40/g) ?? []).length).toBe(2);
+    expect(pie).toContain("L 50 10");
+
+    const doughnut = scale.arc(start, end, 20, 40);
+    expect((doughnut.match(/A 40 40/g) ?? []).length).toBe(2);
+    expect((doughnut.match(/A 20 20/g) ?? []).length).toBe(2);
+    // The outer and inner rings are separate subpaths, so the hole survives
+    // the nonzero fill rule.
+    expect((doughnut.match(/M /g) ?? []).length).toBe(2);
+  });
 });
 
 describe("tick density", () => {
