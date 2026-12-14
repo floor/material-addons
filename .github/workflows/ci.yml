@@ -69,6 +69,8 @@ jobs:
         run: bun run check:line-chart
       - name: Pie and doughnut chart contrast, cues, table and navigation in Chromium
         run: bun run check:pie-chart
+      - name: Sparkline contrast, gaps, flat domains, table and navigation in Chromium
+        run: bun run check:sparkline
       - name: Tree browser behavior
         run: bun run check:tree
       - name: Skeleton browser behavior

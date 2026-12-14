@@ -95,6 +95,16 @@ const MODULES = [
     plugins: [externalEntry(/^\.\.\/components\/pie-chart$/, "../components/pie-chart/index.mjs")],
   },
   {
+    name: "sparkline", entry: "src/components/sparkline/index.ts", outDir: "dist/components/sparkline",
+    // A chart imports the shared core from its own entry, so the first chart
+    // pays the core once and the sparkline bundle carries only its increment.
+    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
+  },
+  {
+    name: "sparkline element", entry: "src/elements/sparkline.ts", outDir: "dist/elements", basename: "sparkline",
+    plugins: [externalEntry(/^\.\.\/components\/sparkline$/, "../components/sparkline/index.mjs")],
+  },
+  {
     name: "svelte navigation tabs runtime", entry: "src/adapters/navigation-tabs/svelte.ts", outDir: "dist/svelte", basename: "navigation-tabs-runtime", adapter: true,
   },
   ...["react", "vue", "solid"].map(framework => ({
@@ -430,10 +440,10 @@ const buildStyles = async () => {
 const buildElementStyles = async () => {
   const dir = join(DIST_DIR, "elements/css");
   await mkdir(dir, { recursive: true });
-  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart"]) {
+  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart", "sparkline"]) {
     // Charts compose the shared chart core, so their shadow sheet is the
     // elements entry that imports both.
-    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart"
+    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart" || name === "sparkline"
       ? `src/styles/elements/_${name}.scss`
       : `src/styles/components/_${name}.scss`;
     const result = Bun.spawn(

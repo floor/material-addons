@@ -206,5 +206,15 @@ export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popove
 export { createTable } from "./table";
 export type { TableCellValue, TableColumn, TableConfig } from "./table";
 
+export { createSparkline } from "./sparkline";
+export type {
+  SparklineComponent,
+  SparklineConfig,
+  SparklineData,
+  SparklineOptions,
+  SparklinePoint,
+  SparklinePointDetail,
+} from "./sparkline";
+
 export { createFieldWrapper } from "./field-wrapper";
 export type { FieldWrapperComponent, FieldWrapperConfig, FieldWrapperControl } from "./field-wrapper";
