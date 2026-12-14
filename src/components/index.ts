@@ -225,6 +225,9 @@ export type { GaugeComponent, GaugeConfig, GaugeData, GaugeOptions } from "./gau
 export { createOtpField } from "./otp-field";
 export type { OtpFieldComponent, OtpFieldConfig } from "./otp-field";
 
+export { createFieldset } from "./fieldset";
+export type { FieldsetComponent, FieldsetConfig } from "./fieldset";
+
 export { createScatterChart } from "./scatter-chart";
 export type {
   ScatterChartComponent,
