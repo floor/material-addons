@@ -1,0 +1,6 @@
+// src/styles/elements/_timeline.scss
+//
+// The timeline element's shadow sheet: a shadow root does not inherit the page
+// stylesheet, so its own sheet carries the timeline's rules.
+
+@use "../components/timeline";
