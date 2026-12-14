@@ -112,4 +112,6 @@ jobs:
         run: bun run check:rating
       - name: Navigation tabs and framework adapters in Chromium and WebKit
         run: bun run check:navigation-tabs
+      - name: Surface tokens and native child behavior
+        run: bun run check:surface
       # END GENERATED COMPONENT CHECKS

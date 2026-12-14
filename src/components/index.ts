@@ -246,6 +246,9 @@ export type {
   StepperResolvedOrientation,
 } from "./stepper/types";
 
+export { createSurface } from "./surface";
+export type { SurfaceConfig } from "./surface";
+
 export { createTable } from "./table";
 export type { TableCellValue, TableColumn, TableConfig } from "./table";
 
