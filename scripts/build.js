@@ -154,6 +154,13 @@ const MODULES = [
     plugins: [externalEntry(/^\.\.\/components\/meter$/, "../components/meter/index.mjs")],
   },
   {
+    name: "timeline", entry: "src/components/timeline/index.ts", outDir: "dist/components/timeline",
+  },
+  {
+    name: "timeline element", entry: "src/elements/timeline.ts", outDir: "dist/elements", basename: "timeline",
+    plugins: [externalEntry(/^\.\.\/components\/timeline$/, "../components/timeline/index.mjs")],
+  },
+  {
     name: "svelte navigation tabs runtime", entry: "src/adapters/navigation-tabs/svelte.ts", outDir: "dist/svelte", basename: "navigation-tabs-runtime", adapter: true,
   },
   ...["react", "vue", "solid"].map(framework => ({
@@ -489,10 +496,11 @@ const buildStyles = async () => {
 const buildElementStyles = async () => {
   const dir = join(DIST_DIR, "elements/css");
   await mkdir(dir, { recursive: true });
-  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart", "sparkline", "gauge", "scatter-chart", "radar-chart", "meter"]) {
-    // Charts compose the shared chart core, so their shadow sheet is the
-    // elements entry that imports both.
-    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart" || name === "sparkline" || name === "gauge" || name === "scatter-chart" || name === "radar-chart" || name === "meter"
+  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart", "sparkline", "gauge", "scatter-chart", "radar-chart", "meter", "timeline"]) {
+    // Charts compose the shared chart core and the other element-only
+    // components carry their own rules; their shadow sheet is the elements
+    // entry that imports both.
+    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart" || name === "sparkline" || name === "gauge" || name === "scatter-chart" || name === "radar-chart" || name === "meter" || name === "timeline"
       ? `src/styles/elements/_${name}.scss`
       : `src/styles/components/_${name}.scss`;
     const result = Bun.spawn(

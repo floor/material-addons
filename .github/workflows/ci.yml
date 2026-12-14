@@ -87,6 +87,8 @@ jobs:
         run: bun run check:radar-chart
       - name: Meter native semantics, bands and forced colors in Chromium
         run: bun run check:meter
+      - name: Timeline ordered list, time markup and wrapping in Chromium
+        run: bun run check:timeline
       - name: Tree browser behavior
         run: bun run check:tree
       - name: Skeleton browser behavior

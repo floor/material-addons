@@ -71,3 +71,6 @@
 
 // The meter: a static measured reading
 @forward "./components/meter";
+
+// The timeline: a read-only chronological event list
+@forward "./components/timeline";

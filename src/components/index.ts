@@ -249,6 +249,17 @@ export type {
 export { createTable } from "./table";
 export type { TableCellValue, TableColumn, TableConfig } from "./table";
 
+export { createTimeline } from "./timeline";
+export type {
+  TimelineComponent,
+  TimelineConfig,
+  TimelineData,
+  TimelineDate,
+  TimelineEvent,
+  TimelineOptions,
+  TimelineOrder,
+} from "./timeline";
+
 // Tree component (the folder-style expanding list)
 export { createTree } from "./tree";
 export type {

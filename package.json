@@ -351,6 +351,18 @@
     "./elements/css/meter": {
       "types": "./dist/elements/css/meter.d.ts",
       "import": "./dist/elements/css/meter.js"
+    },
+    "./components/timeline": {
+      "types": "./dist/components/timeline/index.d.ts",
+      "import": "./dist/components/timeline/index.mjs"
+    },
+    "./elements/timeline": {
+      "types": "./dist/elements/timeline.d.ts",
+      "import": "./dist/elements/timeline.mjs"
+    },
+    "./elements/css/timeline": {
+      "types": "./dist/elements/css/timeline.d.ts",
+      "import": "./dist/elements/css/timeline.js"
     }
   },
   "files": [
@@ -411,7 +423,9 @@
     "check:radar-chart": "node scripts/check-radar-chart.mjs",
     "size:radar-chart": "bun scripts/radar-chart-size.mjs",
     "check:meter": "node scripts/check-meter.mjs",
-    "size:meter": "bun scripts/meter-size.mjs"
+    "size:meter": "bun scripts/meter-size.mjs",
+    "check:timeline": "node scripts/check-timeline.mjs",
+    "size:timeline": "bun scripts/timeline-size.mjs"
   },
   "repository": {
     "type": "git",

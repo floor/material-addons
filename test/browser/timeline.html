@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Timeline fixture</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+  #fixture { width: 640px; display: grid; gap: 24px; }
+</style>
+<div id="fixture">
+  <div id="chart-populated"></div>
+  <div id="chart-desc"></div>
+  <div id="chart-empty"></div>
+  <m-timeline id="chart-element" title="Element timeline" locale="en-US"></m-timeline>
+</div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createTimeline } from "material-addons/components/timeline";
+  import { defineTimeline } from "material-addons/elements/timeline";
+  import "material-addons/elements/css/timeline";
+
+  const FORMAT = {
+    year: "numeric", month: "short", day: "numeric",
+    hour: "2-digit", minute: "2-digit", timeZone: "UTC",
+  };
+  // Each chart gets its own content node: appending a Node moves it.
+  const makeData = () => {
+    const custom = document.createElement("strong");
+    custom.textContent = "Custom content";
+    return {
+      events: [
+        { id: "shipped", date: "2026-03-03T08:05:00Z", content: "Order shipped" },
+        { id: "packed", date: "2026-03-02T14:10:00Z", content: custom },
+        { id: "created", date: "2026-03-02T09:30:00Z", content: "Order created" },
+        { id: "same-a", date: "2026-03-01T12:00:00Z", content: "Same time A" },
+        { id: "same-b", date: "2026-03-01T12:00:00Z", content: "Same time B" },
+        { id: "invalid", date: "not a date", content: "Never shown" },
+      ],
+    };
+  };
+  const EMPTY = { events: [] };
+
+  const events = [];
+  const mount = (hostId, data, options) => {
+    const host = document.getElementById(hostId);
+    const timeline = createTimeline({
+      data,
+      options: { locale: "en-US", dateTimeFormat: FORMAT, ...options },
+    });
+    timeline.element.id = `${hostId}-timeline`;
+    host.append(timeline.element);
+    return timeline;
+  };
+
+  const populated = mount("chart-populated", makeData(), { title: "Order history", summary: "Recent events." });
+  const desc = mount("chart-desc", makeData(), { title: "Order history, newest first", order: "descending" });
+  const empty = mount("chart-empty", EMPTY, { title: "Empty" });
+
+  defineTimeline();
+  const element = document.getElementById("chart-element");
+  element.data = makeData();
+  element.options = { locale: "en-US", dateTimeFormat: FORMAT, title: "Element timeline" };
+  for (const name of ["change", "input", "select", "pointfocus"]) {
+    element.addEventListener(name, () => events.push(name));
+  }
+
+  const timelines = [populated, desc, empty];
+
+  window.timelineFixture = {
+    events,
+    setTheme(theme, contrast, mode) {
+      document.documentElement.dataset.theme = theme;
+      if (contrast) document.documentElement.dataset.themeContrast = contrast;
+      else delete document.documentElement.dataset.themeContrast;
+      if (mode) document.documentElement.dataset.themeMode = mode;
+      else delete document.documentElement.dataset.themeMode;
+      for (const timeline of timelines) timeline.setOptions({});
+      element.options = {};
+    },
+    // A programmatic update must not announce or emit anything.
+    update() {
+      populated.setData(makeData());
+      element.data = makeData();
+    },
+    timeline: (index) => timelines[index],
+    element: () => element,
+  };
+  window.timelineReady = true;
+</script>
