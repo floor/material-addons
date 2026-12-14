@@ -1,0 +1,30 @@
+{
+  "barrel": [
+    "// Form component (functional form builder)",
+    "export { createForm } from \"./form\";",
+    "export type {",
+    "  FormConfig,",
+    "  FormComponent,",
+    "  FormField,",
+    "  FormData,",
+    "  DataState,",
+    "  FormState,",
+    "  FormValidationRule,",
+    "  FormValidationResult,",
+    "  FormSubmitOptions,",
+    "  FormEventHandlers,",
+    "  FieldValue,",
+    "  SubmitHandler,",
+    "  CancelHandler,",
+    "} from \"./form/types\";"
+  ],
+  "build": [
+    "constants"
+  ],
+  "styles": [
+    [
+      0,
+      "@forward \"./components/form\";"
+    ]
+  ]
+}

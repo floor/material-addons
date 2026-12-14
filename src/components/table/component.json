@@ -1,0 +1,22 @@
+{
+  "barrel": [
+    "export { createTable } from \"./table\";",
+    "export type { TableCellValue, TableColumn, TableConfig } from \"./table\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      11,
+      "@forward \"./components/table\";"
+    ]
+  ],
+  "docs": [
+    "| The table factory and types | `material-addons/components/table` |"
+  ],
+  "checks": [
+    {
+      "order": 14,
+      "title": "Table semantics, styling and keyboard access"
+    }
+  ]
+}

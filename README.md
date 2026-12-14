@@ -1594,6 +1594,8 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The stepper element | `material-addons/elements`, `material-addons/elements/stepper` |
 | The stepper's shadow styles | `material-addons/elements/css/stepper` |
 | The table factory and types | `material-addons/components/table` |
+| The timeline factory and types | `material-addons/components/timeline` |
+| The timeline element and its shadow styles | `material-addons/elements/timeline`, `material-addons/elements/css/timeline` |
 | The pre-upgrade styles | `material-addons/elements/preupgrade.css` |
 | The layout | `material-addons/layout` |
 | The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
@@ -1625,6 +1627,12 @@ The package was published as `mtrl-addons` up to 0.9.x; from 3.0.0 it is `materi
 What each release changed, and what 0.8.0 removed (the virtual list and the viewport), is in the [changelog](CHANGELOG.md).
 
 ## Development
+
+The component lists are generated from each component's `component.json`. Set `public` to create the standard package entry and use `barrel` for the exports that belong in the shared barrel. Add an entry-point row with `docs`. The usual stylesheet lives at `src/styles/components/_<name>.scss`. To include a browser check, add its title to `checks` and put the script at `scripts/check-<name>.mjs`.
+
+To ship a custom element, add `element` to the metadata and put the wrapper at `src/elements/<name>.ts`. Its optional `barrel` lists the exports to include in the shared element entry. A matching `src/styles/elements/_<name>.scss` ships as registered shadow styles and as plain CSS.
+
+Run `node scripts/generate-components.mjs` after changing those inputs and commit the generated files. The build and packed check discover the conventional module and its output paths. Existing special entries keep their explicit configuration.
 
 ```bash
 bun install                 # dependencies

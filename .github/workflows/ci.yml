@@ -23,6 +23,8 @@ jobs:
       # Match the npm CLI used by trusted publishing in release.yml.
       - run: npm install -g npm@latest
       - run: bun install --frozen-lockfile
+      - name: Generated component lists
+        run: node scripts/generate-components.mjs --check
       - name: Generated adapters
         run: bun run adapters:check
       - name: Types
@@ -37,6 +39,7 @@ jobs:
         run: bun run check:package
       - name: Chromium, Firefox, and WebKit for the browser checks
         run: npx playwright install --with-deps chromium firefox webkit
+      # BEGIN GENERATED COMPONENT CHECKS
       - name: Color picker handle positioning and trusted drags
         run: bun scripts/check-colorpicker-handle.mjs
       - name: Context menu triggers, navigation, fitting, and teardown
@@ -109,3 +112,4 @@ jobs:
         run: bun run check:rating
       - name: Navigation tabs and framework adapters in Chromium and WebKit
         run: bun run check:navigation-tabs
+      # END GENERATED COMPONENT CHECKS

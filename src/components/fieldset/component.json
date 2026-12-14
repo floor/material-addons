@@ -1,0 +1,22 @@
+{
+  "barrel": [
+    "export { createFieldset } from \"./fieldset\";",
+    "export type { FieldsetComponent, FieldsetConfig } from \"./fieldset\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      5,
+      "@forward \"./components/fieldset\";"
+    ]
+  ],
+  "docs": [
+    "| The fieldset factory and types | `material-addons/components/fieldset` |"
+  ],
+  "checks": [
+    {
+      "order": 4,
+      "title": "Fieldset naming, disabled inheritance and native forms"
+    }
+  ]
+}

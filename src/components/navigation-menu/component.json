@@ -1,0 +1,22 @@
+{
+  "barrel": [
+    "export { createNavigationMenu } from \"./navigation-menu\";",
+    "export type { NavigationMenuComponent, NavigationMenuConfig, NavigationMenuDisclosure, NavigationMenuItem, NavigationMenuLink } from \"./navigation-menu\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      7,
+      "@forward \"./components/navigation-menu\";"
+    ]
+  ],
+  "docs": [
+    "| The navigation menu factory and types | `material-addons/components/navigation-menu` |"
+  ],
+  "checks": [
+    {
+      "order": 6,
+      "title": "Navigation menu disclosure, links and layout"
+    }
+  ]
+}
