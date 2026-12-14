@@ -1,0 +1,34 @@
+{
+  "barrel": [
+    "export { createTimeText } from \"./time-text\";",
+    "export type { TimeTextComponent } from \"./time-text\";",
+    "export type {",
+    "  TimeTextConfig,",
+    "  TimeTextHourCycle,",
+    "  TimeTextOptions,",
+    "} from \"./time-text/types\";"
+  ],
+  "public": true,
+  "element": {
+    "barrel": [
+      "export { timeTextElement, defineTimeText, timeTextElementEventNames } from \"./time-text\";",
+      "export type { TimeTextElement, TimeTextElementEventMap, TimeTextSpec } from \"./time-text\";"
+    ]
+  },
+  "styles": [
+    [
+      43,
+      "@forward \"./components/time-text\";"
+    ]
+  ],
+  "docs": [
+    "| The time text factory and types | `material-addons/components/time-text` |",
+    "| The time text element and its shadow styles | `material-addons/elements/time-text`, `material-addons/elements/css/time-text` |"
+  ],
+  "checks": [
+    {
+      "order": 23.97,
+      "title": "Time text semantic time, locale realignment and visibility pause in Chromium"
+    }
+  ]
+}

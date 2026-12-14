@@ -272,6 +272,7 @@
     "size:image-list": "bun scripts/image-list-size.mjs",
     "size:long-list": "bun scripts/long-list-size.mjs",
     "size:transfer-list": "bun scripts/transfer-list-size.mjs",
+    "size:time-text": "bun scripts/time-text-size.mjs",
     "check:components": "node scripts/check-components.mjs",
     "prepack": "node scripts/reject-source-pack.mjs"
   },

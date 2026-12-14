@@ -1,0 +1,6 @@
+// src/styles/elements/_time-text.scss
+//
+// The time text element's shadow sheet: a shadow root does not inherit the
+// page stylesheet, so its own sheet carries the time text's rules.
+
+@use "../components/time-text";

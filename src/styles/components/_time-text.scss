@@ -1,0 +1,21 @@
+// src/styles/components/_time-text.scss
+//
+// The time text's own rules: an inline semantic <time> using core type and
+// colour tokens, with tabular figures so minute changes do not shift width.
+
+.mtrl-time-text {
+  color: var(--mtrl-sys-color-on-surface-variant, CanvasText);
+  font-family: var(--mtrl-sys-typescale-body-medium-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-body-medium-font-size, 0.875rem);
+  font-weight: var(--mtrl-sys-typescale-body-medium-font-weight, 400);
+  line-height: var(--mtrl-sys-typescale-body-medium-line-height, 1.25rem);
+  letter-spacing: var(--mtrl-sys-typescale-body-medium-letter-spacing, 0.25px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .mtrl-time-text {
+    color: CanvasText;
+  }
+}
