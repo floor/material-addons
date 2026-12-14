@@ -180,5 +180,15 @@ export type { NumberFieldComponent, NumberFieldConfig, NumberFieldEvent, NumberF
 export { createCheckboxGroup } from "./checkbox-group";
 export type { CheckboxGroupComponent, CheckboxGroupConfig, CheckboxGroupOption } from "./checkbox-group";
 
+export { createLineChart } from "./line-chart";
+export type {
+  LineChartComponent,
+  LineChartConfig,
+  LineChartData,
+  LineChartOptions,
+  LineChartPoint,
+  LineChartSeries,
+} from "./line-chart";
+
 export { createPopover } from "./popover";
 export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popover";

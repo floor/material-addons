@@ -43,3 +43,6 @@ export type { BarChartElement, BarChartElementEventMap, BarChartSpec } from "./b
 
 export { navigationTabsElement, defineNavigationTabs } from "./navigation-tabs";
 export type { NavigationTabsElement, NavigationTabsElementEventMap, NavigationTabsSpec } from "./navigation-tabs";
+
+export { lineChartElement, defineLineChart, lineChartElementEventNames } from "./line-chart";
+export type { LineChartElement, LineChartElementEventMap, LineChartSpec } from "./line-chart";
