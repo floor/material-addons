@@ -205,3 +205,6 @@ export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popove
 
 export { createTable } from "./table";
 export type { TableCellValue, TableColumn, TableConfig } from "./table";
+
+export { createFieldset } from "./fieldset";
+export type { FieldsetComponent, FieldsetConfig } from "./fieldset";

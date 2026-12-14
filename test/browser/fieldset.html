@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Fieldset fixture</title>
+<form id="preferences">
+  <button type="button" id="before">Before the groups</button>
+  <div id="mount"></div>
+  <button type="submit">Save preferences</button>
+  <button type="reset">Reset preferences</button>
+</form>
+<p id="caller-hint">Caller-owned supporting text.</p>
+<template id="controls">
+  <label>City <input id="city" name="city" value="Berlin"></label>
+  <label>Postal code <input id="postal" name="postal" value="10115"></label>
+  <label>Account <input id="account" name="account" value="Locked" disabled></label>
+</template>
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/styles';
+  import { createFieldset } from 'material-addons/components/fieldset';
+
+  const [city, postal, account] = document.querySelector('#controls').content.children;
+  window.nested = createFieldset({ legend: 'Postal details', children: [postal, account] });
+  window.fieldset = createFieldset({
+    legend: 'Delivery preferences',
+    description: 'Used to prepare your delivery.',
+    disabled: true,
+    children: [city, window.nested.element],
+  });
+  document.querySelector('#mount').append(window.fieldset.element);
+  window.controls = [city, postal, account];
+  window.submissions = [];
+  window.createFieldset = createFieldset;
+  document.querySelector('#preferences').addEventListener('submit', event => {
+    event.preventDefault();
+    window.submissions.push(Object.fromEntries(new FormData(event.currentTarget)));
+  });
+</script>
+</html>

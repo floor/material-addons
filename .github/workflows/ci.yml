@@ -41,6 +41,8 @@ jobs:
         run: bun scripts/check-colorpicker-handle.mjs
       - name: Context menu triggers, navigation, fitting, and teardown
         run: bun run check:context-menu
+      - name: Fieldset naming, disabled inheritance and native forms
+        run: bun run check:fieldset
       - name: Number field editing, stepping, and form behavior
         run: bun run check:number-field
       - name: Checkbox group selection, keyboard and form behavior
