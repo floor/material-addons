@@ -73,6 +73,8 @@ jobs:
         run: bun run check:sparkline
       - name: Gauge value, bounds, thresholds and forced colors in Chromium
         run: bun run check:gauge
+      - name: Scatter chart markers, scales, table and navigation in Chromium
+        run: bun run check:scatter-chart
       - name: Tree browser behavior
         run: bun run check:tree
       - name: Skeleton browser behavior

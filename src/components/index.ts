@@ -221,3 +221,14 @@ export type { FieldWrapperComponent, FieldWrapperConfig, FieldWrapperControl } f
 
 export { createGauge } from "./gauge";
 export type { GaugeComponent, GaugeConfig, GaugeData, GaugeOptions } from "./gauge";
+
+export { createScatterChart } from "./scatter-chart";
+export type {
+  ScatterChartComponent,
+  ScatterChartConfig,
+  ScatterChartOptions,
+  ScatterData,
+  ScatterPoint,
+  ScatterPointDetail,
+  ScatterSeries,
+} from "./scatter-chart";
