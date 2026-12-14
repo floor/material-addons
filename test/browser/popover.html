@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Popover fixture</title>
+<style>
+  #scroller { position: absolute; top: 76px; left: 140px; width: 340px; height: 190px; overflow: auto; transform: translateZ(0); }
+  #controls { margin: 60px 20px 320px; }
+  .mtrl-popover { min-width: 190px; }
+  #panel-content input { display: block; margin-block: 8px; }
+  #panel-content #tall { display: none; }
+  #panel-content.tall #tall { display: block; height: 480px; }
+</style>
+<label>Outside <input id="outside"></label>
+<div id="scroller">
+  <form id="controls">
+    <button id="before" type="button">Before</button>
+    <button id="trigger" type="submit" popovertarget="old-target" popovertargetaction="show"
+      aria-haspopup="menu" aria-controls="old-target" aria-expanded="true">Project settings</button>
+    <button id="after" type="button">After</button>
+  </form>
+</div>
+<div id="old-target" popover></div>
+<div id="mtrl-popover-1"></div>
+<template id="content">
+  <div id="panel-content">
+    <label>Project name <input id="name"></label>
+    <button id="done" type="button">Done</button>
+    <div id="tall"></div>
+  </div>
+</template>
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/styles';
+  import { createPopover } from 'material-addons/components/popover';
+
+  const trigger = document.querySelector('#trigger');
+  const content = document.querySelector('#content').content.firstElementChild.cloneNode(true);
+  window.submits = 0;
+  document.querySelector('#controls').addEventListener('submit', event => {
+    event.preventDefault();
+    window.submits++;
+  });
+  window.panel = createPopover({ trigger, label: 'Edit project settings', content });
+  content.querySelector('#done').addEventListener('click', () => window.panel.close());
+</script>
+</html>

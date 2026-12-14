@@ -1,0 +1,18 @@
+@use "material/src/styles/abstract/mixins" as m;
+@use "material/src/styles/abstract/theme" as t;
+
+.mtrl-popover {
+  @include m.elevation(3);
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  box-sizing: border-box;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: t.color("surface-container-high");
+  color: t.color("on-surface");
+}

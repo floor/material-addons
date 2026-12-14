@@ -162,6 +162,10 @@
       "types": "./dist/components/checkbox-group/index.d.ts",
       "import": "./dist/components/checkbox-group/index.mjs"
     },
+    "./components/popover": {
+      "types": "./dist/components/popover/index.d.ts",
+      "import": "./dist/components/popover/index.mjs"
+    },
     "./components/context-menu": {
       "types": "./dist/components/context-menu/index.d.ts",
       "import": "./dist/components/context-menu/index.mjs"
@@ -271,6 +275,7 @@
     "check:context-menu": "node scripts/check-context-menu.mjs",
     "check:number-field": "node scripts/check-number-field.mjs",
     "check:checkbox-group": "node scripts/check-checkbox-group.mjs",
+    "check:popover": "node scripts/check-popover.mjs",
     "check:stepper": "node scripts/check-stepper.mjs",
     "check:stepper-label-width": "bun scripts/check-stepper-label-width.ts",
     "check:skeleton": "node scripts/check-skeleton.mjs",

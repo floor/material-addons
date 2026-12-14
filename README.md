@@ -1080,6 +1080,30 @@ Press Tab to reach each enabled checkbox and Space to toggle it. Select all refl
 
 `getValue()` returns all checked values in option order, including disabled choices. `setValue()` can update any choice, and `setDisabled()` disables or enables the whole group. `onChange` receives the new values after a user changes a choice or uses select all. Programmatic changes and form reset are silent. Reset restores the initial selection. Call `destroy()` to remove the group and its listeners.
 
+## Popover
+
+Use a popover to show interactive content beside a button. It fits below or above the trigger as space allows and aligns to the logical start by default.
+
+<!-- example: run, shows "The project is open for feedback." -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createPopover } from 'material-addons/components/popover';
+
+const trigger = document.createElement('button');
+trigger.textContent = 'Project details';
+document.body.append(trigger);
+
+const content = document.createElement('p');
+content.textContent = 'The project is open for feedback.';
+const popover = createPopover({ trigger, label: 'About the project', content });
+popover.open();
+```
+
+Name both the button and the surface. The surface uses the browser's non-modal popover, so Enter and Space open it, Tab moves through the controls, and Escape or an outside click dismisses it. Focus moves to the surface on open. Escape restores focus to the button when focus is inside.
+
+Prefer a position below the button with `bottom-start` or `bottom-end`. Use `top-start` or `top-end` to prefer the space above. Call `open()` and `close()` for programmatic control. Call `destroy()` to remove the surface and restore the button's original attributes.
+
 ## Layout
 
 `createLayout` takes an array: a tag or a factory, a name when the item is to be read back, its options, then its children. It returns the root element and each named component.
@@ -1158,6 +1182,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The context menu factory and types | `material-addons/components/context-menu` |
 | The number field factory and types | `material-addons/components/number-field` |
 | The checkbox group factory and types | `material-addons/components/checkbox-group` |
+| The popover factory and types | `material-addons/components/popover` |
 | The avatar factory and types | `material-addons/components/avatar` |
 | The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
 | The data grid factory and types | `material-addons/components/data-grid` |

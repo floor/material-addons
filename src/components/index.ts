@@ -189,3 +189,6 @@ export type {
   LineChartPoint,
   LineChartSeries,
 } from "./line-chart";
+
+export { createPopover } from "./popover";
+export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popover";
