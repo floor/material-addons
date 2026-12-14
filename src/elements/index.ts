@@ -58,3 +58,6 @@ export type { GaugeElement, GaugeElementEventMap, GaugeSpec } from "./gauge";
 
 export { scatterChartElement, defineScatterChart, scatterChartElementEventNames } from "./scatter-chart";
 export type { ScatterChartElement, ScatterChartElementEventMap, ScatterChartSpec } from "./scatter-chart";
+
+export { radarChartElement, defineRadarChart, radarChartElementEventNames } from "./radar-chart";
+export type { RadarChartElement, RadarChartElementEventMap, RadarChartSpec } from "./radar-chart";

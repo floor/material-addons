@@ -79,6 +79,8 @@ jobs:
         run: bun run check:gauge
       - name: Scatter chart markers, scales, table and navigation in Chromium
         run: bun run check:scatter-chart
+      - name: Radar chart stars, rings, table and navigation in Chromium
+        run: bun run check:radar-chart
       - name: Tree browser behavior
         run: bun run check:tree
       - name: Skeleton browser behavior

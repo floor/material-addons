@@ -170,6 +170,16 @@ export type {
 export { createPopover } from "./popover";
 export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popover";
 
+export { createRadarChart } from "./radar-chart";
+export type {
+  RadarChartComponent,
+  RadarChartConfig,
+  RadarChartOptions,
+  RadarData,
+  RadarPointDetail,
+  RadarSeries,
+} from "./radar-chart";
+
 export * from "./rating";
 
 export { createScatterChart } from "./scatter-chart";

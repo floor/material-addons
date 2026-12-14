@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Radar chart fixture</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+  #fixture { width: 640px; display: grid; gap: 24px; }
+</style>
+<div id="fixture">
+  <div id="chart-default"></div>
+  <div id="chart-bounds"></div>
+  <div id="chart-empty"></div>
+  <div id="chart-sparse"></div>
+  <m-radar-chart id="chart-element" title="Element radar" unit="points"></m-radar-chart>
+</div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createRadarChart } from "material-addons/components/radar-chart";
+  import { defineRadarChart } from "material-addons/elements/radar-chart";
+  import "material-addons/elements/css/radar-chart";
+
+  // Four series cross into the hatched cycle. East has a missing value, so
+  // its outline is drawn open instead of filled.
+  const DIMENSIONS = ["speed", "range", "comfort", "cost", "safety"];
+  const DATA = {
+    dimensions: DIMENSIONS,
+    series: [
+      { id: "north", label: "North", values: { speed: 4, range: 3, comfort: 5, cost: 2, safety: 4 } },
+      { id: "south", label: "South", values: { speed: 3, range: 5, comfort: 4, cost: 3, safety: 5 } },
+      { id: "east", label: "East", values: { speed: 2, range: null, comfort: 3, cost: 4, safety: 2 } },
+      { id: "west", label: "West", values: { speed: 5, range: 4, comfort: 2, cost: 1, safety: 3 } },
+    ],
+  };
+  const EMPTY = { dimensions: DIMENSIONS, series: [] };
+  const SPARSE = {
+    dimensions: ["speed", "range"],
+    series: [{ id: "north", label: "North", values: { speed: 1, range: 2 } }],
+  };
+
+  const events = [];
+  const mount = (hostId, chartData, options) => {
+    const host = document.getElementById(hostId);
+    const chart = createRadarChart({
+      data: chartData,
+      options: { unit: "points", min: 0, max: 5, summary: "Service comparison.", ...options },
+    });
+    chart.element.id = `${hostId}-chart`;
+    chart.on("pointfocus", (detail) => events.push(["focus", detail.id, detail.dimension]));
+    chart.on("pointactivate", (detail) => events.push(["activate", detail.id, detail.dimension]));
+    host.append(chart.element);
+    return chart;
+  };
+
+  const defaults = mount("chart-default", DATA, { title: "Service comparison" });
+  const bounds = mount("chart-bounds", DATA, { title: "Bounded", min: 0, max: 10 });
+  const empty = mount("chart-empty", EMPTY, { title: "Empty" });
+  const sparse = mount("chart-sparse", SPARSE, { title: "Sparse" });
+
+  defineRadarChart();
+  const element = document.getElementById("chart-element");
+  element.data = DATA;
+  element.options = { unit: "points", min: 0, max: 5 };
+  element.addEventListener("pointfocus", (event) => events.push(["element-focus", event.detail.id]));
+
+  const charts = [defaults, bounds, empty, sparse];
+
+  window.radarFixture = {
+    events,
+    setTheme(theme, contrast, mode) {
+      document.documentElement.dataset.theme = theme;
+      if (contrast) document.documentElement.dataset.themeContrast = contrast;
+      else delete document.documentElement.dataset.themeContrast;
+      if (mode) document.documentElement.dataset.themeMode = mode;
+      else delete document.documentElement.dataset.themeMode;
+      // A redraw re-resolves the contrast guard for the new palette.
+      for (const chart of charts) chart.setOptions({});
+      element.options = {};
+    },
+    // A programmatic update keeps the active vertex and the same ids.
+    update() {
+      defaults.setData(DATA);
+      element.data = DATA;
+    },
+    chart: (index) => charts[index],
+    element: () => element,
+  };
+  window.radarReady = true;
+</script>
