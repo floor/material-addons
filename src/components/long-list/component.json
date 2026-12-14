@@ -1,0 +1,35 @@
+{
+  "barrel": [
+    "export { createLongList } from \"./long-list\";",
+    "export type { LongListComponent } from \"./long-list\";",
+    "export type {",
+    "  LongListConfig,",
+    "  LongListData,",
+    "  LongListItem,",
+    "  LongListOptions,",
+    "} from \"./long-list/types\";"
+  ],
+  "public": true,
+  "element": {
+    "barrel": [
+      "export { longListElement, defineLongList, longListElementEventNames } from \"./long-list\";",
+      "export type { LongListElement, LongListElementEventMap, LongListSpec } from \"./long-list\";"
+    ]
+  },
+  "styles": [
+    [
+      41,
+      "@forward \"./components/long-list\";"
+    ]
+  ],
+  "docs": [
+    "| The long list factory and types | `material-addons/components/long-list` |",
+    "| The long list element and its shadow styles | `material-addons/elements/long-list`, `material-addons/elements/css/long-list` |"
+  ],
+  "checks": [
+    {
+      "order": 23.9,
+      "title": "Long list keyed focus, headings and windowing in Chromium"
+    }
+  ]
+}
