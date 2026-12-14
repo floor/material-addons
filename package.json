@@ -158,6 +158,14 @@
       "types": "./dist/components/field-wrapper/index.d.ts",
       "import": "./dist/components/field-wrapper/index.mjs"
     },
+    "./components/otp-field": {
+      "types": "./dist/components/otp-field/index.d.ts",
+      "import": "./dist/components/otp-field/index.mjs"
+    },
+    "./components/fieldset": {
+      "types": "./dist/components/fieldset/index.d.ts",
+      "import": "./dist/components/fieldset/index.mjs"
+    },
     "./components/navigation-menu": {
       "types": "./dist/components/navigation-menu/index.d.ts",
       "import": "./dist/components/navigation-menu/index.mjs"
@@ -303,6 +311,18 @@
     "./elements/css/gauge": {
       "types": "./dist/elements/css/gauge.d.ts",
       "import": "./dist/elements/css/gauge.js"
+    },
+    "./components/scatter-chart": {
+      "types": "./dist/components/scatter-chart/index.d.ts",
+      "import": "./dist/components/scatter-chart/index.mjs"
+    },
+    "./elements/scatter-chart": {
+      "types": "./dist/elements/scatter-chart.d.ts",
+      "import": "./dist/elements/scatter-chart.mjs"
+    },
+    "./elements/css/scatter-chart": {
+      "types": "./dist/elements/css/scatter-chart.d.ts",
+      "import": "./dist/elements/css/scatter-chart.js"
     }
   },
   "files": [
@@ -322,6 +342,8 @@
     "readme:check": "node scripts/check-readme.mjs",
     "check:context-menu": "node scripts/check-context-menu.mjs",
     "check:field-wrapper": "node scripts/check-field-wrapper.mjs",
+    "check:otp-field": "node scripts/check-otp-field.mjs",
+    "check:fieldset": "node scripts/check-fieldset.mjs",
     "check:navigation-menu": "node scripts/check-navigation-menu.mjs",
     "check:number-field": "node scripts/check-number-field.mjs",
     "check:checkbox-group": "node scripts/check-checkbox-group.mjs",
@@ -354,7 +376,9 @@
     "check:sparkline": "node scripts/check-sparkline.mjs",
     "size:sparkline": "bun scripts/sparkline-size.mjs",
     "check:gauge": "node scripts/check-gauge.mjs",
-    "size:gauge": "bun scripts/gauge-size.mjs"
+    "size:gauge": "bun scripts/gauge-size.mjs",
+    "check:scatter-chart": "node scripts/check-scatter-chart.mjs",
+    "size:scatter-chart": "bun scripts/scatter-chart-size.mjs"
   },
   "repository": {
     "type": "git",

@@ -43,6 +43,10 @@ jobs:
         run: bun run check:context-menu
       - name: Field wrapper labels, descriptions and native forms
         run: bun run check:field-wrapper
+      - name: OTP field editing, paste and native forms
+        run: bun run check:otp-field
+      - name: Fieldset naming, disabled inheritance and native forms
+        run: bun run check:fieldset
       - name: Navigation menu disclosure, links and layout
         run: bun run check:navigation-menu
       - name: Number field editing, stepping, and form behavior
@@ -75,6 +79,8 @@ jobs:
         run: bun run check:sparkline
       - name: Gauge value, bounds, thresholds and forced colors in Chromium
         run: bun run check:gauge
+      - name: Scatter chart markers, scales, table and navigation in Chromium
+        run: bun run check:scatter-chart
       - name: Tree browser behavior
         run: bun run check:tree
       - name: Skeleton browser behavior

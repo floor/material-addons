@@ -47,6 +47,17 @@ describe("data table", () => {
     expect(table.tBodies[0].rows[0].cells[2].textContent).toBe("2 M");
   });
 
+  test("uses a per-column formatter ahead of the shared one", () => {
+    const table = createDataTable({
+      series: [{ id: "x", label: "X" }, { id: "y", label: "Y" }],
+      rows: [{ id: "p", label: "P", cells: { x: 1.5, y: 2 } }],
+      formats: { x: (value) => `${value}s`, y: (value) => `$${value}` },
+      format: (value) => String(value),
+    });
+    const cells = [...table.tBodies[0].rows[0].cells].map((cell) => cell.textContent);
+    expect(cells).toEqual(["P", "1.5s", "$2"]);
+  });
+
   test("drops the caption when a model has none", () => {
     const table = createDataTable(model());
     const { caption: _caption, ...uncaptioned } = model();

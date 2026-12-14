@@ -1105,6 +1105,42 @@ document.querySelector('#chart').append(chart.element);
 
 The `<m-gauge>` element takes the data and options as properties, and these display settings as attributes: value, min, max, unit, title, summary, height, aria-label and thresholds (comma-separated). It is not interactive and emits no events.
 
+## Scatter chart
+
+`createScatterChart` plots numeric x/y points on shared linear scales. Each series keeps its colour slot and its marker shape for the chart's lifetime, so a repeated role still reads as a different series. A missing measurement is left out of the plot, and the chart carries a native data table, one polite live status and keyboard navigation.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createScatterChart } from 'material-addons/components/scatter-chart';
+
+const chart = createScatterChart({
+  data: {
+    series: [
+      { id: 'north', label: 'North', points: [
+        { id: 'n1', x: 1, y: 12 },
+        { id: 'n2', x: 2, y: 18 },
+        { id: 'n3', x: 3, y: null },
+      ] },
+      { id: 'south', label: 'South', points: [
+        { id: 's1', x: 1, y: 9 },
+        { id: 's2', x: 2, y: 14 },
+        { id: 's3', x: 3, y: 21 },
+      ] },
+    ],
+  },
+  options: { title: 'Revenue by distance', unit: 'M', xAxisLabel: 'Distance', valueAxisLabel: 'Revenue' },
+});
+
+chart.on('pointfocus', (point) => console.log(point.id, point.x, point.value));
+document.querySelector('#chart').append(chart.element);
+```
+
+`update({ data, options })` replaces supplied data and patches supplied options without emitting interaction events; it keeps the active point by id. `destroy` releases the observer, listeners and owned nodes.
+
+The `<m-scatter-chart>` element takes the data and options as properties, and these display settings as attributes: title, summary, unit, x-axis-label, value-axis-label, height, aria-label, no-legend and no-table. It emits `pointfocus` and `pointactivate` with the point detail.
+
 ## Context menu
 
 Attach a context menu to a focusable element. Secondary-click and touch hold open it at the pointer. The Context Menu key and Shift+F10 open it beside the focused element. Touch movement, scrolling, or cancellation stops a pending hold. Editable controls keep their native menus.
@@ -1166,6 +1202,64 @@ document.body.append(form);
 The wrapper uses the control's existing ID when present. It adds its messages to the control's accessible description and preserves other description references. Use `setDescription()` and `setError()` to update or clear the text.
 
 The error text marks the control as invalid for assistive technology. Use the control's native constraints for form validation. Call `destroy()` to remove the wrapper and its associations while keeping the control.
+
+## OTP field
+
+Use a verification-code field to collect a fixed number of ASCII digits. Set `length` from 1 to 12, or use the default of 6. The code is a string, so it keeps any leading zeros.
+
+<!-- example: run, shows "Verification code" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createOtpField } from 'material-addons/components/otp-field';
+
+const form = document.createElement('form');
+const code = createOtpField({
+  label: 'Verification code',
+  name: 'code',
+  length: 6,
+  required: true,
+});
+
+form.append(code.element);
+document.body.append(form);
+```
+
+The segments frame a single text input with native selection, keyboard editing and paste. The input requests a numeric keyboard and exposes the one-time-code autocomplete hint to supporting browsers.
+
+A nonempty draft must contain exactly the configured number of digits to pass form validation. Invalid or overlong text stays visible so the user can correct it. An empty field is valid unless required.
+
+`getValue()` returns the draft. `setValue()` updates it without dispatching events. Listen for native input and change events on the input. Its disabled and read-only states follow browser behavior, and form reset restores the initial value.
+
+## Fieldset
+
+Group related controls under a visible legend. Add a description when the group needs supporting text. Append the fieldset to the form that owns the controls.
+
+<!-- example: run, shows "Delivery preferences" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createFieldset } from 'material-addons/components/fieldset';
+
+const form = document.createElement('form');
+const city = document.createElement('input');
+city.name = 'city';
+const label = document.createElement('label');
+label.append('City ', city);
+
+const group = createFieldset({
+  legend: 'Delivery preferences',
+  description: 'Used to prepare your delivery.',
+  children: [label],
+});
+
+form.append(group.element);
+document.body.append(form);
+```
+
+Set `group.element.disabled` to disable or re-enable the group. The browser handles inheritance for nested groups and retains each child's own disabled state. Submission and reset use normal form behavior.
+
+Call `destroy()` to remove the fieldset, legend, and description. If the fieldset is mounted, its controls move into the same position in the parent. If it has no parent, its controls are released as detached nodes.
 
 ## Navigation menu
 
@@ -1350,28 +1444,39 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The form, the stepper, the colour picker, the colour conversions, the expansion panel, the skeleton, the avatar, the alert and the rating, plus the layout and gestures | `material-addons` |
 | The alert factory and types | `material-addons/components/alert` |
 | The alert element and its shadow styles | `material-addons/elements/alert`, `material-addons/elements/css/alert` |
-| The rating factory and types | `material-addons/components/rating` |
-| The rating element and its shadow styles | `material-addons/elements/rating`, `material-addons/elements/css/rating` |
-| The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
-| The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
-| The context menu factory and types | `material-addons/components/context-menu` |
-| The field wrapper factory and types | `material-addons/components/field-wrapper` |
-| The navigation menu factory and types | `material-addons/components/navigation-menu` |
-| The number field factory and types | `material-addons/components/number-field` |
-| The checkbox group factory and types | `material-addons/components/checkbox-group` |
-| The popover factory and types | `material-addons/components/popover` |
 | The avatar factory and types | `material-addons/components/avatar` |
 | The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
-| The table factory and types | `material-addons/components/table` |
-| The data grid factory and types | `material-addons/components/data-grid` |
-| The pre-upgrade styles | `material-addons/elements/preupgrade.css` |
-| The stepper factory | `material-addons/components/stepper` |
-| The skeleton factory and types | `material-addons/components/skeleton` |
-| The expansion panel factories | `material-addons/components/expansion-panel` |
-| The layout | `material-addons/layout` |
-| The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
 | The bar chart factory and types | `material-addons/components/bar-chart` |
 | The bar chart element and its shadow styles | `material-addons/elements/bar-chart`, `material-addons/elements/css/bar-chart` |
+| The breadcrumb factory | `material-addons/components/breadcrumb` |
+| The breadcrumb elements and their shadow styles | `material-addons/elements/breadcrumb`, `material-addons/elements/css/breadcrumb` |
+| The checkbox group factory and types | `material-addons/components/checkbox-group` |
+| The context menu factory and types | `material-addons/components/context-menu` |
+| The data grid factory and types | `material-addons/components/data-grid` |
+| The expansion panel factories | `material-addons/components/expansion-panel` |
+| The expansion panel elements | `material-addons/elements/expansion-panel` |
+| The expansion panel's shadow styles | `material-addons/elements/css/expansion-panel` |
+| The field wrapper factory and types | `material-addons/components/field-wrapper` |
+| The fieldset factory and types | `material-addons/components/fieldset` |
+| The navigation menu factory and types | `material-addons/components/navigation-menu` |
+| The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
+| The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
+| The number field factory and types | `material-addons/components/number-field` |
+| The OTP field factory and types | `material-addons/components/otp-field` |
+| The paginator factory | `material-addons/components/paginator` |
+| The paginator element and its shadow styles | `material-addons/elements/paginator`, `material-addons/elements/css/paginator` |
+| The popover factory and types | `material-addons/components/popover` |
+| The rating factory and types | `material-addons/components/rating` |
+| The rating element and its shadow styles | `material-addons/elements/rating`, `material-addons/elements/css/rating` |
+| The skeleton factory and types | `material-addons/components/skeleton` |
+| The skeleton element and its shadow styles | `material-addons/elements/skeleton`, `material-addons/elements/css/skeleton` |
+| The stepper factory | `material-addons/components/stepper` |
+| The stepper element | `material-addons/elements`, `material-addons/elements/stepper` |
+| The stepper's shadow styles | `material-addons/elements/css/stepper` |
+| The table factory and types | `material-addons/components/table` |
+| The pre-upgrade styles | `material-addons/elements/preupgrade.css` |
+| The layout | `material-addons/layout` |
+| The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
 | The gestures | `material-addons/gestures` |
 | The playground factory, server renderers, surface helpers and types | `material-addons/playground` |
 | Playground frame layouts and schema validation | `material-addons/playground/layouts`, `material-addons/playground/schema` |
@@ -1381,15 +1486,6 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The Vue adapter | `material-addons/vue` |
 | The Solid adapter | `material-addons/solid` |
 | The Svelte 5 adapter | `material-addons/svelte` |
-| The stepper element | `material-addons/elements`, `material-addons/elements/stepper` |
-| The skeleton element and its shadow styles | `material-addons/elements/skeleton`, `material-addons/elements/css/skeleton` |
-| The paginator factory | `material-addons/components/paginator` |
-| The paginator element and its shadow styles | `material-addons/elements/paginator`, `material-addons/elements/css/paginator` |
-| The breadcrumb factory | `material-addons/components/breadcrumb` |
-| The breadcrumb elements and their shadow styles | `material-addons/elements/breadcrumb`, `material-addons/elements/css/breadcrumb` |
-| The expansion panel elements | `material-addons/elements/expansion-panel` |
-| The stepper's shadow styles | `material-addons/elements/css/stepper` |
-| The expansion panel's shadow styles | `material-addons/elements/css/expansion-panel` |
 | A component's constants | `material-addons/components/form/constants`, `material-addons/components/colorpicker/constants`, `material-addons/components/stepper/constants`, `material-addons/components/expansion-panel/constants`, `material-addons/components/skeleton/constants`, `material-addons/components/avatar/constants`, `material-addons/components/alert/constants`, `material-addons/components/rating/constants` |
 | The stylesheet | `material-addons/styles` |
 
