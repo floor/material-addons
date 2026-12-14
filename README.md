@@ -1317,6 +1317,35 @@ Open a menu with Down, Up, Enter, or Space. Up opens at the last available comma
 
 A disabled trigger or command accepts focus but cannot be activated. Call `destroy()` to remove the bar and its menus.
 
+## Navigation menu
+
+Group site links in a named navigation landmark. An item can go directly to a destination or open a list of related links.
+
+<!-- example: run, shows "Products" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createNavigationMenu } from 'material-addons/components/navigation-menu';
+
+const navigation = createNavigationMenu({
+  label: 'Site navigation',
+  current: '/catalog',
+  items: [
+    { label: 'Home', href: '/' },
+    { label: 'Products', links: [
+      { label: 'Catalog', href: '/catalog' },
+      { label: 'New arrivals', href: '/new' },
+    ] },
+  ],
+});
+
+document.body.append(navigation.element);
+```
+
+Open a panel with Enter, Space, or a pointer. Tab and Shift+Tab follow the order of the links and buttons. Escape closes the panel and returns focus to its button. Clicking outside or moving focus out of the navigation closes the panel.
+
+Pass the current destination's href to `setCurrent()` to update the page marker. Pass null to clear it. Call `destroy()` to remove the navigation and its listeners.
+
 ## Number field
 
 Type a number or step with the buttons or Arrow Up and Arrow Down. Steps stay within the configured bounds. The step grid starts at the minimum or, when there is no minimum, at the initial number. An empty field uses zero before stepping.
@@ -1486,6 +1515,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The field wrapper factory and types | `material-addons/components/field-wrapper` |
 | The fieldset factory and types | `material-addons/components/fieldset` |
 | The menubar factory and types | `material-addons/components/menubar` |
+| The navigation menu factory and types | `material-addons/components/navigation-menu` |
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
 | The number field factory and types | `material-addons/components/number-field` |

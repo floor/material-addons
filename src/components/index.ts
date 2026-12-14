@@ -141,6 +141,9 @@ export type {
 export { createMenubar } from "./menubar";
 export type { MenubarComponent, MenubarConfig, MenubarGroup, MenubarItem } from "./menubar";
 
+export { createNavigationMenu } from "./navigation-menu";
+export type { NavigationMenuComponent, NavigationMenuConfig, NavigationMenuDisclosure, NavigationMenuItem, NavigationMenuLink } from "./navigation-menu";
+
 export * from "./navigation-tabs";
 
 export { createNumberField } from "./number-field";
