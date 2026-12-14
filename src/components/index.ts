@@ -176,3 +176,6 @@ export type { ContextMenuComponent, ContextMenuConfig, ContextMenuItem } from ".
 
 export { createNumberField } from "./number-field";
 export type { NumberFieldComponent, NumberFieldConfig, NumberFieldEvent, NumberFieldValue } from "./number-field";
+
+export { createCheckboxGroup } from "./checkbox-group";
+export type { CheckboxGroupComponent, CheckboxGroupConfig, CheckboxGroupOption } from "./checkbox-group";
