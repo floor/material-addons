@@ -457,6 +457,35 @@ prints the rows.
 The targets were the spec note's estimates; the row records what was
 measured.
 
+## Table
+
+Use a native table for ordinary datasets. Pass a visible `caption` or name the table with `ariaLabel`. The columns define the headings and how to render each value.
+
+<!-- example: run, shows "Warehouse inventory" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createTable } from 'material-addons/components/table';
+
+const table = createTable({
+  caption: 'Warehouse inventory',
+  columns: [
+    { label: 'Location', rowHeader: true, cell: row => row.location },
+    { label: 'Available', align: 'end', cell: row => row.available },
+  ],
+  rows: [
+    { location: 'North warehouse', available: 24 },
+    { location: 'West warehouse', available: 0 },
+  ],
+});
+
+document.body.append(table);
+```
+
+A cell can return text, a number, a DOM node, or an empty value. Use `rowHeader` for the cells that label each row. Use `emptyText` to describe an empty dataset.
+
+For a narrow layout, place the table in a container that allows horizontal scrolling. For selection, sorting, or virtualized rows, use the [Data grid](#data-grid).
+
 ## Data grid
 
 Each column has a `key` for the field it reads and a `label` for its header. Give every row a unique string `id` so the grid can keep the same rows selected when the order changes.
@@ -1185,6 +1214,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The popover factory and types | `material-addons/components/popover` |
 | The avatar factory and types | `material-addons/components/avatar` |
 | The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
+| The table factory and types | `material-addons/components/table` |
 | The data grid factory and types | `material-addons/components/data-grid` |
 | The pre-upgrade styles | `material-addons/elements/preupgrade.css` |
 | The stepper factory | `material-addons/components/stepper` |

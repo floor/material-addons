@@ -55,6 +55,8 @@ jobs:
         run: bun run check:stepper-label-width
       - name: Expansion panel browser behavior
         run: bun run check:expansion-panel
+      - name: Table semantics, styling and keyboard access
+        run: bun run check:table
       - name: Data grid browser behavior
         run: bun run check:data-grid
       - name: Shared chart core contrast, patterns, table and navigation in Chromium
