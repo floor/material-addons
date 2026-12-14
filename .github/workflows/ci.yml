@@ -92,6 +92,8 @@ jobs:
         run: bun run check:meter
       - name: Image list grid, links, wrapping and forced colors in Chromium
         run: bun run check:image-list
+      - name: Timeline ordered list, time markup and wrapping in Chromium
+        run: bun run check:timeline
       - name: Tree browser behavior
         run: bun run check:tree
       - name: Skeleton browser behavior
@@ -112,4 +114,6 @@ jobs:
         run: bun run check:rating
       - name: Navigation tabs and framework adapters in Chromium and WebKit
         run: bun run check:navigation-tabs
+      - name: Surface tokens and native child behavior
+        run: bun run check:surface
       # END GENERATED COMPONENT CHECKS

@@ -352,6 +352,22 @@
       "types": "./dist/elements/css/meter.d.ts",
       "import": "./dist/elements/css/meter.js"
     },
+    "./components/surface": {
+      "types": "./dist/components/surface/index.d.ts",
+      "import": "./dist/components/surface/index.mjs"
+    },
+    "./components/timeline": {
+      "types": "./dist/components/timeline/index.d.ts",
+      "import": "./dist/components/timeline/index.mjs"
+    },
+    "./elements/timeline": {
+      "types": "./dist/elements/timeline.d.ts",
+      "import": "./dist/elements/timeline.mjs"
+    },
+    "./elements/css/timeline": {
+      "types": "./dist/elements/css/timeline.d.ts",
+      "import": "./dist/elements/css/timeline.js"
+    },
     "./components/image-list": {
       "types": "./dist/components/image-list/index.d.ts",
       "import": "./dist/components/image-list/index.mjs"
@@ -424,6 +440,9 @@
     "size:radar-chart": "bun scripts/radar-chart-size.mjs",
     "check:meter": "node scripts/check-meter.mjs",
     "size:meter": "bun scripts/meter-size.mjs",
+    "check:surface": "node scripts/check-surface.mjs",
+    "check:timeline": "node scripts/check-timeline.mjs",
+    "size:timeline": "bun scripts/timeline-size.mjs",
     "check:image-list": "node scripts/check-image-list.mjs",
     "size:image-list": "bun scripts/image-list-size.mjs"
   },

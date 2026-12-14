@@ -1,0 +1,37 @@
+{
+  "barrel": [
+    "export { createTimeline } from \"./timeline\";",
+    "export type {",
+    "  TimelineComponent,",
+    "  TimelineConfig,",
+    "  TimelineData,",
+    "  TimelineDate,",
+    "  TimelineEvent,",
+    "  TimelineOptions,",
+    "  TimelineOrder,",
+    "} from \"./timeline\";"
+  ],
+  "public": true,
+  "element": {
+    "barrel": [
+      "export { timelineElement, defineTimeline, timelineElementEventNames } from \"./timeline\";",
+      "export type { TimelineElement, TimelineElementEventMap, TimelineSpec } from \"./timeline\";"
+    ]
+  },
+  "styles": [
+    [
+      40,
+      "@forward \"./components/timeline\";"
+    ]
+  ],
+  "docs": [
+    "| The timeline factory and types | `material-addons/components/timeline` |",
+    "| The timeline element and its shadow styles | `material-addons/elements/timeline`, `material-addons/elements/css/timeline` |"
+  ],
+  "checks": [
+    {
+      "order": 23.75,
+      "title": "Timeline ordered list, time markup and wrapping in Chromium"
+    }
+  ]
+}

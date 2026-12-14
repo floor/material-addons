@@ -1,0 +1,13 @@
+{
+  "public": true,
+  "barrel": [
+    "export { createSurface } from \"./surface\";",
+    "export type { SurfaceConfig } from \"./surface\";"
+  ],
+  "docs": [
+    "| The surface factory and types | `material-addons/components/surface` |"
+  ],
+  "checks": [
+    { "title": "Surface tokens and native child behavior" }
+  ]
+}

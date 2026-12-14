@@ -68,4 +68,7 @@ export type { ImageListElement, ImageListElementEventMap, ImageListSpec } from "
 
 export { meterElement, defineMeter, meterElementEventNames } from "./meter";
 export type { MeterElement, MeterElementEventMap, MeterSpec } from "./meter";
+
+export { timelineElement, defineTimeline, timelineElementEventNames } from "./timeline";
+export type { TimelineElement, TimelineElementEventMap, TimelineSpec } from "./timeline";
 // END GENERATED ELEMENT EXPORTS
