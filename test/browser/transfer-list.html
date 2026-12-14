@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Transfer list fixture</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+  #fixture { width: 680px; display: grid; gap: 24px; }
+</style>
+<div id="fixture">
+  <div id="transfer-default"></div>
+  <div id="transfer-empty"></div>
+  <m-transfer-list id="transfer-element" source-label="Inbox" target-label="Archive" aria-label="Message routing" height="200"></m-transfer-list>
+</div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createTransferList } from "material-addons/components/transfer-list";
+  import { defineTransferList } from "material-addons/elements/transfer-list";
+  import "material-addons/elements/css/transfer-list";
+
+  const clone = (items) => items.map((item) => ({ ...item }));
+
+  const makeData = () => ({
+    source: [
+      { id: "alpha", label: "Alpha", supportingText: "First field" },
+      { id: "bravo", label: "Bravo" },
+      { id: "charlie", label: "Charlie", supportingText: "Disabled row", disabled: true },
+      { id: "delta", label: "Delta" },
+      { id: "echo", label: "Echo" },
+    ],
+    target: [
+      { id: "foxtrot", label: "Foxtrot" },
+      { id: "golf", label: "Golf", supportingText: "Second pane" },
+    ],
+  });
+
+  const events = [];
+  const elementEvents = [];
+  let accept = false;
+  let pending = null;
+  let elementAccept = true;
+
+  const list = createTransferList({
+    data: makeData(),
+    options: {
+      sourceLabel: "Available fields",
+      targetLabel: "Selected fields",
+      ariaLabel: "Field picker",
+      height: 220,
+    },
+  });
+  list.element.id = "default-transfer";
+  document.getElementById("transfer-default").append(list.element);
+  list.on("change", (detail) => {
+    events.push(detail);
+    if (accept) list.update({ data: { source: detail.source, target: detail.target } });
+    else pending = detail;
+  });
+
+  const empty = createTransferList({
+    data: { source: [], target: [] },
+    options: { sourceLabel: "Empty source", targetLabel: "Empty target", ariaLabel: "Empty picker" },
+  });
+  empty.element.id = "empty-transfer";
+  document.getElementById("transfer-empty").append(empty.element);
+  empty.on("change", (detail) => events.push(detail));
+
+  defineTransferList();
+  const element = document.getElementById("transfer-element");
+  element.data = {
+    source: [
+      { id: "inbox-one", label: "Inbox notice" },
+      { id: "inbox-two", label: "Inbox reminder", supportingText: "Unread" },
+    ],
+    target: [{ id: "archive-one", label: "Archived notice" }],
+  };
+  element.addEventListener("change", (event) => {
+    elementEvents.push(event.detail);
+    if (elementAccept) element.data = { source: event.detail.source, target: event.detail.target };
+  });
+
+  const setData = (source, target) => list.setData({ source: clone(source), target: clone(target) });
+
+  window.transferFixture = {
+    events,
+    elementEvents,
+    list,
+    empty,
+    element: () => element,
+    data: () => list.getData(),
+    eventsCount: () => events.length,
+    clearEvents() {
+      events.length = 0;
+      pending = null;
+    },
+    setAccept(value) {
+      accept = Boolean(value);
+    },
+    pendingProposal: () => pending,
+    acceptPending() {
+      if (!pending) return false;
+      const proposal = pending;
+      pending = null;
+      list.update({ data: { source: clone(proposal.source), target: clone(proposal.target) } });
+      return true;
+    },
+    setElementAccept(value) {
+      elementAccept = Boolean(value);
+    },
+    setElementData() {
+      element.data = {
+        source: [
+          { id: "inbox-one", label: "Inbox notice" },
+          { id: "inbox-two", label: "Inbox reminder", supportingText: "Unread" },
+        ],
+        target: [{ id: "archive-one", label: "Archived notice" }],
+      };
+    },
+    updateData: setData,
+    reset() {
+      events.length = 0;
+      pending = null;
+      accept = false;
+      list.setOptions({ disabled: false, height: 220, sourceLabel: "Available fields", targetLabel: "Selected fields" });
+      list.setData(makeData());
+      list.setSelection("source", []);
+      list.setSelection("target", []);
+      element.data = {
+        source: [
+          { id: "inbox-one", label: "Inbox notice" },
+          { id: "inbox-two", label: "Inbox reminder", supportingText: "Unread" },
+        ],
+        target: [{ id: "archive-one", label: "Archived notice" }],
+      };
+      elementEvents.length = 0;
+    },
+    reorderSource() {
+      const data = list.getData();
+      setData([...data.source].reverse(), data.target);
+    },
+    moveAlphaExternally() {
+      const data = list.getData();
+      const alpha = data.source.find((item) => item.id === "alpha");
+      if (!alpha) return;
+      setData(data.source.filter((item) => item.id !== "alpha"), [...data.target, alpha]);
+    },
+    removeBravo() {
+      const data = list.getData();
+      setData(data.source.filter((item) => item.id !== "bravo"), data.target);
+    },
+    setTheme(theme, contrast, mode) {
+      document.documentElement.dataset.theme = theme;
+      if (contrast) document.documentElement.dataset.themeContrast = contrast;
+      else delete document.documentElement.dataset.themeContrast;
+      if (mode) document.documentElement.dataset.themeMode = mode;
+      else delete document.documentElement.dataset.themeMode;
+      list.setOptions({});
+      empty.setOptions({});
+      element.options = {};
+    },
+  };
+  window.transferReady = true;
+</script>
+</html>

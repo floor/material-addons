@@ -1,0 +1,8 @@
+// src/styles/elements/_transfer-list.scss
+//
+// The transfer list element's shadow sheet: a shadow root does not inherit
+// the page stylesheet, so its own sheet carries the core list rows the panes
+// reuse and the transfer list's own rules.
+
+@use "material/src/styles/components/list";
+@use "../components/transfer-list";

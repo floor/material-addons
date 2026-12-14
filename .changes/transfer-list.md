@@ -1,0 +1,3 @@
+Section: Added
+
+**Transfer list.** Add `createTransferList` and `<m-transfer-list>`: two labeled panes of keyed items built on the Material core multi-select list, with visible move controls between them. Selection is local to each pane; moving selected items emits a controlled `change` event carrying the keyed move and the next pane snapshots, and only `update`/`setData` commits membership. Empty panes show the core list's "No items" row, disabled items and the disabled option block interaction, and focus stays on a keyed row or move control across accepted updates. Material Design 3 has no dedicated Transfer list component; this is an original composition from the core list semantics and general Material tokens.
