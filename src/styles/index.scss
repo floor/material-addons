@@ -11,6 +11,7 @@
 @forward "./components/field-wrapper";
 @forward "./components/otp-field";
 @forward "./components/fieldset";
+@forward "./components/menubar";
 @forward "./components/navigation-menu";
 @forward "./components/number-field";
 @forward "./components/checkbox-group";
@@ -64,3 +65,6 @@
 
 // The scatter chart on the shared core
 @forward "./components/scatter-chart";
+
+// The radar chart on the shared core
+@forward "./components/radar-chart";

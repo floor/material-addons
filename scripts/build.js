@@ -38,6 +38,9 @@ const externalEntry = (filter, path) => ({
 
 const MODULES = [
   {
+    name: "menubar", entry: "src/components/menubar/index.ts", outDir: "dist/components/menubar",
+  },
+  {
     name: "navigation menu", entry: "src/components/navigation-menu/index.ts", outDir: "dist/components/navigation-menu",
   },
   {
@@ -132,6 +135,16 @@ const MODULES = [
   {
     name: "scatter chart element", entry: "src/elements/scatter-chart.ts", outDir: "dist/elements", basename: "scatter-chart",
     plugins: [externalEntry(/^\.\.\/components\/scatter-chart$/, "../components/scatter-chart/index.mjs")],
+  },
+  {
+    name: "radar chart", entry: "src/components/radar-chart/index.ts", outDir: "dist/components/radar-chart",
+    // A chart imports the shared core from its own entry, so the first chart
+    // pays the core once and the radar bundle carries only its increment.
+    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
+  },
+  {
+    name: "radar chart element", entry: "src/elements/radar-chart.ts", outDir: "dist/elements", basename: "radar-chart",
+    plugins: [externalEntry(/^\.\.\/components\/radar-chart$/, "../components/radar-chart/index.mjs")],
   },
   {
     name: "svelte navigation tabs runtime", entry: "src/adapters/navigation-tabs/svelte.ts", outDir: "dist/svelte", basename: "navigation-tabs-runtime", adapter: true,
@@ -469,10 +482,10 @@ const buildStyles = async () => {
 const buildElementStyles = async () => {
   const dir = join(DIST_DIR, "elements/css");
   await mkdir(dir, { recursive: true });
-  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart", "sparkline", "gauge", "scatter-chart"]) {
+  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart", "sparkline", "gauge", "scatter-chart", "radar-chart"]) {
     // Charts compose the shared chart core, so their shadow sheet is the
     // elements entry that imports both.
-    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart" || name === "sparkline" || name === "gauge" || name === "scatter-chart"
+    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart" || name === "sparkline" || name === "gauge" || name === "scatter-chart" || name === "radar-chart"
       ? `src/styles/elements/_${name}.scss`
       : `src/styles/components/_${name}.scss`;
     const result = Bun.spawn(

@@ -138,6 +138,9 @@ export type {
   LineChartSeries,
 } from "./line-chart";
 
+export { createMenubar } from "./menubar";
+export type { MenubarComponent, MenubarConfig, MenubarGroup, MenubarItem } from "./menubar";
+
 export { createNavigationMenu } from "./navigation-menu";
 export type { NavigationMenuComponent, NavigationMenuConfig, NavigationMenuDisclosure, NavigationMenuItem, NavigationMenuLink } from "./navigation-menu";
 
@@ -172,6 +175,16 @@ export type {
 
 export { createPopover } from "./popover";
 export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popover";
+
+export { createRadarChart } from "./radar-chart";
+export type {
+  RadarChartComponent,
+  RadarChartConfig,
+  RadarChartOptions,
+  RadarData,
+  RadarPointDetail,
+  RadarSeries,
+} from "./radar-chart";
 
 export * from "./rating";
 

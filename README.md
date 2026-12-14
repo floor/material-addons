@@ -1141,6 +1141,35 @@ document.querySelector('#chart').append(chart.element);
 
 The `<m-scatter-chart>` element takes the data and options as properties, and these display settings as attributes: title, summary, unit, x-axis-label, value-axis-label, height, aria-label, no-legend and no-table. It emits `pointfocus` and `pointactivate` with the point detail.
 
+## Radar chart
+
+`createRadarChart` draws series values keyed by dimension as filled stars on one radial scale, with rings and dimension labels. Each series keeps its colour slot and its hatch for the chart's lifetime. A missing measurement breaks the series outline, explicit radial bounds are supported, and the chart carries a native data table, one polite live status and keyboard navigation.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createRadarChart } from 'material-addons/components/radar-chart';
+
+const chart = createRadarChart({
+  data: {
+    dimensions: ['speed', 'range', 'comfort', 'cost', 'safety'],
+    series: [
+      { id: 'north', label: 'North', values: { speed: 4, range: 3, comfort: 5, cost: 2, safety: 4 } },
+      { id: 'south', label: 'South', values: { speed: 3, range: 5, comfort: 4, cost: 3, safety: 5 } },
+    ],
+  },
+  options: { title: 'Service comparison', min: 0, max: 5, unit: 'points' },
+});
+
+chart.on('pointfocus', (point) => console.log(point.id, point.dimension, point.value));
+document.querySelector('#chart').append(chart.element);
+```
+
+`update({ data, options })` replaces supplied data and patches supplied options without emitting interaction events; it keeps the active vertex by id. `destroy` releases the observer, listeners and owned nodes.
+
+The `<m-radar-chart>` element takes the data and options as properties, and these display settings as attributes: title, summary, unit, height, aria-label, no-legend and no-table. It emits `pointfocus` and `pointactivate` with the vertex detail.
+
 ## Context menu
 
 Attach a context menu to a focusable element. Secondary-click and touch hold open it at the pointer. The Context Menu key and Shift+F10 open it beside the focused element. Touch movement, scrolling, or cancellation stops a pending hold. Editable controls keep their native menus.
@@ -1260,6 +1289,33 @@ document.body.append(form);
 Set `group.element.disabled` to disable or re-enable the group. The browser handles inheritance for nested groups and retains each child's own disabled state. Submission and reset use normal form behavior.
 
 Call `destroy()` to remove the fieldset, legend, and description. If the fieldset is mounted, its controls move into the same position in the parent. If it has no parent, its controls are released as detached nodes.
+
+## Menubar
+
+Use a menubar to group desktop commands under labeled menus. The bar has one Tab stop. Use the horizontal arrows, Home, and End to move between triggers.
+
+<!-- example: run, shows "File" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createMenubar } from 'material-addons/components/menubar';
+
+const result = document.createElement('output');
+const commands = createMenubar({
+  label: 'Editor commands',
+  groups: [
+    { id: 'file', label: 'File', items: [{ id: 'export', text: 'Export' }] },
+    { id: 'edit', label: 'Edit', items: [{ id: 'undo', text: 'Undo' }] },
+  ],
+  onSelect: (group, item) => { result.textContent = `${group}: ${item}`; },
+});
+
+document.body.append(commands.element, result);
+```
+
+Open a menu with Down, Up, Enter, or Space. Up opens at the last available command. Horizontal arrows switch open menus, and the direction follows the bar's text direction. Escape returns focus to the trigger. Tab and Shift+Tab close the menu and continue from the bar.
+
+A disabled trigger or command accepts focus but cannot be activated. Call `destroy()` to remove the bar and its menus.
 
 ## Navigation menu
 
@@ -1458,6 +1514,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The expansion panel's shadow styles | `material-addons/elements/css/expansion-panel` |
 | The field wrapper factory and types | `material-addons/components/field-wrapper` |
 | The fieldset factory and types | `material-addons/components/fieldset` |
+| The menubar factory and types | `material-addons/components/menubar` |
 | The navigation menu factory and types | `material-addons/components/navigation-menu` |
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
