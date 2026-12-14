@@ -40,3 +40,6 @@
 
 // The shared chart core: series styling, plot, text alternative and focus
 @forward "./core/charts";
+
+// The bar chart on the shared core
+@forward "./components/bar-chart";

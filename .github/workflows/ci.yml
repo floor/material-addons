@@ -57,6 +57,8 @@ jobs:
         run: bun run check:data-grid
       - name: Shared chart core contrast, patterns, table and navigation in Chromium
         run: bun run check:charts
+      - name: Bar chart contrast, fallback cues, table and navigation in Chromium
+        run: bun run check:bar-chart
       - name: Tree browser behavior
         run: bun run check:tree
       - name: Skeleton browser behavior
