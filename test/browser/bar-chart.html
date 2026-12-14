@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Bar chart fixture</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+  #fixture { width: 640px; display: grid; gap: 24px; }
+</style>
+<div id="fixture">
+  <div id="chart-grouped"></div>
+  <div id="chart-stacked"></div>
+  <div id="chart-horizontal"></div>
+  <m-bar-chart id="chart-element" title="Element chart" unit="M"></m-bar-chart>
+</div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createBarChart } from "material-addons/components/bar-chart";
+  import { defineBarChart } from "material-addons/elements/bar-chart";
+  import "material-addons/elements/css/bar-chart";
+
+  // Six series cross the three-role cycle, so the palette repeats and the
+  // pattern fallback carries the distinction. Every chart shares series ids.
+  const SERIES = [
+    { id: "north", label: "North" },
+    { id: "south", label: "South" },
+    { id: "east", label: "East" },
+    { id: "west", label: "West" },
+    { id: "central", label: "Central" },
+    { id: "remote", label: "Remote" },
+  ];
+  const QUARTERS = [
+    { id: "q1", label: "Q1 2026", values: [12, 9, 7, 5, 3, 2] },
+    { id: "q2", label: "Q2 2026", values: [18, 14, 11, 8, 5, 4] },
+    { id: "q3", label: "Q3 2026", values: [27, 21, 17, 13, 9, 7] },
+    { id: "q4", label: "Q4 2026", values: [41, 33, 26, 20, 14, 11] },
+  ];
+
+  const DATA = {
+    categories: QUARTERS.map((quarter) => quarter.id),
+    series: SERIES.map((series, at) => ({
+      id: series.id,
+      label: series.label,
+      points: QUARTERS.map((quarter) => ({
+        id: `${quarter.id}:${series.id}`,
+        category: quarter.id,
+        label: quarter.label,
+        // One missing measurement exercises the null path and the table dash.
+        value: series.id === "remote" && quarter.id === "q2" ? null : quarter.values[at],
+      })),
+    })),
+  };
+
+  const events = [];
+  const mount = (hostId, options) => {
+    const host = document.getElementById(hostId);
+    const chart = createBarChart({
+      data: DATA,
+      options: { unit: "M", summary: "Revenue grows every quarter.", ...options },
+    });
+    chart.element.id = `${hostId}-chart`;
+    chart.on("pointfocus", (detail) => events.push(["focus", detail.id]));
+    chart.on("pointactivate", (detail) => events.push(["activate", detail.id]));
+    host.append(chart.element);
+    return chart;
+  };
+
+  const grouped = mount("chart-grouped", { title: "Revenue by region" });
+  const stacked = mount("chart-stacked", { title: "Revenue, stacked", stacked: true });
+  const horizontal = mount("chart-horizontal", { title: "Revenue, horizontal", orientation: "horizontal" });
+
+  defineBarChart();
+  const element = document.getElementById("chart-element");
+  element.data = DATA;
+  element.addEventListener("pointfocus", (event) => events.push(["element-focus", event.detail.id]));
+
+  const charts = [grouped, stacked, horizontal];
+
+  window.barFixture = {
+    events,
+    setTheme(theme, contrast, mode) {
+      document.documentElement.dataset.theme = theme;
+      if (contrast) document.documentElement.dataset.themeContrast = contrast;
+      else delete document.documentElement.dataset.themeContrast;
+      if (mode) document.documentElement.dataset.themeMode = mode;
+      else delete document.documentElement.dataset.themeMode;
+      // A redraw re-resolves the contrast guard for the new palette.
+      for (const chart of charts) chart.setOptions({});
+      element.options = {};
+    },
+    chart: (index) => charts[index],
+    element: () => element,
+  };
+  window.barReady = true;
+</script>

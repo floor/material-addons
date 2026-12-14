@@ -41,6 +41,15 @@ const MODULES = [
     name: "table", entry: "src/components/table/index.ts", outDir: "dist/components/table",
   },
   {
+    name: "popover", entry: "src/components/popover/index.ts", outDir: "dist/components/popover",
+  },
+  {
+    name: "checkbox group", entry: "src/components/checkbox-group/index.ts", outDir: "dist/components/checkbox-group",
+  },
+  {
+    name: "number field", entry: "src/components/number-field/index.ts", outDir: "dist/components/number-field",
+  },
+  {
     name: "context menu", entry: "src/components/context-menu/index.ts", outDir: "dist/components/context-menu",
   },
   {
@@ -61,6 +70,16 @@ const MODULES = [
     plugins: [
       externalEntry(/^\.\.\/components\/navigation-tabs$/, "../components/navigation-tabs/index.mjs"),
     ],
+  },
+  {
+    name: "line chart", entry: "src/components/line-chart/index.ts", outDir: "dist/components/line-chart",
+    // A chart imports the shared core from its own entry, so the first chart
+    // pays the core once and the line bundle carries only its increment.
+    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
+  },
+  {
+    name: "line chart element", entry: "src/elements/line-chart.ts", outDir: "dist/elements", basename: "line-chart",
+    plugins: [externalEntry(/^\.\.\/components\/line-chart$/, "../components/line-chart/index.mjs")],
   },
   {
     name: "svelte navigation tabs runtime", entry: "src/adapters/navigation-tabs/svelte.ts", outDir: "dist/svelte", basename: "navigation-tabs-runtime", adapter: true,
@@ -128,6 +147,16 @@ const MODULES = [
   {
     name: "rating element", entry: "src/elements/rating.ts", outDir: "dist/elements", basename: "rating",
     plugins: [externalEntry(/^\.\.\/components\/rating$/, "../components/rating/index.mjs")],
+  },
+  {
+    name: "bar chart", entry: "src/components/bar-chart/index.ts", outDir: "dist/components/bar-chart",
+    // A chart imports the shared core from its own entry, so the first chart
+    // pays the core once and the bar bundle carries only its increment.
+    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
+  },
+  {
+    name: "bar chart element", entry: "src/elements/bar-chart.ts", outDir: "dist/elements", basename: "bar-chart",
+    plugins: [externalEntry(/^\.\.\/components\/bar-chart$/, "../components/bar-chart/index.mjs")],
   },
   {
     name: "form constants",
@@ -388,8 +417,12 @@ const buildStyles = async () => {
 const buildElementStyles = async () => {
   const dir = join(DIST_DIR, "elements/css");
   await mkdir(dir, { recursive: true });
-  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs"]) {
-    const source = `src/styles/components/_${name}.scss`;
+  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart"]) {
+    // Charts compose the shared chart core, so their shadow sheet is the
+    // elements entry that imports both.
+    const source = name === "bar-chart" || name === "line-chart"
+      ? `src/styles/elements/_${name}.scss`
+      : `src/styles/components/_${name}.scss`;
     const result = Bun.spawn(
       ["npx", "sass", source, "--style=compressed", "--no-source-map", "--load-path=node_modules"],
       { cwd: ROOT_DIR, stdio: ["inherit", "pipe", "pipe"] },
