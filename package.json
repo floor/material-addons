@@ -154,6 +154,14 @@
       "types": "./dist/components/navigation-tabs/index.d.ts",
       "import": "./dist/components/navigation-tabs/index.mjs"
     },
+    "./components/number-field": {
+      "types": "./dist/components/number-field/index.d.ts",
+      "import": "./dist/components/number-field/index.mjs"
+    },
+    "./components/checkbox-group": {
+      "types": "./dist/components/checkbox-group/index.d.ts",
+      "import": "./dist/components/checkbox-group/index.mjs"
+    },
     "./components/popover": {
       "types": "./dist/components/popover/index.d.ts",
       "import": "./dist/components/popover/index.mjs"
@@ -165,6 +173,18 @@
     "./components/rating": {
       "types": "./dist/components/rating/index.d.ts",
       "import": "./dist/components/rating/index.mjs"
+    },
+    "./components/bar-chart": {
+      "types": "./dist/components/bar-chart/index.d.ts",
+      "import": "./dist/components/bar-chart/index.mjs"
+    },
+    "./elements/bar-chart": {
+      "types": "./dist/elements/bar-chart.d.ts",
+      "import": "./dist/elements/bar-chart.mjs"
+    },
+    "./elements/css/bar-chart": {
+      "types": "./dist/elements/css/bar-chart.d.ts",
+      "import": "./dist/elements/css/bar-chart.js"
     },
     "./elements/navigation-tabs": {
       "types": "./dist/elements/navigation-tabs.d.ts",
@@ -241,6 +261,8 @@
     "check:package": "node scripts/check-package.mjs",
     "readme:check": "node scripts/check-readme.mjs",
     "check:context-menu": "node scripts/check-context-menu.mjs",
+    "check:number-field": "node scripts/check-number-field.mjs",
+    "check:checkbox-group": "node scripts/check-checkbox-group.mjs",
     "check:popover": "node scripts/check-popover.mjs",
     "check:stepper": "node scripts/check-stepper.mjs",
     "check:stepper-label-width": "bun scripts/check-stepper-label-width.ts",
@@ -259,7 +281,9 @@
     "check:breadcrumb": "node scripts/check-breadcrumb.mjs",
     "check:data-grid": "node scripts/check-data-grid.mjs",
     "check:charts": "node scripts/check-charts.mjs",
-    "size:charts": "bun scripts/chart-core-size.mjs"
+    "size:charts": "bun scripts/chart-core-size.mjs",
+    "check:bar-chart": "node scripts/check-bar-chart.mjs",
+    "size:bar-chart": "bun scripts/bar-chart-size.mjs"
   },
   "repository": {
     "type": "git",

@@ -893,6 +893,53 @@ document.querySelector('#chart').append(legend.element);
 
 The core provides band, linear and time scales for position and a radial scale for pie, gauge and radar geometry, an inline SVG plot surface that follows its container, a native data table, a polite live status, a point explorer on a single tab stop, and a contrast guard that adds a definition stroke when a role colour misses 3:1 against the plot surface.
 
+## Bar chart
+
+`createBarChart` draws grouped or stacked columns, or horizontal bars, over a category axis. Every series keeps its colour slot and its dash, marker or hatch for the chart's lifetime, so a repeated role still reads as a different series. The chart carries a native data table, one polite live status and keyboard navigation, and each bar reports a stable point id.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createBarChart } from 'material-addons/components/bar-chart';
+
+const chart = createBarChart({
+  data: {
+    categories: ['q1', 'q2'],
+    series: [
+      { id: 'north', label: 'North', points: [
+        { id: 'q1:north', category: 'q1', value: 12 },
+        { id: 'q2:north', category: 'q2', value: 18 },
+      ] },
+      { id: 'south', label: 'South', points: [
+        { id: 'q1:south', category: 'q1', value: 9 },
+        { id: 'q2:south', category: 'q2', value: 14 },
+      ] },
+    ],
+  },
+  options: { title: 'Revenue', unit: 'M', stacked: false },
+});
+
+chart.on('pointfocus', (point) => console.log(point.id, point.value));
+document.querySelector('#chart').append(chart.element);
+```
+
+`update({ data, options })` replaces supplied data and patches supplied options without emitting interaction events; it keeps the active point by id. `destroy` releases the observer, listeners and owned nodes.
+
+The `<m-bar-chart>` element takes the data and options as properties, and these display settings as attributes: orientation, stacked, title, summary, unit, category-axis-label, value-axis-label, height, aria-label, no-legend and no-table. It emits `pointfocus` and `pointactivate` with the point detail.
+
+<!-- example: fragment -->
+```html
+<m-bar-chart id="chart" title="Revenue" unit="M"></m-bar-chart>
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/elements/css/bar-chart';
+  import { defineBarChart } from 'material-addons/elements/bar-chart';
+  defineBarChart();
+  document.querySelector('#chart').data = data;
+</script>
+```
+
 ## Context menu
 
 Attach a context menu to a focusable element. Secondary-click and touch hold open it at the pointer. The Context Menu key and Shift+F10 open it beside the focused element. Touch movement, scrolling, or cancellation stops a pending hold. Editable controls keep their native menus.
@@ -925,6 +972,65 @@ menu.open();
 ```
 
 Arrow keys move through actions, and Escape closes the menu and restores focus. Tab and Shift+Tab continue from the control that opened it. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
+
+## Number field
+
+Type a number or step with the buttons or Arrow Up and Arrow Down. Steps stay within the configured bounds. The step grid starts at the minimum or, when there is no minimum, at the initial number. An empty field uses zero before stepping.
+
+<!-- example: run, shows "Sample weight" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createNumberField } from 'material-addons/components/number-field';
+
+const form = document.createElement('form');
+const weight = createNumberField({
+  label: 'Sample weight',
+  name: 'weight',
+  value: 0.2,
+  min: 0,
+  max: 1,
+  step: 0.1,
+});
+
+form.append(weight.element);
+document.body.append(form);
+```
+
+`getValue()` returns a number or `null` for empty input and incomplete edits. Use `setValue()` for silent programmatic updates. The `input` event reports edits as they happen, and `change` reports committed edits.
+
+Pass `name` to submit the number with a form. Native validation checks the range, step and required state on submission. Set `readOnly` to allow submission and lock editing, or set `disabled` to omit the field from submission.
+
+## Checkbox group
+
+Use a labeled group when a form offers several independent choices. Each option has a unique string value. The checked, enabled options submit under the same form name.
+
+<!-- example: run, shows "Delivery options" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createCheckboxGroup } from 'material-addons/components/checkbox-group';
+
+const form = document.createElement('form');
+const delivery = createCheckboxGroup({
+  label: 'Delivery options',
+  name: 'delivery',
+  options: [
+    { label: 'Email', value: 'email' },
+    { label: 'Text message', value: 'sms', disabled: true },
+    { label: 'In-app', value: 'app' },
+  ],
+  value: ['email'],
+  selectAllLabel: 'Select all delivery options',
+});
+
+form.append(delivery.element);
+document.body.append(form);
+```
+
+Press Tab to reach each enabled checkbox and Space to toggle it. Select all reflects the enabled options and is mixed when only some are checked. Bulk changes leave disabled options as they are. The select-all checkbox has no form name.
+
+`getValue()` returns all checked values in option order, including disabled choices. `setValue()` can update any choice, and `setDisabled()` disables or enables the whole group. `onChange` receives the new values after a user changes a choice or uses select all. Programmatic changes and form reset are silent. Reset restores the initial selection. Call `destroy()` to remove the group and its listeners.
 
 ## Popover
 
@@ -1026,6 +1132,8 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
 | The context menu factory and types | `material-addons/components/context-menu` |
+| The number field factory and types | `material-addons/components/number-field` |
+| The checkbox group factory and types | `material-addons/components/checkbox-group` |
 | The popover factory and types | `material-addons/components/popover` |
 | The avatar factory and types | `material-addons/components/avatar` |
 | The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
@@ -1036,6 +1144,8 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The expansion panel factories | `material-addons/components/expansion-panel` |
 | The layout | `material-addons/layout` |
 | The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
+| The bar chart factory and types | `material-addons/components/bar-chart` |
+| The bar chart element and its shadow styles | `material-addons/elements/bar-chart`, `material-addons/elements/css/bar-chart` |
 | The gestures | `material-addons/gestures` |
 | The playground factory, server renderers, surface helpers and types | `material-addons/playground` |
 | Playground frame layouts and schema validation | `material-addons/playground/layouts`, `material-addons/playground/schema` |

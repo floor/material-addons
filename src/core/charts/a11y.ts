@@ -30,6 +30,8 @@ export interface TableModel {
   rows: readonly TableRow[];
   /** The unit appended to every value, such as "kg". */
   unit?: string;
+  /** Formats a finite value for a cell; the formatter owns any unit text. */
+  format?: (value: number) => string;
 }
 
 const MISSING = "—";
@@ -104,7 +106,10 @@ export function updateDataTable(table: HTMLTableElement, model: TableModel): voi
     tr.appendChild(header);
     for (const series of model.series) {
       const cell = document.createElement("td");
-      cell.textContent = formatValue(row.cells[series.id], model.unit);
+      const value = row.cells[series.id];
+      cell.textContent = model.format !== undefined && value !== null && value !== undefined && Number.isFinite(value)
+        ? model.format(value)
+        : formatValue(value, model.unit);
       tr.appendChild(cell);
     }
     body.appendChild(tr);
@@ -160,11 +165,16 @@ export function createLiveStatus(label = "Chart point"): LiveStatus {
 /** The sentence a point announcement reads: series, category and value. */
 export function describePoint(
   point: PointDetail,
-  options: { coordinate?: boolean; unit?: string } = {},
+  options: { coordinate?: boolean; unit?: string; format?: (value: number) => string } = {},
 ): string {
   const parts: string[] = [];
   if (point.seriesLabel || point.seriesId) parts.push(point.seriesLabel ?? point.seriesId ?? "");
   if (point.label) parts.push(point.label);
-  parts.push(formatValue(point.value, options.unit ?? point.unit));
+  const value = point.value;
+  parts.push(
+    options.format !== undefined && value !== null && Number.isFinite(value)
+      ? options.format(value)
+      : formatValue(value, options.unit ?? point.unit),
+  );
   return parts.filter(Boolean).join(", ");
 }

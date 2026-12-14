@@ -13,10 +13,18 @@ const EXPECTED_PATHS = [
   "dist/components/popover/index.mjs",
   "dist/components/popover/popover.d.ts",
   "src/styles/components/_popover.scss",
+  "dist/components/checkbox-group/checkbox-group.d.ts",
+  "dist/components/checkbox-group/index.d.ts",
+  "dist/components/checkbox-group/index.mjs",
+  "src/styles/components/_checkbox-group.scss",
   "dist/components/context-menu/context-menu.d.ts",
   "dist/components/context-menu/index.d.ts",
   "dist/components/context-menu/index.mjs",
   "src/styles/components/_context-menu.scss",
+  "dist/components/number-field/index.d.ts",
+  "dist/components/number-field/index.mjs",
+  "dist/components/number-field/number-field.d.ts",
+  "src/styles/components/_number-field.scss",
   "dist/adapters/navigation-tabs/contract.d.ts",
   "dist/adapters/navigation-tabs/react.d.ts",
   "dist/adapters/navigation-tabs/solid.d.ts",
@@ -210,6 +218,12 @@ const EXPECTED_PATHS = [
   "dist/components/rating/index.mjs",
   "dist/components/rating/rating.d.ts",
   "dist/components/rating/types.d.ts",
+  "dist/components/bar-chart/bar-chart.d.ts",
+  "dist/components/bar-chart/config.d.ts",
+  "dist/components/bar-chart/constants.d.ts",
+  "dist/components/bar-chart/index.d.ts",
+  "dist/components/bar-chart/index.mjs",
+  "dist/components/bar-chart/types.d.ts",
   "dist/components/colorpicker/api.d.ts",
   "dist/components/colorpicker/colorpicker.d.ts",
   "dist/components/colorpicker/config.d.ts",
@@ -321,6 +335,9 @@ const EXPECTED_PATHS = [
   "dist/elements/css/rating.css",
   "dist/elements/css/rating.d.ts",
   "dist/elements/css/rating.js",
+  "dist/elements/css/bar-chart.css",
+  "dist/elements/css/bar-chart.d.ts",
+  "dist/elements/css/bar-chart.js",
   "dist/elements/css/expansion-panel.css",
   "dist/elements/css/expansion-panel.d.ts",
   "dist/elements/css/expansion-panel.js",
@@ -334,6 +351,8 @@ const EXPECTED_PATHS = [
   "dist/elements/preupgrade.css",
   "dist/elements/rating.d.ts",
   "dist/elements/rating.mjs",
+  "dist/elements/bar-chart.d.ts",
+  "dist/elements/bar-chart.mjs",
   "dist/elements/stepper.d.ts",
   "dist/elements/stepper.mjs",
   "dist/index.d.ts",
@@ -365,6 +384,7 @@ const EXPECTED_PATHS = [
   "package.json",
   "src/styles/components/_avatar.scss",
   "src/styles/components/_rating.scss",
+  "src/styles/components/_bar-chart.scss",
   "src/styles/components/_colorpicker.scss",
   "src/styles/components/_expansion-panel.scss",
   "src/styles/components/_form.scss",
@@ -372,6 +392,7 @@ const EXPECTED_PATHS = [
   "src/styles/core/_layout.scss",
   "src/styles/core/_charts.scss",
   "src/styles/elements/_avatar.scss",
+  "src/styles/elements/_bar-chart.scss",
   "src/styles/elements/_preupgrade.scss",
   "src/styles/elements/_rating.scss",
   "src/styles/elements/_expansion-panel.scss",
@@ -460,7 +481,7 @@ try {
       }
     }
   }
-  assert.equal(specifiers.length, 54);
+  assert.equal(specifiers.length, 59);
   run(process.execPath, ["--input-type=module", "-e", `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';

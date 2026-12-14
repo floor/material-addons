@@ -167,10 +167,18 @@ export type {
 
 export * from "./rating";
 
+export * from "./bar-chart";
+
 export * from "./navigation-tabs";
 
 export { createContextMenu } from "./context-menu";
 export type { ContextMenuComponent, ContextMenuConfig, ContextMenuItem } from "./context-menu";
+
+export { createNumberField } from "./number-field";
+export type { NumberFieldComponent, NumberFieldConfig, NumberFieldEvent, NumberFieldValue } from "./number-field";
+
+export { createCheckboxGroup } from "./checkbox-group";
+export type { CheckboxGroupComponent, CheckboxGroupConfig, CheckboxGroupOption } from "./checkbox-group";
 
 export { createPopover } from "./popover";
 export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popover";
