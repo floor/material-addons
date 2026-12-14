@@ -355,6 +355,10 @@
     "./components/surface": {
       "types": "./dist/components/surface/index.d.ts",
       "import": "./dist/components/surface/index.mjs"
+    },
+    "./components/preview-card": {
+      "types": "./dist/components/preview-card/index.d.ts",
+      "import": "./dist/components/preview-card/index.mjs"
     }
   },
   "files": [
@@ -416,7 +420,8 @@
     "size:radar-chart": "bun scripts/radar-chart-size.mjs",
     "check:meter": "node scripts/check-meter.mjs",
     "size:meter": "bun scripts/meter-size.mjs",
-    "check:surface": "node scripts/check-surface.mjs"
+    "check:surface": "node scripts/check-surface.mjs",
+    "check:preview-card": "node scripts/check-preview-card.mjs"
   },
   "repository": {
     "type": "git",
