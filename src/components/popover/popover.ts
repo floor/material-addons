@@ -1,4 +1,6 @@
-export type PopoverPlacement = "bottom-start" | "bottom-end" | "top-start" | "top-end";
+import { observeAnchoredSurface, positionAnchoredSurface, type FloatingPlacement } from "./position";
+
+export type PopoverPlacement = FloatingPlacement;
 
 export interface PopoverConfig {
   /** An accessible button that invokes the surface. */
@@ -16,8 +18,6 @@ export interface PopoverComponent {
   destroy(): void;
 }
 
-const GAP = 8;
-const MARGIN = 8;
 const TRIGGER_ATTRIBUTES = ["type", "popovertarget", "popovertargetaction", "aria-haspopup", "aria-controls", "aria-expanded"];
 let nextId = 0;
 
@@ -30,7 +30,6 @@ export function createPopover({ trigger, label, content, placement = "bottom-sta
   const originalTarget = trigger.popoverTargetElement;
   const listeners = new AbortController();
   const isOpen = () => element.matches(":popover-open");
-  let openListeners: AbortController | undefined;
 
   const root = trigger.getRootNode();
   const shadowRoot = root instanceof view.ShadowRoot ? root : null;
@@ -57,41 +56,13 @@ export function createPopover({ trigger, label, content, placement = "bottom-sta
   mount();
 
   const position = () => {
-    if (!isOpen()) return;
-    const viewport = view.visualViewport;
-    const minX = (viewport?.offsetLeft ?? 0) + MARGIN;
-    const minY = (viewport?.offsetTop ?? 0) + MARGIN;
-    const maxX = minX + Math.max(0, (viewport?.width ?? document.documentElement.clientWidth) - MARGIN * 2);
-    const maxY = minY + Math.max(0, (viewport?.height ?? document.documentElement.clientHeight) - MARGIN * 2);
-    const anchor = trigger.getBoundingClientRect();
-    const rtl = view.getComputedStyle(trigger).direction === "rtl";
-    const alignRight = rtl === placement.endsWith("-start");
-
-    element.dir = rtl ? "rtl" : "ltr";
-    element.style.maxWidth = `${maxX - minX}px`;
-
-    const below = Math.min(maxY, Math.max(minY, anchor.bottom + GAP));
-    const above = Math.min(maxY, Math.max(minY, anchor.top - GAP));
-    const belowSpace = maxY - below;
-    const aboveSpace = above - minY;
-    const height = element.scrollHeight + element.offsetHeight - element.clientHeight;
-    const preferBelow = placement.startsWith("bottom");
-    const preferredSpace = preferBelow ? belowSpace : aboveSpace;
-    const oppositeSpace = preferBelow ? aboveSpace : belowSpace;
-    const useBelow = height <= preferredSpace || preferredSpace >= oppositeSpace ? preferBelow : !preferBelow;
-    element.style.maxHeight = `${useBelow ? belowSpace : aboveSpace}px`;
-
-    const width = element.getBoundingClientRect().width;
-    const left = alignRight ? anchor.right - width : anchor.left;
-    element.style.left = `${Math.max(minX, Math.min(left, maxX - width))}px`;
-    element.style.top = `${useBelow ? below : above - element.getBoundingClientRect().height}px`;
+    if (isOpen()) positionAnchoredSurface(trigger, element, placement);
   };
 
-  const observer = new view.ResizeObserver(position);
+  let stopObserving: (() => void) | undefined;
   const stopPositioning = () => {
-    openListeners?.abort();
-    openListeners = undefined;
-    observer.disconnect();
+    stopObserving?.();
+    stopObserving = undefined;
   };
 
   trigger.addEventListener("click", event => {
@@ -108,16 +79,7 @@ export function createPopover({ trigger, label, content, placement = "bottom-sta
     if (!open) return;
 
     position();
-    observer.observe(trigger);
-    observer.observe(element);
-    openListeners = new AbortController();
-    const capture = { signal: openListeners.signal, capture: true };
-    const root = trigger.getRootNode();
-    if (root !== document) root.addEventListener("scroll", position, capture);
-    view.addEventListener("scroll", position, capture);
-    view.addEventListener("resize", position, capture);
-    view.visualViewport?.addEventListener("scroll", position, capture);
-    view.visualViewport?.addEventListener("resize", position, capture);
+    stopObserving = observeAnchoredSurface(trigger, element, position);
   }, { signal: listeners.signal });
 
   const close = () => {

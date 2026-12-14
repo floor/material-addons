@@ -368,6 +368,10 @@
       "types": "./dist/elements/css/timeline.d.ts",
       "import": "./dist/elements/css/timeline.js"
     },
+    "./components/preview-card": {
+      "types": "./dist/components/preview-card/index.d.ts",
+      "import": "./dist/components/preview-card/index.mjs"
+    },
     "./components/image-list": {
       "types": "./dist/components/image-list/index.d.ts",
       "import": "./dist/components/image-list/index.mjs"
@@ -443,6 +447,7 @@
     "check:surface": "node scripts/check-surface.mjs",
     "check:timeline": "node scripts/check-timeline.mjs",
     "size:timeline": "bun scripts/timeline-size.mjs",
+    "check:preview-card": "node scripts/check-preview-card.mjs",
     "check:image-list": "node scripts/check-image-list.mjs",
     "size:image-list": "bun scripts/image-list-size.mjs"
   },

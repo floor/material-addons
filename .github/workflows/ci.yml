@@ -114,6 +114,8 @@ jobs:
         run: bun run check:rating
       - name: Navigation tabs and framework adapters in Chromium and WebKit
         run: bun run check:navigation-tabs
+      - name: Preview card hover, focus, Escape and native link activation
+        run: bun run check:preview-card
       - name: Surface tokens and native child behavior
         run: bun run check:surface
       # END GENERATED COMPONENT CHECKS

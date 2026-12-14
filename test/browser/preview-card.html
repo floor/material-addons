@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Preview card fixture</title>
+<style>
+  #mount { margin: 32px 16px; }
+  #destination { margin-block-start: 120vh; }
+</style>
+<button id="before" type="button">Before</button>
+<p id="existing">Opens a guide on this page.</p>
+<div id="mount">
+  <a id="guide" href="#destination" aria-describedby="existing">Read the guide</a>
+</div>
+<button id="after" type="button">After</button>
+<h2 id="destination">The guide</h2>
+<p id="updated">Updated caller description.</p>
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/styles';
+  import { createPreviewCard } from 'material-addons/components/preview-card';
+
+  window.preview = createPreviewCard({
+    trigger: document.querySelector('#guide'),
+    title: 'Release guide',
+    description: 'Read how to verify the package.',
+  });
+</script>
+</html>
