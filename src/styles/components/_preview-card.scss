@@ -1,0 +1,32 @@
+@use "material/src/styles/abstract/mixins" as m;
+@use "material/src/styles/abstract/theme" as t;
+
+.mtrl-preview-card {
+  @include m.shape("medium");
+  @include m.elevation(3);
+  @include m.typography("body-medium");
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: max-content;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 12px 16px;
+  border: 0;
+  background-color: t.color("surface-container-high");
+  color: t.color("on-surface");
+
+  > div {
+    max-inline-size: 20rem;
+  }
+
+  &__title {
+    @include m.typography("title-small");
+    margin-block-end: 4px;
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+}

@@ -367,6 +367,10 @@
     "./elements/css/timeline": {
       "types": "./dist/elements/css/timeline.d.ts",
       "import": "./dist/elements/css/timeline.js"
+    },
+    "./components/preview-card": {
+      "types": "./dist/components/preview-card/index.d.ts",
+      "import": "./dist/components/preview-card/index.mjs"
     }
   },
   "files": [
@@ -430,7 +434,8 @@
     "size:meter": "bun scripts/meter-size.mjs",
     "check:surface": "node scripts/check-surface.mjs",
     "check:timeline": "node scripts/check-timeline.mjs",
-    "size:timeline": "bun scripts/timeline-size.mjs"
+    "size:timeline": "bun scripts/timeline-size.mjs",
+    "check:preview-card": "node scripts/check-preview-card.mjs"
   },
   "repository": {
     "type": "git",

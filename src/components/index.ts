@@ -179,6 +179,9 @@ export type {
 export { createPopover } from "./popover";
 export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popover";
 
+export { createPreviewCard } from "./preview-card";
+export type { PreviewCardComponent, PreviewCardConfig } from "./preview-card";
+
 export { createRadarChart } from "./radar-chart";
 export type {
   RadarChartComponent,

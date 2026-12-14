@@ -1,0 +1,13 @@
+{
+  "public": true,
+  "barrel": [
+    "export { createPreviewCard } from \"./preview-card\";",
+    "export type { PreviewCardComponent, PreviewCardConfig } from \"./preview-card\";"
+  ],
+  "docs": [
+    "| The preview card factory and types | `material-addons/components/preview-card` |"
+  ],
+  "checks": [
+    { "title": "Preview card hover, focus, Escape and native link activation" }
+  ]
+}
