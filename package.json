@@ -271,6 +271,18 @@
     "./elements/css/pie-chart": {
       "types": "./dist/elements/css/pie-chart.d.ts",
       "import": "./dist/elements/css/pie-chart.js"
+    },
+    "./components/sparkline": {
+      "types": "./dist/components/sparkline/index.d.ts",
+      "import": "./dist/components/sparkline/index.mjs"
+    },
+    "./elements/sparkline": {
+      "types": "./dist/elements/sparkline.d.ts",
+      "import": "./dist/elements/sparkline.mjs"
+    },
+    "./elements/css/sparkline": {
+      "types": "./dist/elements/css/sparkline.d.ts",
+      "import": "./dist/elements/css/sparkline.js"
     }
   },
   "files": [
@@ -316,7 +328,9 @@
     "check:line-chart": "node scripts/check-line-chart.mjs",
     "size:line-chart": "bun scripts/line-chart-size.mjs",
     "check:pie-chart": "node scripts/check-pie-chart.mjs",
-    "size:pie-chart": "bun scripts/pie-chart-size.mjs"
+    "size:pie-chart": "bun scripts/pie-chart-size.mjs",
+    "check:sparkline": "node scripts/check-sparkline.mjs",
+    "size:sparkline": "bun scripts/sparkline-size.mjs"
   },
   "repository": {
     "type": "git",
