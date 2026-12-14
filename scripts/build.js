@@ -41,6 +41,9 @@ const MODULES = [
     name: "menubar", entry: "src/components/menubar/index.ts", outDir: "dist/components/menubar",
   },
   {
+    name: "field wrapper", entry: "src/components/field-wrapper/index.ts", outDir: "dist/components/field-wrapper",
+  },
+  {
     name: "table", entry: "src/components/table/index.ts", outDir: "dist/components/table",
   },
   {

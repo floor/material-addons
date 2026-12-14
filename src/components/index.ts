@@ -216,5 +216,8 @@ export type {
   SparklinePointDetail,
 } from "./sparkline";
 
+export { createFieldWrapper } from "./field-wrapper";
+export type { FieldWrapperComponent, FieldWrapperConfig, FieldWrapperControl } from "./field-wrapper";
+
 export { createMenubar } from "./menubar";
 export type { MenubarComponent, MenubarConfig, MenubarGroup, MenubarItem } from "./menubar";
