@@ -214,6 +214,12 @@ const EXPECTED_PATHS = [
   "dist/components/rating/index.mjs",
   "dist/components/rating/rating.d.ts",
   "dist/components/rating/types.d.ts",
+  "dist/components/bar-chart/bar-chart.d.ts",
+  "dist/components/bar-chart/config.d.ts",
+  "dist/components/bar-chart/constants.d.ts",
+  "dist/components/bar-chart/index.d.ts",
+  "dist/components/bar-chart/index.mjs",
+  "dist/components/bar-chart/types.d.ts",
   "dist/components/line-chart/config.d.ts",
   "dist/components/line-chart/constants.d.ts",
   "dist/components/line-chart/index.d.ts",
@@ -331,6 +337,9 @@ const EXPECTED_PATHS = [
   "dist/elements/css/rating.css",
   "dist/elements/css/rating.d.ts",
   "dist/elements/css/rating.js",
+  "dist/elements/css/bar-chart.css",
+  "dist/elements/css/bar-chart.d.ts",
+  "dist/elements/css/bar-chart.js",
   "dist/elements/css/line-chart.css",
   "dist/elements/css/line-chart.d.ts",
   "dist/elements/css/line-chart.js",
@@ -347,6 +356,8 @@ const EXPECTED_PATHS = [
   "dist/elements/preupgrade.css",
   "dist/elements/rating.d.ts",
   "dist/elements/rating.mjs",
+  "dist/elements/bar-chart.d.ts",
+  "dist/elements/bar-chart.mjs",
   "dist/elements/line-chart.d.ts",
   "dist/elements/line-chart.mjs",
   "dist/elements/stepper.d.ts",
@@ -380,6 +391,7 @@ const EXPECTED_PATHS = [
   "package.json",
   "src/styles/components/_avatar.scss",
   "src/styles/components/_rating.scss",
+  "src/styles/components/_bar-chart.scss",
   "src/styles/components/_line-chart.scss",
   "src/styles/components/_colorpicker.scss",
   "src/styles/components/_expansion-panel.scss",
@@ -388,6 +400,7 @@ const EXPECTED_PATHS = [
   "src/styles/core/_layout.scss",
   "src/styles/core/_charts.scss",
   "src/styles/elements/_avatar.scss",
+  "src/styles/elements/_bar-chart.scss",
   "src/styles/elements/_preupgrade.scss",
   "src/styles/elements/_rating.scss",
   "src/styles/elements/_line-chart.scss",
@@ -477,7 +490,7 @@ try {
       }
     }
   }
-  assert.equal(specifiers.length, 58);
+  assert.equal(specifiers.length, 61);
   run(process.execPath, ["--input-type=module", "-e", `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';

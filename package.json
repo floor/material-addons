@@ -170,6 +170,18 @@
       "types": "./dist/components/rating/index.d.ts",
       "import": "./dist/components/rating/index.mjs"
     },
+    "./components/bar-chart": {
+      "types": "./dist/components/bar-chart/index.d.ts",
+      "import": "./dist/components/bar-chart/index.mjs"
+    },
+    "./elements/bar-chart": {
+      "types": "./dist/elements/bar-chart.d.ts",
+      "import": "./dist/elements/bar-chart.mjs"
+    },
+    "./elements/css/bar-chart": {
+      "types": "./dist/elements/css/bar-chart.d.ts",
+      "import": "./dist/elements/css/bar-chart.js"
+    },
     "./elements/navigation-tabs": {
       "types": "./dist/elements/navigation-tabs.d.ts",
       "import": "./dist/elements/navigation-tabs.mjs"
@@ -277,6 +289,8 @@
     "check:data-grid": "node scripts/check-data-grid.mjs",
     "check:charts": "node scripts/check-charts.mjs",
     "size:charts": "bun scripts/chart-core-size.mjs",
+    "check:bar-chart": "node scripts/check-bar-chart.mjs",
+    "size:bar-chart": "bun scripts/bar-chart-size.mjs",
     "check:line-chart": "node scripts/check-line-chart.mjs",
     "size:line-chart": "bun scripts/line-chart-size.mjs"
   },

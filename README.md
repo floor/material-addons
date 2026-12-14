@@ -893,6 +893,53 @@ document.querySelector('#chart').append(legend.element);
 
 The core provides band, linear and time scales for position and a radial scale for pie, gauge and radar geometry, an inline SVG plot surface that follows its container, a native data table, a polite live status, a point explorer on a single tab stop, and a contrast guard that adds a definition stroke when a role colour misses 3:1 against the plot surface.
 
+## Bar chart
+
+`createBarChart` draws grouped or stacked columns, or horizontal bars, over a category axis. Every series keeps its colour slot and its dash, marker or hatch for the chart's lifetime, so a repeated role still reads as a different series. The chart carries a native data table, one polite live status and keyboard navigation, and each bar reports a stable point id.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createBarChart } from 'material-addons/components/bar-chart';
+
+const chart = createBarChart({
+  data: {
+    categories: ['q1', 'q2'],
+    series: [
+      { id: 'north', label: 'North', points: [
+        { id: 'q1:north', category: 'q1', value: 12 },
+        { id: 'q2:north', category: 'q2', value: 18 },
+      ] },
+      { id: 'south', label: 'South', points: [
+        { id: 'q1:south', category: 'q1', value: 9 },
+        { id: 'q2:south', category: 'q2', value: 14 },
+      ] },
+    ],
+  },
+  options: { title: 'Revenue', unit: 'M', stacked: false },
+});
+
+chart.on('pointfocus', (point) => console.log(point.id, point.value));
+document.querySelector('#chart').append(chart.element);
+```
+
+`update({ data, options })` replaces supplied data and patches supplied options without emitting interaction events; it keeps the active point by id. `destroy` releases the observer, listeners and owned nodes.
+
+The `<m-bar-chart>` element takes the data and options as properties, and these display settings as attributes: orientation, stacked, title, summary, unit, category-axis-label, value-axis-label, height, aria-label, no-legend and no-table. It emits `pointfocus` and `pointactivate` with the point detail.
+
+<!-- example: fragment -->
+```html
+<m-bar-chart id="chart" title="Revenue" unit="M"></m-bar-chart>
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/elements/css/bar-chart';
+  import { defineBarChart } from 'material-addons/elements/bar-chart';
+  defineBarChart();
+  document.querySelector('#chart').data = data;
+</script>
+```
+
 ## Line and area chart
 
 `createLineChart` draws one or more series as lines or filled areas over a category, numeric or time x axis. Each series keeps its colour slot and its dash (lines) or hatch (areas). A null measurement breaks the line instead of connecting across the gap. The chart offers a native data table, one polite live status and keyboard navigation.
@@ -1120,6 +1167,8 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The expansion panel factories | `material-addons/components/expansion-panel` |
 | The layout | `material-addons/layout` |
 | The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
+| The bar chart factory and types | `material-addons/components/bar-chart` |
+| The bar chart element and its shadow styles | `material-addons/elements/bar-chart`, `material-addons/elements/css/bar-chart` |
 | The gestures | `material-addons/gestures` |
 | The playground factory, server renderers, surface helpers and types | `material-addons/playground` |
 | Playground frame layouts and schema validation | `material-addons/playground/layouts`, `material-addons/playground/schema` |
