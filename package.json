@@ -307,6 +307,18 @@
     "./elements/css/gauge": {
       "types": "./dist/elements/css/gauge.d.ts",
       "import": "./dist/elements/css/gauge.js"
+    },
+    "./components/scatter-chart": {
+      "types": "./dist/components/scatter-chart/index.d.ts",
+      "import": "./dist/components/scatter-chart/index.mjs"
+    },
+    "./elements/scatter-chart": {
+      "types": "./dist/elements/scatter-chart.d.ts",
+      "import": "./dist/elements/scatter-chart.mjs"
+    },
+    "./elements/css/scatter-chart": {
+      "types": "./dist/elements/css/scatter-chart.d.ts",
+      "import": "./dist/elements/css/scatter-chart.js"
     }
   },
   "files": [
@@ -359,7 +371,9 @@
     "check:sparkline": "node scripts/check-sparkline.mjs",
     "size:sparkline": "bun scripts/sparkline-size.mjs",
     "check:gauge": "node scripts/check-gauge.mjs",
-    "size:gauge": "bun scripts/gauge-size.mjs"
+    "size:gauge": "bun scripts/gauge-size.mjs",
+    "check:scatter-chart": "node scripts/check-scatter-chart.mjs",
+    "size:scatter-chart": "bun scripts/scatter-chart-size.mjs"
   },
   "repository": {
     "type": "git",

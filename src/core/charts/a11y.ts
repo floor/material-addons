@@ -32,6 +32,8 @@ export interface TableModel {
   unit?: string;
   /** Formats a finite value for a cell; the formatter owns any unit text. */
   format?: (value: number) => string;
+  /** Per-column formatters by series id, ahead of `format`; each owns its unit text. */
+  formats?: Record<string, (value: number) => string>;
 }
 
 const MISSING = "—";
@@ -107,8 +109,9 @@ export function updateDataTable(table: HTMLTableElement, model: TableModel): voi
     for (const series of model.series) {
       const cell = document.createElement("td");
       const value = row.cells[series.id];
-      cell.textContent = model.format !== undefined && value !== null && value !== undefined && Number.isFinite(value)
-        ? model.format(value)
+      const format = model.formats?.[series.id] ?? model.format;
+      cell.textContent = format !== undefined && value !== null && value !== undefined && Number.isFinite(value)
+        ? format(value)
         : formatValue(value, model.unit);
       tr.appendChild(cell);
     }

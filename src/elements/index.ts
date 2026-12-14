@@ -55,3 +55,6 @@ export type { SparklineElement, SparklineElementEventMap, SparklineSpec } from "
 
 export { gaugeElement, defineGauge, gaugeElementEventNames } from "./gauge";
 export type { GaugeElement, GaugeElementEventMap, GaugeSpec } from "./gauge";
+
+export { scatterChartElement, defineScatterChart, scatterChartElementEventNames } from "./scatter-chart";
+export type { ScatterChartElement, ScatterChartElementEventMap, ScatterChartSpec } from "./scatter-chart";

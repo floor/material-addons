@@ -1,0 +1,58 @@
+// src/styles/components/_scatter-chart.scss
+//
+// The scatter chart's own rules. The shared chart core's rules live in
+// src/styles/core/_charts.scss; the page entry forwards both, and the element
+// sheet (src/styles/elements/_scatter-chart.scss) carries both into the
+// shadow root.
+
+.mtrl-scatter-chart {
+  position: relative;
+  display: block;
+}
+
+/* Markers paint with the series role through the fill attribute; a surface
+   stroke separates them from neighbours, and the definition stroke carries a
+   series whose role misses 3:1 against the plot surface. */
+.mtrl-scatter-chart__point {
+  stroke: var(--mtrl-chart-surface);
+  stroke-width: 1;
+}
+
+.mtrl-scatter-chart__point.mtrl-chart__mark--definition {
+  stroke: var(--mtrl-chart-definition);
+  stroke-width: 2;
+}
+
+.mtrl-scatter-chart__tooltip {
+  position: absolute;
+  z-index: 1;
+  max-width: 240px;
+  padding: 4px 8px;
+  border-radius: var(--mtrl-chart-radius, 4px);
+  background: var(--mtrl-sys-color-inverse-surface, CanvasText);
+  color: var(--mtrl-sys-color-inverse-on-surface, Canvas);
+  font-size: var(--mtrl-sys-typescale-body-small-font-size, 0.75rem);
+  font-weight: var(--mtrl-sys-typescale-body-small-font-weight, 400);
+  line-height: var(--mtrl-sys-typescale-body-small-line-height, 1rem);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+}
+
+.mtrl-scatter-chart__tooltip[hidden] {
+  display: none;
+}
+
+.mtrl-chart__plot--scatter {
+  width: 100%;
+  height: 100%;
+}
+
+@media (forced-colors: active) {
+  .mtrl-scatter-chart__point {
+    stroke: CanvasText;
+  }
+  .mtrl-scatter-chart__tooltip {
+    border: 1px solid CanvasText;
+  }
+}

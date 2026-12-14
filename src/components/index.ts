@@ -227,3 +227,14 @@ export type { OtpFieldComponent, OtpFieldConfig } from "./otp-field";
 
 export { createFieldset } from "./fieldset";
 export type { FieldsetComponent, FieldsetConfig } from "./fieldset";
+
+export { createScatterChart } from "./scatter-chart";
+export type {
+  ScatterChartComponent,
+  ScatterChartConfig,
+  ScatterChartOptions,
+  ScatterData,
+  ScatterPoint,
+  ScatterPointDetail,
+  ScatterSeries,
+} from "./scatter-chart";
