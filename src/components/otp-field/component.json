@@ -1,0 +1,22 @@
+{
+  "barrel": [
+    "export { createOtpField } from \"./otp-field\";",
+    "export type { OtpFieldComponent, OtpFieldConfig } from \"./otp-field\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      4,
+      "@forward \"./components/otp-field\";"
+    ]
+  ],
+  "docs": [
+    "| The OTP field factory and types | `material-addons/components/otp-field` |"
+  ],
+  "checks": [
+    {
+      "order": 3,
+      "title": "OTP field editing, paste and native forms"
+    }
+  ]
+}

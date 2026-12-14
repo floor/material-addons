@@ -1,0 +1,32 @@
+{
+  "barrel": [
+    "// Tree component (the folder-style expanding list)",
+    "export { createTree } from \"./tree\";",
+    "export type {",
+    "  TreeActivateEvent, TreeBeforeChangeEvent, TreeBeforeExpandEvent, TreeChangeEvent,",
+    "  TreeComponent, TreeConfig, TreeErrorEvent, TreeExpandEvent, TreeLoadEvent,",
+    "  TreeNode, TreePlacement, TreeSelection,",
+    "} from \"./tree/types\";"
+  ],
+  "public": true,
+  "build": [
+    "constants",
+    "index"
+  ],
+  "styles": [
+    [
+      15,
+      "@forward \"./components/tree\" as tree-*;"
+    ],
+    [
+      17,
+      "@forward \"./elements/tree\";"
+    ]
+  ],
+  "checks": [
+    {
+      "order": 24,
+      "title": "Tree browser behavior"
+    }
+  ]
+}

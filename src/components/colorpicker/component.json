@@ -1,0 +1,41 @@
+{
+  "barrel": [
+    "// ColorPicker component",
+    "export { createColorPicker } from \"./colorpicker\";",
+    "export type {",
+    "  ColorPickerConfig,",
+    "  ColorPickerComponent,",
+    "  HSVColor,",
+    "  RGBColor,",
+    "  ColorSwatch,",
+    "} from \"./colorpicker/types\";",
+    "// ColorPicker utilities (pure functions, tree-shakeable)",
+    "export {",
+    "  hsvToRgb,",
+    "  rgbToHsv,",
+    "  hsvToHex,",
+    "  hexToHsv,",
+    "  rgbToHex,",
+    "  hexToRgb,",
+    "  isValidHex,",
+    "  normalizeHex,",
+    "  getContrastColor,",
+    "} from \"./colorpicker/utils\";"
+  ],
+  "build": [
+    "constants"
+  ],
+  "styles": [
+    [
+      1,
+      "@forward \"./components/colorpicker\";"
+    ]
+  ],
+  "checks": [
+    {
+      "order": 0,
+      "title": "Color picker handle positioning and trusted drags",
+      "run": "bun scripts/check-colorpicker-handle.mjs"
+    }
+  ]
+}

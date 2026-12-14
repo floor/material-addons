@@ -1,0 +1,22 @@
+{
+  "barrel": [
+    "export { createCheckboxGroup } from \"./checkbox-group\";",
+    "export type { CheckboxGroupComponent, CheckboxGroupConfig, CheckboxGroupOption } from \"./checkbox-group\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      9,
+      "@forward \"./components/checkbox-group\";"
+    ]
+  ],
+  "docs": [
+    "| The checkbox group factory and types | `material-addons/components/checkbox-group` |"
+  ],
+  "checks": [
+    {
+      "order": 8,
+      "title": "Checkbox group selection, keyboard and form behavior"
+    }
+  ]
+}

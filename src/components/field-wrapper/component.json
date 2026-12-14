@@ -1,0 +1,22 @@
+{
+  "barrel": [
+    "export { createFieldWrapper } from \"./field-wrapper\";",
+    "export type { FieldWrapperComponent, FieldWrapperConfig, FieldWrapperControl } from \"./field-wrapper\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      3,
+      "@forward \"./components/field-wrapper\";"
+    ]
+  ],
+  "docs": [
+    "| The field wrapper factory and types | `material-addons/components/field-wrapper` |"
+  ],
+  "checks": [
+    {
+      "order": 2,
+      "title": "Field wrapper labels, descriptions and native forms"
+    }
+  ]
+}

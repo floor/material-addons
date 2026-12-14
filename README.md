@@ -1563,6 +1563,10 @@ What each release changed, and what 0.8.0 removed (the virtual list and the view
 
 ## Development
 
+The component lists are generated from each component's `component.json`. Set `public` to create the standard package entry and use `barrel` for the exports that belong in the shared barrel. Add an entry-point row with `docs`. The usual stylesheet lives at `src/styles/components/_<name>.scss`. To include a browser check, add its title to `checks` and put the script at `scripts/check-<name>.mjs`.
+
+Run `node scripts/generate-components.mjs` after changing those inputs and commit the generated files. The build and packed check discover the conventional module and its output paths. Existing special entries keep their explicit configuration.
+
 ```bash
 bun install                 # dependencies
 bun test                    # the tests

@@ -1,3 +1,4 @@
+import { componentModules } from "./component-inventory.mjs";
 import { writeSvelteAdapters } from "./generate-adapters.mjs";
 // build.js
 import { mkdir, rm } from "fs/promises";
@@ -37,48 +38,10 @@ const externalEntry = (filter, path) => ({
 });
 
 const MODULES = [
-  {
-    name: "menubar", entry: "src/components/menubar/index.ts", outDir: "dist/components/menubar",
-  },
-  {
-    name: "navigation menu", entry: "src/components/navigation-menu/index.ts", outDir: "dist/components/navigation-menu",
-  },
-  {
-    name: "fieldset", entry: "src/components/fieldset/index.ts", outDir: "dist/components/fieldset",
-  },
-  {
-    name: "OTP field", entry: "src/components/otp-field/index.ts", outDir: "dist/components/otp-field",
-  },
-  {
-    name: "field wrapper", entry: "src/components/field-wrapper/index.ts", outDir: "dist/components/field-wrapper",
-  },
-  {
-    name: "table", entry: "src/components/table/index.ts", outDir: "dist/components/table",
-  },
-  {
-    name: "popover", entry: "src/components/popover/index.ts", outDir: "dist/components/popover",
-  },
-  {
-    name: "checkbox group", entry: "src/components/checkbox-group/index.ts", outDir: "dist/components/checkbox-group",
-  },
-  {
-    name: "number field", entry: "src/components/number-field/index.ts", outDir: "dist/components/number-field",
-  },
-  {
-    name: "context menu", entry: "src/components/context-menu/index.ts", outDir: "dist/components/context-menu",
-  },
-  {
-    name: "playground", entry: "src/components/playground/index.ts", outDir: "dist/components/playground",
-  },
-  {
-    name: "playground layouts", entry: "src/components/playground/layouts.ts", outDir: "dist/components/playground", basename: "layouts",
-  },
+  ...componentModules(),
   {
     name: "playground schema", entry: "src/components/playground/schema.ts", outDir: "dist/components/playground", basename: "schema",
     plugins: [externalEntry(/^\.\/layouts$/, "./layouts.mjs")],
-  },
-  {
-    name: "navigation tabs", entry: "src/components/navigation-tabs/index.ts", outDir: "dist/components/navigation-tabs",
   },
   {
     name: "navigation tabs element", entry: "src/elements/navigation-tabs.ts", outDir: "dist/elements", basename: "navigation-tabs",
@@ -157,31 +120,13 @@ const MODULES = [
   { name: "svelte skeleton runtime", entry: "src/adapters/skeleton/svelte.ts", outDir: "dist/svelte", basename: "skeleton-runtime", adapter: true },
   { name: "svelte alert runtime", entry: "src/adapters/alert/svelte.ts", outDir: "dist/svelte", basename: "alert-runtime", adapter: true },
   {
-    name: "alert", entry: "src/components/alert/index.ts", outDir: "dist/components/alert",
-  },
-  {
-    name: "alert constants", entry: "src/components/alert/constants.ts", outDir: "dist/components/alert", basename: "constants",
-  },
-  {
     name: "alert element", entry: "src/elements/alert.ts", outDir: "dist/elements", basename: "alert",
     plugins: [externalEntry(/^\.\.\/components\/alert$/, "../components/alert/index.mjs")],
   },
   { name: "svelte rating runtime", entry: "src/adapters/rating/svelte.ts", outDir: "dist/svelte", basename: "rating-runtime", adapter: true },
   {
-    name: "avatar", entry: "src/components/avatar/index.ts", outDir: "dist/components/avatar",
-  },
-  {
-    name: "avatar constants", entry: "src/components/avatar/constants.ts", outDir: "dist/components/avatar", basename: "constants",
-  },
-  {
     name: "avatar element", entry: "src/elements/avatar.ts", outDir: "dist/elements", basename: "avatar",
     plugins: [externalEntry(/^\.\.\/components\/avatar$/, "../components/avatar/index.mjs")],
-  },
-  {
-    name: "paginator", entry: "src/components/paginator/index.ts", outDir: "dist/components/paginator",
-  },
-  {
-    name: "paginator constants", entry: "src/components/paginator/constants.ts", outDir: "dist/components/paginator", basename: "constants",
   },
   {
     name: "paginator element", entry: "src/elements/paginator.ts", outDir: "dist/elements", basename: "paginator",
@@ -191,23 +136,11 @@ const MODULES = [
     name: "svelte paginator runtime", entry: "src/adapters/paginator/svelte.ts", outDir: "dist/svelte", basename: "paginator-runtime", adapter: true,
   },
   {
-    name: "breadcrumb", entry: "src/components/breadcrumb/index.ts", outDir: "dist/components/breadcrumb",
-  },
-  {
-    name: "breadcrumb constants", entry: "src/components/breadcrumb/constants.ts", outDir: "dist/components/breadcrumb", basename: "constants",
-  },
-  {
     name: "breadcrumb element", entry: "src/elements/breadcrumb.ts", outDir: "dist/elements", basename: "breadcrumb",
     plugins: [externalEntry(/^\.\.\/components\/breadcrumb$/, "../components/breadcrumb/index.mjs")],
   },
   {
     name: "svelte breadcrumb runtime", entry: "src/adapters/breadcrumb/svelte.ts", outDir: "dist/svelte", basename: "breadcrumb-runtime", adapter: true,
-  },
-  {
-    name: "rating", entry: "src/components/rating/index.ts", outDir: "dist/components/rating",
-  },
-  {
-    name: "rating constants", entry: "src/components/rating/constants.ts", outDir: "dist/components/rating", basename: "constants",
   },
   {
     name: "rating element", entry: "src/elements/rating.ts", outDir: "dist/elements", basename: "rating",
@@ -222,29 +155,6 @@ const MODULES = [
   {
     name: "bar chart element", entry: "src/elements/bar-chart.ts", outDir: "dist/elements", basename: "bar-chart",
     plugins: [externalEntry(/^\.\.\/components\/bar-chart$/, "../components/bar-chart/index.mjs")],
-  },
-  {
-    name: "form constants",
-    entry: "src/components/form/constants.ts",
-    outDir: "dist/components/form",
-    basename: "constants",
-  },
-  {
-    name: "colorpicker constants",
-    entry: "src/components/colorpicker/constants.ts",
-    outDir: "dist/components/colorpicker",
-    basename: "constants",
-  },
-  {
-    name: "expansion panel",
-    entry: "src/components/expansion-panel/index.ts",
-    outDir: "dist/components/expansion-panel",
-  },
-  {
-    name: "expansion panel constants",
-    entry: "src/components/expansion-panel/constants.ts",
-    outDir: "dist/components/expansion-panel",
-    basename: "constants",
   },
   {
     name: "expansion panel element",
@@ -292,18 +202,6 @@ const MODULES = [
     outDir: "dist/components",
   },
   {
-    name: "tree constants",
-    entry: "src/components/tree/constants.ts",
-    outDir: "dist/components/tree",
-    basename: "constants",
-  },
-  {
-    name: "tree component",
-    entry: "src/components/tree/index.ts",
-    outDir: "dist/components/tree",
-    basename: "index",
-  },
-  {
     name: "tree virtual",
     entry: "src/components/tree/virtual.ts",
     outDir: "dist/components/tree",
@@ -324,46 +222,10 @@ const MODULES = [
     basename: "tree",
   },
   {
-    name: "skeleton constants",
-    entry: "src/components/skeleton/constants.ts",
-    outDir: "dist/components/skeleton",
-    basename: "constants",
-  },
-  {
-    name: "skeleton component",
-    entry: "src/components/skeleton/index.ts",
-    outDir: "dist/components/skeleton",
-    basename: "index",
-  },
-  {
     name: "skeleton element",
     entry: "src/elements/skeleton.ts",
     outDir: "dist/elements",
     basename: "skeleton",
-  },
-  {
-    name: "data grid constants",
-    entry: "src/components/data-grid/constants.ts",
-    outDir: "dist/components/data-grid",
-    basename: "constants",
-  },
-  {
-    name: "data grid component",
-    entry: "src/components/data-grid/index.ts",
-    outDir: "dist/components/data-grid",
-    basename: "index",
-  },
-  {
-    name: "stepper constants",
-    entry: "src/components/stepper/constants.ts",
-    outDir: "dist/components/stepper",
-    basename: "constants",
-  },
-  {
-    name: "stepper component",
-    entry: "src/components/stepper/index.ts",
-    outDir: "dist/components/stepper",
-    basename: "index",
   },
   {
     name: "elements",

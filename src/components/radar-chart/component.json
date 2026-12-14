@@ -1,0 +1,27 @@
+{
+  "barrel": [
+    "export { createRadarChart } from \"./radar-chart\";",
+    "export type {",
+    "  RadarChartComponent,",
+    "  RadarChartConfig,",
+    "  RadarChartOptions,",
+    "  RadarData,",
+    "  RadarPointDetail,",
+    "  RadarSeries,",
+    "} from \"./radar-chart\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      38,
+      "@forward \"./components/radar-chart\";"
+    ]
+  ],
+  "checks": [
+    {
+      "order": 23,
+      "title": "Radar chart stars, rings, table and navigation in Chromium"
+    }
+  ],
+  "build": []
+}

@@ -1,0 +1,30 @@
+{
+  "barrel": [
+    "export * from \"./avatar\";"
+  ],
+  "public": true,
+  "build": [
+    "index",
+    "constants"
+  ],
+  "styles": [
+    [
+      23,
+      "@forward \"./components/avatar\";"
+    ],
+    [
+      24,
+      "@forward \"./elements/avatar\";"
+    ]
+  ],
+  "docs": [
+    "| The avatar factory and types | `material-addons/components/avatar` |",
+    "| The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |"
+  ],
+  "checks": [
+    {
+      "order": 28,
+      "title": "Avatar and framework adapters in Chromium"
+    }
+  ]
+}

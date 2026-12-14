@@ -1,0 +1,22 @@
+{
+  "barrel": [
+    "export { createPopover } from \"./popover\";",
+    "export type { PopoverComponent, PopoverConfig, PopoverPlacement } from \"./popover\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      10,
+      "@forward \"./components/popover\";"
+    ]
+  ],
+  "docs": [
+    "| The popover factory and types | `material-addons/components/popover` |"
+  ],
+  "checks": [
+    {
+      "order": 9,
+      "title": "Popover keyboard, dismissal and viewport behavior"
+    }
+  ]
+}
