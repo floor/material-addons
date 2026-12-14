@@ -38,6 +38,9 @@ const externalEntry = (filter, path) => ({
 
 const MODULES = [
   {
+    name: "popover", entry: "src/components/popover/index.ts", outDir: "dist/components/popover",
+  },
+  {
     name: "checkbox group", entry: "src/components/checkbox-group/index.ts", outDir: "dist/components/checkbox-group",
   },
   {

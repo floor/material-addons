@@ -45,6 +45,8 @@ jobs:
         run: bun run check:number-field
       - name: Checkbox group selection, keyboard and form behavior
         run: bun run check:checkbox-group
+      - name: Popover keyboard, dismissal and viewport behavior
+        run: bun run check:popover
       - name: README examples, as written, against the packed package
         run: bun run readme:check
       - name: Stepper browser behavior

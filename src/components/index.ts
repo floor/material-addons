@@ -199,3 +199,6 @@ export type {
   PieChartPointDetail,
   PieChartSlice,
 } from "./pie-chart";
+
+export { createPopover } from "./popover";
+export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popover";
