@@ -158,6 +158,10 @@
       "types": "./dist/components/number-field/index.d.ts",
       "import": "./dist/components/number-field/index.mjs"
     },
+    "./components/checkbox-group": {
+      "types": "./dist/components/checkbox-group/index.d.ts",
+      "import": "./dist/components/checkbox-group/index.mjs"
+    },
     "./components/context-menu": {
       "types": "./dist/components/context-menu/index.d.ts",
       "import": "./dist/components/context-menu/index.mjs"
@@ -242,6 +246,7 @@
     "readme:check": "node scripts/check-readme.mjs",
     "check:context-menu": "node scripts/check-context-menu.mjs",
     "check:number-field": "node scripts/check-number-field.mjs",
+    "check:checkbox-group": "node scripts/check-checkbox-group.mjs",
     "check:stepper": "node scripts/check-stepper.mjs",
     "check:stepper-label-width": "bun scripts/check-stepper-label-width.ts",
     "check:skeleton": "node scripts/check-skeleton.mjs",

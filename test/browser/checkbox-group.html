@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Checkbox group fixture</title>
+<form id="preferences">
+  <button type="button" id="before">Before the group</button>
+  <div id="mount"></div>
+  <button type="submit">Submit preferences</button>
+  <button type="reset">Reset preferences</button>
+</form>
+<form id="other"></form>
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/styles';
+  import { createCheckboxGroup } from 'material-addons/components/checkbox-group';
+
+  window.changes = [];
+  window.group = createCheckboxGroup({
+    label: 'Notifications',
+    name: 'channel',
+    options: [
+      { label: 'Email', value: 'email' },
+      { label: 'Text message', value: 'sms', disabled: true },
+      { label: 'In-app', value: 'app' },
+      { label: 'Postal mail', value: '' },
+    ],
+    value: ['email', 'sms'],
+    selectAllLabel: 'Select all channels',
+    onChange: values => window.changes.push(values),
+  });
+  document.querySelector('#mount').append(window.group.element);
+  document.querySelector('#preferences').addEventListener('submit', event => {
+    event.preventDefault();
+    window.submitted = new FormData(event.currentTarget).getAll('channel');
+  });
+  window.createCheckboxGroup = createCheckboxGroup;
+</script>
+</html>

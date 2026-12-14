@@ -9,6 +9,10 @@ import { releasePack } from "./release-pack.mjs";
 // Recorded before the first commit on this branch, from
 // `fnm exec --using=22 -- npm pack --dry-run --json` after a production build.
 const EXPECTED_PATHS = [
+  "dist/components/checkbox-group/checkbox-group.d.ts",
+  "dist/components/checkbox-group/index.d.ts",
+  "dist/components/checkbox-group/index.mjs",
+  "src/styles/components/_checkbox-group.scss",
   "dist/components/context-menu/context-menu.d.ts",
   "dist/components/context-menu/index.d.ts",
   "dist/components/context-menu/index.mjs",
@@ -460,7 +464,7 @@ try {
       }
     }
   }
-  assert.equal(specifiers.length, 54);
+  assert.equal(specifiers.length, 55);
   run(process.execPath, ["--input-type=module", "-e", `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';

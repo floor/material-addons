@@ -954,6 +954,37 @@ document.body.append(form);
 
 Pass `name` to submit the number with a form. Native validation checks the range, step and required state on submission. Set `readOnly` to allow submission and lock editing, or set `disabled` to omit the field from submission.
 
+## Checkbox group
+
+Use a labeled group when a form offers several independent choices. Each option has a unique string value. The checked, enabled options submit under the same form name.
+
+<!-- example: run, shows "Delivery options" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createCheckboxGroup } from 'material-addons/components/checkbox-group';
+
+const form = document.createElement('form');
+const delivery = createCheckboxGroup({
+  label: 'Delivery options',
+  name: 'delivery',
+  options: [
+    { label: 'Email', value: 'email' },
+    { label: 'Text message', value: 'sms', disabled: true },
+    { label: 'In-app', value: 'app' },
+  ],
+  value: ['email'],
+  selectAllLabel: 'Select all delivery options',
+});
+
+form.append(delivery.element);
+document.body.append(form);
+```
+
+Press Tab to reach each enabled checkbox and Space to toggle it. Select all reflects the enabled options and is mixed when only some are checked. Bulk changes leave disabled options as they are. The select-all checkbox has no form name.
+
+`getValue()` returns all checked values in option order, including disabled choices. `setValue()` can update any choice, and `setDisabled()` disables or enables the whole group. `onChange` receives the new values after a user changes a choice or uses select all. Programmatic changes and form reset are silent. Reset restores the initial selection. Call `destroy()` to remove the group and its listeners.
+
 ## Layout
 
 `createLayout` takes an array: a tag or a factory, a name when the item is to be read back, its options, then its children. It returns the root element and each named component.
@@ -1031,6 +1062,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
 | The context menu factory and types | `material-addons/components/context-menu` |
 | The number field factory and types | `material-addons/components/number-field` |
+| The checkbox group factory and types | `material-addons/components/checkbox-group` |
 | The avatar factory and types | `material-addons/components/avatar` |
 | The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
 | The data grid factory and types | `material-addons/components/data-grid` |

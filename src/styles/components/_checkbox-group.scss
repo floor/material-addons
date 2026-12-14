@@ -1,0 +1,22 @@
+@use "material/src/styles/abstract/mixins" as m;
+@use "material/src/styles/abstract/theme" as t;
+
+.mtrl-checkbox-group {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+
+  > legend {
+    @include m.typography("title-small");
+    color: t.color("on-surface");
+    margin-block-end: 4px;
+    padding: 0;
+  }
+
+  > .mtrl-checkbox {
+    display: flex;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+}
