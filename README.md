@@ -1481,7 +1481,7 @@ The default is medium shape and elevation 0. Choose none, small, medium, or larg
 
 ## Preview card
 
-Attach a short description to a link. The preview opens on hover or keyboard focus, fits near the link, and closes on Escape or when the link and preview are idle. The link still follows its destination with a click or Enter.
+Attach a short description to a link. The preview opens on hover or keyboard focus and fits near the link. It closes on Escape, when the link leaves the viewport, or after focus and hover leave. Clicking or pressing Enter follows the link.
 
 <!-- example: run, shows "Release guide" -->
 ```javascript

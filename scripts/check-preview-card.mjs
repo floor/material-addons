@@ -88,6 +88,14 @@ try {
       await page.evaluate(() => { history.replaceState(null, "", location.pathname); });
       await trigger.click();
       await page.waitForURL(/#destination$/);
+      await expectClosed();
+
+      await before.focus();
+      await before.hover();
+      await trigger.focus();
+      await expectOpen();
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      await expectClosed();
 
       await before.focus();
       await before.hover();

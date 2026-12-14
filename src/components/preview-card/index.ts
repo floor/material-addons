@@ -61,13 +61,22 @@ export function createPreviewCard({ trigger, title, description }: PreviewCardCo
     if (isOpen()) positionAnchoredSurface(trigger, element, "bottom-start", 0);
   };
   const cancelClose = () => view.clearTimeout(closeTimer);
+  const anchorVisibility = new view.IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) dismiss();
+  });
   const close = () => {
     cancelClose();
     stopObserving?.();
+    anchorVisibility.disconnect();
     escapeListener?.abort();
     stopObserving = undefined;
     escapeListener = undefined;
     if (isOpen()) element.hidePopover();
+  };
+  const dismiss = () => {
+    dismissed = linkHovered || focused;
+    previewHovered = false;
+    close();
   };
   const closeWhenIdle = () => {
     if (linkHovered || previewHovered || focused) return;
@@ -89,14 +98,13 @@ export function createPreviewCard({ trigger, title, description }: PreviewCardCo
     element.showPopover();
     position();
     stopObserving = observeAnchoredSurface(trigger, element, position);
+    anchorVisibility.observe(trigger);
     escapeListener = new AbortController();
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
-      dismissed = linkHovered || focused;
-      previewHovered = false;
-      close();
+      dismiss();
     }, { capture: true, signal: escapeListener.signal });
   };
 
@@ -117,6 +125,7 @@ export function createPreviewCard({ trigger, title, description }: PreviewCardCo
     previewHovered = false;
     scheduleClose();
   }, options);
+  trigger.addEventListener("click", dismiss, options);
   trigger.addEventListener("focus", () => {
     focused = true;
     open();
