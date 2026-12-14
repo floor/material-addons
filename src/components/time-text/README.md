@@ -13,8 +13,9 @@ const clock = createTimeText({
 });
 
 const line = document.createElement('p');
-line.append('Current time: ');
-line.append(clock.element);
+const label = document.createElement('span');
+label.textContent = 'Current time';
+line.append(label, ' ', clock.element);
 document.body.append(line);
 ```
 
