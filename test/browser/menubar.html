@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Menubar fixture</title>
+<button type="button" id="before">Before the bar</button>
+<div id="mount"></div>
+<button type="button" id="after">After the bar</button>
+<label>Outside <input id="outside"></label>
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/styles';
+  import { createMenubar } from 'material-addons/components/menubar';
+
+  window.commands = [];
+  window.bar = createMenubar({
+    label: 'Editor commands',
+    groups: [
+      { id: 'file', label: 'File', items: [
+        { id: 'new', text: 'New' },
+        { id: 'rename', text: 'Rename', disabled: true },
+        { type: 'divider' },
+        { id: 'export', text: 'Export' },
+      ] },
+      { id: 'edit', label: 'Edit', items: [
+        { id: 'undo', text: 'Undo' },
+        { id: 'redo', text: 'Redo' },
+      ] },
+      { id: 'view', label: 'View', disabled: true, items: [{ id: 'zoom', text: 'Zoom' }] },
+      { id: 'help', label: 'Help', items: [{ id: 'about', text: 'About' }] },
+    ],
+    onSelect: (group, item) => window.commands.push([group, item]),
+  });
+  document.querySelector('#mount').append(window.bar.element);
+</script>
+</html>

@@ -138,6 +138,9 @@ export type {
   LineChartSeries,
 } from "./line-chart";
 
+export { createMenubar } from "./menubar";
+export type { MenubarComponent, MenubarConfig, MenubarGroup, MenubarItem } from "./menubar";
+
 export * from "./navigation-tabs";
 
 export { createNumberField } from "./number-field";

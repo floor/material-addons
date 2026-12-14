@@ -47,6 +47,8 @@ jobs:
         run: bun run check:otp-field
       - name: Fieldset naming, disabled inheritance and native forms
         run: bun run check:fieldset
+      - name: Menubar keyboard navigation, pointer and teardown
+        run: bun run check:menubar
       - name: Number field editing, stepping, and form behavior
         run: bun run check:number-field
       - name: Checkbox group selection, keyboard and form behavior

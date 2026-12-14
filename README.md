@@ -1290,6 +1290,33 @@ Set `group.element.disabled` to disable or re-enable the group. The browser hand
 
 Call `destroy()` to remove the fieldset, legend, and description. If the fieldset is mounted, its controls move into the same position in the parent. If it has no parent, its controls are released as detached nodes.
 
+## Menubar
+
+Use a menubar to group desktop commands under labeled menus. The bar has one Tab stop. Use the horizontal arrows, Home, and End to move between triggers.
+
+<!-- example: run, shows "File" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createMenubar } from 'material-addons/components/menubar';
+
+const result = document.createElement('output');
+const commands = createMenubar({
+  label: 'Editor commands',
+  groups: [
+    { id: 'file', label: 'File', items: [{ id: 'export', text: 'Export' }] },
+    { id: 'edit', label: 'Edit', items: [{ id: 'undo', text: 'Undo' }] },
+  ],
+  onSelect: (group, item) => { result.textContent = `${group}: ${item}`; },
+});
+
+document.body.append(commands.element, result);
+```
+
+Open a menu with Down, Up, Enter, or Space. Up opens at the last available command. Horizontal arrows switch open menus, and the direction follows the bar's text direction. Escape returns focus to the trigger. Tab and Shift+Tab close the menu and continue from the bar.
+
+A disabled trigger or command accepts focus but cannot be activated. Call `destroy()` to remove the bar and its menus.
+
 ## Number field
 
 Type a number or step with the buttons or Arrow Up and Arrow Down. Steps stay within the configured bounds. The step grid starts at the minimum or, when there is no minimum, at the initial number. An empty field uses zero before stepping.
@@ -1458,6 +1485,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The expansion panel's shadow styles | `material-addons/elements/css/expansion-panel` |
 | The field wrapper factory and types | `material-addons/components/field-wrapper` |
 | The fieldset factory and types | `material-addons/components/fieldset` |
+| The menubar factory and types | `material-addons/components/menubar` |
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
 | The number field factory and types | `material-addons/components/number-field` |
