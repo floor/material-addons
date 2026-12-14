@@ -238,3 +238,13 @@ export type {
   ScatterPointDetail,
   ScatterSeries,
 } from "./scatter-chart";
+
+export { createRadarChart } from "./radar-chart";
+export type {
+  RadarChartComponent,
+  RadarChartConfig,
+  RadarChartOptions,
+  RadarData,
+  RadarPointDetail,
+  RadarSeries,
+} from "./radar-chart";
