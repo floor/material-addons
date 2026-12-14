@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Page indicator fixture</title>
+<button id="before" type="button">Before</button>
+<button id="next" type="button">Next slide</button>
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/styles';
+  import { createPageIndicator } from 'material-addons/components/page-indicator';
+
+  let current = 2;
+  const indicator = createPageIndicator({ label: 'Photo gallery', current, total: 5 });
+  window.indicator = indicator;
+  const next = document.querySelector('#next');
+  next.before(indicator.element);
+  next.addEventListener('click', () => indicator.setPosition(++current));
+</script>
+</html>
