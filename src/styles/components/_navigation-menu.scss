@@ -1,0 +1,105 @@
+@use "material/src/styles/abstract/mixins" as m;
+@use "material/src/styles/abstract/theme" as t;
+
+.mtrl-navigation-menu {
+  position: relative;
+  min-inline-size: 0;
+  container-type: inline-size;
+
+  &__list,
+  &__panel {
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: t.color("surface-container");
+    border-radius: 8px;
+  }
+
+  &__panel {
+    @include m.elevation(2);
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: max-content;
+    min-inline-size: min(100%, 12rem);
+    max-inline-size: 100%;
+    border-radius: 8px;
+    background: t.color("surface-container-high");
+  }
+
+  &__link,
+  &__trigger {
+    @include m.typography("label-large");
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: t.color("on-surface");
+    text-align: start;
+    overflow-wrap: anywhere;
+
+    &:hover,
+    &[aria-expanded="true"] {
+      background: t.color("surface-container-highest");
+    }
+
+    &:focus-visible {
+      outline: 2px solid t.color("primary");
+      outline-offset: -2px;
+    }
+  }
+
+  &__link[aria-current="page"] {
+    background: t.color("secondary-container");
+    color: t.color("on-secondary-container");
+  }
+
+  &__trigger {
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      flex: none;
+      inline-size: 6px;
+      block-size: 6px;
+      border-inline-end: 2px solid currentColor;
+      border-block-end: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+
+    &[aria-expanded="true"]::after {
+      transform: translateY(2px) rotate(225deg);
+    }
+  }
+
+  @container (max-width: 32rem) {
+    &__list {
+      display: grid;
+    }
+
+    &__panel {
+      position: static;
+      inline-size: auto;
+      box-shadow: none;
+      margin-inline-start: 12px;
+    }
+
+    &__trigger {
+      inline-size: 100%;
+      justify-content: space-between;
+    }
+  }
+}

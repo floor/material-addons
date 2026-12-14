@@ -41,6 +41,9 @@ const MODULES = [
     name: "menubar", entry: "src/components/menubar/index.ts", outDir: "dist/components/menubar",
   },
   {
+    name: "navigation menu", entry: "src/components/navigation-menu/index.ts", outDir: "dist/components/navigation-menu",
+  },
+  {
     name: "fieldset", entry: "src/components/fieldset/index.ts", outDir: "dist/components/fieldset",
   },
   {

@@ -144,6 +144,9 @@ export type { MenubarComponent, MenubarConfig, MenubarGroup, MenubarItem } from 
 export { createMeter } from "./meter";
 export type { MeterComponent, MeterConfig, MeterData, MeterOptions } from "./meter";
 
+export { createNavigationMenu } from "./navigation-menu";
+export type { NavigationMenuComponent, NavigationMenuConfig, NavigationMenuDisclosure, NavigationMenuItem, NavigationMenuLink } from "./navigation-menu";
+
 export * from "./navigation-tabs";
 
 export { createNumberField } from "./number-field";
