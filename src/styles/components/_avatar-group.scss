@@ -1,0 +1,44 @@
+@use "material/src/styles/abstract/mixins" as m;
+@use "material/src/styles/abstract/theme" as t;
+
+.mtrl-avatar-group {
+  --_avatar-group-size: var(--mtrl-avatar-size, 30px);
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    position: relative;
+    display: flex;
+    flex: none;
+  }
+
+  > li + li {
+    margin-inline-start: -6px;
+  }
+
+  .mtrl-avatar__shape,
+  &__overflow {
+    outline: 2px solid t.color("surface");
+  }
+
+  &__overflow {
+    @include m.shape("full");
+    @include m.typography("label-medium");
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: var(--_avatar-group-size);
+    block-size: var(--_avatar-group-size);
+    padding-inline: 5px;
+    background-color: t.color("secondary-container");
+    color: t.color("on-secondary-container");
+  }
+
+  &__description {
+    @include m.visually-hidden;
+  }
+}
