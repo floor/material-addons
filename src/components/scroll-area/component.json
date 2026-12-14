@@ -1,0 +1,13 @@
+{
+  "public": true,
+  "barrel": [
+    "export { createScrollArea } from \"./scroll-area\";",
+    "export type { ScrollAreaConfig } from \"./scroll-area\";"
+  ],
+  "docs": [
+    "| The scroll area factory and types | `material-addons/components/scroll-area` |"
+  ],
+  "checks": [
+    { "title": "Scroll area native keyboard, wheel, touch and RTL scrolling" }
+  ]
+}
