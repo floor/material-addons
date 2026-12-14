@@ -1,0 +1,40 @@
+{
+  "barrel": [
+    "// Breadcrumb",
+    "export { createBreadcrumb } from \"./breadcrumb\";",
+    "export type {",
+    "  BreadcrumbBeforeChangeEvent,",
+    "  BreadcrumbChangeEvent,",
+    "  BreadcrumbComponent,",
+    "  BreadcrumbConfig,",
+    "  BreadcrumbEvents,",
+    "  BreadcrumbItemConfig,",
+    "  BreadcrumbItemState,",
+    "} from \"./breadcrumb/types\";"
+  ],
+  "public": true,
+  "build": [
+    "index",
+    "constants"
+  ],
+  "styles": [
+    [
+      21,
+      "@forward \"./components/breadcrumb\";"
+    ],
+    [
+      22,
+      "@forward \"./elements/breadcrumb\";"
+    ]
+  ],
+  "docs": [
+    "| The breadcrumb factory | `material-addons/components/breadcrumb` |",
+    "| The breadcrumb elements and their shadow styles | `material-addons/elements/breadcrumb`, `material-addons/elements/css/breadcrumb` |"
+  ],
+  "checks": [
+    {
+      "order": 30,
+      "title": "Breadcrumb and framework adapters in Chromium"
+    }
+  ]
+}

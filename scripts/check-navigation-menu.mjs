@@ -115,10 +115,32 @@ try {
       assert.equal(await productPanel.evaluate(panel => getComputedStyle(panel).position), "absolute");
       assert.ok(Math.abs(wide.x + wide.width - bounds.x - bounds.width) < 1, "RTL panel aligns at inline start");
       await page.setViewportSize({ width: 320, height: 480 });
-      const narrow = await productPanel.boundingBox();
-      const trigger = await products.boundingBox();
-      const following = await resources.boundingBox();
-      assert.equal(await productPanel.evaluate(panel => getComputedStyle(panel).position), "static");
+      const stableLayout = await page.waitForFunction(({ panel, products, resources, state }) => {
+        // Playwright calls the predicate once before scheduling animation frames.
+        if (!state.onAnimationFrame) {
+          state.onAnimationFrame = true;
+          return false;
+        }
+        if (innerWidth !== 320 || getComputedStyle(panel).position !== "static") {
+          state.previous = null;
+          return false;
+        }
+        const read = element => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return { x, y, width, height };
+        };
+        const layout = { narrow: read(panel), trigger: read(products), following: read(resources) };
+        const reading = JSON.stringify(layout);
+        const stable = state.previous === reading;
+        state.previous = reading;
+        return stable && layout;
+      }, {
+        panel: await productPanel.elementHandle(),
+        products: await products.elementHandle(),
+        resources: await resources.elementHandle(),
+        state: { onAnimationFrame: false, previous: null },
+      }, { polling: "raf", timeout: 5_000 });
+      const { narrow, trigger, following } = await stableLayout.jsonValue();
       assert.ok(narrow.y >= trigger.y + trigger.height && narrow.y + narrow.height <= following.y);
       assert.ok(narrow.x >= 0 && narrow.x + narrow.width <= 320);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

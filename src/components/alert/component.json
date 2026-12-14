@@ -1,0 +1,41 @@
+{
+  "barrel": [
+    "export { createAlert } from \"./alert\";",
+    "export type {",
+    "  AlertActionEvent,",
+    "  AlertBeforeDismissEvent,",
+    "  AlertComponent,",
+    "  AlertConfig,",
+    "  AlertDismissEvent,",
+    "  AlertDismissReason,",
+    "  AlertEvents,",
+    "  AlertSeverity,",
+    "  AlertVariant,",
+    "} from \"./alert/types\";"
+  ],
+  "public": true,
+  "build": [
+    "index",
+    "constants"
+  ],
+  "styles": [
+    [
+      25,
+      "@forward \"./components/alert\";"
+    ],
+    [
+      26,
+      "@forward \"./elements/alert\";"
+    ]
+  ],
+  "docs": [
+    "| The alert factory and types | `material-addons/components/alert` |",
+    "| The alert element and its shadow styles | `material-addons/elements/alert`, `material-addons/elements/css/alert` |"
+  ],
+  "checks": [
+    {
+      "order": 31,
+      "title": "Alert and framework adapters in Chromium"
+    }
+  ]
+}

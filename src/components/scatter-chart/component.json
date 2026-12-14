@@ -1,0 +1,28 @@
+{
+  "barrel": [
+    "export { createScatterChart } from \"./scatter-chart\";",
+    "export type {",
+    "  ScatterChartComponent,",
+    "  ScatterChartConfig,",
+    "  ScatterChartOptions,",
+    "  ScatterData,",
+    "  ScatterPoint,",
+    "  ScatterPointDetail,",
+    "  ScatterSeries,",
+    "} from \"./scatter-chart\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      37,
+      "@forward \"./components/scatter-chart\";"
+    ]
+  ],
+  "checks": [
+    {
+      "order": 22,
+      "title": "Scatter chart markers, scales, table and navigation in Chromium"
+    }
+  ],
+  "build": []
+}

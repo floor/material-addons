@@ -62,5 +62,7 @@ export type { ScatterChartElement, ScatterChartElementEventMap, ScatterChartSpec
 export { radarChartElement, defineRadarChart, radarChartElementEventNames } from "./radar-chart";
 export type { RadarChartElement, RadarChartElementEventMap, RadarChartSpec } from "./radar-chart";
 
+// BEGIN GENERATED ELEMENT EXPORTS
 export { meterElement, defineMeter, meterElementEventNames } from "./meter";
 export type { MeterElement, MeterElementEventMap, MeterSpec } from "./meter";
+// END GENERATED ELEMENT EXPORTS

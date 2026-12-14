@@ -1,0 +1,30 @@
+{
+  "barrel": [
+    "export * from \"./rating\";"
+  ],
+  "public": true,
+  "build": [
+    "index",
+    "constants"
+  ],
+  "styles": [
+    [
+      27,
+      "@forward \"./components/rating\";"
+    ],
+    [
+      28,
+      "@forward \"./elements/rating\";"
+    ]
+  ],
+  "docs": [
+    "| The rating factory and types | `material-addons/components/rating` |",
+    "| The rating element and its shadow styles | `material-addons/elements/rating`, `material-addons/elements/css/rating` |"
+  ],
+  "checks": [
+    {
+      "order": 32,
+      "title": "Rating half steps, form value, and adapters in Chromium"
+    }
+  ]
+}

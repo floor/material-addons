@@ -1,0 +1,27 @@
+{
+  "barrel": [
+    "export { createPieChart } from \"./pie-chart\";",
+    "export type {",
+    "  PieChartComponent,",
+    "  PieChartConfig,",
+    "  PieChartData,",
+    "  PieChartOptions,",
+    "  PieChartPointDetail,",
+    "  PieChartSlice,",
+    "} from \"./pie-chart\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      34,
+      "@forward \"./components/pie-chart\";"
+    ]
+  ],
+  "checks": [
+    {
+      "order": 19,
+      "title": "Pie and doughnut chart contrast, cues, table and navigation in Chromium"
+    }
+  ],
+  "build": []
+}

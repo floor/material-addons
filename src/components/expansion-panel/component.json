@@ -1,0 +1,47 @@
+{
+  "barrel": [
+    "// Expansion panel and accordion",
+    "export { createAccordion, createExpansionPanel } from \"./expansion-panel\";",
+    "export type {",
+    "  AccordionChangeEvent,",
+    "  AccordionComponent,",
+    "  AccordionConfig,",
+    "  AccordionEvents,",
+    "  ExpansionPanelActions,",
+    "  ExpansionPanelBeforeEvent,",
+    "  ExpansionPanelComponent,",
+    "  ExpansionPanelConfig,",
+    "  ExpansionPanelContent,",
+    "  ExpansionPanelEvent,",
+    "  ExpansionPanelEvents,",
+    "  ExpansionPanelParts,",
+    "  HeadingLevel,",
+    "} from \"./expansion-panel/types\";"
+  ],
+  "public": true,
+  "build": [
+    "index",
+    "constants"
+  ],
+  "styles": [
+    [
+      13,
+      "@forward \"./components/expansion-panel\";"
+    ],
+    [
+      18,
+      "@forward \"./elements/expansion-panel\";"
+    ]
+  ],
+  "docs": [
+    "| The expansion panel factories | `material-addons/components/expansion-panel` |",
+    "| The expansion panel elements | `material-addons/elements/expansion-panel` |",
+    "| The expansion panel's shadow styles | `material-addons/elements/css/expansion-panel` |"
+  ],
+  "checks": [
+    {
+      "order": 13,
+      "title": "Expansion panel browser behavior"
+    }
+  ]
+}

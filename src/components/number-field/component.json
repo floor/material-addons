@@ -1,0 +1,22 @@
+{
+  "barrel": [
+    "export { createNumberField } from \"./number-field\";",
+    "export type { NumberFieldComponent, NumberFieldConfig, NumberFieldEvent, NumberFieldValue } from \"./number-field\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      8,
+      "@forward \"./components/number-field\";"
+    ]
+  ],
+  "docs": [
+    "| The number field factory and types | `material-addons/components/number-field` |"
+  ],
+  "checks": [
+    {
+      "order": 7,
+      "title": "Number field editing, stepping, and form behavior"
+    }
+  ]
+}

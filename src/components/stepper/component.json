@@ -1,0 +1,65 @@
+{
+  "barrel": [
+    "// Stepper component",
+    "export { createStepper } from \"./stepper\";",
+    "export type {",
+    "  StepConfig,",
+    "  StepState,",
+    "  StepValidator,",
+    "  StepValidationContext,",
+    "  StepValidationResult,",
+    "  StepperBeforeChangeEvent,",
+    "  StepperChangeEvent,",
+    "  StepperCompleteEvent,",
+    "  StepperComponent,",
+    "  StepperConfig,",
+    "  StepperErrorEvent,",
+    "  StepperEventName,",
+    "  StepperEvents,",
+    "  StepperHeaderPlacement,",
+    "  StepperLabelPlacement,",
+    "  StepperOrientation,",
+    "  StepperOrientationChangeEvent,",
+    "  StepperResetEvent,",
+    "  StepperResolvedOrientation,",
+    "} from \"./stepper/types\";"
+  ],
+  "public": true,
+  "build": [
+    "constants",
+    "index"
+  ],
+  "styles": [
+    [
+      12,
+      "@forward \"./components/stepper\";"
+    ],
+    [
+      16,
+      "@forward \"./elements/stepper\";"
+    ]
+  ],
+  "docs": [
+    "| The stepper factory | `material-addons/components/stepper` |",
+    "| The stepper element | `material-addons/elements`, `material-addons/elements/stepper` |",
+    "| The stepper's shadow styles | `material-addons/elements/css/stepper` |"
+  ],
+  "checks": [
+    {
+      "order": 11,
+      "title": "Stepper browser behavior"
+    },
+    {
+      "order": 12,
+      "title": "Stepper label widths in Chromium and WebKit",
+      "script": "check:stepper-label-width",
+      "command": "bun scripts/check-stepper-label-width.ts"
+    },
+    {
+      "order": 27,
+      "title": "Stepper adapters in Chromium",
+      "script": "check:stepper-adapters",
+      "command": "node scripts/check-stepper-adapters.mjs"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "barrel": [
+    "// Skeleton component (the loading placeholder primitive)",
+    "export { createSkeleton, registerSkeleton, skeletonFor } from \"./skeleton\";",
+    "export type {",
+    "  SkeletonComponent,",
+    "  SkeletonConfig,",
+    "  SkeletonMotion,",
+    "  SkeletonSize,",
+    "  SkeletonVariant,",
+    "} from \"./skeleton/types\";"
+  ],
+  "public": true,
+  "build": [
+    "constants",
+    "index"
+  ],
+  "styles": [
+    [
+      14,
+      "@forward \"./components/skeleton\" as skeleton-*;"
+    ]
+  ],
+  "docs": [
+    "| The skeleton factory and types | `material-addons/components/skeleton` |",
+    "| The skeleton element and its shadow styles | `material-addons/elements/skeleton`, `material-addons/elements/css/skeleton` |"
+  ],
+  "checks": [
+    {
+      "order": 25,
+      "title": "Skeleton browser behavior"
+    },
+    {
+      "order": 26,
+      "title": "Skeleton adapters in Chromium",
+      "script": "check:skeleton-adapters",
+      "command": "node scripts/check-skeleton-adapters.mjs"
+    }
+  ]
+}
