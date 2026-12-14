@@ -1460,6 +1460,25 @@ Name both the button and the surface. The surface uses the browser's non-modal p
 
 Prefer a position below the button with `bottom-start` or `bottom-end`. Use `top-start` or `top-end` to prefer the space above. Call `open()` and `close()` for programmatic control. Call `destroy()` to remove the surface and restore the button's original attributes.
 
+## Surface
+
+Use a surface to give arbitrary content a themed background, shape, and elevation. The returned element is a plain div. Add padding or layout where you use it, and let child controls keep their native keyboard behavior. For card headers, media, and actions, use [Material's Card](https://md3.io/components/card/develop/).
+
+<!-- example: run, shows "Delivery summary" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createSurface } from 'material-addons/components/surface';
+
+const heading = document.createElement('h2');
+heading.textContent = 'Delivery summary';
+const surface = createSurface({ shape: 'large', elevation: 1, children: [heading] });
+surface.style.padding = '16px';
+document.body.append(surface);
+```
+
+The default is medium shape and elevation 0. Choose none, small, medium, or large for the shape, and 0 through 5 for elevation. Pass DOM nodes or strings as children, or append content to the returned element.
+
 ## Layout
 
 `createLayout` takes an array: a tag or a factory, a name when the item is to be read back, its options, then its children. It returns the root element and each named component.
@@ -1561,6 +1580,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The stepper factory | `material-addons/components/stepper` |
 | The stepper element | `material-addons/elements`, `material-addons/elements/stepper` |
 | The stepper's shadow styles | `material-addons/elements/css/stepper` |
+| The surface factory and types | `material-addons/components/surface` |
 | The table factory and types | `material-addons/components/table` |
 | The pre-upgrade styles | `material-addons/elements/preupgrade.css` |
 | The layout | `material-addons/layout` |

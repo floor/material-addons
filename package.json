@@ -351,6 +351,10 @@
     "./elements/css/meter": {
       "types": "./dist/elements/css/meter.d.ts",
       "import": "./dist/elements/css/meter.js"
+    },
+    "./components/surface": {
+      "types": "./dist/components/surface/index.d.ts",
+      "import": "./dist/components/surface/index.mjs"
     }
   },
   "files": [
@@ -411,7 +415,8 @@
     "check:radar-chart": "node scripts/check-radar-chart.mjs",
     "size:radar-chart": "bun scripts/radar-chart-size.mjs",
     "check:meter": "node scripts/check-meter.mjs",
-    "size:meter": "bun scripts/meter-size.mjs"
+    "size:meter": "bun scripts/meter-size.mjs",
+    "check:surface": "node scripts/check-surface.mjs"
   },
   "repository": {
     "type": "git",
