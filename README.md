@@ -1110,6 +1110,33 @@ menu.open();
 
 Arrow keys move through actions, and Escape closes the menu and restores focus. Tab and Shift+Tab continue from the control that opened it. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
 
+## Menubar
+
+Use a menubar to group desktop commands under labeled menus. The bar has one Tab stop. Use the horizontal arrows, Home, and End to move between triggers.
+
+<!-- example: run, shows "File" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createMenubar } from 'material-addons/components/menubar';
+
+const result = document.createElement('output');
+const commands = createMenubar({
+  label: 'Editor commands',
+  groups: [
+    { id: 'file', label: 'File', items: [{ id: 'export', text: 'Export' }] },
+    { id: 'edit', label: 'Edit', items: [{ id: 'undo', text: 'Undo' }] },
+  ],
+  onSelect: (group, item) => { result.textContent = `${group}: ${item}`; },
+});
+
+document.body.append(commands.element, result);
+```
+
+Open a menu with Down, Up, Enter, or Space. Up opens at the last available command. Horizontal arrows switch open menus, and the direction follows the bar's text direction. Escape returns focus to the trigger. Tab and Shift+Tab close the menu and continue from the bar.
+
+A disabled trigger or command accepts focus but cannot be activated. Call `destroy()` to remove the bar and its menus.
+
 ## Number field
 
 Type a number or step with the buttons or Arrow Up and Arrow Down. Steps stay within the configured bounds. The step grid starts at the minimum or, when there is no minimum, at the initial number. An empty field uses zero before stepping.
@@ -1269,6 +1296,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
 | The context menu factory and types | `material-addons/components/context-menu` |
+| The menubar factory and types | `material-addons/components/menubar` |
 | The number field factory and types | `material-addons/components/number-field` |
 | The checkbox group factory and types | `material-addons/components/checkbox-group` |
 | The popover factory and types | `material-addons/components/popover` |

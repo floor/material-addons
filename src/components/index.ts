@@ -215,3 +215,6 @@ export type {
   SparklinePoint,
   SparklinePointDetail,
 } from "./sparkline";
+
+export { createMenubar } from "./menubar";
+export type { MenubarComponent, MenubarConfig, MenubarGroup, MenubarItem } from "./menubar";

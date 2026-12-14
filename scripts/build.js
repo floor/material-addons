@@ -38,6 +38,9 @@ const externalEntry = (filter, path) => ({
 
 const MODULES = [
   {
+    name: "menubar", entry: "src/components/menubar/index.ts", outDir: "dist/components/menubar",
+  },
+  {
     name: "table", entry: "src/components/table/index.ts", outDir: "dist/components/table",
   },
   {
