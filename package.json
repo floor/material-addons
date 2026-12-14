@@ -158,6 +158,14 @@
       "types": "./dist/components/field-wrapper/index.d.ts",
       "import": "./dist/components/field-wrapper/index.mjs"
     },
+    "./components/otp-field": {
+      "types": "./dist/components/otp-field/index.d.ts",
+      "import": "./dist/components/otp-field/index.mjs"
+    },
+    "./components/fieldset": {
+      "types": "./dist/components/fieldset/index.d.ts",
+      "import": "./dist/components/fieldset/index.mjs"
+    },
     "./components/menubar": {
       "types": "./dist/components/menubar/index.d.ts",
       "import": "./dist/components/menubar/index.mjs"
@@ -291,6 +299,30 @@
     "./elements/css/sparkline": {
       "types": "./dist/elements/css/sparkline.d.ts",
       "import": "./dist/elements/css/sparkline.js"
+    },
+    "./components/gauge": {
+      "types": "./dist/components/gauge/index.d.ts",
+      "import": "./dist/components/gauge/index.mjs"
+    },
+    "./elements/gauge": {
+      "types": "./dist/elements/gauge.d.ts",
+      "import": "./dist/elements/gauge.mjs"
+    },
+    "./elements/css/gauge": {
+      "types": "./dist/elements/css/gauge.d.ts",
+      "import": "./dist/elements/css/gauge.js"
+    },
+    "./components/scatter-chart": {
+      "types": "./dist/components/scatter-chart/index.d.ts",
+      "import": "./dist/components/scatter-chart/index.mjs"
+    },
+    "./elements/scatter-chart": {
+      "types": "./dist/elements/scatter-chart.d.ts",
+      "import": "./dist/elements/scatter-chart.mjs"
+    },
+    "./elements/css/scatter-chart": {
+      "types": "./dist/elements/css/scatter-chart.d.ts",
+      "import": "./dist/elements/css/scatter-chart.js"
     }
   },
   "files": [
@@ -310,6 +342,8 @@
     "readme:check": "node scripts/check-readme.mjs",
     "check:context-menu": "node scripts/check-context-menu.mjs",
     "check:field-wrapper": "node scripts/check-field-wrapper.mjs",
+    "check:otp-field": "node scripts/check-otp-field.mjs",
+    "check:fieldset": "node scripts/check-fieldset.mjs",
     "check:menubar": "node scripts/check-menubar.mjs",
     "check:number-field": "node scripts/check-number-field.mjs",
     "check:checkbox-group": "node scripts/check-checkbox-group.mjs",
@@ -340,7 +374,11 @@
     "check:pie-chart": "node scripts/check-pie-chart.mjs",
     "size:pie-chart": "bun scripts/pie-chart-size.mjs",
     "check:sparkline": "node scripts/check-sparkline.mjs",
-    "size:sparkline": "bun scripts/sparkline-size.mjs"
+    "size:sparkline": "bun scripts/sparkline-size.mjs",
+    "check:gauge": "node scripts/check-gauge.mjs",
+    "size:gauge": "bun scripts/gauge-size.mjs",
+    "check:scatter-chart": "node scripts/check-scatter-chart.mjs",
+    "size:scatter-chart": "bun scripts/scatter-chart-size.mjs"
   },
   "repository": {
     "type": "git",
