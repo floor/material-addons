@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Long list fixture</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+  #fixture { width: 640px; display: grid; gap: 24px; }
+</style>
+<div id="fixture">
+  <div id="list-default"></div>
+  <div id="list-empty"></div>
+  <m-long-list id="list-element" title="Element list" summary="From the element" aria-label="Element rows" height="280"></m-long-list>
+</div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createLongList } from "material-addons/components/long-list";
+  import { defineLongList } from "material-addons/elements/long-list";
+  import "material-addons/elements/css/long-list";
+
+  const makeItems = () => Array.from({ length: 1000 }, (_, index) => ({
+    id: `row-${index}`,
+    headline: `Row ${index}`,
+    ...(index % 4 === 0 ? { supportingText: `Detail for row ${index}` } : {}),
+    section: `Section ${Math.floor(index / 100) + 1}`,
+  }));
+
+  const events = [];
+  const listen = (node) => {
+    for (const name of ["activate", "select", "change", "input", "itemactivate", "focuschange"]) {
+      node.addEventListener(name, () => events.push(name));
+    }
+  };
+
+  const defaultList = createLongList({
+    data: { items: makeItems() },
+    options: {
+      title: "Activity",
+      summary: "A thousand deterministic rows",
+      ariaLabel: "Activity rows",
+      height: 300,
+    },
+  });
+  defaultList.element.id = "default-list";
+  document.getElementById("list-default").append(defaultList.element);
+  listen(defaultList.element);
+
+  const emptyList = createLongList({
+    data: { items: [] },
+    options: { title: "Empty", ariaLabel: "Empty rows" },
+  });
+  emptyList.element.id = "empty-list";
+  document.getElementById("list-empty").append(emptyList.element);
+  listen(emptyList.element);
+
+  defineLongList();
+  const element = document.getElementById("list-element");
+  element.data = { items: makeItems().slice(0, 300) };
+  listen(element);
+
+  const all = () => [...makeItems()];
+  let items = makeItems();
+  const replace = (next) => {
+    items = next;
+    defaultList.setData({ items: items.map((item) => ({ ...item })) });
+  };
+
+  window.longListFixture = {
+    events,
+    defaultList,
+    emptyList,
+    list: () => defaultList,
+    element: () => element,
+    setItems(next) {
+      replace(next);
+    },
+    // Move one keyed row to the far end of the collection.
+    reorder(id) {
+      const moved = items.find((item) => item.id === id);
+      replace([...items.filter((item) => item.id !== id), moved].filter(Boolean));
+    },
+    // Change one row's text in place; ids and order stay the same.
+    edit(id, headline) {
+      replace(items.map((item) => item.id === id ? { ...item, headline } : item));
+    },
+    // Remove one keyed row from the collection.
+    remove(id) {
+      replace(items.filter((item) => item.id !== id));
+    },
+    reset() {
+      items = makeItems();
+      defaultList.setData({ items: items.map((item) => ({ ...item })) });
+      element.data = { items: all().slice(0, 300) };
+    },
+    updateElement(headline) {
+      element.data = {
+        items: all().slice(0, 300).map((item) => item.id === "row-2" ? { ...item, headline } : item),
+      };
+    },
+    scrollTo(top) {
+      const viewport = defaultList.element.querySelector(".mtrl-long-list__list-viewport");
+      if (viewport) viewport.scrollTop = top;
+    },
+    backToTop() {
+      const viewport = defaultList.element.querySelector(".mtrl-long-list__list-viewport");
+      if (viewport) viewport.scrollTop = 0;
+    },
+    setTheme(theme, contrast, mode) {
+      document.documentElement.dataset.theme = theme;
+      if (contrast) document.documentElement.dataset.themeContrast = contrast;
+      else delete document.documentElement.dataset.themeContrast;
+      if (mode) document.documentElement.dataset.themeMode = mode;
+      else delete document.documentElement.dataset.themeMode;
+      defaultList.setOptions({});
+      emptyList.setOptions({});
+      element.options = {};
+    },
+  };
+  window.longListReady = true;
+</script>
+</html>

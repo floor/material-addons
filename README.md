@@ -1262,6 +1262,39 @@ document.querySelector('#gallery').append(gallery.element);
 
 The `<m-image-list>` element takes the data and options as properties, and these display settings as attributes: title, summary and aria-label. It emits no events.
 
+## Long list
+
+`createLongList` renders a virtualized list for very large collections on `vlist`. Rows are keyed by the caller's ids, and an optional section name shows a native heading above each consecutive run of rows with that section. Only the rendered window is in the DOM, so a thousand rows mount a small bounded set of entries.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createLongList } from 'material-addons/components/long-list';
+
+const list = createLongList({
+  data: {
+    items: Array.from({ length: 1000 }, (_, index) => ({
+      id: `row-${index}`,
+      headline: `Row ${index}`,
+      supportingText: index % 4 === 0 ? `Detail for row ${index}` : undefined,
+      section: `Section ${Math.floor(index / 100) + 1}`,
+    })),
+  },
+  options: { title: 'Activity', ariaLabel: 'Activity rows', height: 320 },
+});
+
+document.querySelector('#list').append(list.element);
+```
+
+The list has one tab stop. Arrow keys move the focused row, skipping section headings; Home and End reach the first and last row, and PageUp and PageDown move by a viewport. Focus follows the row's id: a focused row stays focused when the rows update or reorder or the rendered window recycles around it, and a removed focused row hands focus to the nearest surviving row.
+
+Rows expose list item semantics with their position and the full item count, and section headings are native headings at `headingLevel`. `headingLevel` and `height` are options, as are the title, summary and accessible name.
+
+`update({ data, options })` replaces the rows and patches supplied options without emitting custom events; `destroy` releases the list and its nodes.
+
+The `<m-long-list>` element takes the data and options as properties, and these display settings as attributes: title, summary, aria-label, height and heading-level. It emits no events.
+
 ## Context menu
 
 Attach a context menu to a focusable element. Secondary-click and touch hold open it at the pointer. The Context Menu key and Shift+F10 open it beside the focused element. Touch movement, scrolling, or cancellation stops a pending hold. Editable controls keep their native menus.

@@ -1,0 +1,6 @@
+// src/styles/elements/_long-list.scss
+//
+// The long list element's shadow sheet: a shadow root does not inherit the
+// page stylesheet, so its own sheet carries the long list's rules.
+
+@use "../components/long-list";

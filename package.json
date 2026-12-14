@@ -270,6 +270,7 @@
     "size:meter": "bun scripts/meter-size.mjs",
     "size:timeline": "bun scripts/timeline-size.mjs",
     "size:image-list": "bun scripts/image-list-size.mjs",
+    "size:long-list": "bun scripts/long-list-size.mjs",
     "check:components": "node scripts/check-components.mjs",
     "prepack": "node scripts/reject-source-pack.mjs"
   },
