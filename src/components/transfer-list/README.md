@@ -31,6 +31,16 @@ document.body.append(transfer.element);
 
 Selection in each pane is local and keyed by item id. Activating a row toggles its selection; the move controls are enabled when the direction's pane has an enabled selection.
 
+Both panes are labeled native list-semantic groups: each pane is a labelled group containing a `role="list"` with `role="listitem"` rows. Each row's action is a toggle button whose accessible name is the headline, with the supporting text as its description, and `aria-pressed` conveys the pane-local selection.
+
+The move controls are native buttons; they stay in the tab order and use `aria-disabled` when there is nothing to move.
+
+Activating a move control emits one `change` proposal and leaves the rows unchanged. Until the caller applies the proposal, focus and the accessible state stay where they were, so there is no transfer announcement.
+
+Accepting it with `update` or `setData` re-renders the panes and keeps focus on the same keyed row or move control, but the component has no live region, so a transfer is not announced automatically. A caller that wants accepted moves announced can write the change detail into its own polite status, such as a `role="status"` element saying "Moved 2 items to selected".
+
+The browser check inspects the accessibility tree and focus; it does not exercise a screen reader's speech output.
+
 Moved items append to their destination in their source pane's order, while untouched items keep their order. If the caller ignores the `change` event, data, selection and focus stay as they were.
 
 `getSelection` and `setSelection` read and write a pane's selection quietly; `setSelection` ignores missing or disabled ids. `update({ data, options })` replaces the panes and patches supplied options; it emits no events.

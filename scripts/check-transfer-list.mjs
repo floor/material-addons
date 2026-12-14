@@ -203,9 +203,10 @@ try {
   } catch (error) {
     failures.push(`ariaSnapshot failed: ${error.message}`);
   }
-  check(/list "Available fields"/.test(aria) && /list "Selected fields"/.test(aria)
+  check(/group "Available fields"/.test(aria) && /group "Selected fields"/.test(aria)
+    && /list "Available fields"/.test(aria) && /list "Selected fields"/.test(aria)
     && /button "Move to selected"/.test(aria) && /button "Alpha"/.test(aria),
-  `the accessibility snapshot lacks list/button semantics:\n${aria.slice(0, 400)}`);
+  `the accessibility snapshot lacks group/list/button semantics:\n${aria.slice(0, 600)}`);
 
   // ── Keyboard selection, arrows and focus marker ─────────────────
   await reset();
@@ -229,6 +230,9 @@ try {
   }));
   check(afterSelect.selection.join(",") === "alpha" && afterSelect.toTarget === "false",
     `keyboard selection reads ${JSON.stringify(afterSelect)}`);
+  const pressedAria = await page.locator(STAGE).ariaSnapshot();
+  check(/button "Alpha" \[pressed\]/.test(pressedAria) && !/button "Bravo" \[pressed\]/.test(pressedAria),
+    `the accessibility snapshot does not convey aria-pressed:\n${pressedAria.slice(0, 600)}`);
   await page.keyboard.press("ArrowDown");
   const afterArrow = await activeInfo();
   check(afterArrow.rowId === "bravo" && afterArrow.pane === "source",
@@ -304,6 +308,11 @@ try {
     && forwardIds.target.join(",") === "foxtrot,golf,bravo,delta",
   `the forward panes read ${JSON.stringify(forwardIds)}`);
   check(forwardActive.direction === "to-target", `the immediate acceptance lost focus to ${JSON.stringify(forwardActive)}`);
+  const movedAria = await page.locator(STAGE).ariaSnapshot();
+  check(/group "Available fields"/.test(movedAria) && /group "Selected fields"/.test(movedAria)
+    && /button "Bravo"/.test(movedAria) && /button "Delta"/.test(movedAria)
+    && !/\[pressed\]/.test(movedAria),
+  `the accepted accessibility snapshot lacks the moved rows or a clear selection:\n${movedAria.slice(0, 800)}`);
   await page.locator(actionSel("target", "foxtrot")).click();
   await page.locator(actionSel("target", "bravo")).click();
   await page.locator(controlSel("to-source")).focus();
@@ -597,6 +606,7 @@ try {
   console.log(`Forced colours: label ${hex(forced.label)}, pane ${hex(forced.listBackground)}, focused control ${forced.controlDirection} outline ${forced.controlOutline} ${forced.controlOutlineWidth}.`);
   console.log(`Element: "${element.label}" ${element.source.label}/${element.target.label}, active ${elementState.active}, events ${elementState.events}.`);
   console.log(`Empty: ${empty.source.text}; blocked disabled: ${blocked.selection.join(",")} events ${blocked.events}.`);
+  console.log("Accessibility snapshot: group/list labels and button names; Alpha is [pressed] after local selection; after acceptance the moved rows appear with no [pressed]; focus stayed on the move control. The component has no live region and this check does not test screen-reader speech.");
 
   if (failures.length > 0) {
     console.error(`\n${failures.length} transfer list check ${failures.length === 1 ? "failure" : "failures"}:`);
