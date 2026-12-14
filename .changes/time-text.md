@@ -1,0 +1,3 @@
+Section: Added
+
+**Time text.** Add `createTimeText` and `<m-time-text>`: a live clock as a semantic inline `<time>` element whose text uses `Intl.DateTimeFormat` with the caller's locale, time zone and hour cycle, and whose `datetime` attribute carries the matching ISO instant. It updates at minute boundaries, pauses its timer while the owner document is hidden, reads the current time immediately and realigns on return, and cleans up its timer and visibility listener on factory destroy and element disconnect while rebuilding on reconnect. Ticks emit no events or live speech. Material Design 3 has no dedicated Time text component; this is an original inline element styled from the general colour and type tokens.

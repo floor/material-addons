@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Time text fixture</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+  #fixture { display: grid; gap: 12px; }
+</style>
+<div id="fixture"></div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createTimeText } from "material-addons/components/time-text";
+  import { defineTimeText } from "material-addons/elements/time-text";
+  import "material-addons/elements/css/time-text";
+
+  // Deterministic document visibility for the hidden/resume checks.
+  let forcedHidden = false;
+  Object.defineProperty(document, "hidden", { configurable: true, get: () => forcedHidden });
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (forcedHidden ? "hidden" : "visible") });
+
+  const events = [];
+  const eventNames = ["change", "input", "update", "tick", "timeupdate"];
+  const listen = (node) => {
+    for (const name of eventNames) node.addEventListener(name, () => events.push(name));
+  };
+
+  defineTimeText();
+
+  let instances = {};
+  let elementHost = null;
+
+  const slot = (fixture, label) => {
+    const row = document.createElement("p");
+    row.append(`${label}: `);
+    const holder = document.createElement("span");
+    row.append(holder);
+    fixture.append(row);
+    return holder;
+  };
+
+  const mountAll = () => {
+    for (const key of Object.keys(instances)) instances[key].destroy();
+    instances = {};
+    events.length = 0;
+    if (elementHost) {
+      elementHost.component?.destroy();
+      elementHost.remove();
+      elementHost = null;
+    }
+    const fixture = document.getElementById("fixture");
+    fixture.replaceChildren();
+
+    const defaultList = createTimeText({
+      options: { locale: "en-US", timeZone: "UTC", hourCycle: "h12" },
+    });
+    defaultList.element.id = "default-time";
+    const defaultSlot = slot(fixture, "Default");
+    defaultSlot.append(defaultList.element);
+    listen(defaultList.element);
+
+    const tokyoList = createTimeText({
+      options: { locale: "en-GB", timeZone: "Asia/Tokyo", hourCycle: "h23" },
+    });
+    tokyoList.element.id = "tokyo-time";
+    const tokyoSlot = slot(fixture, "Tokyo");
+    tokyoSlot.append(tokyoList.element);
+    listen(tokyoList.element);
+
+    const cleanupList = createTimeText({
+      options: { locale: "en-GB", timeZone: "UTC", hourCycle: "h23" },
+    });
+    cleanupList.element.id = "cleanup-time";
+    const cleanupSlot = slot(fixture, "Cleanup");
+    cleanupSlot.append(cleanupList.element);
+    listen(cleanupList.element);
+
+    elementHost = document.createElement("m-time-text");
+    elementHost.id = "time-element";
+    elementHost.setAttribute("locale", "fr-FR");
+    elementHost.setAttribute("time-zone", "Europe/Paris");
+    elementHost.setAttribute("hour-cycle", "h23");
+    const elementSlot = slot(fixture, "Element");
+    elementSlot.append(elementHost);
+    listen(elementHost);
+
+    instances = { default: defaultList, tokyo: tokyoList, cleanup: cleanupList };
+  };
+
+  mountAll();
+
+  window.timeTextFixture = {
+    events,
+    reset: mountAll,
+    instances: () => instances,
+    list: (key) => instances[key],
+    element: () => elementHost,
+    setHidden(hidden) {
+      forcedHidden = Boolean(hidden);
+      document.dispatchEvent(new Event("visibilitychange"));
+    },
+    setTheme(theme, contrast, mode) {
+      document.documentElement.dataset.theme = theme;
+      if (contrast) document.documentElement.dataset.themeContrast = contrast;
+      else delete document.documentElement.dataset.themeContrast;
+      if (mode) document.documentElement.dataset.themeMode = mode;
+      else delete document.documentElement.dataset.themeMode;
+    },
+  };
+  window.timeTextReady = true;
+</script>
+</html>
