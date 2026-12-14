@@ -206,5 +206,21 @@ export type { PopoverComponent, PopoverConfig, PopoverPlacement } from "./popove
 export { createTable } from "./table";
 export type { TableCellValue, TableColumn, TableConfig } from "./table";
 
+export { createSparkline } from "./sparkline";
+export type {
+  SparklineComponent,
+  SparklineConfig,
+  SparklineData,
+  SparklineOptions,
+  SparklinePoint,
+  SparklinePointDetail,
+} from "./sparkline";
+
+export { createFieldWrapper } from "./field-wrapper";
+export type { FieldWrapperComponent, FieldWrapperConfig, FieldWrapperControl } from "./field-wrapper";
+
+export { createGauge } from "./gauge";
+export type { GaugeComponent, GaugeConfig, GaugeData, GaugeOptions } from "./gauge";
+
 export { createOtpField } from "./otp-field";
 export type { OtpFieldComponent, OtpFieldConfig } from "./otp-field";

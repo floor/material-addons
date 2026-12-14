@@ -1,0 +1,8 @@
+// src/styles/elements/_sparkline.scss
+//
+// The sparkline element's shadow sheet: a shadow root does not inherit the
+// page stylesheet, so its own sheet carries the shared chart core and the
+// sparkline's rules.
+
+@use "../core/charts";
+@use "../components/sparkline";

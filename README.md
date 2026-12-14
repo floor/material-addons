@@ -1047,6 +1047,64 @@ document.querySelector('#chart').append(chart.element);
 
 The `<m-pie-chart>` element takes the data and options as properties, and these display settings as attributes: doughnut, inner-radius, title, summary, unit, height, aria-label, no-legend and no-table. It emits `pointfocus` and `pointactivate` with the slice detail.
 
+## Sparkline
+
+`createSparkline` draws one compact series as a line or a filled area, without axes, so it fits inline in a table cell or beside a number. Points keep a stable id, a null measurement breaks the line, and flat or zero data still renders a visible line. The chart offers a native data table, one polite live status and keyboard navigation.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createSparkline } from 'material-addons/components/sparkline';
+
+const chart = createSparkline({
+  data: {
+    points: [
+      { id: 'jan', value: 4 },
+      { id: 'feb', value: 9 },
+      { id: 'mar', value: null },
+      { id: 'apr', value: 12 },
+    ],
+  },
+  options: { unit: 'M', area: true, ariaLabel: 'Revenue trend' },
+});
+
+chart.on('pointfocus', (point) => console.log(point.id, point.value));
+document.querySelector('#chart').append(chart.element);
+```
+
+`update({ data, options })` replaces supplied data and patches supplied options without emitting interaction events; it keeps the active point by id. `destroy` releases the observer, listeners and owned nodes.
+
+The `<m-sparkline>` element takes the data and options as properties, and these display settings as attributes: area, title, summary, unit, height, aria-label, include-zero and no-table. It emits `pointfocus` and `pointactivate` with the point detail.
+
+## Gauge
+
+`createGauge` draws one reading on an explicit bounds scale: a value arc over a track, with the value, unit, range and any thresholds printed as visible text. The value uses the primary role and the track a surface-container role, both resolved from the inherited theme, and the reading is clamped to the bounds. The chart is not interactive, so updates emit nothing.
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createGauge } from 'material-addons/components/gauge';
+
+const chart = createGauge({
+  data: { value: 42 },
+  options: {
+    min: 0,
+    max: 100,
+    unit: 'kg',
+    title: 'Storage used',
+    thresholds: [60, 80],
+  },
+});
+
+document.querySelector('#chart').append(chart.element);
+```
+
+`update({ data, options })` replaces the reading and patches supplied options; `destroy` releases the observer and owned nodes.
+
+The `<m-gauge>` element takes the data and options as properties, and these display settings as attributes: value, min, max, unit, title, summary, height, aria-label and thresholds (comma-separated). It is not interactive and emits no events.
+
 ## Context menu
 
 Attach a context menu to a focusable element. Secondary-click and touch hold open it at the pointer. The Context Menu key and Shift+F10 open it beside the focused element. Touch movement, scrolling, or cancellation stops a pending hold. Editable controls keep their native menus.
@@ -1079,6 +1137,35 @@ menu.open();
 ```
 
 Arrow keys move through actions, and Escape closes the menu and restores focus. Tab and Shift+Tab continue from the control that opened it. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
+
+## Field wrapper
+
+Wrap an existing form control with a visible label, a description, and optional error text. Pass a native input, select, or textarea. You can also pass a Material text field that exposes its element and native input.
+
+<!-- example: run, shows "Workspace name" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createFieldWrapper } from 'material-addons/components/field-wrapper';
+
+const form = document.createElement('form');
+const input = document.createElement('input');
+input.name = 'workspace';
+input.required = true;
+
+const field = createFieldWrapper({
+  control: input,
+  label: 'Workspace name',
+  description: 'This name is visible to your teammates.',
+});
+
+form.append(field.element);
+document.body.append(form);
+```
+
+The wrapper uses the control's existing ID when present. It adds its messages to the control's accessible description and preserves other description references. Use `setDescription()` and `setError()` to update or clear the text.
+
+The error text marks the control as invalid for assistive technology. Use the control's native constraints for form validation. Call `destroy()` to remove the wrapper and its associations while keeping the control.
 
 ## OTP field
 
@@ -1267,6 +1354,7 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
 | The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
 | The context menu factory and types | `material-addons/components/context-menu` |
+| The field wrapper factory and types | `material-addons/components/field-wrapper` |
 | The OTP field factory and types | `material-addons/components/otp-field` |
 | The number field factory and types | `material-addons/components/number-field` |
 | The checkbox group factory and types | `material-addons/components/checkbox-group` |

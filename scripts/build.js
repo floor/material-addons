@@ -41,6 +41,9 @@ const MODULES = [
     name: "OTP field", entry: "src/components/otp-field/index.ts", outDir: "dist/components/otp-field",
   },
   {
+    name: "field wrapper", entry: "src/components/field-wrapper/index.ts", outDir: "dist/components/field-wrapper",
+  },
+  {
     name: "table", entry: "src/components/table/index.ts", outDir: "dist/components/table",
   },
   {
@@ -93,6 +96,26 @@ const MODULES = [
   {
     name: "pie chart element", entry: "src/elements/pie-chart.ts", outDir: "dist/elements", basename: "pie-chart",
     plugins: [externalEntry(/^\.\.\/components\/pie-chart$/, "../components/pie-chart/index.mjs")],
+  },
+  {
+    name: "sparkline", entry: "src/components/sparkline/index.ts", outDir: "dist/components/sparkline",
+    // A chart imports the shared core from its own entry, so the first chart
+    // pays the core once and the sparkline bundle carries only its increment.
+    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
+  },
+  {
+    name: "sparkline element", entry: "src/elements/sparkline.ts", outDir: "dist/elements", basename: "sparkline",
+    plugins: [externalEntry(/^\.\.\/components\/sparkline$/, "../components/sparkline/index.mjs")],
+  },
+  {
+    name: "gauge", entry: "src/components/gauge/index.ts", outDir: "dist/components/gauge",
+    // A chart imports the shared core from its own entry, so the first chart
+    // pays the core once and the gauge bundle carries only its increment.
+    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
+  },
+  {
+    name: "gauge element", entry: "src/elements/gauge.ts", outDir: "dist/elements", basename: "gauge",
+    plugins: [externalEntry(/^\.\.\/components\/gauge$/, "../components/gauge/index.mjs")],
   },
   {
     name: "svelte navigation tabs runtime", entry: "src/adapters/navigation-tabs/svelte.ts", outDir: "dist/svelte", basename: "navigation-tabs-runtime", adapter: true,
@@ -430,10 +453,10 @@ const buildStyles = async () => {
 const buildElementStyles = async () => {
   const dir = join(DIST_DIR, "elements/css");
   await mkdir(dir, { recursive: true });
-  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart"]) {
+  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart", "sparkline", "gauge"]) {
     // Charts compose the shared chart core, so their shadow sheet is the
     // elements entry that imports both.
-    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart"
+    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart" || name === "sparkline" || name === "gauge"
       ? `src/styles/elements/_${name}.scss`
       : `src/styles/components/_${name}.scss`;
     const result = Bun.spawn(
