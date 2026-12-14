@@ -470,6 +470,20 @@ const run = (command, args, cwd) => {
   return result.stdout;
 };
 
+const wildcardValues = (entry, conditions) => {
+  const target = typeof conditions === "string" ? conditions : conditions.import;
+  const parts = target?.slice(2).split("*");
+  assert.equal(parts?.length, 2, `Expected a wildcard runtime target for ${entry}`);
+  const [prefix, suffix] = parts;
+  // Match runtime files so declaration-only components do not become imports.
+  const values = EXPECTED_PATHS
+    .filter(path => path.startsWith(prefix) && path.endsWith(suffix))
+    .map(path => path.slice(prefix.length, path.length - suffix.length))
+    .filter(Boolean);
+  assert.ok(values.length, `No packed runtime targets match ${entry}`);
+  return values;
+};
+
 // Exercise the release tarball consumers receive, outside the source checkout.
 const root = process.cwd();
 const source = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -510,21 +524,21 @@ try {
   // tested against; the peer is the tested 1.x.
   assert.equal(pkg.peerDependencies["solid-js"], ">=1.8 <2");
 
-  const specifiers = [];
+  const specifiers = new Set();
   const adapters = new Map([["./react", "react"], ["./vue", "vue"], ["./solid", "solid-js"]]);
   for (const [entry, conditions] of Object.entries(pkg.exports)) {
-    const components = entry.includes("*") ? ["form", "colorpicker", "stepper", "expansion-panel", "avatar", "alert", "rating"] : [""];
-    for (const component of components) {
+    const values = entry.includes("*") ? wildcardValues(entry, conditions) : [""];
+    for (const value of values) {
       const paths = typeof conditions === "string" ? [conditions] : Object.values(conditions);
       for (const path of paths) {
-        assert.ok(existsSync(join(addon, path.replace("*", component))), `Missing export: ${path}`);
+        const resolvedPath = path.replace("*", value);
+        assert.ok(existsSync(join(addon, resolvedPath)), `Missing export: ${resolvedPath}`);
       }
       if (typeof conditions !== "string" && !adapters.has(entry) && entry !== "./svelte") {
-        specifiers.push(entry === "." ? pkg.name : pkg.name + entry.slice(1).replace("*", component));
+        specifiers.add(entry === "." ? pkg.name : pkg.name + entry.slice(1).replace("*", value));
       }
     }
   }
-  assert.equal(specifiers.length, 66);
   run(process.execPath, ["--input-type=module", "-e", `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';
@@ -537,7 +551,7 @@ try {
     assert.deepEqual(SURFACE_EVENTS, { OPEN: 'playground:open', STATE: 'playground:state', EDIT: 'playground:edit' });
     assert.equal(typeof surfaceKit, 'function');
     const require = createRequire(import.meta.url);
-    for (const specifier of ${JSON.stringify(specifiers)}) {
+    for (const specifier of ${JSON.stringify([...specifiers])}) {
       const esm = await import(specifier);
       if (!specifier.includes('/elements/css/')) assert.ok(Object.keys(esm).length, specifier + ' has no exports');
       // ESM only, as material 3: no require condition, so require does not resolve
@@ -567,7 +581,7 @@ try {
   for (const peer of ["react", "vue", "solid-js", "svelte"]) {
     assert.equal(pkg.peerDependenciesMeta[peer]?.optional, true, peer);
   }
-  console.log(`Packed ${pkg.name}@${pkg.version}: manifest has no scripts or devDependencies; ${packed.files.length} paths; ${specifiers.length} entry points import as ESM and refuse require.`);
+  console.log(`Packed ${pkg.name}@${pkg.version}: manifest has no scripts or devDependencies; ${packed.files.length} paths; ${specifiers.size} entry points import as ESM and refuse require.`);
   for (const path of [
     "dist/elements/preupgrade.css",
     "dist/components/avatar/index.mjs",
