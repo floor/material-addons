@@ -1,0 +1,26 @@
+@use "material/src/styles/abstract/mixins" as m;
+@use "material/src/styles/abstract/theme" as t;
+
+.mtrl-field-wrapper {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+
+  > .mtrl-field-wrapper__label {
+    @include m.typography("label-large");
+    color: t.color("on-surface");
+  }
+
+  > :is(.mtrl-field-wrapper__description, .mtrl-field-wrapper__error) {
+    @include m.typography("body-small");
+    margin: 0;
+  }
+
+  > .mtrl-field-wrapper__description {
+    color: t.color("on-surface-variant");
+  }
+
+  > .mtrl-field-wrapper__error {
+    color: t.color("error");
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Field wrapper fixture</title>
+<p id="legacy-hint">Shown to teammates.</p>
+<p id="privacy-hint">The organization can see this name.</p>
+<p id="caller-added">Keep this new hint.</p>
+<form id="profile">
+  <button id="before" type="button">Before the fields</button>
+  <div id="native-slot">
+    <input id="display-name" name="displayName" value="Ada" required
+      aria-describedby="legacy-hint  privacy-hint" aria-invalid="grammar">
+  </div>
+  <div id="material-slot"></div>
+  <button type="submit">Save profile</button>
+  <button type="reset">Reset profile</button>
+</form>
+<div id="external-slot"></div>
+<script type="module">
+  import 'material/styles';
+  import 'material-addons/styles';
+  import { createTextField } from 'material/components/text-field';
+  import { createFieldWrapper } from 'material-addons/components/field-wrapper';
+
+  const native = document.querySelector('#display-name');
+  const material = createTextField({
+    name: 'city',
+    value: 'Berlin',
+    required: true,
+    supportingText: 'Material supporting text.',
+  });
+  document.querySelector('#material-slot').append(material.element);
+  const external = document.createElement('select');
+  external.setAttribute('id', '');
+  external.name = 'delivery';
+  external.setAttribute('form', 'profile');
+  external.append(new Option('Email', 'email', true, true), new Option('Mail', 'mail'));
+
+  window.inputs = { native, material: material.input, external };
+  window.material = material;
+  window.wrappers = {
+    native: createFieldWrapper({ control: native, label: 'Display name', description: 'Use your full name.' }),
+    material: createFieldWrapper({ control: material, label: 'City', description: 'Enter your home city.' }),
+    external: createFieldWrapper({ control: external, label: 'Delivery method', error: 'Choose a delivery method.' }),
+  };
+  document.querySelector('#external-slot').append(window.wrappers.external.element);
+
+  window.submissions = [];
+  document.querySelector('#profile').addEventListener('submit', event => {
+    event.preventDefault();
+    window.submissions.push(Object.fromEntries(new FormData(event.currentTarget)));
+  });
+</script>
+</html>
