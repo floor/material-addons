@@ -147,6 +147,13 @@ const MODULES = [
     plugins: [externalEntry(/^\.\.\/components\/radar-chart$/, "../components/radar-chart/index.mjs")],
   },
   {
+    name: "meter", entry: "src/components/meter/index.ts", outDir: "dist/components/meter",
+  },
+  {
+    name: "meter element", entry: "src/elements/meter.ts", outDir: "dist/elements", basename: "meter",
+    plugins: [externalEntry(/^\.\.\/components\/meter$/, "../components/meter/index.mjs")],
+  },
+  {
     name: "svelte navigation tabs runtime", entry: "src/adapters/navigation-tabs/svelte.ts", outDir: "dist/svelte", basename: "navigation-tabs-runtime", adapter: true,
   },
   ...["react", "vue", "solid"].map(framework => ({
@@ -482,10 +489,10 @@ const buildStyles = async () => {
 const buildElementStyles = async () => {
   const dir = join(DIST_DIR, "elements/css");
   await mkdir(dir, { recursive: true });
-  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart", "sparkline", "gauge", "scatter-chart", "radar-chart"]) {
+  for (const name of ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs", "bar-chart", "line-chart", "pie-chart", "sparkline", "gauge", "scatter-chart", "radar-chart", "meter"]) {
     // Charts compose the shared chart core, so their shadow sheet is the
     // elements entry that imports both.
-    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart" || name === "sparkline" || name === "gauge" || name === "scatter-chart" || name === "radar-chart"
+    const source = name === "bar-chart" || name === "line-chart" || name === "pie-chart" || name === "sparkline" || name === "gauge" || name === "scatter-chart" || name === "radar-chart" || name === "meter"
       ? `src/styles/elements/_${name}.scss`
       : `src/styles/components/_${name}.scss`;
     const result = Bun.spawn(

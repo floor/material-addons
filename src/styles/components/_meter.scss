@@ -1,0 +1,59 @@
+// src/styles/components/_meter.scss
+//
+// The meter's own rules. The control is a native <meter>, so the platform
+// draws the low/high/optimum bands and carries the meter semantics; the theme
+// accents it through `accent-color` and the shape token rounds the ends.
+
+.mtrl-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--mtrl-sys-color-on-surface, CanvasText);
+  font-family: var(--mtrl-sys-typescale-body-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-body-small-font-size, 0.75rem);
+  line-height: var(--mtrl-sys-typescale-body-small-line-height, 1rem);
+  letter-spacing: var(--mtrl-sys-typescale-body-small-letter-spacing, 0.4px);
+}
+
+.mtrl-meter__title {
+  margin: 0;
+  font-family: var(--mtrl-sys-typescale-title-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-title-small-font-size, 0.875rem);
+  font-weight: var(--mtrl-sys-typescale-title-small-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-title-small-line-height, 1.25rem);
+  letter-spacing: var(--mtrl-sys-typescale-title-small-letter-spacing, 0.1px);
+}
+
+.mtrl-meter__summary,
+.mtrl-meter__bands {
+  margin: 0;
+  color: var(--mtrl-sys-color-on-surface-variant, CanvasText);
+}
+
+.mtrl-meter__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mtrl-meter__control {
+  flex: 1 1 auto;
+  inline-size: 100%;
+  block-size: 8px;
+  accent-color: var(--mtrl-sys-color-primary);
+  border-radius: var(--mtrl-sys-shape-corner-extra-small, 4px);
+}
+
+.mtrl-meter__readout {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .mtrl-meter {
+    color: CanvasText;
+  }
+  .mtrl-meter__control {
+    accent-color: Highlight;
+  }
+}
