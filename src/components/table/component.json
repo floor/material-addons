@@ -18,5 +18,8 @@
       "order": 14,
       "title": "Table semantics, styling and keyboard access"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 45
+  }
 }

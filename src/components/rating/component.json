@@ -26,5 +26,8 @@
       "order": 32,
       "title": "Rating half steps, form value, and adapters in Chromium"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 47
+  }
 }

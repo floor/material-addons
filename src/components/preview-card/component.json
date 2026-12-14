@@ -9,5 +9,8 @@
   ],
   "checks": [
     { "title": "Preview card hover, focus, Escape and native link activation" }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 91
+  }
 }

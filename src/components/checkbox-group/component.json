@@ -18,5 +18,8 @@
       "order": 8,
       "title": "Checkbox group selection, keyboard and form behavior"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 43
+  }
 }

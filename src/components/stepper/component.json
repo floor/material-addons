@@ -61,5 +61,8 @@
       "script": "check:stepper-adapters",
       "command": "node scripts/check-stepper-adapters.mjs"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 12
+  }
 }

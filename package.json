@@ -269,7 +269,8 @@
     "size:radar-chart": "bun scripts/radar-chart-size.mjs",
     "size:meter": "bun scripts/meter-size.mjs",
     "size:timeline": "bun scripts/timeline-size.mjs",
-    "check:components": "node scripts/check-components.mjs"
+    "check:components": "node scripts/check-components.mjs",
+    "prepack": "node scripts/reject-source-pack.mjs"
   },
   "repository": {
     "type": "git",

@@ -30,5 +30,8 @@
       "order": 15,
       "title": "Data grid browser behavior"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 11
+  }
 }

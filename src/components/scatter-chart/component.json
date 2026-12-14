@@ -24,5 +24,8 @@
       "title": "Scatter chart markers, scales, table and navigation in Chromium"
     }
   ],
-  "build": []
+  "build": [],
+  "exportOrder": {
+    "factory": 78
+  }
 }

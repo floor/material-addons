@@ -35,5 +35,8 @@
       "order": 29,
       "title": "Paginator and framework adapters in Chromium"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 13
+  }
 }

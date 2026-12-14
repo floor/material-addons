@@ -9,5 +9,8 @@
   ],
   "checks": [
     { "title": "Surface tokens and native child behavior" }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 87
+  }
 }

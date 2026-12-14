@@ -74,20 +74,36 @@ const localPatterns = {
 };
 
 function discoveredExports(rootDir) {
-  const entries = readComponents(rootDir).flatMap(({ slug, public: isPublic }) =>
-    isPublic ? [[`./components/${slug}`, exportTarget(`components/${slug}/index`)]] : [],
+  const components = readComponents(rootDir);
+  const order = new Map(components.map(({ slug, exportOrder }) => [slug, exportOrder]));
+  const entries = components.flatMap(({ slug, public: isPublic }) => isPublic
+    ? [[`./components/${slug}`, exportTarget(`components/${slug}/index`), order.get(slug)?.factory]]
+    : [],
   );
   for (const { slug, shadow } of componentElements(rootDir)) {
-    entries.push([`./elements/${slug}`, exportTarget(`elements/${slug}`)]);
-    if (shadow) entries.push([`./elements/css/${slug}`, exportTarget(`elements/css/${slug}`, "js")]);
+    const slots = order.get(slug);
+    entries.push([`./elements/${slug}`, exportTarget(`elements/${slug}`), slots?.element]);
+    if (shadow) entries.push([`./elements/css/${slug}`, exportTarget(`elements/css/${slug}`, "js"), slots?.shadow]);
   }
-  return Object.fromEntries(entries);
+  return entries;
 }
 
 export function publishedExports(exports, rootDir = root) {
-  const published = { ...exports };
-  for (const key of Object.keys(localPatterns)) delete published[key];
-  return { ...published, ...discoveredExports(rootDir) };
+  const published = Object.entries(exports).filter(([key]) => !Object.hasOwn(localPatterns, key));
+  const discovered = discoveredExports(rootDir);
+  // Existing entries retain their published order. New components need no order entry.
+  const ordered = discovered.filter(([, , position]) => position !== undefined);
+  ordered.sort((a, b) => a[2] - b[2]);
+  const slots = new Set();
+  for (const [key, target, position] of ordered) {
+    assert.ok(Number.isInteger(position) && position >= 0 && !slots.has(position), `Invalid export order for ${key}`);
+    slots.add(position);
+    published.splice(position, 0, [key, target]);
+  }
+  for (const [key, target, position] of discovered) {
+    if (position === undefined) published.push([key, target]);
+  }
+  return Object.fromEntries(published);
 }
 
 export function renderReadme(rootDir = root) {

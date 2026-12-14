@@ -18,5 +18,8 @@
       "order": 7,
       "title": "Number field editing, stepping, and form behavior"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 42
+  }
 }

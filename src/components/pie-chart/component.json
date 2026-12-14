@@ -23,5 +23,8 @@
       "title": "Pie and doughnut chart contrast, cues, table and navigation in Chromium"
     }
   ],
-  "build": []
+  "build": [],
+  "exportOrder": {
+    "factory": 69
+  }
 }

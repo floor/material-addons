@@ -18,5 +18,8 @@
       "order": 3,
       "title": "OTP field editing, paste and native forms"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 38
+  }
 }

@@ -1677,7 +1677,7 @@ npm run release:pack
 npm publish material-addons-<version>.tgz --access public
 ```
 
-`release:pack` runs the types, tests, production build, packed package check and Chromium checks. `npm publish` tags a release `latest`. A pre-release passes `--tag next`.
+`release:pack` runs the types, tests, production build, packed package check and Chromium checks. Use it in the source checkout to stage the published manifest. Plain npm pack stops before writing an archive. `npm publish` tags a release `latest`. A pre-release passes `--tag next`.
 
 Tag only on main: the release workflow refuses a `v*` tag whose commit is not on `origin/main`. A `v*` tag ruleset, so only the owner creates release tags, is recommended. The workflow creates the GitHub release as well, its notes taken from the released version's `CHANGELOG.md` section.
 

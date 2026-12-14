@@ -36,5 +36,8 @@
       "order": 30,
       "title": "Breadcrumb and framework adapters in Chromium"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 15
+  }
 }
