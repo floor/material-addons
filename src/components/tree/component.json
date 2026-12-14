@@ -28,5 +28,8 @@
       "order": 24,
       "title": "Tree browser behavior"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 19
+  }
 }

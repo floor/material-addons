@@ -22,5 +22,8 @@
       "order": 33,
       "title": "Navigation tabs and framework adapters in Chromium and WebKit"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 36
+  }
 }

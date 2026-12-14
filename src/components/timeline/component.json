@@ -33,5 +33,10 @@
       "order": 23.75,
       "title": "Timeline ordered list, time markup and wrapping in Chromium"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 88,
+    "element": 89,
+    "shadow": 90
+  }
 }

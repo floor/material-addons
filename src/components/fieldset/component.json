@@ -18,5 +18,8 @@
       "order": 4,
       "title": "Fieldset naming, disabled inheritance and native forms"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 39
+  }
 }

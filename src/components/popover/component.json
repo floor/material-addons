@@ -18,5 +18,8 @@
       "order": 9,
       "title": "Popover keyboard, dismissal and viewport behavior"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 44
+  }
 }

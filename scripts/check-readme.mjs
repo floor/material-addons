@@ -39,12 +39,13 @@ import { join, resolve } from "node:path";
 import { build, preview } from "vite";
 import { chromium } from "playwright";
 import { releasePack } from "./release-pack.mjs";
+import { renderReadme } from "./generate-components.mjs";
 
 const FILE = "README.md";
 const MAX_PARAGRAPH = 440;
 const MAX_SPANS = 2;
 const root = process.cwd();
-const text = readFileSync(join(root, FILE), "utf8");
+const text = renderReadme(root);
 const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const failures = [];
 const fail = (message) => { failures.push(message); };

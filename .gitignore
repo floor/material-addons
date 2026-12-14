@@ -3,6 +3,9 @@ node_modules/
 
 # build output
 dist/
+/src/components/index.ts
+/src/elements/index.ts
+/src/styles/index.scss
 
 # release tarball
 *.tgz

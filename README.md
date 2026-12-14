@@ -1606,43 +1606,6 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | Import | From |
 |--------|------|
 | The form, the stepper, the colour picker, the colour conversions, the expansion panel, the skeleton, the avatar, the alert and the rating, plus the layout and gestures | `material-addons` |
-| The alert factory and types | `material-addons/components/alert` |
-| The alert element and its shadow styles | `material-addons/elements/alert`, `material-addons/elements/css/alert` |
-| The avatar factory and types | `material-addons/components/avatar` |
-| The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
-| The bar chart factory and types | `material-addons/components/bar-chart` |
-| The bar chart element and its shadow styles | `material-addons/elements/bar-chart`, `material-addons/elements/css/bar-chart` |
-| The breadcrumb factory | `material-addons/components/breadcrumb` |
-| The breadcrumb elements and their shadow styles | `material-addons/elements/breadcrumb`, `material-addons/elements/css/breadcrumb` |
-| The checkbox group factory and types | `material-addons/components/checkbox-group` |
-| The context menu factory and types | `material-addons/components/context-menu` |
-| The data grid factory and types | `material-addons/components/data-grid` |
-| The expansion panel factories | `material-addons/components/expansion-panel` |
-| The expansion panel elements | `material-addons/elements/expansion-panel` |
-| The expansion panel's shadow styles | `material-addons/elements/css/expansion-panel` |
-| The field wrapper factory and types | `material-addons/components/field-wrapper` |
-| The fieldset factory and types | `material-addons/components/fieldset` |
-| The menubar factory and types | `material-addons/components/menubar` |
-| The navigation menu factory and types | `material-addons/components/navigation-menu` |
-| The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
-| The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
-| The number field factory and types | `material-addons/components/number-field` |
-| The OTP field factory and types | `material-addons/components/otp-field` |
-| The paginator factory | `material-addons/components/paginator` |
-| The paginator element and its shadow styles | `material-addons/elements/paginator`, `material-addons/elements/css/paginator` |
-| The popover factory and types | `material-addons/components/popover` |
-| The preview card factory and types | `material-addons/components/preview-card` |
-| The rating factory and types | `material-addons/components/rating` |
-| The rating element and its shadow styles | `material-addons/elements/rating`, `material-addons/elements/css/rating` |
-| The skeleton factory and types | `material-addons/components/skeleton` |
-| The skeleton element and its shadow styles | `material-addons/elements/skeleton`, `material-addons/elements/css/skeleton` |
-| The stepper factory | `material-addons/components/stepper` |
-| The stepper element | `material-addons/elements`, `material-addons/elements/stepper` |
-| The stepper's shadow styles | `material-addons/elements/css/stepper` |
-| The surface factory and types | `material-addons/components/surface` |
-| The table factory and types | `material-addons/components/table` |
-| The timeline factory and types | `material-addons/components/timeline` |
-| The timeline element and its shadow styles | `material-addons/elements/timeline`, `material-addons/elements/css/timeline` |
 | The pre-upgrade styles | `material-addons/elements/preupgrade.css` |
 | The layout | `material-addons/layout` |
 | The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
@@ -1675,11 +1638,13 @@ What each release changed, and what 0.8.0 removed (the virtual list and the view
 
 ## Development
 
-The component lists are generated from each component's `component.json`. Set `public` to create the standard package entry and use `barrel` for the exports that belong in the shared barrel. Add an entry-point row with `docs`. The usual stylesheet lives at `src/styles/components/_<name>.scss`. To include a browser check, add its title to `checks` and put the script at `scripts/check-<name>.mjs`.
+Component metadata supplies the package entries and build inputs. Set `public` to expose the standard package entry and use `barrel` for exports in the shared barrel. Add an entry-point row with `docs`. Put longer usage examples in a component-local README, which the pack step includes in this guide.
+
+The usual stylesheet lives at `src/styles/components/_<name>.scss`. To include a browser check, add its title to `checks` and put the script at `scripts/check-<name>.mjs`.
 
 To ship a custom element, add `element` to the metadata and put the wrapper at `src/elements/<name>.ts`. Its optional `barrel` lists the exports to include in the shared element entry. A matching `src/styles/elements/_<name>.scss` ships as registered shadow styles and as plain CSS.
 
-Run `node scripts/generate-components.mjs` after changing those inputs and commit the generated files. The build and packed check discover the conventional module and its output paths. Existing special entries keep their explicit configuration.
+The build writes the local barrels and Sass index. The pack step writes the publishable manifest and README. Commit the component files and metadata. CI rejects committed copies of the generated lists.
 
 ```bash
 bun install                 # dependencies
@@ -1689,11 +1654,11 @@ bun run dev                 # build into dist/, and again on each change
 bun run build --production  # the build a release ships
 bun run check:package       # the packed package: its files, its manifest, its entry points
 bun run readme:check        # this file's examples, in Chromium
-bun run check:avatar        # avatar styles, native activation, and adapters, in Chromium
-bun run check:alert         # alert severities, variants, dismiss lifecycle, and adapters, in Chromium
-bun run check:rating        # rating half steps, form value, and adapters, in Chromium
-bun run check:stepper       # stepper focus and validation, in Chromium
-bun run check:stepper-adapters # framework stepper bindings, in Chromium
+bun run check:components avatar        # avatar styles, native activation, and adapters, in Chromium
+bun run check:components alert         # alert severities, variants, dismiss lifecycle, and adapters, in Chromium
+bun run check:components rating        # rating half steps, form value, and adapters, in Chromium
+bun run check:components stepper       # stepper focus and validation, in Chromium
+bun run check:components stepper-adapters # framework stepper bindings, in Chromium
 bun run link:material       # use the material checkout in ../material
 ```
 
@@ -1712,7 +1677,7 @@ npm run release:pack
 npm publish material-addons-<version>.tgz --access public
 ```
 
-`release:pack` runs the types, tests, production build, packed package check and Chromium checks. `npm publish` tags a release `latest`. A pre-release passes `--tag next`.
+`release:pack` runs the types, tests, production build, packed package check and Chromium checks. Use it in the source checkout to stage the published manifest. Plain npm pack stops before writing an archive. `npm publish` tags a release `latest`. A pre-release passes `--tag next`.
 
 Tag only on main: the release workflow refuses a `v*` tag whose commit is not on `origin/main`. A `v*` tag ruleset, so only the owner creates release tags, is recommended. The workflow creates the GitHub release as well, its notes taken from the released version's `CHANGELOG.md` section.
 
