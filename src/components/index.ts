@@ -221,3 +221,6 @@ export type { FieldWrapperComponent, FieldWrapperConfig, FieldWrapperControl } f
 
 export { createGauge } from "./gauge";
 export type { GaugeComponent, GaugeConfig, GaugeData, GaugeOptions } from "./gauge";
+
+export { createOtpField } from "./otp-field";
+export type { OtpFieldComponent, OtpFieldConfig } from "./otp-field";
