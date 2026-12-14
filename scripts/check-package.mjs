@@ -7,6 +7,7 @@ import { gzipSync } from "node:zlib";
 import ts from "typescript";
 import { componentElements, componentModules, readComponents } from "./component-inventory.mjs";
 import { releasePack } from "./release-pack.mjs";
+import { publishedExports } from "./generate-components.mjs";
 
 const root = process.cwd();
 const expectedComponentPaths = () => {
@@ -364,8 +365,9 @@ try {
   const pkg = JSON.parse(readFileSync(join(addon, "package.json"), "utf8"));
   assert.equal(Object.hasOwn(pkg, "scripts"), false);
   assert.equal(Object.hasOwn(pkg, "devDependencies"), false);
+  const expected = { ...source, exports: publishedExports(source.exports, root) };
   for (const field of SHIPPED_FIELDS) {
-    assert.deepEqual(pkg[field], source[field], field);
+    assert.deepEqual(pkg[field], expected[field], field);
   }
   // The published peer tracks the tested release with a caret, as the release
   // brief requires: the development dependency may pin, the peer may not.

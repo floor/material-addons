@@ -18,5 +18,8 @@
       "order": 1,
       "title": "Context menu triggers, navigation, fitting, and teardown"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 46
+  }
 }

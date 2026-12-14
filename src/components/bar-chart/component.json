@@ -19,5 +19,8 @@
       "title": "Bar chart contrast, fallback cues, table and navigation in Chromium"
     }
   ],
-  "build": []
+  "build": [],
+  "exportOrder": {
+    "factory": 48
+  }
 }

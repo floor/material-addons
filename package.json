@@ -50,41 +50,17 @@
       "import": "./dist/components/*/constants.mjs"
     },
     "./styles": "./dist/styles.css",
-    "./components/data-grid": {
-      "types": "./dist/components/data-grid/index.d.ts",
-      "import": "./dist/components/data-grid/index.mjs"
-    },
-    "./components/stepper": {
-      "types": "./dist/components/stepper/index.d.ts",
-      "import": "./dist/components/stepper/index.mjs"
-    },
-    "./components/paginator": {
-      "types": "./dist/components/paginator/index.d.ts",
-      "import": "./dist/components/paginator/index.mjs"
-    },
     "./components/paginator/constants": {
       "types": "./dist/components/paginator/constants.d.ts",
       "import": "./dist/components/paginator/constants.mjs"
-    },
-    "./components/breadcrumb": {
-      "types": "./dist/components/breadcrumb/index.d.ts",
-      "import": "./dist/components/breadcrumb/index.mjs"
     },
     "./components/breadcrumb/constants": {
       "types": "./dist/components/breadcrumb/constants.d.ts",
       "import": "./dist/components/breadcrumb/constants.mjs"
     },
-    "./components/skeleton": {
-      "types": "./dist/components/skeleton/index.d.ts",
-      "import": "./dist/components/skeleton/index.mjs"
-    },
     "./components/skeleton/constants": {
       "types": "./dist/components/skeleton/constants.d.ts",
       "import": "./dist/components/skeleton/constants.mjs"
-    },
-    "./components/tree": {
-      "types": "./dist/components/tree/index.d.ts",
-      "import": "./dist/components/tree/index.mjs"
     },
     "./components/tree/constants": {
       "types": "./dist/components/tree/constants.d.ts",
@@ -138,10 +114,6 @@
       "types": "./dist/elements/css/tree.d.ts",
       "import": "./dist/elements/css/tree.js"
     },
-    "./components/avatar": {
-      "types": "./dist/components/avatar/index.d.ts",
-      "import": "./dist/components/avatar/index.mjs"
-    },
     "./elements/avatar": {
       "types": "./dist/elements/avatar.d.ts",
       "import": "./dist/elements/avatar.mjs"
@@ -149,58 +121,6 @@
     "./elements/css/avatar": {
       "types": "./dist/elements/css/avatar.d.ts",
       "import": "./dist/elements/css/avatar.js"
-    },
-    "./components/navigation-tabs": {
-      "types": "./dist/components/navigation-tabs/index.d.ts",
-      "import": "./dist/components/navigation-tabs/index.mjs"
-    },
-    "./components/field-wrapper": {
-      "types": "./dist/components/field-wrapper/index.d.ts",
-      "import": "./dist/components/field-wrapper/index.mjs"
-    },
-    "./components/otp-field": {
-      "types": "./dist/components/otp-field/index.d.ts",
-      "import": "./dist/components/otp-field/index.mjs"
-    },
-    "./components/fieldset": {
-      "types": "./dist/components/fieldset/index.d.ts",
-      "import": "./dist/components/fieldset/index.mjs"
-    },
-    "./components/menubar": {
-      "types": "./dist/components/menubar/index.d.ts",
-      "import": "./dist/components/menubar/index.mjs"
-    },
-    "./components/navigation-menu": {
-      "types": "./dist/components/navigation-menu/index.d.ts",
-      "import": "./dist/components/navigation-menu/index.mjs"
-    },
-    "./components/number-field": {
-      "types": "./dist/components/number-field/index.d.ts",
-      "import": "./dist/components/number-field/index.mjs"
-    },
-    "./components/checkbox-group": {
-      "types": "./dist/components/checkbox-group/index.d.ts",
-      "import": "./dist/components/checkbox-group/index.mjs"
-    },
-    "./components/popover": {
-      "types": "./dist/components/popover/index.d.ts",
-      "import": "./dist/components/popover/index.mjs"
-    },
-    "./components/table": {
-      "types": "./dist/components/table/index.d.ts",
-      "import": "./dist/components/table/index.mjs"
-    },
-    "./components/context-menu": {
-      "types": "./dist/components/context-menu/index.d.ts",
-      "import": "./dist/components/context-menu/index.mjs"
-    },
-    "./components/rating": {
-      "types": "./dist/components/rating/index.d.ts",
-      "import": "./dist/components/rating/index.mjs"
-    },
-    "./components/bar-chart": {
-      "types": "./dist/components/bar-chart/index.d.ts",
-      "import": "./dist/components/bar-chart/index.mjs"
     },
     "./elements/bar-chart": {
       "types": "./dist/elements/bar-chart.d.ts",
@@ -244,10 +164,6 @@
       "svelte": "./dist/svelte/index.js",
       "import": "./dist/svelte/index.js"
     },
-    "./components/expansion-panel": {
-      "types": "./dist/components/expansion-panel/index.d.ts",
-      "import": "./dist/components/expansion-panel/index.mjs"
-    },
     "./elements/expansion-panel": {
       "types": "./dist/elements/expansion-panel.d.ts",
       "import": "./dist/elements/expansion-panel.mjs"
@@ -255,10 +171,6 @@
     "./elements/css/expansion-panel": {
       "types": "./dist/elements/css/expansion-panel.d.ts",
       "import": "./dist/elements/css/expansion-panel.js"
-    },
-    "./components/alert": {
-      "types": "./dist/components/alert/index.d.ts",
-      "import": "./dist/components/alert/index.mjs"
     },
     "./elements/alert": {
       "types": "./dist/elements/alert.d.ts",
@@ -268,10 +180,6 @@
       "types": "./dist/elements/css/alert.d.ts",
       "import": "./dist/elements/css/alert.js"
     },
-    "./components/line-chart": {
-      "types": "./dist/components/line-chart/index.d.ts",
-      "import": "./dist/components/line-chart/index.mjs"
-    },
     "./elements/line-chart": {
       "types": "./dist/elements/line-chart.d.ts",
       "import": "./dist/elements/line-chart.mjs"
@@ -279,10 +187,6 @@
     "./elements/css/line-chart": {
       "types": "./dist/elements/css/line-chart.d.ts",
       "import": "./dist/elements/css/line-chart.js"
-    },
-    "./components/pie-chart": {
-      "types": "./dist/components/pie-chart/index.d.ts",
-      "import": "./dist/components/pie-chart/index.mjs"
     },
     "./elements/pie-chart": {
       "types": "./dist/elements/pie-chart.d.ts",
@@ -292,10 +196,6 @@
       "types": "./dist/elements/css/pie-chart.d.ts",
       "import": "./dist/elements/css/pie-chart.js"
     },
-    "./components/sparkline": {
-      "types": "./dist/components/sparkline/index.d.ts",
-      "import": "./dist/components/sparkline/index.mjs"
-    },
     "./elements/sparkline": {
       "types": "./dist/elements/sparkline.d.ts",
       "import": "./dist/elements/sparkline.mjs"
@@ -303,10 +203,6 @@
     "./elements/css/sparkline": {
       "types": "./dist/elements/css/sparkline.d.ts",
       "import": "./dist/elements/css/sparkline.js"
-    },
-    "./components/gauge": {
-      "types": "./dist/components/gauge/index.d.ts",
-      "import": "./dist/components/gauge/index.mjs"
     },
     "./elements/gauge": {
       "types": "./dist/elements/gauge.d.ts",
@@ -316,10 +212,6 @@
       "types": "./dist/elements/css/gauge.d.ts",
       "import": "./dist/elements/css/gauge.js"
     },
-    "./components/scatter-chart": {
-      "types": "./dist/components/scatter-chart/index.d.ts",
-      "import": "./dist/components/scatter-chart/index.mjs"
-    },
     "./elements/scatter-chart": {
       "types": "./dist/elements/scatter-chart.d.ts",
       "import": "./dist/elements/scatter-chart.mjs"
@@ -327,10 +219,6 @@
     "./elements/css/scatter-chart": {
       "types": "./dist/elements/css/scatter-chart.d.ts",
       "import": "./dist/elements/css/scatter-chart.js"
-    },
-    "./components/radar-chart": {
-      "types": "./dist/components/radar-chart/index.d.ts",
-      "import": "./dist/components/radar-chart/index.mjs"
     },
     "./elements/radar-chart": {
       "types": "./dist/elements/radar-chart.d.ts",
@@ -340,49 +228,17 @@
       "types": "./dist/elements/css/radar-chart.d.ts",
       "import": "./dist/elements/css/radar-chart.js"
     },
-    "./components/meter": {
-      "types": "./dist/components/meter/index.d.ts",
-      "import": "./dist/components/meter/index.mjs"
+    "./components/*": {
+      "types": "./dist/components/*/index.d.ts",
+      "import": "./dist/components/*/index.mjs"
     },
-    "./elements/meter": {
-      "types": "./dist/elements/meter.d.ts",
-      "import": "./dist/elements/meter.mjs"
+    "./elements/*": {
+      "types": "./dist/elements/*.d.ts",
+      "import": "./dist/elements/*.mjs"
     },
-    "./elements/css/meter": {
-      "types": "./dist/elements/css/meter.d.ts",
-      "import": "./dist/elements/css/meter.js"
-    },
-    "./components/surface": {
-      "types": "./dist/components/surface/index.d.ts",
-      "import": "./dist/components/surface/index.mjs"
-    },
-    "./components/timeline": {
-      "types": "./dist/components/timeline/index.d.ts",
-      "import": "./dist/components/timeline/index.mjs"
-    },
-    "./elements/timeline": {
-      "types": "./dist/elements/timeline.d.ts",
-      "import": "./dist/elements/timeline.mjs"
-    },
-    "./elements/css/timeline": {
-      "types": "./dist/elements/css/timeline.d.ts",
-      "import": "./dist/elements/css/timeline.js"
-    },
-    "./components/preview-card": {
-      "types": "./dist/components/preview-card/index.d.ts",
-      "import": "./dist/components/preview-card/index.mjs"
-    },
-    "./components/image-list": {
-      "types": "./dist/components/image-list/index.d.ts",
-      "import": "./dist/components/image-list/index.mjs"
-    },
-    "./elements/image-list": {
-      "types": "./dist/elements/image-list.d.ts",
-      "import": "./dist/elements/image-list.mjs"
-    },
-    "./elements/css/image-list": {
-      "types": "./dist/elements/css/image-list.d.ts",
-      "import": "./dist/elements/css/image-list.js"
+    "./elements/css/*": {
+      "types": "./dist/elements/css/*.d.ts",
+      "import": "./dist/elements/css/*.js"
     }
   },
   "files": [
@@ -392,64 +248,30 @@
   "scripts": {
     "build": "bun run ./scripts/build.js",
     "dev": "bun run ./scripts/build.js --watch",
-    "ts:check": "tsc --noEmit -p scripts/tsconfig.check.json",
+    "ts:check": "node scripts/generate-components.mjs --barrels && tsc --noEmit -p scripts/tsconfig.check.json",
     "bench": "ADDONS_BENCH=1 bun test test/benchmarks/",
     "test": "bun test",
-    "prepublishOnly": "bun run adapters:check && bun run ts:check && bun test && bun run build --production && bun run check:package && bun run readme:check && bun run check:stepper && bun run check:stepper-adapters && bun run check:expansion-panel && bun run check:avatar && bun run check:paginator && bun run check:breadcrumb && bun run check:alert && bun run check:rating",
+    "prepublishOnly": "bun run adapters:check && bun run ts:check && bun test && bun run build --production && bun run check:package && bun run readme:check && bun run check:components stepper stepper-adapters expansion-panel avatar paginator breadcrumb alert rating",
     "release:pack": "bun run prepublishOnly && node scripts/release-pack.mjs",
     "link:material": "node scripts/link-material.mjs",
     "check:package": "node scripts/check-package.mjs",
     "readme:check": "node scripts/check-readme.mjs",
-    "check:context-menu": "node scripts/check-context-menu.mjs",
-    "check:field-wrapper": "node scripts/check-field-wrapper.mjs",
-    "check:otp-field": "node scripts/check-otp-field.mjs",
-    "check:fieldset": "node scripts/check-fieldset.mjs",
-    "check:menubar": "node scripts/check-menubar.mjs",
-    "check:navigation-menu": "node scripts/check-navigation-menu.mjs",
-    "check:number-field": "node scripts/check-number-field.mjs",
-    "check:checkbox-group": "node scripts/check-checkbox-group.mjs",
-    "check:popover": "node scripts/check-popover.mjs",
-    "check:table": "node scripts/check-table.mjs",
-    "check:stepper": "node scripts/check-stepper.mjs",
-    "check:stepper-label-width": "bun scripts/check-stepper-label-width.ts",
-    "check:skeleton": "node scripts/check-skeleton.mjs",
-    "check:skeleton-adapters": "node scripts/check-skeleton-adapters.mjs",
-    "check:tree": "node scripts/check-tree.mjs",
-    "check:navigation-tabs": "node scripts/check-navigation-tabs.mjs",
-    "check:avatar": "node scripts/check-avatar.mjs",
-    "check:alert": "node scripts/check-alert.mjs",
-    "check:rating": "node scripts/check-rating.mjs",
     "adapters:generate": "bun scripts/generate-adapters.mjs",
     "adapters:check": "bun scripts/generate-adapters.mjs --check",
-    "check:stepper-adapters": "node scripts/check-stepper-adapters.mjs",
-    "check:expansion-panel": "node scripts/check-expansion-panel.mjs",
-    "check:paginator": "node scripts/check-paginator.mjs",
-    "check:breadcrumb": "node scripts/check-breadcrumb.mjs",
-    "check:data-grid": "node scripts/check-data-grid.mjs",
     "check:charts": "node scripts/check-charts.mjs",
     "size:charts": "bun scripts/chart-core-size.mjs",
-    "check:bar-chart": "node scripts/check-bar-chart.mjs",
     "size:bar-chart": "bun scripts/bar-chart-size.mjs",
-    "check:line-chart": "node scripts/check-line-chart.mjs",
     "size:line-chart": "bun scripts/line-chart-size.mjs",
-    "check:pie-chart": "node scripts/check-pie-chart.mjs",
     "size:pie-chart": "bun scripts/pie-chart-size.mjs",
-    "check:sparkline": "node scripts/check-sparkline.mjs",
     "size:sparkline": "bun scripts/sparkline-size.mjs",
-    "check:gauge": "node scripts/check-gauge.mjs",
     "size:gauge": "bun scripts/gauge-size.mjs",
-    "check:scatter-chart": "node scripts/check-scatter-chart.mjs",
     "size:scatter-chart": "bun scripts/scatter-chart-size.mjs",
-    "check:radar-chart": "node scripts/check-radar-chart.mjs",
     "size:radar-chart": "bun scripts/radar-chart-size.mjs",
-    "check:meter": "node scripts/check-meter.mjs",
     "size:meter": "bun scripts/meter-size.mjs",
-    "check:surface": "node scripts/check-surface.mjs",
-    "check:timeline": "node scripts/check-timeline.mjs",
     "size:timeline": "bun scripts/timeline-size.mjs",
-    "check:preview-card": "node scripts/check-preview-card.mjs",
-    "check:image-list": "node scripts/check-image-list.mjs",
-    "size:image-list": "bun scripts/image-list-size.mjs"
+    "size:image-list": "bun scripts/image-list-size.mjs",
+    "check:components": "node scripts/check-components.mjs",
+    "prepack": "node scripts/reject-source-pack.mjs"
   },
   "repository": {
     "type": "git",

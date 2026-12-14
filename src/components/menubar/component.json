@@ -18,5 +18,8 @@
       "order": 5,
       "title": "Menubar keyboard navigation, pointer and teardown"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 40
+  }
 }

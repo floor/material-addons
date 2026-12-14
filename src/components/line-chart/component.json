@@ -23,5 +23,8 @@
       "title": "Line and area chart contrast, gaps, scales, table and navigation in Chromium"
     }
   ],
-  "build": []
+  "build": [],
+  "exportOrder": {
+    "factory": 66
+  }
 }

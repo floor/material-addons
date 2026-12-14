@@ -37,5 +37,8 @@
       "order": 31,
       "title": "Alert and framework adapters in Chromium"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 63
+  }
 }

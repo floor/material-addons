@@ -26,5 +26,8 @@
       "order": 28,
       "title": "Avatar and framework adapters in Chromium"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 33
+  }
 }

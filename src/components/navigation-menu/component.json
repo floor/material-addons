@@ -18,5 +18,8 @@
       "order": 6,
       "title": "Navigation menu disclosure, links and layout"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 41
+  }
 }

@@ -36,5 +36,8 @@
       "script": "check:skeleton-adapters",
       "command": "node scripts/check-skeleton-adapters.mjs"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 17
+  }
 }

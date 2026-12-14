@@ -18,5 +18,8 @@
       "order": 2,
       "title": "Field wrapper labels, descriptions and native forms"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 37
+  }
 }

@@ -21,5 +21,10 @@
       "order": 23.5,
       "title": "Meter native semantics, bands and forced colors in Chromium"
     }
-  ]
+  ],
+  "exportOrder": {
+    "factory": 84,
+    "element": 85,
+    "shadow": 86
+  }
 }

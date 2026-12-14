@@ -1,9 +1,11 @@
 // test/scripts/release-pack.test.ts
 
 import { describe, it, expect, afterEach } from "bun:test";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { internalIdRefs, releasePack } from "../../scripts/release-pack.mjs";
 
 // Assembled at runtime so this file carries no ticket id shape, even a fake one.
@@ -59,4 +61,25 @@ describe("releasePack", () => {
     expect(() => releasePack({ root, destination: out, log: false })).toThrow(/content\/note\.txt/);
     expect(readdirSync(out)).toEqual([]);
   });
+});
+
+describe("plain npm pack", () => {
+  for (const built of [false, true]) {
+    it(`refuses the source manifest ${built ? "after a build" : "before a build"}`, () => {
+      const root = fixture({});
+      const out = destination();
+      const manifest = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
+      writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
+      symlinkSync(fileURLToPath(new URL("../../scripts", import.meta.url)), join(root, "scripts"), "junction");
+      if (built) {
+        mkdirSync(join(root, "dist"));
+        writeFileSync(join(root, "dist/index.mjs"), "export {};");
+      }
+
+      const result = spawnSync("npm", ["pack", "--pack-destination", out], { cwd: root, encoding: "utf8" });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("Pack this source checkout with npm run release:pack.");
+      expect(readdirSync(out)).toEqual([]);
+    });
+  }
 });
