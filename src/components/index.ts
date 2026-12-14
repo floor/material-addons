@@ -189,3 +189,13 @@ export type {
   LineChartPoint,
   LineChartSeries,
 } from "./line-chart";
+
+export { createPieChart } from "./pie-chart";
+export type {
+  PieChartComponent,
+  PieChartConfig,
+  PieChartData,
+  PieChartOptions,
+  PieChartPointDetail,
+  PieChartSlice,
+} from "./pie-chart";
