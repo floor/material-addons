@@ -1,0 +1,18 @@
+@use "material/src/styles/abstract/theme" as t;
+
+.mtrl-scroll-area {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  scrollbar-color: t.color("outline") t.color("surface-container");
+
+  &:focus-visible {
+    outline: 2px solid t.color("primary");
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    scrollbar-color: auto;
+  }
+}
