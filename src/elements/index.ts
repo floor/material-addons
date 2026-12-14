@@ -63,6 +63,9 @@ export { radarChartElement, defineRadarChart, radarChartElementEventNames } from
 export type { RadarChartElement, RadarChartElementEventMap, RadarChartSpec } from "./radar-chart";
 
 // BEGIN GENERATED ELEMENT EXPORTS
+export { imageListElement, defineImageList, imageListElementEventNames } from "./image-list";
+export type { ImageListElement, ImageListElementEventMap, ImageListSpec } from "./image-list";
+
 export { meterElement, defineMeter, meterElementEventNames } from "./meter";
 export type { MeterElement, MeterElementEventMap, MeterSpec } from "./meter";
 // END GENERATED ELEMENT EXPORTS

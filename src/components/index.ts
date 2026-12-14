@@ -128,6 +128,15 @@ export type {
 export { createGauge } from "./gauge";
 export type { GaugeComponent, GaugeConfig, GaugeData, GaugeOptions } from "./gauge";
 
+export { createImageList } from "./image-list";
+export type { ImageListComponent } from "./image-list";
+export type {
+  ImageListConfig,
+  ImageListData,
+  ImageListItem,
+  ImageListOptions,
+} from "./image-list/types";
+
 export { createLineChart } from "./line-chart";
 export type {
   LineChartComponent,

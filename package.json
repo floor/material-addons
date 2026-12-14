@@ -351,6 +351,18 @@
     "./elements/css/meter": {
       "types": "./dist/elements/css/meter.d.ts",
       "import": "./dist/elements/css/meter.js"
+    },
+    "./components/image-list": {
+      "types": "./dist/components/image-list/index.d.ts",
+      "import": "./dist/components/image-list/index.mjs"
+    },
+    "./elements/image-list": {
+      "types": "./dist/elements/image-list.d.ts",
+      "import": "./dist/elements/image-list.mjs"
+    },
+    "./elements/css/image-list": {
+      "types": "./dist/elements/css/image-list.d.ts",
+      "import": "./dist/elements/css/image-list.js"
     }
   },
   "files": [
@@ -411,7 +423,9 @@
     "check:radar-chart": "node scripts/check-radar-chart.mjs",
     "size:radar-chart": "bun scripts/radar-chart-size.mjs",
     "check:meter": "node scripts/check-meter.mjs",
-    "size:meter": "bun scripts/meter-size.mjs"
+    "size:meter": "bun scripts/meter-size.mjs",
+    "check:image-list": "node scripts/check-image-list.mjs",
+    "size:image-list": "bun scripts/image-list-size.mjs"
   },
   "repository": {
     "type": "git",
