@@ -227,6 +227,18 @@
     "./elements/css/alert": {
       "types": "./dist/elements/css/alert.d.ts",
       "import": "./dist/elements/css/alert.js"
+    },
+    "./components/line-chart": {
+      "types": "./dist/components/line-chart/index.d.ts",
+      "import": "./dist/components/line-chart/index.mjs"
+    },
+    "./elements/line-chart": {
+      "types": "./dist/elements/line-chart.d.ts",
+      "import": "./dist/elements/line-chart.mjs"
+    },
+    "./elements/css/line-chart": {
+      "types": "./dist/elements/css/line-chart.d.ts",
+      "import": "./dist/elements/css/line-chart.js"
     }
   },
   "files": [
@@ -264,7 +276,9 @@
     "check:breadcrumb": "node scripts/check-breadcrumb.mjs",
     "check:data-grid": "node scripts/check-data-grid.mjs",
     "check:charts": "node scripts/check-charts.mjs",
-    "size:charts": "bun scripts/chart-core-size.mjs"
+    "size:charts": "bun scripts/chart-core-size.mjs",
+    "check:line-chart": "node scripts/check-line-chart.mjs",
+    "size:line-chart": "bun scripts/line-chart-size.mjs"
   },
   "repository": {
     "type": "git",

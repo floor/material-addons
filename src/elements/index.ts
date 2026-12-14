@@ -40,3 +40,6 @@ export type { RatingElement, RatingElementEventMap, RatingSpec } from "./rating"
 
 export { navigationTabsElement, defineNavigationTabs } from "./navigation-tabs";
 export type { NavigationTabsElement, NavigationTabsElementEventMap, NavigationTabsSpec } from "./navigation-tabs";
+
+export { lineChartElement, defineLineChart, lineChartElementEventNames } from "./line-chart";
+export type { LineChartElement, LineChartElementEventMap, LineChartSpec } from "./line-chart";

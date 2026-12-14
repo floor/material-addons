@@ -40,3 +40,6 @@
 
 // The shared chart core: series styling, plot, text alternative and focus
 @forward "./core/charts";
+
+// The line and area chart on the shared core
+@forward "./components/line-chart";
