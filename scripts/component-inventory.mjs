@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 
 export const root = fileURLToPath(new URL("../", import.meta.url));
 
-export function readComponents() {
-  const parent = join(root, "src/components");
+export function readComponents(rootDir = root) {
+  const parent = join(rootDir, "src/components");
   return readdirSync(parent, { withFileTypes: true })
     .filter(entry => entry.isDirectory())
     .map(entry => entry.name)
@@ -33,13 +33,13 @@ export function componentModules() {
   );
 }
 
-export function componentElements() {
-  return readComponents().filter(component => component.element).map(({ slug, element, public: isPublic }) => {
+export function componentElements(rootDir = root) {
+  return readComponents(rootDir).filter(component => component.element).map(({ slug, element, public: isPublic }) => {
     const entry = `src/elements/${slug}.ts`;
     const shadow = `src/styles/elements/_${slug}.scss`;
-    if (!isPublic || !existsSync(join(root, entry))) {
+    if (!isPublic || !existsSync(join(rootDir, entry))) {
       throw new Error(`Component element ${slug} requires a public component and ${entry}`);
     }
-    return { slug, entry, barrel: element.barrel, shadow: existsSync(join(root, shadow)) ? shadow : undefined };
+    return { slug, entry, barrel: element.barrel, shadow: existsSync(join(rootDir, shadow)) ? shadow : undefined };
   });
 }

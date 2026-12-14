@@ -1,4 +1,5 @@
 import { componentElements, componentModules } from "./component-inventory.mjs";
+import { generatedSourcePaths, styleIndex, writeComponentBarrels, writeStyleIndex } from "./generate-components.mjs";
 import { writeSvelteAdapters } from "./generate-adapters.mjs";
 // build.js
 import { mkdir, rm } from "fs/promises";
@@ -18,7 +19,7 @@ const isProduction =
 const DIST_DIR = join(ROOT_DIR, "dist");
 const MJS_OUTPUT = join(DIST_DIR, "index.mjs");
 const CSS_OUTPUT = join(DIST_DIR, "styles.css");
-const STYLES_ENTRY = join(ROOT_DIR, "src/styles/index.scss");
+const STYLES_ENTRY = join(ROOT_DIR, styleIndex);
 const PREUPGRADE_CSS = join(DIST_DIR, "elements/preupgrade.css");
 
 // Granular module entry points for tree-shaking
@@ -37,16 +38,15 @@ const externalEntry = (filter, path) => ({
   setup(build) { build.onResolve({ filter }, () => ({ path, external: true })); },
 });
 
-const elements = componentElements();
+const elementModules = () => componentElements().map(({ slug, entry }) => ({
+  name: `${slug} element`,
+  entry,
+  outDir: "dist/elements",
+  basename: slug,
+  plugins: [externalEntry(new RegExp(`^\\.\\./components/${slug}$`), `../components/${slug}/index.mjs`)],
+}));
+
 const MODULES = [
-  ...componentModules(),
-  ...elements.map(({ slug, entry }) => ({
-    name: `${slug} element`,
-    entry,
-    outDir: "dist/elements",
-    basename: slug,
-    plugins: [externalEntry(new RegExp(`^\\.\\./components/${slug}$`), `../components/${slug}/index.mjs`)],
-  })),
   {
     name: "playground schema", entry: "src/components/playground/schema.ts", outDir: "dist/components/playground", basename: "schema",
     plugins: [externalEntry(/^\.\/layouts$/, "./layouts.mjs")],
@@ -259,11 +259,7 @@ const buildStyles = async () => {
   console.log("└─────────────────────────────────────────");
 
   try {
-    // Check if source file exists
-    if (!existsSync(STYLES_ENTRY)) {
-      console.log("⚠️ No SCSS entry found at", STYLES_ENTRY);
-      return true; // Not an error, just no styles to build
-    }
+    writeStyleIndex(ROOT_DIR);
 
     // Build sass arguments
     const sassArgs = [
@@ -358,7 +354,7 @@ const buildElementStyles = async () => {
     ...componentSheets.map(slug => ({ slug, source: `src/styles/components/_${slug}.scss` })),
     // Charts compose their component styles with shared chart styles.
     ...chartSheets.map(slug => ({ slug, source: `src/styles/elements/_${slug}.scss` })),
-    ...elements.filter(element => element.shadow).map(({ slug, shadow }) => ({ slug, source: shadow })),
+    ...componentElements().filter(element => element.shadow).map(({ slug, shadow }) => ({ slug, source: shadow })),
   ];
   for (const { slug: name, source } of sheets) {
     const result = Bun.spawn(
@@ -433,6 +429,7 @@ const buildModule = async (module) => {
 };
 
 const buildApp = async () => {
+  writeComponentBarrels(ROOT_DIR);
   try {
     console.log("┌─────────────────────────────────────────");
     console.log("│ JavaScript Build");
@@ -474,7 +471,7 @@ const buildApp = async () => {
 
     // Build granular modules
     console.log("Building granular modules...");
-    for (const module of MODULES) {
+    for (const module of [...componentModules(), ...elementModules(), ...MODULES]) {
       const success = await buildModule(module);
       if (!success) {
         console.error(`❌ Module ${module.name} build failed`);
@@ -661,9 +658,10 @@ const build = async () => {
       const watchHandler = (eventType, filename) => {
         if (!filename) return;
 
-        // Only watch .ts, .tsx, .scss and .css files
+        const path = `src/${filename.replaceAll("\\", "/")}`;
+        if (generatedSourcePaths.includes(path)) return;
         const ext = extname(filename);
-        if (![".ts", ".tsx", ".scss", ".css"].includes(ext)) return;
+        if (![".ts", ".tsx", ".scss", ".css"].includes(ext) && !path.endsWith("/component.json")) return;
 
         // Debounce rapid changes
         if (debounceTimer) clearTimeout(debounceTimer);
