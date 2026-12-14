@@ -1415,29 +1415,38 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The form, the stepper, the colour picker, the colour conversions, the expansion panel, the skeleton, the avatar, the alert and the rating, plus the layout and gestures | `material-addons` |
 | The alert factory and types | `material-addons/components/alert` |
 | The alert element and its shadow styles | `material-addons/elements/alert`, `material-addons/elements/css/alert` |
-| The rating factory and types | `material-addons/components/rating` |
-| The rating element and its shadow styles | `material-addons/elements/rating`, `material-addons/elements/css/rating` |
-| The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
-| The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
-| The context menu factory and types | `material-addons/components/context-menu` |
-| The field wrapper factory and types | `material-addons/components/field-wrapper` |
-| The OTP field factory and types | `material-addons/components/otp-field` |
-| The fieldset factory and types | `material-addons/components/fieldset` |
-| The number field factory and types | `material-addons/components/number-field` |
-| The checkbox group factory and types | `material-addons/components/checkbox-group` |
-| The popover factory and types | `material-addons/components/popover` |
 | The avatar factory and types | `material-addons/components/avatar` |
 | The avatar element and its shadow styles | `material-addons/elements/avatar`, `material-addons/elements/css/avatar` |
-| The table factory and types | `material-addons/components/table` |
-| The data grid factory and types | `material-addons/components/data-grid` |
-| The pre-upgrade styles | `material-addons/elements/preupgrade.css` |
-| The stepper factory | `material-addons/components/stepper` |
-| The skeleton factory and types | `material-addons/components/skeleton` |
-| The expansion panel factories | `material-addons/components/expansion-panel` |
-| The layout | `material-addons/layout` |
-| The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
 | The bar chart factory and types | `material-addons/components/bar-chart` |
 | The bar chart element and its shadow styles | `material-addons/elements/bar-chart`, `material-addons/elements/css/bar-chart` |
+| The breadcrumb factory | `material-addons/components/breadcrumb` |
+| The breadcrumb elements and their shadow styles | `material-addons/elements/breadcrumb`, `material-addons/elements/css/breadcrumb` |
+| The checkbox group factory and types | `material-addons/components/checkbox-group` |
+| The context menu factory and types | `material-addons/components/context-menu` |
+| The data grid factory and types | `material-addons/components/data-grid` |
+| The expansion panel factories | `material-addons/components/expansion-panel` |
+| The expansion panel elements | `material-addons/elements/expansion-panel` |
+| The expansion panel's shadow styles | `material-addons/elements/css/expansion-panel` |
+| The field wrapper factory and types | `material-addons/components/field-wrapper` |
+| The fieldset factory and types | `material-addons/components/fieldset` |
+| The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |
+| The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |
+| The number field factory and types | `material-addons/components/number-field` |
+| The OTP field factory and types | `material-addons/components/otp-field` |
+| The paginator factory | `material-addons/components/paginator` |
+| The paginator element and its shadow styles | `material-addons/elements/paginator`, `material-addons/elements/css/paginator` |
+| The popover factory and types | `material-addons/components/popover` |
+| The rating factory and types | `material-addons/components/rating` |
+| The rating element and its shadow styles | `material-addons/elements/rating`, `material-addons/elements/css/rating` |
+| The skeleton factory and types | `material-addons/components/skeleton` |
+| The skeleton element and its shadow styles | `material-addons/elements/skeleton`, `material-addons/elements/css/skeleton` |
+| The stepper factory | `material-addons/components/stepper` |
+| The stepper element | `material-addons/elements`, `material-addons/elements/stepper` |
+| The stepper's shadow styles | `material-addons/elements/css/stepper` |
+| The table factory and types | `material-addons/components/table` |
+| The pre-upgrade styles | `material-addons/elements/preupgrade.css` |
+| The layout | `material-addons/layout` |
+| The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
 | The gestures | `material-addons/gestures` |
 | The playground factory, server renderers, surface helpers and types | `material-addons/playground` |
 | Playground frame layouts and schema validation | `material-addons/playground/layouts`, `material-addons/playground/schema` |
@@ -1447,15 +1456,6 @@ Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to o
 | The Vue adapter | `material-addons/vue` |
 | The Solid adapter | `material-addons/solid` |
 | The Svelte 5 adapter | `material-addons/svelte` |
-| The stepper element | `material-addons/elements`, `material-addons/elements/stepper` |
-| The skeleton element and its shadow styles | `material-addons/elements/skeleton`, `material-addons/elements/css/skeleton` |
-| The paginator factory | `material-addons/components/paginator` |
-| The paginator element and its shadow styles | `material-addons/elements/paginator`, `material-addons/elements/css/paginator` |
-| The breadcrumb factory | `material-addons/components/breadcrumb` |
-| The breadcrumb elements and their shadow styles | `material-addons/elements/breadcrumb`, `material-addons/elements/css/breadcrumb` |
-| The expansion panel elements | `material-addons/elements/expansion-panel` |
-| The stepper's shadow styles | `material-addons/elements/css/stepper` |
-| The expansion panel's shadow styles | `material-addons/elements/css/expansion-panel` |
 | A component's constants | `material-addons/components/form/constants`, `material-addons/components/colorpicker/constants`, `material-addons/components/stepper/constants`, `material-addons/components/expansion-panel/constants`, `material-addons/components/skeleton/constants`, `material-addons/components/avatar/constants`, `material-addons/components/alert/constants`, `material-addons/components/rating/constants` |
 | The stylesheet | `material-addons/styles` |
 
