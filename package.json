@@ -335,6 +335,18 @@
     "./elements/css/radar-chart": {
       "types": "./dist/elements/css/radar-chart.d.ts",
       "import": "./dist/elements/css/radar-chart.js"
+    },
+    "./components/meter": {
+      "types": "./dist/components/meter/index.d.ts",
+      "import": "./dist/components/meter/index.mjs"
+    },
+    "./elements/meter": {
+      "types": "./dist/elements/meter.d.ts",
+      "import": "./dist/elements/meter.mjs"
+    },
+    "./elements/css/meter": {
+      "types": "./dist/elements/css/meter.d.ts",
+      "import": "./dist/elements/css/meter.js"
     }
   },
   "files": [
@@ -392,7 +404,9 @@
     "check:scatter-chart": "node scripts/check-scatter-chart.mjs",
     "size:scatter-chart": "bun scripts/scatter-chart-size.mjs",
     "check:radar-chart": "node scripts/check-radar-chart.mjs",
-    "size:radar-chart": "bun scripts/radar-chart-size.mjs"
+    "size:radar-chart": "bun scripts/radar-chart-size.mjs",
+    "check:meter": "node scripts/check-meter.mjs",
+    "size:meter": "bun scripts/meter-size.mjs"
   },
   "repository": {
     "type": "git",
