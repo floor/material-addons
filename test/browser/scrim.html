@@ -4,8 +4,9 @@
 <title>Scrim fixture</title>
 <style>
   #preview { position: relative; width: 240px; height: 80px; --mtrl-sys-color-scrim: rgb(25, 30, 40); }
-  body { min-height: 120vh; }
+  #fixture { min-height: 120vh; }
 </style>
+<body id="fixture">
 <button type="button" id="toggle">Toggle dimming</button>
 <section id="preview" aria-label="Workshop preview"><button type="button">Preview action</button></section>
 <button type="button" id="outside">Outside</button>
@@ -24,4 +25,5 @@
     actions: () => actions,
   };
 </script>
+</body>
 </html>
