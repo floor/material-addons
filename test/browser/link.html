@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Link fixture</title>
+<button type="button" id="before">Before</button>
+<nav aria-label="Help"></nav>
+<section id="shipping"><h2>Shipping information</h2></section>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createLink } from "/dist/components/link/index.mjs";
+
+  const shipping = createLink({ label: "View shipping information", href: "#shipping" });
+  const newTab = createLink({ label: "Open shipping information in a new tab", href: "./link.html#shipping", target: "_blank" });
+  document.querySelector("nav").append(shipping, " ", newTab);
+</script>
+</html>
