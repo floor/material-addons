@@ -1,0 +1,64 @@
+name: Accordion preview
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  staged-peer:
+    if: github.head_ref == 'feat/accordion'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: floor/material
+          ref: 4d74a0a05c1edf758ab9337f3ae090c7ce0383fd
+          path: .accordion-core
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - name: Stage Material peer and Drawer reference
+        shell: bash
+        run: |
+          stage=$(mktemp -d)
+          (
+            cd .accordion-core
+            bun install --frozen-lockfile
+            bun run build --production
+            npm pack --ignore-scripts --pack-destination "$stage"
+          )
+          npm pack material@3.19.0 --ignore-scripts --pack-destination "$stage"
+          mv node_modules/material "$stage/original"
+          mkdir -p node_modules/material node_modules/material-reference
+          tar -xzf "$stage/material-3.20.0.tgz" --strip-components=1 -C node_modules/material
+          tar -xzf "$stage/material-3.19.0.tgz" --strip-components=1 -C node_modules/material-reference
+          node --input-type=module - <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+          manifest.peerDependencies.material = '^3.20.0';
+          manifest.devDependencies.material = '3.20.0';
+          writeFileSync('package.json', JSON.stringify(manifest, null, 2) + '\n');
+          JS
+      - run: node scripts/generate-components.mjs --check
+      - run: bun run adapters:check
+      - run: bun run ts:check
+      - run: bun run build --production
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Accordion browser behavior and Drawer comparisons
+        run: node scripts/check-accordion.mjs --screenshots="$RUNNER_TEMP/accordion-screenshots"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: accordion-drawer-comparison
+          path: ${{ runner.temp }}/accordion-screenshots
+      - run: bun scripts/check-playground-build.mjs
+      - run: bun run check:package
+      - run: bun run check:components readme:check
+      - run: bun test

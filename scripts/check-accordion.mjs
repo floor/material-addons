@@ -1,0 +1,185 @@
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { chromium, webkit } from "playwright";
+import { compile } from "sass";
+import { createServer } from "vite";
+
+const fixture = "test/browser/accordion.html";
+const engines = { chromium, webkit };
+const args = process.argv.slice(2);
+const names = args.filter(arg => !arg.startsWith("--"));
+const screenshots = args.find(arg => arg.startsWith("--screenshots="))?.slice("--screenshots=".length);
+for (const name of names) assert.ok(Object.hasOwn(engines, name), `Unknown browser: ${name}`);
+
+const js = readFileSync("dist/components/accordion/index.mjs");
+const css = Buffer.from(compile("src/styles/components/_accordion.scss", {
+  loadPaths: ["node_modules"], style: "compressed",
+}).css);
+for (const [label, bytes, ceiling] of [["JS", js, 3 * 1024], ["CSS", css, 1024]]) {
+  const size = gzipSync(bytes, { level: 9 }).length;
+  console.log(`Accordion ${label}: ${bytes.length} B raw, ${size} B gzip`);
+  assert.ok(size < ceiling, `${label} exceeds the ${ceiling} B gzip budget`);
+}
+
+const server = await createServer({
+  configFile: false,
+  optimizeDeps: { entries: [fixture] },
+  server: { host: "127.0.0.1", port: 0, hmr: false },
+});
+try {
+  await server.listen();
+  const base = `http://127.0.0.1:${server.httpServer.address().port}`;
+  if (screenshots) mkdirSync(screenshots, { recursive: true });
+  for (const name of names.length ? names : Object.keys(engines)) {
+    const browser = await engines[name].launch();
+    try {
+      await check(browser, base, name);
+      if (screenshots) await capture(browser, base, name);
+      console.log(`${name}: Drawer geometry, ripple, synchronized reveal, focus, RTL and reduced motion passed`);
+    } finally {
+      await browser.close();
+    }
+  }
+} finally {
+  await server.close();
+}
+
+async function check(browser, base, name) {
+  const page = await browser.newPage({ viewport: { width: 900, height: 640 } });
+  page.setDefaultTimeout(7500);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const open = async (search = "") => {
+    await page.goto(`${base}/${fixture}${search}`);
+    await page.waitForFunction(() => window.fixture);
+  };
+  await open();
+  await page.locator(".mtrl-accordion").evaluate(root => {
+    root.style.setProperty("--mtrl-accordion-motion-duration", "600ms");
+  });
+  const button = page.getByRole("button", { name: "Billing", exact: true });
+  const next = page.getByRole("button", { name: "Account settings", exact: true });
+  const panel = page.locator(".mtrl-accordion__panel").first();
+  const inner = panel.locator(".mtrl-accordion__panel-inner");
+  const chevron = button.locator(".mtrl-accordion__chevron");
+  const indicator = button.locator(".mtrl-accordion__indicator");
+  const initially = await button.evaluate(element => {
+    const css = getComputedStyle(element);
+    return {
+      height: element.getBoundingClientRect().height,
+      start: css.paddingInlineStart,
+      end: css.paddingInlineEnd,
+      gap: css.columnGap,
+      radius: css.borderTopLeftRadius,
+    };
+  });
+  assert.equal(initially.height, 56);
+  assert.deepEqual([initially.start, initially.end, initially.gap], ["16px", "24px", "12px"]);
+  assert.ok(parseFloat(initially.radius) >= 28);
+  assert.equal(await panel.evaluate(element => element.inert), true);
+  assert.equal(await page.evaluate(() => window.fixture.renders()), 0);
+  assert.equal(await chevron.locator("svg").count(), 1);
+  assert.equal(await chevron.evaluate(element => getComputedStyle(element).marginInlineEnd), "-6px");
+
+  await button.hover();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector(".mtrl-accordion__indicator"), "::after").opacity === "0.08");
+  await page.mouse.down();
+  const wave = button.locator(".mtrl-ripple > .mtrl-ripple-wave.active:not(.fade-out)");
+  assert.equal(await wave.count(), 1);
+  assert.equal(await indicator.evaluate(element => getComputedStyle(element, "::after").opacity), "0");
+  await page.mouse.up();
+  assert.equal(await button.getAttribute("aria-expanded"), "true");
+  assert.equal(await panel.evaluate(element => element.inert), false);
+  assert.equal(await page.evaluate(() => window.fixture.renders()), 1);
+  assert.equal(await panel.evaluate(element => getComputedStyle(element).overflowY), "hidden");
+  assert.equal(await inner.evaluate(element => getComputedStyle(element).overflowY), "visible");
+  const durations = await page.evaluate(() => [".mtrl-accordion__panel", ".mtrl-accordion__panel-inner", ".mtrl-accordion__chevron"]
+    .map(selector => getComputedStyle(document.querySelector(selector)).transitionDuration.split(",")[0].trim()));
+  assert.deepEqual(durations, ["0.6s", "0.6s", "0.6s"]);
+  await page.waitForFunction(() => {
+    const surface = document.querySelector(".mtrl-accordion__panel");
+    const part = document.querySelector(".mtrl-accordion__panel-inner");
+    const opacity = Number(getComputedStyle(part).opacity);
+    const scale = new DOMMatrixReadOnly(getComputedStyle(part).transform).d;
+    return surface.getBoundingClientRect().height > 0 && opacity > 0 && opacity < 1 && scale > 0 && scale < 1;
+  });
+  await page.waitForFunction(() => {
+    const part = document.querySelector(".mtrl-accordion__panel-inner");
+    return getComputedStyle(part).opacity === "1";
+  });
+  assert.ok(await chevron.evaluate(element => Math.abs(1 + new DOMMatrixReadOnly(getComputedStyle(element).transform).a) < 0.001));
+
+  const inside = panel.getByRole("button", { name: "Download invoice" });
+  await inside.focus();
+  await page.evaluate(() => window.fixture.article.setExpanded("settings", true));
+  assert.equal(await panel.evaluate(element => element.inert), true);
+  assert.equal(await button.evaluate(element => element === document.activeElement), true);
+  assert.equal(await next.getAttribute("aria-expanded"), "true");
+  assert.deepEqual(await page.evaluate(() => window.fixture.changes), [["billing"]]);
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await next.evaluate(element => element === document.activeElement), true);
+  await page.keyboard.press("Home");
+  assert.equal(await button.evaluate(element => element === document.activeElement), true);
+
+  const action = page.getByRole("button", { name: "Reports", exact: true });
+  const toggle = page.getByRole("button", { name: "Toggle Reports", exact: true });
+  assert.equal(await action.evaluate((element, other) => element.parentElement === other.parentElement, await toggle.elementHandle()), true);
+  await action.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  assert.equal(await page.evaluate(() => window.fixture.actions()), 1);
+  await toggle.press("Space");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  assert.deepEqual(await page.evaluate(() => window.fixture.mountShadow()), { focusReturned: true, open: ["two"] });
+
+  await open("?dense&dir=rtl");
+  const rtl = await button.evaluate(element => {
+    const css = getComputedStyle(element);
+    return [element.getBoundingClientRect().height, css.paddingRight, css.paddingLeft, getComputedStyle(element, "::after").height];
+  });
+  assert.deepEqual(rtl, [36, "16px", "24px", "48px"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await button.press("Enter");
+  for (const part of [panel, inner, chevron]) {
+    assert.ok(await part.evaluate(element => getComputedStyle(element).transitionDuration.split(",").every(value => parseFloat(value) === 0)));
+  }
+
+  await page.emulateMedia({ forcedColors: "active" });
+  if (await page.evaluate(() => matchMedia("(forced-colors: active)").matches)) {
+    await button.focus();
+    const [outline, edge] = await page.evaluate(() => [
+      getComputedStyle(document.querySelector(".mtrl-accordion__header")).outlineWidth,
+      getComputedStyle(document.querySelector(".mtrl-accordion__indicator")).borderTopWidth,
+    ]);
+    assert.deepEqual([outline, edge], ["3px", "2px"]);
+  } else console.log(`${name}: forced-colors emulation unavailable`);
+  await page.evaluate(() => window.fixture.article.destroy());
+  assert.equal(await page.locator(".mtrl-accordion").count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+async function capture(browser, base, name) {
+  const page = await browser.newPage({ viewport: { width: 840, height: 540 } });
+  for (const [suffix, theme, dir] of [["light", "light", "ltr"], ["dark", "dark", "ltr"], ["rtl", "light", "rtl"]]) {
+    const query = `?theme=${theme}&dir=${dir}`;
+    await page.setContent(`<body style="margin:0;display:grid;grid-template-columns:1fr 1fr;height:100vh">
+      <iframe title="Drawer 3.19.0" style="border:0;width:100%;height:100%" src="${base}/test/browser/accordion-drawer-reference.html${query}"></iframe>
+      <iframe title="Accordion" style="border:0;width:100%;height:100%" src="${base}/${fixture}${query}"></iframe>
+      </body>`);
+    const reference = page.frameLocator('iframe[title="Drawer 3.19.0"]');
+    const accordion = page.frameLocator('iframe[title="Accordion"]');
+    const coreToggle = reference.getByRole("button", { name: "Billing", exact: true });
+    const newToggle = accordion.getByRole("button", { name: "Billing", exact: true });
+    await coreToggle.click();
+    await newToggle.click();
+    await reference.getByText("Download invoice", { exact: true }).waitFor();
+    await accordion.getByRole("button", { name: "Download invoice" }).waitFor();
+    await coreToggle.evaluate(element => element.blur());
+    await newToggle.evaluate(element => element.blur());
+    await page.mouse.move(839, 539);
+    await page.screenshot({ path: join(screenshots, `accordion-${name}-${suffix}.png`), animations: "disabled" });
+  }
+  await page.close();
+}

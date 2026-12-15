@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Accordion</title>
+<style>
+  body { margin: 0; padding: 18px; }
+  #mount { max-inline-size: 360px; }
+  p { margin: 0; }
+</style>
+<body>
+  <h1>Accordion</h1>
+  <div id="mount"></div>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createAccordion } from "/dist/components/accordion/index.mjs";
+
+  const params = new URLSearchParams(location.search);
+  document.documentElement.dir = params.get("dir") || "ltr";
+  document.documentElement.dataset.themeMode = params.get("theme") || "light";
+
+  const changes = [];
+  let renders = 0;
+  let actions = 0;
+  const invoice = document.createElement("button");
+  invoice.type = "button";
+  invoice.textContent = "Download invoice";
+  const article = createAccordion({
+    density: params.has("dense") ? -5 : undefined,
+    highlightExpanded: true,
+    variant: params.get("variant") || "plain",
+    onChange: values => changes.push(values),
+    items: [
+      {
+        id: "billing",
+        label: "Billing",
+        supportingText: params.has("support") ? "Invoices and payment methods" : undefined,
+        renderContent: () => { renders += 1; return invoice; },
+      },
+      { id: "disabled", label: "Unavailable", disabled: true, content: "Unavailable" },
+      { id: "settings", label: "Account settings", content: "Update account preferences." },
+      { id: "reports", label: "Reports", onAction: () => { actions += 1; }, content: "Monthly summary" },
+    ],
+  });
+  document.querySelector("#mount").append(article.element);
+  const mountShadow = () => {
+    const host = document.createElement("div");
+    const shadow = host.attachShadow({ mode: "open" });
+    const input = document.createElement("input");
+    const accordion = createAccordion({
+      multiple: true,
+      items: [
+        { id: "one", label: "One", expanded: true, content: input },
+        { id: "two", label: "Two", expanded: true },
+      ],
+    });
+    shadow.append(accordion.element);
+    document.body.append(host);
+    input.focus();
+    accordion.setExpanded("one", false);
+    const result = {
+      focusReturned: shadow.activeElement === shadow.querySelector("button"),
+      open: accordion.getExpanded(),
+    };
+    accordion.destroy();
+    host.remove();
+    return result;
+  };
+  window.fixture = { article, changes, renders: () => renders, actions: () => actions, mountShadow };
+</script>
+</body>
+</html>

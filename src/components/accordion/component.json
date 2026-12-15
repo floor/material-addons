@@ -1,0 +1,10 @@
+{
+  "public": true,
+  "styles": [[60, "@forward \"./components/accordion\";"]],
+  "docs": [
+    "| The Accordion factory and types | `material-addons/components/accordion` |"
+  ],
+  "checks": [
+    { "title": "Accordion Drawer geometry, reveal, ripple and keyboard access" }
+  ]
+}
