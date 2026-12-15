@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Virtual list foundation</title>
+<style>
+  body { margin: 16px; }
+  main { display: flex; flex-wrap: wrap; gap: 16px; }
+  main > div { width: 360px; height: 224px; }
+</style>
+<main>
+  <div id="selection"></div>
+  <div id="navigation"></div>
+  <div id="groups"></div>
+</main>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createVirtualList } from "material-addons/virtual-list";
+  import { a11y, groups, scrollbar, selection } from "vlist";
+
+  const items = Array.from({ length: 1_000 }, (_, index) => ({
+    id: `row-${index}`,
+    headline: `Contact ${index}`,
+    department: index < 500 ? "Workshops" : "Volunteers",
+  }));
+
+  const mount = (container, plugins, variant = "standard") => createVirtualList({
+    container: document.querySelector(container),
+    ariaLabel: `${container.slice(1)} contacts`,
+    items,
+    variant,
+  }, plugins);
+
+  const selectable = mount("#selection", [selection({ mode: "single" }), scrollbar()], "segmented");
+  const navigation = mount("#navigation", [a11y()]);
+  const grouped = mount("#groups", [groups({
+    getGroupForIndex: (index) => items[index].department,
+    header: { height: 40, template: (title) => {
+      const heading = document.createElement("h3");
+      heading.className = "mtrl-list__subheader";
+      heading.textContent = title;
+      return heading;
+    } },
+  })], "segmented");
+
+  window.virtualListFixture = { selectable, navigation, grouped };
+</script>
+</html>

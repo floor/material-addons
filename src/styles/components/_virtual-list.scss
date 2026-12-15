@@ -1,0 +1,88 @@
+@use "material/src/styles/abstract/theme" as t;
+@use "material/src/styles/abstract/variables" as v;
+
+.mtrl-virtual-list {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: clip;
+
+  > .mtrl-virtual-list-engine-viewport {
+    box-sizing: border-box;
+    // vlist accounts for the two 8 dp insets in its scroll model.
+    padding-block: 0;
+  }
+
+  .mtrl-virtual-list-engine-content {
+    contain: layout style;
+  }
+
+  .mtrl-virtual-list-engine-item,
+  .mtrl-virtual-list-engine-group-header {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    box-sizing: border-box;
+  }
+
+  &.mtrl-virtual-list-engine--horizontal .mtrl-virtual-list-engine-item {
+    inset-inline-end: auto;
+  }
+
+  .mtrl-virtual-list-engine-viewport--gutter-stable {
+    scrollbar-gutter: stable;
+  }
+
+  .mtrl-virtual-list-engine-viewport--no-scrollbar {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  .mtrl-list--segmented > .mtrl-list__content > .mtrl-list__item[data-segment]:not(:is(
+    :hover,
+    :active,
+    :has(:focus-visible),
+    .mtrl-virtual-list-engine-item--focused,
+    .mtrl-list__item--selected
+  )) {
+    border-radius: var(--mtrl-list-item-shape, #{v.shape("extra-small")});
+
+    &:is([data-segment="first"], [data-segment="only"]) {
+      border-start-start-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
+      border-start-end-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
+    }
+
+    &:is([data-segment="last"], [data-segment="only"]) {
+      border-end-start-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
+      border-end-end-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
+    }
+  }
+
+  .mtrl-virtual-list-engine-item--focused {
+    outline: 2px solid t.color("secondary");
+    outline-offset: -2px;
+  }
+
+  .mtrl-virtual-list-engine-scrollbar__thumb {
+    background: t.color("outline-variant");
+    border-radius: v.shape("full");
+  }
+
+  .mtrl-virtual-list-engine-scrollbar__thumb:hover {
+    background: t.color("outline");
+  }
+
+  .mtrl-virtual-list-engine-scrollbar__thumb:active {
+    background: t.color("on-surface-variant");
+  }
+
+  @media (forced-colors: active) {
+    .mtrl-virtual-list-engine-item--focused { outline-color: Highlight; }
+    .mtrl-virtual-list-engine-scrollbar__thumb { background: ButtonText; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mtrl-virtual-list-engine-scrollbar { transition: none; }
+  }
+}
