@@ -19,12 +19,12 @@ export function createVirtualList<T extends VirtualListItem>(
 ): VList<T> {
   return createVirtualListAdapter((row, item) => {
     const classes = new Set(row.classList);
-    const role = row.getAttribute("role");
     renderListRow(item, row);
-    if (role === null) row.removeAttribute("role");
-    else if (row.getAttribute("role") !== role) row.setAttribute("role", role);
 
     const rowClasses = Array.from(row.classList).filter((name) => !classes.has(name));
-    return () => row.classList.remove(...rowClasses);
+    return () => {
+      row.classList.remove(...rowClasses);
+      row.removeAttribute("data-lines");
+    };
   }, config, plugins);
 }

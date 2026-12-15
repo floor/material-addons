@@ -72,19 +72,24 @@ export function materialRows<T extends VirtualListItem>(
           const item = items.at(index);
           if (!row || !item) continue;
 
+          const isDivider = item.kind === "divider";
+          const isHeader = item.kind === "subheader";
+          const isItem = !isDivider && !isHeader;
+          const rowClass = isDivider ? "mtrl-list__divider" : isHeader ? "mtrl-list__subheader" : itemClass;
           let entry = previous.get(row);
-          if (!entry || entry.item !== item || entry.index !== index || !row.firstChild || !row.classList.contains(itemClass)) {
+          if (!entry || entry.item !== item || entry.index !== index
+            || (!isDivider && !row.firstChild) || !row.classList.contains(rowClass)) {
             if (entry) release(row, entry);
-            row.classList.add(itemClass);
+            if (isItem) row.classList.add(itemClass);
             const dispose = paint(row, item, index);
             entry = { item, index, ...(dispose && { dispose }) };
           }
-          row.classList.toggle(selectedClass, row.classList.contains(`${config.classPrefix}-item--selected`));
-          row.classList.toggle(disabledClass, item.disabled === true);
-          if (item.disabled) row.setAttribute("aria-disabled", "true");
+          row.classList.toggle(selectedClass, isItem && row.classList.contains(`${config.classPrefix}-item--selected`));
+          row.classList.toggle(disabledClass, isItem && item.disabled === true);
+          if (isItem && item.disabled) row.setAttribute("aria-disabled", "true");
           else row.removeAttribute("aria-disabled");
 
-          if (variant === "segmented") {
+          if (isItem && variant === "segmented") {
             const group = groupLayout?.getGroupAtDataIndex(index);
             const segment = segmentAt(index, group?.firstDataIndex ?? 0, group?.count ?? state.totalItems);
             if (row.dataset.segment !== segment) row.dataset.segment = segment;
