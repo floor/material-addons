@@ -494,6 +494,7 @@ try {
     && narrowAgenda.rootScroll <= narrowAgenda.rootClient + 1,
   `the narrow agenda reflow reads ${JSON.stringify(narrowAgenda)}`);
   await page.setViewportSize({ width: 1000, height: 800 });
+  await page.evaluate(() => window.eventCalendarFixture.main().setOptions({ view: "month", date: "2026-12-15" }));
 
   const themes = await page.evaluate(() => {
     const fixture = window.eventCalendarFixture;
@@ -515,9 +516,15 @@ try {
   const forced = await page.evaluate(() => {
     window.eventCalendarFixture.setTheme("baseline");
     const root = document.getElementById("main-calendar");
-    const event = document.querySelector('#main-calendar [data-event-id="keynote"]');
-    const day = document.querySelector('#main-calendar [data-action="day"]');
+    const event = root?.querySelector('[data-event-id="keynote"]');
+    const day = root?.querySelector('[role="gridcell"] [data-action="day"]');
+    if (!root || !event || !day) {
+      return { missing: !root ? "root" : !event ? "event" : "day cell" };
+    }
     return {
+      missing: null,
+      dayExists: true,
+      eventExists: true,
       color: getComputedStyle(root).color,
       bg: getComputedStyle(root).backgroundColor,
       border: getComputedStyle(root).borderTopColor,
@@ -526,7 +533,8 @@ try {
       dayColor: getComputedStyle(day).color,
     };
   });
-  check(/^rgb\((0, 0, 0|255, 255, 255)\)$/.test(forced.color) && /^rgb\((0, 0, 0|255, 255, 255)\)$/.test(forced.eventColor)
+  check(forced.missing === null && forced.dayExists === true && forced.eventExists === true
+    && /^rgb\((0, 0, 0|255, 255, 255)\)$/.test(forced.color) && /^rgb\((0, 0, 0|255, 255, 255)\)$/.test(forced.eventColor)
     && /^rgb\((0, 0, 0|255, 255, 255)\)$/.test(forced.dayColor) && forced.eventBorder !== "rgba(0, 0, 0, 0)",
   `forced colours read ${JSON.stringify(forced)}`);
   await page.emulateMedia({ forcedColors: "none" });
