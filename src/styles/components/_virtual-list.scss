@@ -33,6 +33,7 @@
     scrollbar-gutter: stable;
   }
 
+  .mtrl-virtual-list-engine-viewport--custom-scrollbar,
   .mtrl-virtual-list-engine-viewport--no-scrollbar {
     scrollbar-width: none;
 
@@ -64,12 +65,58 @@
     outline-offset: -2px;
   }
 
+  .mtrl-virtual-list-engine-viewport--gutter {
+    padding-inline-end: calc(8px + var(--vlist-custom-scrollbar-padding-left, 2px) + var(--vlist-custom-scrollbar-padding-right, 2px));
+  }
+
+  .mtrl-virtual-list-engine-sticky-header,
+  .mtrl-virtual-list-engine-group-header {
+    background: t.color("surface");
+    border-block-end: 1px solid t.color("outline-variant");
+  }
+
+  .mtrl-virtual-list-engine-scrollbar {
+    position: absolute;
+    inset-block: var(--vlist-custom-scrollbar-padding-top, 2px) var(--vlist-custom-scrollbar-padding-bottom, 2px);
+    inset-inline-end: var(--vlist-custom-scrollbar-padding-right, 2px);
+    inline-size: 8px;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    touch-action: none;
+    transition: opacity 150ms ease-out;
+
+    &:focus-visible,
+    &.mtrl-virtual-list-engine-scrollbar--visible,
+    &.mtrl-virtual-list-engine-scrollbar--dragging {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    &:focus-visible {
+      outline: 2px solid t.color("secondary");
+      outline-offset: -2px;
+    }
+  }
+
+  .mtrl-virtual-list-engine-scrollbar__hover {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+  }
+
   .mtrl-virtual-list-engine-scrollbar__thumb {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 1px;
     background: t.color("outline-variant");
     border-radius: v.shape("full");
   }
 
-  .mtrl-virtual-list-engine-scrollbar__thumb:hover {
+  .mtrl-virtual-list-engine-scrollbar:hover .mtrl-virtual-list-engine-scrollbar__thumb,
+  .mtrl-virtual-list-engine-scrollbar--dragging .mtrl-virtual-list-engine-scrollbar__thumb {
+    inset-inline: 0;
     background: t.color("outline");
   }
 
@@ -78,7 +125,8 @@
   }
 
   @media (forced-colors: active) {
-    .mtrl-virtual-list-engine-item--focused { outline-color: Highlight; }
+    .mtrl-virtual-list-engine-item--focused,
+    .mtrl-virtual-list-engine-scrollbar:focus-visible { outline-color: Highlight; }
     .mtrl-virtual-list-engine-scrollbar__thumb { background: ButtonText; }
   }
 
