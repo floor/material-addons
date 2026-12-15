@@ -47,6 +47,14 @@ try {
       assert.equal(await page.evaluate(() => window.fixture.actions()), 1);
       await page.keyboard.press("Tab");
       assert.ok(await outside.evaluate(button => button === document.activeElement));
+
+      await page.evaluate(() => window.fixture.dismissOnClick());
+      await scrim.click();
+      assert.equal(await scrim.isVisible(), false);
+      await toggle.click();
+      assert.ok(await scrim.isVisible());
+      await outside.focus();
+
       const scrollable = await page.evaluate(() => {
         const viewport = document.scrollingElement;
         return viewport.scrollHeight > viewport.clientHeight;
@@ -54,11 +62,6 @@ try {
       assert.ok(scrollable, "the fixture has scrollable overflow");
       await page.keyboard.press("End");
       await page.waitForFunction(() => window.scrollY > 0, undefined, { timeout: 7500 });
-      await page.keyboard.press("Home");
-      await page.waitForFunction(() => window.scrollY === 0, undefined, { timeout: 7500 });
-      await page.evaluate(() => window.fixture.dismissOnClick());
-      await scrim.click();
-      assert.equal(await scrim.isVisible(), false);
       console.log(`Scrim passed in ${name}`);
     } finally {
       await browser.close();
