@@ -7,6 +7,7 @@ import { compile } from "sass";
 import { createServer } from "vite";
 
 const fixture = "test/browser/accordion.html";
+const gallery = "test/browser/accordion-variants.html";
 const engines = { chromium, webkit };
 const args = process.argv.slice(2);
 const names = args.filter(arg => !arg.startsWith("--"));
@@ -25,7 +26,7 @@ for (const [label, bytes, ceiling] of [["JS", js, 3 * 1024], ["CSS", css, 1024]]
 
 const server = await createServer({
   configFile: false,
-  optimizeDeps: { entries: screenshots ? [fixture, "test/browser/accordion-drawer-reference.html"] : [fixture] },
+  optimizeDeps: { entries: screenshots ? [fixture, gallery, "test/browser/accordion-drawer-reference.html"] : [fixture] },
   server: { host: "127.0.0.1", port: 0, hmr: false },
 });
 try {
@@ -129,16 +130,39 @@ async function check(browser, base, name) {
   await action.click();
   assert.equal(await toggle.getAttribute("aria-expanded"), "false");
   assert.equal(await page.evaluate(() => window.fixture.actions()), 1);
+  await action.focus();
+  await page.keyboard.press("Tab");
+  assert.ok(await toggle.evaluate(element => element === document.activeElement));
+  await page.keyboard.press("Shift+Tab");
+  assert.ok(await action.evaluate(element => element === document.activeElement));
+  await page.keyboard.press("Enter");
+  assert.equal(await page.evaluate(() => window.fixture.actions()), 2);
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  await page.keyboard.press("Tab");
   await toggle.press("Space");
   assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  assert.equal(await page.evaluate(() => window.fixture.actions()), 2);
   assert.deepEqual(await page.evaluate(() => window.fixture.mountShadow()), { focusReturned: true, open: ["two"] });
 
-  await open("?dense&dir=rtl");
+  await open("?dense&dir=rtl&variant=outlined");
   const rtl = await button.evaluate(element => {
     const css = getComputedStyle(element);
     return [element.getBoundingClientRect().height, css.paddingRight, css.paddingLeft, getComputedStyle(element, "::after").height];
   });
   assert.deepEqual(rtl, [36, "16px", "24px", "48px"]);
+  const splitGeometry = await action.evaluate((label, control) => [
+    getComputedStyle(label).paddingLeft,
+    control.getBoundingClientRect().width,
+    getComputedStyle(control, "::after").width,
+  ], await toggle.elementHandle());
+  assert.deepEqual(splitGeometry, ["44px", 36, "48px"]);
+  await toggle.hover();
+  await page.mouse.down();
+  assert.equal(await toggle.locator(".mtrl-ripple-wave.active:not(.fade-out)").count(), 1);
+  assert.equal(await action.locator(".mtrl-ripple-wave.active:not(.fade-out)").count(), 0);
+  await page.mouse.up();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  assert.equal(await page.evaluate(() => window.fixture.actions()), 0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await button.press("Enter");
   for (const part of [panel, inner, chevron]) {
@@ -189,5 +213,14 @@ async function capture(browser, base, name) {
     await page.mouse.move(839, 539);
     await page.screenshot({ path: join(screenshots, `accordion-${name}-${suffix}.png`), animations: "disabled" });
   }
+  await page.setViewportSize({ width: 1160, height: 800 });
+  await page.goto(`${base}/${gallery}`);
+  await page.locator(".mtrl-accordion--elevated").waitFor();
+  await page.getByRole("button", { name: "Toggle View billing history" }).press("Enter");
+  await page.getByText("Invoices from the last 12 months.").waitFor();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("#split .mtrl-accordion__panel-inner")).opacity === "1");
+  await page.getByRole("button", { name: "Toggle View billing history" }).evaluate(element => element.blur());
+  await page.mouse.move(1159, 799);
+  await page.screenshot({ path: join(screenshots, `accordion-${name}-variants.png`), animations: "disabled" });
   await page.close();
 }

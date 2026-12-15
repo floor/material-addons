@@ -1,3 +1,4 @@
+@use "material/src/styles/abstract/functions" as f;
 @use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 @use "material/src/styles/abstract/variables" as v;
@@ -61,7 +62,7 @@
   }
 
   .mtrl-accordion__row > .mtrl-accordion__header {
-    padding-inline-end: calc(60px + 8px);
+    padding-inline-end: calc(#{f.density(56px, 36px)} + 8px);
   }
 }
 

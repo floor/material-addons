@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Accordion surface variants</title>
+<style>
+  #gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+    padding: 24px;
+  }
+  h1 { margin: 24px 24px 0; }
+  h2 { margin: 0 0 12px; }
+</style>
+<body>
+  <h1>Accordion surface variants and split headers</h1>
+  <main id="gallery"></main>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createAccordion } from "/dist/components/accordion/index.mjs";
+
+  const gallery = document.querySelector("#gallery");
+  function mount(title, config, id) {
+    const section = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    if (id) section.id = id;
+    section.append(heading, createAccordion(config).element);
+    gallery.append(section);
+  }
+
+  for (const variant of ["plain", "segmented", "outlined", "filled", "elevated"]) {
+    mount(variant[0].toUpperCase() + variant.slice(1), {
+      variant,
+      highlightExpanded: true,
+      items: [
+        {
+          id: "schedule",
+          label: "Workshop schedule",
+          supportingText: "Tuesday, 10:00–12:00",
+          expanded: true,
+          content: "Doors open at 09:45.",
+        },
+        { id: "venue", label: "Venue", badge: "Room 4", content: "Second-floor studio" },
+      ],
+    });
+  }
+
+  mount("Split header at density −5", {
+    variant: "outlined",
+    density: -5,
+    items: [{
+      id: "billing",
+      label: "View billing history",
+      onAction() { document.querySelector("#action-status").textContent = "Billing history selected"; },
+      content: "Invoices from the last 12 months.",
+    }, {
+      id: "receipts",
+      label: "Recent receipts",
+      content: "Receipts for your recent payments.",
+    }],
+  }, "split");
+  const actionStatus = document.createElement("output");
+  actionStatus.id = "action-status";
+  document.querySelector("#split").append(actionStatus);
+</script>
+</body>
+</html>
