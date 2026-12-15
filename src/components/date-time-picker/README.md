@@ -25,8 +25,9 @@ form.append(appointment.element, reset);
 document.body.append(form);
 ```
 
-`getValue()` returns a local `YYYY-MM-DDTHH:mm` string or `null`. Dates use
-Gregorian years 0001 through 9999. The string preserves wall time, including
+`getValue()` returns the complete local value or `null`. Complete values use
+the format `YYYY-MM-DDTHH:mm` and Gregorian years 0001 through 9999.
+The string preserves wall time, including
 hours in daylight-saving gaps and repeated clock hours. The application owns
 any conversion to a timestamp. The optional `format: '12h'` changes the time
 display and dialog while the value retains its 24-hour format.
@@ -44,8 +45,8 @@ Disabled fields retain their value and are excluded from submission and
 validation, including when a parent fieldset is disabled. A form reset restores
 the initial value and closes both dialogs.
 
-`setValue(value)` accepts a complete value or `null` and throws a `RangeError`
-for malformed values. `onChange(value)` fires when a user edit changes the
+`setValue(value)` accepts a complete value or `null`. A malformed value throws
+a `RangeError`. `onChange(value)` fires when a user edit changes the
 complete value, including when the value becomes `null`. Setters and form
 resets are silent. Use `setDisabled(disabled)` to control disabled state and
 `destroy()` to remove the field and the dialog hosts.
