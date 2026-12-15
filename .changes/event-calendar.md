@@ -1,0 +1,3 @@
+Section: Added
+
+**Event calendar.** Add `createEventCalendar` and `<m-event-calendar>`: a read-only month grid and chronological agenda over caller-provided keyed events, with controlled view/date navigation and range requests, keyed event activation, timed instants plus all-day date ranges with exclusive ends, an explicit IANA display time zone (UTC default), locale and first-day-of-week options, overlapping and multi-day rendering, a keyboard date grid and focus preservation across updates. Timed and all-day boundaries handle DST missing and repeated local hours as well as midnight. Material Design 3 has no dedicated Event calendar component, so version 1 makes no component-level conformance claim.

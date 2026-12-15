@@ -1,0 +1,449 @@
+// src/styles/components/_event-calendar.scss
+//
+// The event calendar's own rules: a read-only month grid and chronological
+// agenda styled from the Material theme tokens. Toolbar actions use core
+// Button and Icon button components; the day cells follow the core calendar
+// day treatment (circular hover/focus layer, outlined today).
+
+.mtrl-event-calendar {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--mtrl-sys-color-on-surface, CanvasText);
+  font-family: var(--mtrl-sys-typescale-body-medium-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-body-medium-font-size, 0.875rem);
+  line-height: var(--mtrl-sys-typescale-body-medium-line-height, 1.25rem);
+  letter-spacing: var(--mtrl-sys-typescale-body-medium-letter-spacing, 0.25px);
+  background: var(--mtrl-sys-color-surface, Canvas);
+  border: 1px solid var(--mtrl-sys-color-outline-variant, GrayText);
+  border-radius: var(--mtrl-sys-shape-corner-large, 16px);
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.mtrl-event-calendar *,
+.mtrl-event-calendar *::before,
+.mtrl-event-calendar *::after {
+  box-sizing: border-box;
+}
+
+.mtrl-event-calendar__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-inline-size: 0;
+}
+
+.mtrl-event-calendar__heading {
+  flex: 1 1 12rem;
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--mtrl-sys-color-on-surface, CanvasText);
+  font-family: var(--mtrl-sys-typescale-title-large-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-title-large-font-size, 1.375rem);
+  font-weight: var(--mtrl-sys-typescale-title-large-font-weight, 400);
+  line-height: var(--mtrl-sys-typescale-title-large-line-height, 1.75rem);
+  letter-spacing: var(--mtrl-sys-typescale-title-large-letter-spacing, 0px);
+}
+
+.mtrl-event-calendar__nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.mtrl-event-calendar__views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.mtrl-event-calendar__body {
+  min-inline-size: 0;
+}
+
+/* Month view */
+.mtrl-event-calendar__month {
+  border: 1px solid var(--mtrl-sys-color-outline-variant, GrayText);
+  border-radius: var(--mtrl-sys-shape-corner-medium, 12px);
+  background: var(--mtrl-sys-color-surface, Canvas);
+  overflow: hidden;
+}
+
+.mtrl-event-calendar__weekdays,
+.mtrl-event-calendar__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.mtrl-event-calendar__weekdays {
+  background: var(--mtrl-sys-color-surface-container-low, Canvas);
+}
+
+.mtrl-event-calendar__weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  height: 36px;
+  color: var(--mtrl-sys-color-on-surface-variant, CanvasText);
+  font-family: var(--mtrl-sys-typescale-label-medium-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-label-medium-font-size, 0.75rem);
+  font-weight: var(--mtrl-sys-typescale-label-medium-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-label-medium-line-height, 1rem);
+  letter-spacing: var(--mtrl-sys-typescale-label-medium-letter-spacing, 0.5px);
+}
+
+.mtrl-event-calendar__day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-inline-size: 0;
+  min-block-size: 96px;
+  padding: 4px;
+  background: var(--mtrl-sys-color-surface, Canvas);
+}
+
+.mtrl-event-calendar__week + .mtrl-event-calendar__week .mtrl-event-calendar__day {
+  border-block-start: 1px solid var(--mtrl-sys-color-outline-variant, GrayText);
+}
+
+.mtrl-event-calendar__day:not(:nth-child(7n + 1)) {
+  border-inline-start: 1px solid var(--mtrl-sys-color-outline-variant, GrayText);
+}
+
+.mtrl-event-calendar__day-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  align-self: flex-start;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mtrl-sys-color-on-surface, CanvasText);
+  cursor: pointer;
+  font: inherit;
+  font-family: var(--mtrl-sys-typescale-body-medium-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-body-medium-font-size, 0.875rem);
+  font-weight: 500;
+  line-height: var(--mtrl-sys-typescale-body-medium-line-height, 1.25rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.mtrl-event-calendar__day-button::before,
+.mtrl-event-calendar__day-button::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+}
+
+.mtrl-event-calendar__day-button::after {
+  inset: 0;
+  background: transparent;
+}
+
+.mtrl-event-calendar__day-button:hover::after {
+  background: color-mix(in srgb, var(--mtrl-sys-color-on-surface-variant, CanvasText) 8%, transparent);
+}
+
+.mtrl-event-calendar__day-button:focus-visible {
+  outline: none;
+}
+
+.mtrl-event-calendar__day-button:focus-visible::after {
+  background: color-mix(in srgb, var(--mtrl-sys-color-on-surface-variant, CanvasText) 10%, transparent);
+  outline: 3px solid var(--mtrl-sys-color-secondary, Highlight);
+  outline-offset: 2px;
+}
+
+.mtrl-event-calendar__day-button:active::after {
+  background: color-mix(in srgb, var(--mtrl-sys-color-on-surface-variant, CanvasText) 10%, transparent);
+}
+
+.mtrl-event-calendar__day--outside .mtrl-event-calendar__day-button {
+  color: color-mix(in srgb, var(--mtrl-sys-color-on-surface, CanvasText) 38%, transparent);
+}
+
+.mtrl-event-calendar__day--today .mtrl-event-calendar__day-button {
+  color: var(--mtrl-sys-color-primary, Highlight);
+}
+
+.mtrl-event-calendar__day--today .mtrl-event-calendar__day-button::before {
+  inset: 1px;
+  border: 1px solid var(--mtrl-sys-color-primary, Highlight);
+}
+
+.mtrl-event-calendar__events {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.mtrl-event-calendar__event {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-inline-size: 0;
+  inline-size: 100%;
+  margin: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-inline-start: 3px solid var(--mtrl-sys-color-primary, CanvasText);
+  border-radius: var(--mtrl-sys-shape-corner-extra-small, 4px);
+  background: var(--mtrl-sys-color-surface-container-high, Canvas);
+  color: var(--mtrl-sys-color-on-surface, CanvasText);
+  cursor: pointer;
+  font: inherit;
+  font-family: var(--mtrl-sys-typescale-label-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-label-small-font-size, 0.6875rem);
+  font-weight: var(--mtrl-sys-typescale-label-small-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-label-small-line-height, 1rem);
+  letter-spacing: var(--mtrl-sys-typescale-label-small-letter-spacing, 0.5px);
+  text-align: start;
+}
+
+.mtrl-event-calendar__event:hover {
+  background: var(--mtrl-sys-color-surface-container-highest, Canvas);
+}
+
+.mtrl-event-calendar__event:focus-visible {
+  outline: 2px solid var(--mtrl-sys-color-secondary, Highlight);
+  outline-offset: 1px;
+}
+
+.mtrl-event-calendar__event--all-day {
+  border-inline-start-color: var(--mtrl-sys-color-primary, CanvasText);
+  background: var(--mtrl-sys-color-primary-container, Canvas);
+  color: var(--mtrl-sys-color-on-primary-container, CanvasText);
+}
+
+.mtrl-event-calendar__event--all-day:hover {
+  background: color-mix(in srgb, var(--mtrl-sys-color-primary-container, Canvas) 88%, var(--mtrl-sys-color-on-primary-container, CanvasText));
+}
+
+.mtrl-event-calendar__event-time {
+  flex: none;
+  color: var(--mtrl-sys-color-on-surface-variant, CanvasText);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mtrl-event-calendar__event--all-day .mtrl-event-calendar__event-time {
+  color: inherit;
+}
+
+.mtrl-event-calendar__event-title {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Agenda view */
+.mtrl-event-calendar__agenda-list,
+.mtrl-event-calendar__agenda-events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mtrl-event-calendar__agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mtrl-event-calendar__agenda-date {
+  margin: 0 0 6px;
+  color: var(--mtrl-sys-color-on-surface, CanvasText);
+  font-family: var(--mtrl-sys-typescale-title-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-title-small-font-size, 0.875rem);
+  font-weight: var(--mtrl-sys-typescale-title-small-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-title-small-line-height, 1.25rem);
+  letter-spacing: var(--mtrl-sys-typescale-title-small-letter-spacing, 0.1px);
+}
+
+.mtrl-event-calendar__agenda-events {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mtrl-event-calendar__event--agenda {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--mtrl-sys-color-outline-variant, GrayText);
+  border-inline-start: 3px solid var(--mtrl-sys-color-primary, CanvasText);
+  border-radius: var(--mtrl-sys-shape-corner-medium, 12px);
+  background: var(--mtrl-sys-color-surface-container-low, Canvas);
+  font-family: var(--mtrl-sys-typescale-body-medium-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-body-medium-font-size, 0.875rem);
+  font-weight: 400;
+  line-height: var(--mtrl-sys-typescale-body-medium-line-height, 1.25rem);
+  letter-spacing: var(--mtrl-sys-typescale-body-medium-letter-spacing, 0.25px);
+}
+
+.mtrl-event-calendar__event--agenda:hover {
+  background: var(--mtrl-sys-color-surface-container-high, Canvas);
+}
+
+.mtrl-event-calendar__event--agenda.mtrl-event-calendar__event--all-day {
+  background: var(--mtrl-sys-color-primary-container, Canvas);
+  border-color: transparent;
+  border-inline-start-color: var(--mtrl-sys-color-primary, CanvasText);
+  color: var(--mtrl-sys-color-on-primary-container, CanvasText);
+}
+
+.mtrl-event-calendar__event--agenda.mtrl-event-calendar__event--all-day:hover {
+  background: color-mix(in srgb, var(--mtrl-sys-color-primary-container, Canvas) 88%, var(--mtrl-sys-color-on-primary-container, CanvasText));
+}
+
+.mtrl-event-calendar__event--agenda .mtrl-event-calendar__event-time {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-family: var(--mtrl-sys-typescale-label-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-label-small-font-size, 0.6875rem);
+  font-weight: var(--mtrl-sys-typescale-label-small-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-label-small-line-height, 1rem);
+  letter-spacing: var(--mtrl-sys-typescale-label-small-letter-spacing, 0.5px);
+}
+
+.mtrl-event-calendar__event--agenda .mtrl-event-calendar__event-title {
+  overflow: visible;
+  white-space: normal;
+  color: var(--mtrl-sys-color-on-surface, CanvasText);
+  font-family: var(--mtrl-sys-typescale-title-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-title-small-font-size, 0.875rem);
+  font-weight: var(--mtrl-sys-typescale-title-small-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-title-small-line-height, 1.25rem);
+  letter-spacing: var(--mtrl-sys-typescale-title-small-letter-spacing, 0.1px);
+}
+
+.mtrl-event-calendar__event--agenda.mtrl-event-calendar__event--all-day .mtrl-event-calendar__event-title {
+  color: inherit;
+}
+
+.mtrl-event-calendar__event-description {
+  color: var(--mtrl-sys-color-on-surface-variant, CanvasText);
+  font-family: var(--mtrl-sys-typescale-body-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-body-small-font-size, 0.75rem);
+  line-height: var(--mtrl-sys-typescale-body-small-line-height, 1rem);
+  letter-spacing: var(--mtrl-sys-typescale-body-small-letter-spacing, 0.4px);
+  overflow-wrap: anywhere;
+}
+
+.mtrl-event-calendar__event--agenda.mtrl-event-calendar__event--all-day .mtrl-event-calendar__event-description {
+  color: inherit;
+}
+
+.mtrl-event-calendar__empty {
+  margin: 0;
+  padding: 24px 12px;
+  color: var(--mtrl-sys-color-on-surface-variant, CanvasText);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .mtrl-event-calendar {
+    padding: 8px;
+  }
+  .mtrl-event-calendar__day {
+    min-block-size: 76px;
+    padding: 2px;
+  }
+  .mtrl-event-calendar__day-button {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+  .mtrl-event-calendar__event {
+    padding: 2px;
+    gap: 2px;
+  }
+  .mtrl-event-calendar__event--month .mtrl-event-calendar__event-time {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mtrl-event-calendar__event--month {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mtrl-event-calendar__views {
+    margin-inline-start: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .mtrl-event-calendar {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+  .mtrl-event-calendar__heading,
+  .mtrl-event-calendar__weekday,
+  .mtrl-event-calendar__agenda-date,
+  .mtrl-event-calendar__day-button,
+  .mtrl-event-calendar__event--agenda .mtrl-event-calendar__event-title,
+  .mtrl-event-calendar__event-description,
+  .mtrl-event-calendar__empty {
+    color: CanvasText;
+  }
+  .mtrl-event-calendar__month,
+  .mtrl-event-calendar__weekdays,
+  .mtrl-event-calendar__day,
+  .mtrl-event-calendar__event--agenda {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+  .mtrl-event-calendar__day--today .mtrl-event-calendar__day-button {
+    color: Highlight;
+  }
+  .mtrl-event-calendar__day--today .mtrl-event-calendar__day-button::before {
+    border-color: Highlight;
+  }
+  .mtrl-event-calendar__event,
+  .mtrl-event-calendar__event--all-day,
+  .mtrl-event-calendar__event--agenda.mtrl-event-calendar__event--all-day {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    border-inline-start: 3px solid Highlight;
+  }
+  .mtrl-event-calendar__event--all-day .mtrl-event-calendar__event-time,
+  .mtrl-event-calendar__event--agenda.mtrl-event-calendar__event--all-day .mtrl-event-calendar__event-title,
+  .mtrl-event-calendar__event--agenda.mtrl-event-calendar__event--all-day .mtrl-event-calendar__event-description {
+    color: CanvasText;
+  }
+  .mtrl-event-calendar__event:focus-visible,
+  .mtrl-event-calendar__day-button:focus-visible::after {
+    outline-color: Highlight;
+  }
+  .mtrl-event-calendar__day-button::after {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mtrl-event-calendar__event,
+  .mtrl-event-calendar__day-button::after {
+    transition: none;
+  }
+}

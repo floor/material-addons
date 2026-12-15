@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Event calendar fixture</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+  #fixture { display: grid; gap: 24px; max-width: 100%; }
+</style>
+<div id="fixture"></div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createEventCalendar } from "material-addons/components/event-calendar";
+  import { defineEventCalendar } from "material-addons/elements/event-calendar";
+  import "material-addons/elements/css/event-calendar";
+
+  defineEventCalendar();
+
+  const mainEvents = [
+    { id: "desk", title: "Registration desk", allDay: true, start: "2026-12-14", end: "2026-12-18" },
+    { id: "keynote", title: "Opening keynote", start: "2026-12-15T09:00:00Z", end: "2026-12-15T10:00:00Z" },
+    { id: "lab", title: "Hands-on lab", start: "2026-12-15T09:30:00Z", end: "2026-12-15T11:00:00Z" },
+    { id: "handoff", title: "Release handoff", start: "2026-12-15T23:30:00Z", end: "2026-12-16T00:30:00Z" },
+    { id: "endsMidnight", title: "Billing close", start: "2026-12-16T22:00:00Z", end: "2026-12-17T00:00:00Z" },
+    { id: "showcase", title: "Community showcase", start: "2026-12-16T14:00:00Z", end: "2026-12-16T16:00:00Z" },
+    { id: "planning", title: "January planning", start: "2027-01-05T10:00:00Z", end: "2027-01-05T11:00:00Z" },
+  ];
+  const dstEvents = [
+    { id: "first", title: "First 1:30", start: "2026-11-01T05:30:00Z", end: "2026-11-01T06:00:00Z" },
+    { id: "second", title: "Second 1:30", start: "2026-11-01T06:30:00Z", end: "2026-11-01T07:00:00Z" },
+    { id: "spring", title: "Across spring gap", start: "2026-03-08T06:30:00Z", end: "2026-03-08T07:30:00Z" },
+  ];
+
+  let main = null;
+  let dst = null;
+  let cleanup = null;
+  let elementHost = null;
+  let status = null;
+  const proposals = [];
+  const activations = [];
+  const elementProposals = [];
+  const elementActivations = [];
+
+  const mountAll = () => {
+    for (const instance of [main, dst, cleanup]) instance?.destroy();
+    if (elementHost) elementHost.remove();
+    proposals.length = 0;
+    activations.length = 0;
+    elementProposals.length = 0;
+    elementActivations.length = 0;
+    const fixture = document.getElementById("fixture");
+    fixture.replaceChildren();
+
+    main = createEventCalendar({
+      data: { events: mainEvents },
+      options: {
+        view: "month",
+        date: "2026-12-15",
+        timeZone: "UTC",
+        locale: "en-US",
+        firstDayOfWeek: 0,
+        agendaDays: 7,
+        ariaLabel: "Community workshop schedule",
+      },
+    });
+    main.element.id = "main-calendar";
+    main.on("rangechange", (request) => {
+      proposals.push(request);
+      main.setOptions({ view: request.view, date: request.date });
+    });
+    main.on("eventactivate", (activation) => {
+      activations.push(activation);
+      status.textContent = `Selected event: ${activation.event.title}`;
+    });
+
+    dst = createEventCalendar({
+      data: { events: dstEvents },
+      options: {
+        view: "month",
+        date: "2026-11-01",
+        timeZone: "America/New_York",
+        locale: "en-US",
+        ariaLabel: "New York schedule",
+      },
+    });
+    dst.element.id = "dst-calendar";
+
+    cleanup = createEventCalendar({
+      data: { events: mainEvents },
+      options: { date: "2026-12-15", timeZone: "UTC", locale: "en-US" },
+    });
+    cleanup.element.id = "cleanup-calendar";
+
+    elementHost = document.createElement("m-event-calendar");
+    elementHost.id = "element-calendar";
+    elementHost.setAttribute("date", "2026-12-15");
+    elementHost.setAttribute("time-zone", "UTC");
+    elementHost.setAttribute("locale", "en-US");
+    elementHost.setAttribute("first-day-of-week", "1");
+    elementHost.setAttribute("agenda-days", "4");
+    elementHost.setAttribute("aria-label", "Element schedule");
+    elementHost.data = { events: mainEvents };
+    elementHost.addEventListener("rangechange", (event) => {
+      elementProposals.push(event.detail);
+      elementHost.setOptions({ view: event.detail.view, date: event.detail.date });
+    });
+    elementHost.addEventListener("eventactivate", (event) => elementActivations.push(event.detail));
+
+    status = document.createElement("p");
+    status.id = "event-status";
+    status.setAttribute("role", "status");
+    status.textContent = "No event selected.";
+
+    fixture.append(main.element, dst.element, cleanup.element, elementHost, status);
+  };
+
+  mountAll();
+
+  window.eventCalendarFixture = {
+    reset: mountAll,
+    main: () => main,
+    dst: () => dst,
+    cleanup: () => cleanup,
+    element: () => elementHost,
+    proposals: () => proposals.map((entry) => ({
+      ...entry,
+      start: entry.start.toISOString(),
+      end: entry.end.toISOString(),
+    })),
+    activations: () => activations.map((entry) => ({ id: entry.id, source: entry.source, event: entry.event })),
+    elementProposals: () => elementProposals.map((entry) => ({
+      ...entry,
+      start: entry.start.toISOString(),
+      end: entry.end.toISOString(),
+    })),
+    elementActivations: () => elementActivations.map((entry) => ({ id: entry.id, source: entry.source, event: entry.event })),
+    statusText: () => status.textContent,
+    setTheme(theme, contrast, mode) {
+      document.documentElement.dataset.theme = theme;
+      if (contrast) document.documentElement.dataset.themeContrast = contrast;
+      else delete document.documentElement.dataset.themeContrast;
+      if (mode) document.documentElement.dataset.themeMode = mode;
+      else delete document.documentElement.dataset.themeMode;
+    },
+  };
+  window.eventCalendarReady = true;
+</script>
+</html>
