@@ -18,10 +18,20 @@ const appointment = createDateTimePicker({
 });
 
 const form = document.createElement('form');
+const submit = document.createElement('button');
+submit.type = 'submit';
+submit.textContent = 'Submit';
 const reset = document.createElement('button');
 reset.type = 'reset';
 reset.textContent = 'Reset';
-form.append(appointment.element, reset);
+const result = document.createElement('output');
+result.setAttribute('aria-label', 'Appointment submission result');
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const submitted = new FormData(form).get('appointment');
+  result.value = `Submitted appointment: ${submitted}`;
+});
+form.append(appointment.element, submit, reset, result);
 document.body.append(form);
 ```
 
