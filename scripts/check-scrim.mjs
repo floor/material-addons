@@ -48,7 +48,7 @@ try {
       await page.keyboard.press("Tab");
       assert.ok(await outside.evaluate(button => button === document.activeElement));
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      assert.ok(await page.evaluate(() => window.scrollY > 0));
+      await page.waitForFunction(() => window.scrollY > 0, undefined, { timeout: 7500 });
       await page.evaluate(() => window.fixture.dismissOnClick());
       await scrim.click();
       assert.equal(await scrim.isVisible(), false);
