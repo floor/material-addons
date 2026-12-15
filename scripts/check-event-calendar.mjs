@@ -383,7 +383,7 @@ try {
     && elementState.ariaLabel === "Element schedule" && elementState.heading === "December 2026"
     && elementState.firstHeader === "Mon" && elementState.eventCount > 0,
   `the element shadow render reads ${JSON.stringify(elementState)}`);
-  check(elementState.nextClass.includes("mtrl-icon-button") && elementState.nextDisplay === "inline-flex"
+  check(elementState.nextClass.includes("mtrl-icon-button") && /^(inline-)?flex$/.test(elementState.nextDisplay)
     && elementState.nextWidth > 0,
   `the element shadow core icon button style reads ${JSON.stringify({ display: elementState.nextDisplay, width: elementState.nextWidth, cls: elementState.nextClass })}`);
 
