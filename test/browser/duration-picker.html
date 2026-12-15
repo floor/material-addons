@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duration picker fixture</title>
+<form id="schedule">
+  <button type="button">Before duration</button>
+  <fieldset id="outer">
+    <legend>Schedule <span id="legend-mount"></span></legend>
+    <div id="primary-mount"></div>
+  </fieldset>
+  <div id="unnamed-mount"></div>
+  <button type="submit">Save schedule</button>
+  <button type="reset">Reset schedule</button>
+</form>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createDurationPicker } from "/dist/components/duration-picker/index.mjs";
+
+  const form = document.querySelector("#schedule");
+  const changes = [];
+  const submissions = [];
+  const mount = (selector, config) => {
+    const picker = createDurationPicker(config);
+    document.querySelector(selector).append(picker.element);
+    return picker;
+  };
+  const main = mount("#primary-mount", {
+    label: "Duration",
+    name: "elapsed",
+    value: 3661,
+    max: 7200,
+    required: true,
+    onChange: value => changes.push(value),
+  });
+  const alternate = mount("#legend-mount", {
+    label: "Alternate duration",
+    name: "alternate",
+  });
+  const unnamed = mount("#unnamed-mount", {
+    label: "Unnamed duration",
+    value: 0,
+    name: "",
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    submissions.push([...new FormData(form)]);
+  });
+  window.fixture = { main, alternate, unnamed, changes, submissions, createDurationPicker };
+</script>
+</html>
