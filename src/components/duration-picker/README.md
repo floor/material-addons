@@ -17,10 +17,21 @@ const duration = createDurationPicker({
 });
 
 const form = document.createElement('form');
+const submit = document.createElement('button');
+submit.type = 'submit';
+submit.textContent = 'Submit';
 const reset = document.createElement('button');
 reset.type = 'reset';
 reset.textContent = 'Reset';
-form.append(duration.element, reset);
+const result = document.createElement('output');
+result.setAttribute('aria-label', 'Duration submission result');
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const submitted = new FormData(form).get('restSeconds');
+  // A duration of zero submits the string "0".
+  result.value = submitted === null ? 'No duration submitted.' : `Submitted duration: ${submitted} seconds`;
+});
+form.append(duration.element, submit, reset, result);
 document.body.append(form);
 ```
 
