@@ -1,0 +1,22 @@
+{
+  "public": true,
+  "barrel": [
+    "export { createDateTimePicker } from \"./date-time-picker\";",
+    "export type { DateTimePickerComponent, DateTimePickerConfig, DateTimePickerValue } from \"./date-time-picker\";"
+  ],
+  "styles": [
+    [
+      46,
+      "@forward \"./components/date-time-picker\";"
+    ]
+  ],
+  "docs": [
+    "| The date-time picker factory and types | `material-addons/components/date-time-picker` |"
+  ],
+  "checks": [
+    {
+      "order": 24.2,
+      "title": "Date-time picker confirmation, civil values and native forms"
+    }
+  ]
+}
