@@ -1,0 +1,52 @@
+{
+  "barrel": [
+    "export { createEventCalendar } from \"./event-calendar\";",
+    "export type { EventCalendarComponent } from \"./event-calendar\";",
+    "export type {",
+    "  EventCalendarAllDayEvent,",
+    "  EventCalendarConfig,",
+    "  EventCalendarData,",
+    "  EventCalendarDateInput,",
+    "  EventCalendarDateKey,",
+    "  EventCalendarEvent,",
+    "  EventCalendarEventActivateEvent,",
+    "  EventCalendarEvents,",
+    "  EventCalendarInstant,",
+    "  EventCalendarNavigationReason,",
+    "  EventCalendarOptions,",
+    "  EventCalendarRange,",
+    "  EventCalendarRangeChangeEvent,",
+    "  EventCalendarTimedEvent,",
+    "  EventCalendarView,",
+    "  EventCalendarVisibleRange,",
+    "} from \"./event-calendar/types\";"
+  ],
+  "public": true,
+  "element": {
+    "barrel": [
+      "export { eventCalendarElement, defineEventCalendar, eventCalendarElementEventNames } from \"./event-calendar\";",
+      "export type { EventCalendarElement, EventCalendarElementEventMap, EventCalendarSpec } from \"./event-calendar\";"
+    ]
+  },
+  "styles": [
+    [
+      44,
+      "@forward \"./components/event-calendar\";"
+    ]
+  ],
+  "docs": [
+    "| The event calendar factory and types | `material-addons/components/event-calendar` |",
+    "| The event calendar element and its shadow styles | `material-addons/elements/event-calendar`, `material-addons/elements/css/event-calendar` |"
+  ],
+  "checks": [
+    {
+      "order": 23.98,
+      "title": "Event calendar month grid, agenda, time zone and keyboard focus in Chromium"
+    }
+  ],
+  "exportOrder": {
+    "factory": 92,
+    "element": 93,
+    "shadow": 94
+  }
+}

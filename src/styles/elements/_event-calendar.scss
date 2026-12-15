@@ -1,0 +1,9 @@
+// src/styles/elements/_event-calendar.scss
+//
+// The event calendar element's shadow sheet: a shadow root does not inherit
+// the page stylesheet, so its own sheet carries the core Button and Icon
+// button rules the toolbar reuses and the event calendar's own rules.
+
+@use "material/src/styles/components/button";
+@use "material/src/styles/components/icon-button";
+@use "../components/event-calendar";
