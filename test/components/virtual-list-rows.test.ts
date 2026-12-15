@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { groups, selection, type PluginContext, type VListPlugin } from "vlist";
+import { createVirtualList } from "../../src/components/virtual-list";
 import { createVirtualListAdapter } from "../../src/components/virtual-list/adapter";
 import { materialRows, type VirtualListItem } from "../../src/components/virtual-list/rows";
 import { installDom } from "../utils/dom";
@@ -77,7 +78,7 @@ test("paints grouped rows once per write and releases recycled rows", () => {
   expect(disposed).toEqual([4, 4, 5]);
 });
 
-test("uses the vlist group layout and native selection on mounted Material hosts", () => {
+function mountViewport() {
   class TestResizeObserver {
     observe() {}
     disconnect() {}
@@ -88,6 +89,11 @@ test("uses the vlist group layout and native selection on mounted Material hosts
   for (const [property, value] of [["clientHeight", 224], ["clientWidth", 360]] as const) {
     Object.defineProperty(window.HTMLElement.prototype, property, { configurable: true, get: () => value });
   }
+  return container;
+}
+
+test("uses the vlist group layout and native selection on mounted Material hosts", () => {
+  const container = mountViewport();
   const items = Array.from({ length: 1_000 }, (_, index) => ({
     id: `row-${index}`,
     headline: `Contact ${index}`,
@@ -110,6 +116,34 @@ test("uses the vlist group layout and native selection on mounted Material hosts
     list.select("row-1");
     expect(row?.getAttribute("aria-selected")).toBe("true");
     expect(row?.classList.contains("mtrl-list__item--selected")).toBe(true);
+  } finally {
+    list.destroy();
+  }
+});
+
+test("uses Material anatomy on the vlist host and keeps its option identity", () => {
+  const container = mountViewport();
+  const list = createVirtualList({
+    container,
+    items: [{ id: "ada", headline: "Ada Morrison", supportingText: "Workshop lead" }],
+    item: { height: 72 },
+  }, [selection({ mode: "single" })]);
+  try {
+    const row = list.element.querySelector<HTMLElement>("[data-id='ada']");
+    const headline = row?.querySelector(".mtrl-list__headline");
+    const id = row?.id;
+    const transform = row?.style.transform;
+    expect(id).toBeTruthy();
+    expect(row?.getAttribute("role")).toBe("option");
+    expect(row?.dataset.lines).toBe("2");
+    expect(headline?.textContent).toBe("Ada Morrison");
+    expect(row?.querySelector(".mtrl-list__supporting")?.textContent).toBe("Workshop lead");
+
+    list.select("ada");
+    expect(row?.id).toBe(id);
+    expect(row?.style.transform).toBe(transform);
+    expect(row?.querySelector(".mtrl-list__headline")).toBe(headline);
+    expect(row?.getAttribute("aria-selected")).toBe("true");
   } finally {
     list.destroy();
   }
