@@ -163,7 +163,7 @@ async function check(browser, base, name) {
 async function capture(browser, base, name) {
   const page = await browser.newPage({ viewport: { width: 840, height: 540 } });
   for (const [suffix, theme, dir] of [["light", "light", "ltr"], ["dark", "dark", "ltr"], ["rtl", "light", "rtl"]]) {
-    const query = `?theme=${theme}&dir=${dir}`;
+    const query = `?theme=${theme}&dir=${dir}&parity`;
     await page.setContent(`<body style="margin:0;display:grid;grid-template-columns:1fr 1fr;height:100vh">
       <iframe title="Drawer 3.19.0" style="border:0;width:100%;height:100%" src="${base}/test/browser/accordion-drawer-reference.html${query}"></iframe>
       <iframe title="Accordion" style="border:0;width:100%;height:100%" src="${base}/${fixture}${query}"></iframe>
@@ -177,6 +177,12 @@ async function capture(browser, base, name) {
     await newToggle.click();
     await reference.getByText("Download invoice", { exact: true }).waitFor();
     await accordion.getByRole("button", { name: "Download invoice" }).waitFor();
+    await page.waitForFunction(() => Array.from(document.querySelectorAll("iframe")).every(frame => {
+      const chevron = frame.contentDocument?.querySelector(".mtrl-drawer__item--expanded .mtrl-drawer__item-chevron");
+      if (!chevron) return false;
+      const transform = frame.contentWindow.getComputedStyle(chevron).transform;
+      return Math.abs(1 + new DOMMatrixReadOnly(transform).a) < 0.001;
+    }));
     await coreToggle.evaluate(element => element.blur());
     await newToggle.evaluate(element => element.blur());
     await page.mouse.move(839, 539);

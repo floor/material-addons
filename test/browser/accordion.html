@@ -5,6 +5,9 @@
 <style>
   body { margin: 0; padding: 18px; }
   #mount { max-inline-size: 360px; }
+  .accordion-comparison #mount { padding-block-start: 12px; }
+  .accordion-comparison .mtrl-accordion__content { padding: 0; }
+  button { color: inherit; }
   p { margin: 0; }
 </style>
 <body>
@@ -16,6 +19,7 @@
   import { createAccordion } from "/dist/components/accordion/index.mjs";
 
   const params = new URLSearchParams(location.search);
+  const parity = params.has("parity");
   document.documentElement.dir = params.get("dir") || "ltr";
   document.documentElement.dataset.themeMode = params.get("theme") || "light";
 
@@ -24,10 +28,17 @@
   let actions = 0;
   const invoice = document.createElement("button");
   invoice.type = "button";
-  invoice.textContent = "Download invoice";
+  if (parity) {
+    document.body.classList.add("accordion-comparison");
+    invoice.className = "mtrl-drawer__item mtrl-drawer__item--child";
+    const label = document.createElement("span");
+    label.className = "mtrl-drawer__item-label";
+    label.textContent = "Download invoice";
+    invoice.append(label);
+  } else invoice.textContent = "Download invoice";
   const article = createAccordion({
     density: params.has("dense") ? -5 : undefined,
-    highlightExpanded: true,
+    highlightExpanded: !parity,
     variant: params.get("variant") || "plain",
     onChange: values => changes.push(values),
     items: [
@@ -39,7 +50,7 @@
       },
       { id: "disabled", label: "Unavailable", disabled: true, content: "Unavailable" },
       { id: "settings", label: "Account settings", content: "Update account preferences." },
-      { id: "reports", label: "Reports", onAction: () => { actions += 1; }, content: "Monthly summary" },
+      { id: "reports", label: "Reports", onAction: parity ? undefined : () => { actions += 1; }, content: "Monthly summary" },
     ],
   });
   document.querySelector("#mount").append(article.element);

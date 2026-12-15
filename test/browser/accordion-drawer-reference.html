@@ -21,7 +21,7 @@
     variant: "standard",
     items: [
       { id: "billing", label: "Billing", type: "section", items: [{ id: "invoice", label: "Download invoice" }] },
-      { id: "disabled", label: "Unavailable", disabled: true },
+      { id: "disabled", label: "Unavailable", type: "section", disabled: true, items: [{ id: "unavailable", label: "Unavailable" }] },
       { id: "settings", label: "Account settings", type: "section", items: [{ id: "account", label: "Update account preferences." }] },
       { id: "reports", label: "Reports", type: "section", items: [{ id: "summary", label: "Monthly summary" }] },
     ],
