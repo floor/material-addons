@@ -6,8 +6,6 @@
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
-  import { createLongList } from "material-addons/components/long-list";
-  import { createVirtualList } from "material-addons/virtual-list";
 
   const items = Array.from({ length: 10_000 }, (_, index) => ({
     id: `row-${index}`,
@@ -16,6 +14,9 @@
 
   const frame = () => new Promise(requestAnimationFrame);
   const oldList = new URLSearchParams(location.search).get("mode") === "long-list";
+  const factory = oldList
+    ? (await import("material-addons/components/long-list")).createLongList
+    : (await import("material-addons/virtual-list")).createVirtualList;
   const mount = document.querySelector("#mount");
   const viewportSelector = oldList ? ".mtrl-long-list__list-viewport" : ".mtrl-virtual-list-engine-viewport";
   const rowSelector = oldList ? ".mtrl-long-list__list-item" : ".mtrl-list__item";
@@ -26,13 +27,14 @@
     async mount() {
       const start = performance.now();
       if (oldList) {
-        handle = createLongList({ data: { items }, options: { height: 224, ariaLabel: "Contacts" } });
+        handle = factory({ data: { items }, options: { height: 224, ariaLabel: "Contacts" } });
         mount.append(handle.element);
       } else {
-        handle = createVirtualList({ container: mount, items, ariaLabel: "Contacts", overscan: 8 });
+        handle = factory({ container: mount, items, ariaLabel: "Contacts", overscan: 8 });
       }
       viewport = mount.querySelector(viewportSelector);
-      while (!mount.querySelector(rowSelector)) await frame();
+      for (let attempt = 0; attempt < 120 && !mount.querySelector(rowSelector); attempt++) await frame();
+      if (!mount.querySelector(rowSelector)) throw new Error("No rows mounted for the benchmark");
       await frame();
       return { renderMs: performance.now() - start, mountedRows: mount.querySelectorAll(rowSelector).length };
     },

@@ -43,6 +43,17 @@ try {
       assert.ok(await navigation.evaluate((list, id) => list.contains(list.ownerDocument.getElementById(id)), activeId),
         `${name} reported an active option outside its own list`);
 
+      await page.evaluate(() => window.virtualListFixture.navigation.scrollToIndex(990, "start"));
+      await page.locator("#navigation [data-id='row-990']").waitFor();
+      const offscreenId = await navigation.getAttribute("aria-activedescendant");
+      assert.ok(offscreenId === null || await navigation.evaluate((list, id) =>
+        list.contains(list.ownerDocument.getElementById(id)), offscreenId),
+      `${name} kept a detached active option reference after scrolling`);
+      await page.evaluate(() => window.virtualListFixture.navigation.scrollToIndex(0, "start"));
+      await page.locator("#navigation [data-id='row-0']").waitFor();
+      assert.equal(await navigation.getAttribute("aria-activedescendant"), activeId,
+        `${name} failed to restore the keyed active option`);
+
       await page.evaluate(() => window.virtualListFixture.grouped.scrollToIndex(520, "start"));
       await page.waitForFunction(() => document.querySelector("#groups [data-id='row-520'] .mtrl-list__headline")
         ?.textContent === "Contact 520");

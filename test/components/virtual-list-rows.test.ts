@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import type { PluginContext, VListPlugin } from "vlist";
+import { groups, selection, type PluginContext, type VListPlugin } from "vlist";
+import { createVirtualListAdapter } from "../../src/components/virtual-list/adapter";
 import { materialRows, type VirtualListItem } from "../../src/components/virtual-list/rows";
 import { installDom } from "../utils/dom";
 
@@ -74,4 +75,42 @@ test("paints grouped rows once per write and releases recycled rows", () => {
   expect(disposed).toEqual([4, 4, 5]);
   material.destroy?.();
   expect(disposed).toEqual([4, 4, 5]);
+});
+
+test("uses the vlist group layout and native selection on mounted Material hosts", () => {
+  class TestResizeObserver {
+    observe() {}
+    disconnect() {}
+  }
+  globalThis.ResizeObserver = TestResizeObserver as typeof ResizeObserver;
+  const container = document.createElement("div");
+  document.body.append(container);
+  for (const [property, value] of [["clientHeight", 224], ["clientWidth", 360]] as const) {
+    Object.defineProperty(window.HTMLElement.prototype, property, { configurable: true, get: () => value });
+  }
+  const items = Array.from({ length: 1_000 }, (_, index) => ({
+    id: `row-${index}`,
+    headline: `Contact ${index}`,
+  }));
+  type Contact = (typeof items)[number];
+  const list = createVirtualListAdapter((row, item) => {
+    row.replaceChildren(document.createTextNode(item.headline));
+  }, { container, items, variant: "segmented" }, [
+    groups<Contact>({
+      getGroupForIndex: (index) => index < 500 ? "Workshops" : "Volunteers",
+      header: { height: 40, template: (title) => title },
+    }),
+    selection<Contact>({ mode: "single" }),
+  ]);
+  try {
+    const row = list.element.querySelector("[data-id='row-1']");
+    expect(row?.textContent).toBe("Contact 1");
+    expect(row?.classList.contains("mtrl-list__item")).toBe(true);
+    expect(list.element.querySelectorAll(".mtrl-list__item").length).toBeLessThan(50);
+    list.select("row-1");
+    expect(row?.getAttribute("aria-selected")).toBe("true");
+    expect(row?.classList.contains("mtrl-list__item--selected")).toBe(true);
+  } finally {
+    list.destroy();
+  }
 });

@@ -1,6 +1,7 @@
 import { chromium, webkit } from "playwright";
 import { createServer } from "vite";
 
+const modes = process.argv.includes("--baseline") ? ["long-list"] : ["long-list", "virtual-list"];
 const fixture = "test/browser/virtual-list-performance.html";
 const server = await createServer({
   configFile: false,
@@ -14,7 +15,7 @@ try {
   for (const [engineName, engine] of [["chromium", chromium], ["webkit", webkit]]) {
     const browser = await engine.launch();
     try {
-      for (const mode of ["long-list", "virtual-list"]) {
+      for (const mode of modes) {
         for (let sample = 1; sample <= 3; sample++) {
           const page = await browser.newPage({ viewport: { width: 760, height: 420 } });
           try {
