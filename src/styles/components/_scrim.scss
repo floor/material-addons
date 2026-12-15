@@ -1,0 +1,6 @@
+.mtrl-scrim {
+  position: absolute;
+  inset: 0;
+  background-color: var(--mtrl-sys-color-scrim, #000);
+  opacity: var(--mtrl-scrim-opacity, 0.32);
+}
