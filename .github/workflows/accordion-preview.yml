@@ -52,6 +52,37 @@ jobs:
       - run: bun run ts:check
       - run: bun run build --production
       - run: npx playwright install --with-deps chromium webkit
+      - name: Record the baseline against the staged peer
+        env:
+          BASE_COMMIT: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          baseline=$(mktemp -d)
+          evidence="$RUNNER_TEMP/accordion-baseline"
+          mkdir -p "$evidence"
+          git fetch --depth=1 origin "$BASE_COMMIT"
+          git archive "$BASE_COMMIT" | tar -xf - -C "$baseline"
+          cp scripts/check-accordion-baseline.mjs "$baseline/scripts/"
+          cp test/browser/accordion-baseline.html "$baseline/test/browser/"
+          ln -s "$PWD/node_modules" "$baseline/node_modules"
+          (
+            cd "$baseline"
+            bun run build --production
+            for engine in chromium webkit; do
+              log="$evidence/$engine.log"
+              if node scripts/check-accordion-baseline.mjs "$engine" > "$log" 2>&1; then
+                echo "Expected the legacy Accordion to fail in $engine"
+                exit 1
+              fi
+              cat "$log"
+              grep -F "$engine pinned Drawer and legacy Accordion" "$log"
+              grep -F "$engine: press must start a real core ripple" "$log"
+            done
+          )
+      - uses: actions/upload-artifact@v4
+        with:
+          name: accordion-browser-baseline
+          path: ${{ runner.temp }}/accordion-baseline
       - name: Accordion browser behavior and Drawer comparisons
         run: node scripts/check-accordion.mjs --screenshots="$RUNNER_TEMP/accordion-screenshots"
       - uses: actions/upload-artifact@v4

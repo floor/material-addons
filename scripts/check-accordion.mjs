@@ -25,7 +25,7 @@ for (const [label, bytes, ceiling] of [["JS", js, 3 * 1024], ["CSS", css, 1024]]
 
 const server = await createServer({
   configFile: false,
-  optimizeDeps: { entries: [fixture] },
+  optimizeDeps: { entries: screenshots ? [fixture, "test/browser/accordion-drawer-reference.html"] : [fixture] },
   server: { host: "127.0.0.1", port: 0, hmr: false },
 });
 try {
@@ -168,6 +168,7 @@ async function capture(browser, base, name) {
       <iframe title="Drawer 3.19.0" style="border:0;width:100%;height:100%" src="${base}/test/browser/accordion-drawer-reference.html${query}"></iframe>
       <iframe title="Accordion" style="border:0;width:100%;height:100%" src="${base}/${fixture}${query}"></iframe>
       </body>`);
+    await page.waitForLoadState("networkidle");
     const reference = page.frameLocator('iframe[title="Drawer 3.19.0"]');
     const accordion = page.frameLocator('iframe[title="Accordion"]');
     const coreToggle = reference.getByRole("button", { name: "Billing", exact: true });
