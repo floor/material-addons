@@ -162,6 +162,7 @@ async function check(browser, base, name) {
 
 async function capture(browser, base, name) {
   const page = await browser.newPage({ viewport: { width: 840, height: 540 } });
+  await page.goto(`${base}/${fixture}`);
   for (const [suffix, theme, dir] of [["light", "light", "ltr"], ["dark", "dark", "ltr"], ["rtl", "light", "rtl"]]) {
     const query = `?theme=${theme}&dir=${dir}&parity`;
     await page.setContent(`<body style="margin:0;display:grid;grid-template-columns:1fr 1fr;height:100vh">
