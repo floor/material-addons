@@ -35,8 +35,8 @@ display and dialog while the value retains its 24-hour format.
 Type a date directly or select one in the calendar and confirm it. Confirm the
 time separately. Clear the date by editing its text and clear the time with
 the Clear time button. Canceling a dialog keeps both previous parts. Use typed
-date entry for civil dates outside the calendar dialog's supported range or
-local days skipped by the host time zone.
+date entry for years 0001 through 0099 and for local days skipped by the host
+time zone.
 
 When enabled, a complete value submits once under `name`. Omit `name` to skip
 submission. Partial or invalid entries are omitted from form data and block

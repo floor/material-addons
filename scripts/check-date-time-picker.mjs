@@ -241,13 +241,19 @@ async function checkLocalDates(browser, url) {
       const expected = ["0001-01-01", "0096-02-29", "2011-12-30", "2026-03-08", "2026-11-01", "9999-12-31"]
         .map(date => [`${date}T02:30`, `${date}T02:30`]);
       assert.deepEqual(values, expected, timezoneId);
-      if (timezoneId === "Pacific/Apia") {
-        await page.evaluate(() => window.fixture.main.setValue("2011-12-30T12:30"));
+      if (timezoneId !== "America/New_York") {
+        const unseeded = timezoneId === "UTC" ? "0096-02-29T12:30" : "2011-12-30T12:30";
+        await page.evaluate(value => window.fixture.main.setValue(value), unseeded);
         await page.getByRole("group", { name: "Appointment", exact: true })
           .getByRole("button", { name: "Choose date" }).click();
-        await page.getByRole("dialog", { name: "Choose date" })
-          .getByRole("button", { name: "Cancel" }).click();
-        assert.equal(await page.evaluate(() => window.fixture.main.getValue()), "2011-12-30T12:30");
+        const calendar = page.getByRole("dialog", { name: "Choose date" });
+        const todayPrefix = await page.evaluate(() => {
+          const now = new Date();
+          return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-`;
+        });
+        assert.ok(await calendar.locator(`[data-date^="${todayPrefix}"]`).count(), "calendar opens on the current month");
+        await calendar.getByRole("button", { name: "Cancel" }).click();
+        assert.equal(await page.evaluate(() => window.fixture.main.getValue()), unseeded);
       }
     } finally {
       await page.close();

@@ -4,6 +4,11 @@ import { createTimePicker } from "material/components/timepicker";
 import type { TimePickerComponent } from "material/components/timepicker";
 import { fromCalendarDate, isCivilDate, isCivilTime, splitValue, toCalendarDate } from "./civil-value";
 
+// The peer's calendar grid constructs dates with the numeric Date constructor.
+// Typed entry also supports years 0001–0099, which that constructor maps to the 1900s.
+const firstCalendarDate = "0100-01-01";
+const lastCalendarDate = "9999-12-31";
+
 export type DateTimePickerValue = string | null;
 
 export interface DateTimePickerConfig {
@@ -132,7 +137,8 @@ export function createDateTimePicker({
   }
 
   function seedCalendar() {
-    const date = toCalendarDate(dateInput.value);
+    const text = dateInput.value;
+    const date = text >= firstCalendarDate && text <= lastCalendarDate ? toCalendarDate(text) : null;
     if (date) calendar?.setValue(date);
     else calendar?.clear();
   }
@@ -145,6 +151,8 @@ export function createDateTimePicker({
         variant: "modal",
         selectionMode: "single",
         closeOnSelect: false,
+        minDate: firstCalendarDate,
+        maxDate: lastCalendarDate,
       });
       // Keep the native dialog in the core root and hide its duplicate field.
       for (const child of calendar.element.children) {
