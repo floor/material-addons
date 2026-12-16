@@ -31,10 +31,17 @@
     gallery.append(section);
   }
 
-  for (const variant of ["plain", "segmented", "outlined", "filled", "elevated"]) {
-    mount(variant[0].toUpperCase() + variant.slice(1), {
+  for (const [title, variant, highlightExpanded] of [
+    ["Plain", "plain", false],
+    ["Highlighted plain", "plain", true],
+    ["Segmented", "segmented", false],
+    ["Outlined", "outlined", false],
+    ["Filled", "filled", false],
+    ["Elevated", "elevated", false],
+  ]) {
+    mount(title, {
       variant,
-      highlightExpanded: true,
+      highlightExpanded,
       items: [
         {
           id: "schedule",

@@ -39,6 +39,9 @@ surfaces. The outlined, filled, and elevated variants offer other surface
 treatments. Set `highlightExpanded: true` to show the Drawer active pill
 on expanded headers.
 
+Trailing text supplied through `badge` is an optional Accordion slot with
+no counterpart in the default Drawer section header.
+
 By default, opening a section closes the previously open section. Set
 `multiple` to allow independent expansion. An item can supply content at
 creation or use `renderContent` to create it on first expansion. Set

@@ -3,6 +3,16 @@
 @use "material/src/styles/abstract/theme" as t;
 @use "material/src/styles/abstract/variables" as v;
 
+// Core's Drawer item supplies a 12px row gutter, 16px start padding,
+// and a 24px icon followed by a 12px gap. Surface variants drop the gutter.
+$drawer-row-gutter: 12px;
+$drawer-label-inset: 16px;
+$drawer-leading-space: 24px + 12px;
+
+.mtrl-accordion {
+  --_accordion-text-start: #{$drawer-row-gutter + $drawer-label-inset};
+}
+
 .mtrl-accordion:has(> .mtrl-accordion__item) {
   --mtrl-drawer-item-border-offset: 0px;
   --mtrl-drawer-section-motion-duration: var(--mtrl-accordion-motion-duration, #{v.motion("duration-medium1")});
@@ -23,7 +33,29 @@
 }
 
 .mtrl-accordion__content {
-  padding: 8px 24px 16px;
+  padding-block: 8px 16px;
+  padding-inline: var(--_accordion-text-start) 24px;
+}
+
+.mtrl-accordion__content--with-icon {
+  padding-inline-start: calc(var(--_accordion-text-start) + #{$drawer-leading-space});
+}
+
+.mtrl-accordion__header:has(.mtrl-accordion__description) {
+  height: auto;
+  min-height: f.density(72px, 48px);
+  padding-block: f.density(8px, 4px, 2px);
+}
+
+.mtrl-accordion__text:has(.mtrl-accordion__description) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mtrl-accordion__text:has(.mtrl-accordion__description) > .mtrl-accordion__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mtrl-accordion__description {
@@ -39,6 +71,8 @@
 }
 
 :is(.mtrl-accordion--segmented, .mtrl-accordion--outlined, .mtrl-accordion--filled, .mtrl-accordion--elevated) {
+  --_accordion-text-start: #{$drawer-label-inset};
+
   display: grid;
   gap: 2px;
 

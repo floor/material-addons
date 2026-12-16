@@ -14,6 +14,7 @@ const args = process.argv.slice(2);
 const names = args.filter(arg => !arg.startsWith("--"));
 const screenshots = args.find(arg => arg.startsWith("--screenshots="))?.slice("--screenshots=".length);
 const titleOnly = args.includes("--title-parity-only");
+const layoutOnly = args.includes("--layout-only");
 for (const name of names) assert.ok(Object.hasOwn(engines, name), `Unknown browser: ${name}`);
 
 const js = readFileSync("dist/components/accordion/index.mjs");
@@ -39,8 +40,15 @@ try {
   for (const name of names.length ? names : Object.keys(engines)) {
     const browser = await engines[name].launch();
     try {
+      if (layoutOnly) {
+        await checkLayout(browser, base, name);
+        continue;
+      }
       await checkTitleParity(browser, base, name);
-      if (!titleOnly) await check(browser, base, name);
+      if (!titleOnly) {
+        await checkLayout(browser, base, name);
+        await check(browser, base, name);
+      }
       if (screenshots) await capture(browser, base, name);
       if (!titleOnly) console.log(`${name}: Drawer geometry, ripple, synchronized reveal, focus, RTL and reduced motion passed`);
     } finally {
@@ -49,6 +57,60 @@ try {
   }
 } finally {
   await server.close();
+}
+
+async function checkLayout(browser, base, name) {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  const cases = [
+    ["plain", ""],
+    ["highlightExpanded", "&highlight"],
+    ...["segmented", "outlined", "filled", "elevated"].map(variant => [variant, `&variant=${variant}`]),
+    ["highlighted segmented", "&variant=segmented&highlight"],
+    ["leading icon", "&icon"],
+    ["plain single line", ""],
+    ["plain dense", "&dense"],
+  ];
+  const results = [];
+  for (const dir of ["ltr", "rtl"]) {
+    for (const [label, query] of cases) {
+      await page.goto(`${base}/${fixture}?body-layout&dir=${dir}${label === "plain single line" ? "" : "&support"}${query}`);
+      await page.getByRole("button", { name: "Billing", exact: true }).click();
+      const measurements = await page.locator(".mtrl-accordion__item").first().evaluate((item, dir) => {
+        const row = item.querySelector(".mtrl-accordion__header");
+        const title = row.querySelector(".mtrl-accordion__title");
+        const subtitle = row.querySelector(".mtrl-accordion__description");
+        const body = item.querySelector(".mtrl-accordion__content");
+        const round = distance => Math.round(distance * 100) / 100;
+        const itemBox = item.getBoundingClientRect();
+        const start = target => {
+          const text = document.createRange();
+          text.selectNodeContents(target);
+          const box = text.getBoundingClientRect();
+          return round(dir === "rtl" ? itemBox.right - box.right : box.left - itemBox.left);
+        };
+        return {
+          title: start(title),
+          body: start(body),
+          height: round(row.getBoundingClientRect().height),
+          gap: subtitle && round(subtitle.getBoundingClientRect().top - title.getBoundingClientRect().bottom),
+          siblingHeight: round(item.nextElementSibling.querySelector(".mtrl-accordion__header").getBoundingClientRect().height),
+        };
+      }, dir);
+      console.log(`${name} Accordion layout ${dir} ${label} ${JSON.stringify(measurements)}`);
+      results.push({ dir, label, ...measurements });
+    }
+  }
+  await page.close();
+  for (const { dir, label, title, body, height, gap, siblingHeight } of results) {
+    const context = `${name} ${dir} ${label}`;
+    assert.ok(Math.abs(body - title) <= 0.5, `${context}: body and title must share a logical start`);
+    assert.equal(siblingHeight, label === "plain dense" ? 36 : 56, `${context}: single-line sibling height`);
+    if (label === "plain single line") assert.equal(height, 56, `${context}: single-line header height`);
+    else {
+      assert.equal(height, label === "plain dense" ? 52 : 72, `${context}: two-line header height`);
+      assert.equal(gap, 2, `${context}: title-to-subtitle gap`);
+    }
+  }
 }
 
 async function comparison(page, base, query) {

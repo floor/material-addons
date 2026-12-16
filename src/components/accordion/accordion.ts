@@ -178,6 +178,7 @@ export function createAccordion({
     inner.className = `mtrl-accordion__panel-inner ${cls(drawer.GROUP_ITEMS_INNER)}`;
     const content = document.createElement("div");
     content.className = "mtrl-accordion__content";
+    if (item.leadingIcon) content.classList.add("mtrl-accordion__content--with-icon");
     if (!item.renderContent && item.content !== undefined) content.append(item.content);
     inner.append(content);
     panel.append(inner);

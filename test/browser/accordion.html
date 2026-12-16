@@ -20,14 +20,15 @@
 
   const params = new URLSearchParams(location.search);
   const parity = params.has("parity");
+  const bodyLayout = params.has("body-layout");
   document.documentElement.dir = params.get("dir") || "ltr";
   document.documentElement.dataset.themeMode = params.get("theme") || "light";
 
   const changes = [];
   let renders = 0;
   let actions = 0;
-  const invoice = document.createElement("button");
-  invoice.type = "button";
+  const invoice = document.createElement(bodyLayout ? "span" : "button");
+  if (!bodyLayout) invoice.type = "button";
   if (parity) {
     document.body.classList.add("accordion-comparison");
     invoice.className = "mtrl-drawer__item mtrl-drawer__item--child";
@@ -38,13 +39,14 @@
   } else invoice.textContent = "Download invoice";
   const article = createAccordion({
     density: params.has("dense") ? -5 : undefined,
-    highlightExpanded: !parity,
+    highlightExpanded: bodyLayout ? params.has("highlight") : !parity,
     variant: params.get("variant") || "plain",
     onChange: values => changes.push(values),
     items: [
       {
         id: "billing",
         label: "Billing",
+        leadingIcon: params.has("icon") ? document.createElement("span") : undefined,
         supportingText: params.has("support") ? "Invoices and payment methods" : undefined,
         badge: params.has("badge") ? "2" : undefined,
         renderContent: () => { renders += 1; return invoice; },
