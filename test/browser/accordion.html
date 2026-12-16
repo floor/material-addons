@@ -46,6 +46,7 @@
         id: "billing",
         label: "Billing",
         supportingText: params.has("support") ? "Invoices and payment methods" : undefined,
+        badge: params.has("badge") ? "2" : undefined,
         renderContent: () => { renders += 1; return invoice; },
       },
       { id: "disabled", label: "Unavailable", disabled: true, content: "Unavailable" },

@@ -114,22 +114,23 @@ export function createAccordion({
       leading.append(item.leadingIcon);
       header.append(leading);
     }
-    const label = document.createElement("span");
-    label.className = `mtrl-accordion__text ${cls(drawer.ITEM_LABEL)}`;
     const title = document.createElement("span");
     const id = `${namespace}-${index}`;
     title.id = `${id}-label`;
+    title.className = "mtrl-accordion__title";
     title.textContent = item.label;
-    label.append(title);
     const describedBy: string[] = [];
+    let label = title;
     if (item.supportingText) {
+      label = document.createElement("span");
       const supporting = document.createElement("span");
       supporting.className = "mtrl-accordion__description";
       supporting.id = `${id}-description`;
       supporting.textContent = item.supportingText;
-      label.append(supporting);
+      label.append(title, supporting);
       describedBy.push(supporting.id);
     }
+    label.classList.add("mtrl-accordion__text", cls(drawer.ITEM_LABEL));
     header.append(label);
     header.setAttribute("aria-labelledby", title.id);
     if (item.badge) {

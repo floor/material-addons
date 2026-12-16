@@ -34,7 +34,7 @@
   text-overflow: ellipsis;
 }
 
-.mtrl-accordion__text:has(.mtrl-accordion__description) > span:first-child {
+.mtrl-accordion:not(.mtrl-accordion--plain) .mtrl-accordion__text:has(.mtrl-accordion__description) > .mtrl-accordion__title {
   @include m.typography("title-medium");
 }
 

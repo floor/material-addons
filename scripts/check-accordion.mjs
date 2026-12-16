@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium, webkit } from "playwright";
@@ -8,10 +8,12 @@ import { createServer } from "vite";
 
 const fixture = "test/browser/accordion.html";
 const gallery = "test/browser/accordion-variants.html";
+const drawer = "test/browser/accordion-drawer-reference.html";
 const engines = { chromium, webkit };
 const args = process.argv.slice(2);
 const names = args.filter(arg => !arg.startsWith("--"));
 const screenshots = args.find(arg => arg.startsWith("--screenshots="))?.slice("--screenshots=".length);
+const titleOnly = args.includes("--title-parity-only");
 for (const name of names) assert.ok(Object.hasOwn(engines, name), `Unknown browser: ${name}`);
 
 const js = readFileSync("dist/components/accordion/index.mjs");
@@ -26,7 +28,8 @@ for (const [label, bytes, ceiling] of [["JS", js, 3 * 1024], ["CSS", css, 1024]]
 
 const server = await createServer({
   configFile: false,
-  optimizeDeps: { entries: screenshots ? [fixture, gallery, "test/browser/accordion-drawer-reference.html"] : [fixture] },
+  resolve: { alias: existsSync("node_modules/material-reference/package.json") ? {} : { "material-reference": "material" } },
+  optimizeDeps: { entries: screenshots ? [fixture, drawer, gallery] : [fixture, drawer] },
   server: { host: "127.0.0.1", port: 0, hmr: false },
 });
 try {
@@ -36,15 +39,73 @@ try {
   for (const name of names.length ? names : Object.keys(engines)) {
     const browser = await engines[name].launch();
     try {
-      await check(browser, base, name);
+      await checkTitleParity(browser, base, name);
+      if (!titleOnly) await check(browser, base, name);
       if (screenshots) await capture(browser, base, name);
-      console.log(`${name}: Drawer geometry, ripple, synchronized reveal, focus, RTL and reduced motion passed`);
+      if (!titleOnly) console.log(`${name}: Drawer geometry, ripple, synchronized reveal, focus, RTL and reduced motion passed`);
     } finally {
       await browser.close();
     }
   }
 } finally {
   await server.close();
+}
+
+async function comparison(page, base, query) {
+  await page.setContent(`<body style="margin:0;display:grid;grid-template-columns:1fr 1fr;height:100vh">
+    <iframe title="Drawer 3.19.0" style="border:0;width:100%;height:100%" src="${base}/${drawer}${query}"></iframe>
+    <iframe title="Accordion" style="border:0;width:100%;height:100%" src="${base}/${fixture}${query}"></iframe>
+    </body>`);
+  await page.waitForLoadState("networkidle");
+  return [
+    page.frameLocator('iframe[title="Drawer 3.19.0"]'),
+    page.frameLocator('iframe[title="Accordion"]'),
+  ];
+}
+
+async function checkTitleParity(browser, base, name) {
+  const page = await browser.newPage({ viewport: { width: 840, height: 540 } });
+  const actual = [];
+  const expected = [];
+  for (const dir of ["ltr", "rtl"]) {
+    for (const details of [false, true]) {
+      const [reference, accordion] = await comparison(page, base, `?dir=${dir}&parity${details ? "&support&badge" : ""}`);
+      const metrics = frame => frame.locator(".mtrl-drawer__item").first().evaluate(row => {
+        const label = row.querySelector(".mtrl-drawer__item-label");
+        const title = label.querySelector('[id$="-label"]') ?? label;
+        const text = document.createRange();
+        text.selectNodeContents(title);
+        const bounds = text.getBoundingClientRect();
+        const style = getComputedStyle(title);
+        const fromStart = element => {
+          const box = element.getBoundingClientRect();
+          const distance = style.direction === "rtl" ? box.right - bounds.right : bounds.left - box.left;
+          return Math.round(distance * 100) / 100;
+        };
+        return {
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+          lineHeight: style.lineHeight,
+          letterSpacing: style.letterSpacing,
+          fontFamily: style.fontFamily,
+          rowInset: fromStart(row),
+          mountInset: fromStart(document.querySelector("#mount")),
+        };
+      });
+      const [core, rebuilt] = await Promise.all([metrics(reference), metrics(accordion)]);
+      const slots = await accordion.locator(".mtrl-accordion__header").first().evaluate(row => [
+        row.querySelectorAll(".mtrl-accordion__icon").length,
+        row.querySelectorAll(".mtrl-accordion__description").length,
+        row.querySelectorAll(".mtrl-accordion__badge").length,
+      ]);
+      assert.deepEqual(slots, details ? [0, 1, 1] : [0, 0, 0]);
+      console.log(`${name} plain title parity ${dir} ${details ? "subtitle and badge" : "no slots"} ${JSON.stringify({ core, accordion: rebuilt })}`);
+      expected.push({ dir, details, ...core });
+      actual.push({ dir, details, ...rebuilt });
+    }
+  }
+  await page.close();
+  assert.deepEqual(actual, expected, "Plain Accordion title must match Drawer typography and logical start");
 }
 
 async function check(browser, base, name) {
@@ -188,14 +249,8 @@ async function capture(browser, base, name) {
   const page = await browser.newPage({ viewport: { width: 840, height: 540 } });
   await page.goto(`${base}/${fixture}`);
   for (const [suffix, theme, dir] of [["light", "light", "ltr"], ["dark", "dark", "ltr"], ["rtl", "light", "rtl"]]) {
-    const query = `?theme=${theme}&dir=${dir}&parity`;
-    await page.setContent(`<body style="margin:0;display:grid;grid-template-columns:1fr 1fr;height:100vh">
-      <iframe title="Drawer 3.19.0" style="border:0;width:100%;height:100%" src="${base}/test/browser/accordion-drawer-reference.html${query}"></iframe>
-      <iframe title="Accordion" style="border:0;width:100%;height:100%" src="${base}/${fixture}${query}"></iframe>
-      </body>`);
-    await page.waitForLoadState("networkidle");
-    const reference = page.frameLocator('iframe[title="Drawer 3.19.0"]');
-    const accordion = page.frameLocator('iframe[title="Accordion"]');
+    const query = `?theme=${theme}&dir=${dir}&parity${suffix === "dark" ? "" : "&support&badge"}`;
+    const [reference, accordion] = await comparison(page, base, query);
     const coreToggle = reference.getByRole("button", { name: "Billing", exact: true });
     const newToggle = accordion.getByRole("button", { name: "Billing", exact: true });
     await coreToggle.click();

@@ -79,6 +79,32 @@ jobs:
               grep -F "$engine: press must start a real core ripple" "$log"
             done
           )
+      - name: Measure plain title parity before the fix
+        env:
+          TITLE_BASE: 343fc948e9e47e39b85916d42ca63b4a427c0b40
+        shell: bash
+        run: |
+          baseline=$(mktemp -d)
+          evidence="$RUNNER_TEMP/accordion-baseline"
+          git fetch --depth=1 origin "$TITLE_BASE"
+          git archive "$TITLE_BASE" | tar -xf - -C "$baseline"
+          cp scripts/check-accordion.mjs "$baseline/scripts/"
+          cp test/browser/accordion{,-drawer-reference}.html "$baseline/test/browser/"
+          ln -s "$PWD/node_modules" "$baseline/node_modules"
+          (
+            cd "$baseline"
+            bun run build --production
+            for engine in chromium webkit; do
+              log="$evidence/title-$engine.log"
+              if node scripts/check-accordion.mjs "$engine" --title-parity-only > "$log" 2>&1; then
+                echo "Expected the previous plain Accordion title to differ in $engine"
+                exit 1
+              fi
+              cat "$log"
+              grep -F "$engine plain title parity rtl subtitle and badge" "$log"
+              grep -F "Plain Accordion title must match Drawer typography and logical start" "$log"
+            done
+          )
       - uses: actions/upload-artifact@v4
         with:
           name: accordion-browser-baseline
