@@ -1,8 +1,8 @@
 ## Accordion
 
-Use the Accordion to group related sections under disclosure buttons. The
-plain variant uses the Material Drawer header and reveal styles. Segmented,
-outlined, filled, and elevated variants place the same controls on surfaces.
+Use the Accordion to group related sections under disclosure buttons.
+The defaults are `variant: 'plain'` and `highlightExpanded: false`, which
+use the Material Drawer header and reveal styles.
 
 <!-- example: run, shows "Workshop details" -->
 ```javascript
@@ -14,8 +14,6 @@ const title = document.createElement('h2');
 title.textContent = 'Workshop details';
 
 const details = createAccordion({
-  variant: 'segmented',
-  highlightExpanded: true,
   items: [
     {
       id: 'schedule',
@@ -35,6 +33,11 @@ const details = createAccordion({
 
 document.body.append(title, details.element);
 ```
+
+Set `variant: 'segmented'` to group the sections on separate rounded
+surfaces. The outlined, filled, and elevated variants offer other surface
+treatments. Set `highlightExpanded: true` to show the Drawer active pill
+on expanded headers.
 
 By default, opening a section closes the previously open section. Set
 `multiple` to allow independent expansion. An item can supply content at
