@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, webkit } from "playwright";
 import { createServer } from "vite";
 
 const fixture = "test/browser/virtual-list.html";
-const screenshots = await mkdtemp(join(process.env.TMPDIR, "virtual-list-screenshots."));
+const screenshots = await mkdtemp(join(tmpdir(), "virtual-list-screenshots."));
 const server = await createServer({
   configFile: false,
   optimizeDeps: { entries: [fixture] },
