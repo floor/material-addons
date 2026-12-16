@@ -22,6 +22,7 @@
     id: `row-${index}`,
     headline: `Contact ${index}`,
     department: index < 500 ? "Workshops" : "Volunteers",
+    disabled: index === 1,
   }));
 
   const mount = (container, plugins, variant = "standard") => createVirtualList({
@@ -31,8 +32,9 @@
     variant,
   }, plugins);
 
-  const selectable = mount("#selection", [selection({ mode: "single" }), scrollbar()], "segmented");
-  const navigation = mount("#navigation", [a11y()]);
+  const isDisabled = (item) => item.disabled;
+  const selectable = mount("#selection", [selection({ mode: "single", isDisabled }), scrollbar()], "segmented");
+  const navigation = mount("#navigation", [a11y({ isDisabled })]);
   const grouped = mount("#groups", [groups({
     getGroupForIndex: (index) => items[index].department,
     header: { height: 40, template: (title) => {

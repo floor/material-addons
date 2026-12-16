@@ -31,15 +31,23 @@ try {
       assert.ok(uniqueIds, `${name} reused option DOM IDs across lists`);
 
       await page.evaluate(() => window.virtualListFixture.selectable.select("row-1"));
-      await page.waitForFunction(() => document.querySelector("#selection [data-id='row-1']")
+      const disabledRow = page.locator("#selection [data-id='row-1']");
+      assert.equal(await disabledRow.getAttribute("aria-disabled"), "true");
+      assert.notEqual(await disabledRow.getAttribute("aria-selected"), "true",
+        `${name} selected a disabled option`);
+      await page.evaluate(() => window.virtualListFixture.selectable.select("row-2"));
+      await page.waitForFunction(() => document.querySelector("#selection [data-id='row-2']")
         ?.classList.contains("mtrl-list__item--selected"));
-      assert.equal(await page.locator("#selection [data-id='row-1']").getAttribute("aria-selected"), "true");
+      assert.equal(await page.locator("#selection [data-id='row-2']").getAttribute("aria-selected"), "true");
 
       const navigation = page.locator("#navigation [role=listbox]");
       await navigation.focus();
+      await page.keyboard.press("Home");
       await page.keyboard.press("ArrowDown");
       const activeId = await navigation.getAttribute("aria-activedescendant");
       assert.ok(activeId, `${name} did not expose a keyboard active option`);
+      assert.equal(activeId, await page.locator("#navigation [data-id='row-2']").getAttribute("id"),
+        `${name} did not skip the disabled option`);
       assert.ok(await navigation.evaluate((list, id) => list.contains(list.ownerDocument.getElementById(id)), activeId),
         `${name} reported an active option outside its own list`);
 

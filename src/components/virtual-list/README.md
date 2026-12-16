@@ -29,4 +29,4 @@ const contacts = createVirtualList({
 contacts.select('kai');
 ```
 
-The example shows one selected contact. For a display list, call the factory without a plugin tuple. For a grouped contact directory, provide items ordered by group and pass vlist’s Groups plugin. Use a known row size for fixed-height content.
+The example shows one selected contact. For a display list, call the factory without a plugin tuple. For a grouped contact directory, provide items ordered by group and pass vlist’s Groups plugin. Use a known row size for fixed-height content. If items have `disabled: true`, pass `isDisabled: (item) => item.disabled === true` to the Selection and A11y plugins you use so those rows are skipped during selection and keyboard navigation.
