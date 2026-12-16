@@ -74,15 +74,17 @@ describe("transfer list rendering", () => {
     const sourceLabel = source.querySelector<HTMLElement>(".mtrl-transfer-list__label");
     expect(sourceLabel?.textContent).toBe("Available");
     expect(source.getAttribute("aria-labelledby")).toBe(sourceLabel?.id);
-    const sourceList = source.querySelector(".mtrl-list");
-    expect(sourceList?.getAttribute("role")).toBe("list");
+    const sourceList = source.querySelector('[role="list"]');
+    const targetList = target.querySelector('[role="list"]');
     expect(sourceList?.getAttribute("aria-label")).toBe("Available");
     expect(target.querySelector(".mtrl-transfer-list__label")?.textContent).toBe("Selected");
-    expect(target.querySelector(".mtrl-list")?.getAttribute("aria-label")).toBe("Selected");
+    expect(targetList?.getAttribute("aria-label")).toBe("Selected");
 
-    expect(rowIds(list, "source")).toEqual(["a", "b", "c", "d"]);
-    expect(rowIds(list, "target")).toEqual(["e", "f"]);
-    const rowA = pane(list, "source").querySelector<HTMLElement>('.mtrl-list__item[data-id="a"]');
+    expect(Array.from(sourceList?.querySelectorAll('[role="listitem"]') ?? [], (row) => row.getAttribute("data-id")))
+      .toEqual(["a", "b", "c", "d"]);
+    expect(Array.from(targetList?.querySelectorAll('[role="listitem"]') ?? [], (row) => row.getAttribute("data-id")))
+      .toEqual(["e", "f"]);
+    const rowA = sourceList?.querySelector<HTMLElement>('.mtrl-list__item[data-id="a"]');
     expect(rowA?.getAttribute("role")).toBe("listitem");
     expect(rowA?.querySelector(".mtrl-list__headline")?.textContent).toBe("Alpha");
     expect(rowA?.querySelector(".mtrl-list__supporting")?.textContent).toBe("First item");
