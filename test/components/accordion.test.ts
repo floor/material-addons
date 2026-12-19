@@ -52,10 +52,10 @@ describe("accordion defaults and options", () => {
     expect(header.getAttribute("aria-expanded")).toBe("false");
     const title = first.querySelector<HTMLElement>(".mtrl-accordion__title")!;
     expect(title.textContent).toBe("Billing");
-    expect(header.getAttribute("aria-labelledby")).toBe(title.id);
-    expect(header.getAttribute("aria-describedby")).toBe(
-      `${first.querySelector(".mtrl-accordion__description")?.id} ${first.querySelector(".mtrl-accordion__badge")?.id}`,
-    );
+    expect(header.getAttribute("aria-labelledby")).toBeNull();
+    expect(header.getAttribute("aria-describedby")).toBeNull();
+    expect(header.textContent).toContain("Invoices and payment methods");
+    expect(header.textContent).toContain("2");
     const body = panel(root, 0);
     expect(header.getAttribute("aria-controls")).toBe(body.id);
     expect(body.getAttribute("role")).toBe("region");
@@ -299,7 +299,7 @@ describe("accordion split headers, keyboard and focus", () => {
     expect(action.parentElement).toBe(toggle.parentElement);
     expect(action.getAttribute("aria-expanded")).toBeNull();
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(action.getAttribute("aria-labelledby")).toBe(accordion.element.querySelector(".mtrl-accordion__title")?.id ?? null);
+    expect(action.getAttribute("aria-labelledby")).toBeNull();
     expect(toggle.getAttribute("aria-label")).toBe("Toggle Reports");
     action.click();
     expect(actions).toBe(1);

@@ -178,8 +178,8 @@ async function runEngine(name, browser, base) {
   ok(initial.header.background === "rgba(0, 0, 0, 0)", `${name}: header background reads ${initial.header.background}`);
   ok(initial.header.title === "Billing" && initial.header.ariaExpanded === "false" && initial.header.controls === initial.panel.id,
     `${name}: header ARIA reads ${JSON.stringify(initial.header)}`);
-  ok(initial.header.labelledby === initial.header.titleId && initial.header.describedby.includes(initial.header.description.id) && initial.header.describedby.includes(initial.header.badge.id),
-    `${name}: header references read ${initial.header.labelledby}/${initial.header.describedby}`);
+  ok(initial.header.labelledby === null && initial.header.describedby === null,
+    `${name}: header carries explicit label attributes ${initial.header.labelledby}/${initial.header.describedby}`);
   ok(initial.header.description.text === "Invoices and payment methods" && initial.header.description.fontSize === "12px" && initial.header.description.lineHeight === "16px",
     `${name}: description reads ${JSON.stringify(initial.header.description)}`);
   ok(initial.header.badge.text === "2" && initial.header.icon.width === 24 && initial.header.icon.height === 24,
@@ -200,8 +200,8 @@ async function runEngine(name, browser, base) {
     `${name}: split reads ${JSON.stringify(initial.split)}`);
 
   // States, ripple, reveal, inert and focus return.
-  const billing = page.getByRole("button", { name: "Billing", exact: true });
-  const settings = page.getByRole("button", { name: "Account settings", exact: true });
+  const billing = page.getByRole("button", { name: /^Billing/ });
+  const settings = page.getByRole("button", { name: /^Account settings/ });
   await page.evaluate(() => window.fixture.accordion.element.style.setProperty("--mtrl-accordion-motion-duration", "600ms"));
   await billing.hover();
   await page.waitForFunction(() => getComputedStyle(document.querySelector(".mtrl-accordion__indicator"), "::after").opacity === "0.08");
@@ -384,8 +384,8 @@ async function runEngine(name, browser, base) {
   ok(motionOff.every(Boolean), `${name}: motion-off transitions read ${motionOff}`);
 
   await gotoFixture("?multiple");
-  await page.getByRole("button", { name: "Billing", exact: true }).click();
-  await page.getByRole("button", { name: "Account settings", exact: true }).click();
+  await page.getByRole("button", { name: /^Billing/ }).click();
+  await page.getByRole("button", { name: /^Account settings/ }).click();
   ok(await page.evaluate(() => window.fixture.accordion.getExpanded().join(",")) === "billing,settings",
     `${name}: multiple mode reads ${await page.evaluate(() => window.fixture.accordion.getExpanded().join(","))}`);
 
@@ -487,7 +487,7 @@ async function runEngine(name, browser, base) {
     const shot = await browser.newPage({ viewport: { width: 900, height: 640 } });
     await shot.goto(`${base}/${fixture}?support&badge&icon`);
     await shot.waitForFunction(() => window.accordionReady === true);
-    await shot.getByRole("button", { name: "Billing", exact: true }).click();
+    await shot.getByRole("button", { name: /^Billing/ }).click();
     await shot.waitForTimeout(350);
     await shot.screenshot({ path: join(screenshots, `accordion-${name}.png`) });
     await shot.close();

@@ -250,17 +250,16 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     if (isDisabled) item.classList.add("mtrl-accordion__item--disabled");
 
     const description = row.S
-      ? `<span class="mtrl-accordion__description" id="${uid}-description" aria-hidden="true">${esc(row.S)}</span>`
+      ? `<span class="mtrl-accordion__description" id="${uid}-description">${esc(row.S)}</span>`
       : "";
     const badge = row.B
-      ? `<span class="mtrl-accordion__badge" id="${uid}-badge" aria-hidden="true">${esc(row.B)}</span>`
+      ? `<span class="mtrl-accordion__badge" id="${uid}-badge">${esc(row.B)}</span>`
       : "";
     const text = `<span class="mtrl-accordion__text ${cls(drawer.ITEM_LABEL)}"><span class="mtrl-accordion__title" id="${uid}-title">${esc(row.T)}</span>${description}</span>`;
     const icon = row.L
       ? `<span class="mtrl-accordion__icon ${cls(drawer.ITEM_ICON)}" aria-hidden="true">${iconHTML(row.L)}</span>`
       : "";
     const indicator = `<span class="mtrl-accordion__indicator ${cls(drawer.ACTIVE_INDICATOR)}" aria-hidden="true"></span>`;
-    const described = [description && `${uid}-description`, badge && `${uid}-badge`].filter(Boolean).join(" ");
     const body = (start = false, end = false): string =>
       `${indicator}${start ? chevronMarkup : ""}${icon}${text}${badge}${end ? chevronMarkup : ""}`;
 
@@ -282,19 +281,13 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     let toggle: HTMLButtonElement | null = null;
     let navTarget: HTMLElement | null = null;
 
-    const labelHeader = (button: HTMLButtonElement): HTMLButtonElement => {
-      button.setAttribute("aria-labelledby", `${uid}-title`);
-      if (described) button.setAttribute("aria-describedby", described);
-      return button;
-    };
-
     if (row.A) {
       const line = createElement("div", "mtrl-accordion__row mtrl-accordion__line");
-      header = labelHeader(control(
+      header = control(
         `mtrl-accordion__header ${cls(drawer.ITEM)}${row.X ? ` ${cls(drawer.ITEM_EXPANDABLE)}` : ""}`,
         isDisabled,
         body(),
-      ));
+      );
       if (row.X) {
         toggle = control(
           `mtrl-accordion__toggle ${cls(drawer.ITEM_TOGGLE)}`,
@@ -313,11 +306,11 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     } else {
       const heading = createElement("h3", "mtrl-accordion__heading mtrl-accordion__line");
       if (row.X) {
-        header = labelHeader(control(
+        header = control(
           `mtrl-accordion__header ${cls(drawer.ITEM)} ${cls(drawer.ITEM_EXPANDABLE)}`,
           isDisabled,
           body(chevronPosition === "start", chevronPosition === "end"),
-        ));
+        );
         header.setAttribute("aria-expanded", "false");
         header.setAttribute("aria-controls", panel!.id);
         toggle = header as HTMLButtonElement;
