@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Workshop contacts · Virtual list demo</title>
+<style>
+  body { margin: 16px; font-family: system-ui, sans-serif; }
+  #demo { width: 360px; height: 240px; }
+</style>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createVirtualList } from "material-addons/virtual-list";
+  import { selection } from "vlist";
+
+  const heading = document.createElement("h2");
+  heading.textContent = "Workshop contacts";
+  const container = document.createElement("div");
+  container.id = "demo";
+  document.body.append(heading, container);
+
+  const contacts = createVirtualList({
+    container,
+    ariaLabel: "Workshop contacts",
+    variant: "segmented",
+    items: [
+      { id: "ada", headline: "Ada Morrison" },
+      { id: "kai", headline: "Kai Alvarez" },
+      { id: "sam", headline: "Sam Reed" },
+    ],
+  }, [selection({ mode: "single" })]);
+
+  contacts.select("kai");
+  window.virtualListDemo = contacts;
+  window.virtualListDemoReady = true;
+</script>
+</html>

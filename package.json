@@ -228,6 +228,10 @@
       "types": "./dist/elements/css/radar-chart.d.ts",
       "import": "./dist/elements/css/radar-chart.js"
     },
+    "./virtual-list": {
+      "types": "./dist/components/virtual-list/index.d.ts",
+      "import": "./dist/components/virtual-list/index.mjs"
+    },
     "./components/*": {
       "types": "./dist/components/*/index.d.ts",
       "import": "./dist/components/*/index.mjs"
@@ -274,6 +278,7 @@
     "size:transfer-list": "bun scripts/transfer-list-size.mjs",
     "size:time-text": "bun scripts/time-text-size.mjs",
     "size:event-calendar": "bun scripts/event-calendar-size.mjs",
+    "size:virtual-list": "bun scripts/virtual-list-size.mjs",
     "check:components": "node scripts/check-components.mjs",
     "prepack": "node scripts/reject-source-pack.mjs"
   },
@@ -291,7 +296,7 @@
   "author": "floor",
   "license": "MIT",
   "peerDependencies": {
-    "material": "^3.15.1",
+    "material": "^3.20.1",
     "react": ">=18",
     "vue": ">=3.4.20",
     "svelte": ">=5",
@@ -303,7 +308,7 @@
     "bun-types": "^1.0.0",
     "jsdom": "^26.1.0",
     "madge": "^8.0.0",
-    "material": "3.15.1",
+    "material": "3.20.1",
     "playwright": "^1.63.0",
     "sass": "^1.94.2",
     "standard": "^17.0.0",
@@ -315,7 +320,8 @@
     "react-dom": "^19",
     "solid-js": "^1.9",
     "svelte": "^5",
-    "vue": "^3.5"
+    "vue": "^3.5",
+    "axe-core": "^4.14.1"
   },
   "bugs": {
     "url": "https://github.com/floor/material-addons/issues"
@@ -336,6 +342,6 @@
     }
   },
   "dependencies": {
-    "vlist": ">=3.8.6 <4.0.0"
+    "vlist": "^3.12.0"
   }
 }

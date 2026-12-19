@@ -115,7 +115,9 @@ export function createPane(
     setLabel(label) {
       if (destroyed) return;
       labelElement.textContent = label;
-      list?.element.setAttribute("aria-label", label);
+      if (!list) return;
+      const content = list.element.querySelector<HTMLElement>(".mtrl-list__content");
+      (content ?? list.element).setAttribute("aria-label", label);
     },
     setSelected(ids) {
       if (destroyed || !list) return;

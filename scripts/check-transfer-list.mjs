@@ -116,7 +116,7 @@ try {
     const pane = (name) => {
       const el = root.querySelector(`[data-pane="${name}"]`);
       const label = el.querySelector(".mtrl-transfer-list__label");
-      const list = el.querySelector(".mtrl-list");
+      const list = el.querySelector(".mtrl-list__content");
       return {
         role: el.getAttribute("role"),
         labelledby: el.getAttribute("aria-labelledby"),
@@ -218,7 +218,7 @@ try {
   });
   check(firstTab.rowId === "alpha" && firstTab.pane === "source" && firstTab.visible,
     `the first tab stop reads ${JSON.stringify(firstTab)}`);
-  check(firstOutline.outline === "solid" && firstOutline.width === "2px",
+  check(firstOutline.outline === "solid" && firstOutline.width === "3px",
     `the row focus marker reads ${firstOutline.outline} ${firstOutline.width}`);
   await page.keyboard.press("Space");
   await page.waitForFunction(() =>
@@ -395,8 +395,8 @@ try {
       const message = pane.querySelector(".mtrl-list__empty");
       return {
         label: pane.querySelector(".mtrl-transfer-list__label")?.textContent,
-        listRole: pane.querySelector(".mtrl-list")?.getAttribute("role"),
-        listLabel: pane.querySelector(".mtrl-list")?.getAttribute("aria-label"),
+        listRole: pane.querySelector(".mtrl-list__content")?.getAttribute("role"),
+        listLabel: pane.querySelector(".mtrl-list__content")?.getAttribute("aria-label"),
         text: message?.textContent ?? "",
         visible: message ? message.getBoundingClientRect().height > 0 : false,
         rows: pane.querySelectorAll(".mtrl-list__item").length,
@@ -508,8 +508,8 @@ try {
       const el = root?.querySelector(`[data-pane="${name}"]`);
       return {
         label: el?.querySelector(".mtrl-transfer-list__label")?.textContent ?? "",
-        listRole: el?.querySelector(".mtrl-list")?.getAttribute("role") ?? "",
-        listLabel: el?.querySelector(".mtrl-list")?.getAttribute("aria-label") ?? "",
+        listRole: el?.querySelector(".mtrl-list__content")?.getAttribute("role") ?? "",
+        listLabel: el?.querySelector(".mtrl-list__content")?.getAttribute("aria-label") ?? "",
         rows: [...(el?.querySelectorAll(".mtrl-list__item") ?? [])].map((row) => row.getAttribute("data-id")),
       };
     };
@@ -580,7 +580,7 @@ try {
     const pane = host.shadowRoot.querySelector('[data-pane="source"]');
     return {
       label: pane?.querySelector(".mtrl-transfer-list__label")?.textContent,
-      listLabel: pane?.querySelector(".mtrl-list")?.getAttribute("aria-label"),
+      listLabel: pane?.querySelector(".mtrl-list__content")?.getAttribute("aria-label"),
     };
   });
   check(relabel.label === "Queue" && relabel.listLabel === "Queue",

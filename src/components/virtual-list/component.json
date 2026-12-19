@@ -1,0 +1,13 @@
+{
+  "public": true,
+  "barrel": [
+    "export { createVirtualList } from \"./virtual-list\";",
+    "export type { VirtualListConfig, VirtualListItem } from \"./virtual-list\";"
+  ],
+  "docs": [
+    "| The virtual list factory and types | `material-addons/virtual-list` |"
+  ],
+  "checks": [
+    { "title": "Material virtual list rows, selection, groups and scrollbar in Chromium and WebKit" }
+  ]
+}

@@ -5,17 +5,18 @@
     "": {
       "name": "material-addons",
       "dependencies": {
-        "vlist": ">=3.8.6 <4.0.0",
+        "vlist": "^3.12.0",
       },
       "devDependencies": {
         "@types/jsdom": "^21.1.7",
         "@types/node": "^20.0.0",
         "@types/react": "^19",
         "@types/react-dom": "^19",
+        "axe-core": "^4.14.1",
         "bun-types": "^1.0.0",
         "jsdom": "^26.1.0",
         "madge": "^8.0.0",
-        "material": "3.15.1",
+        "material": "3.20.1",
         "playwright": "^1.63.0",
         "react": "^19",
         "react-dom": "^19",
@@ -28,7 +29,7 @@
         "vue": "^3.5",
       },
       "peerDependencies": {
-        "material": "^3.15.1",
+        "material": "^3.20.1",
         "react": ">=18",
         "solid-js": ">=1.8 <2",
         "svelte": ">=5",
@@ -254,6 +255,8 @@
     "async-function": ["async-function@1.0.0", "", {}, "sha512-hsU18Ae8CDTR6Kgu9DYf0EbCr/a5iGL0rytQDobUcdpYOKokk8LEjVphnXkDkgpi0wYVsqrXuP0bZxJaTqdgoA=="],
 
     "available-typed-arrays": ["available-typed-arrays@1.0.7", "", { "dependencies": { "possible-typed-array-names": "^1.0.0" } }, "sha512-wvUjBtSGN7+7SjNpq/9M2Tg350UZD3q62IFZLbRAR1bSMlCo1ZaeW+BJ+D090e4hIIZLBcTDWe4Mh4jvUDajzQ=="],
+
+    "axe-core": ["axe-core@4.14.1", "", {}, "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ=="],
 
     "axobject-query": ["axobject-query@4.1.0", "", {}, "sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ=="],
 
@@ -671,7 +674,7 @@
 
     "magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
 
-    "material": ["material@3.15.1", "", { "peerDependencies": { "react": ">=18", "solid-js": ">=1.8", "svelte": ">=5", "vue": ">=3.4.20" }, "optionalPeers": ["react", "solid-js", "svelte", "vue"] }, "sha512-mnx7wg6ulwbuLBKiWtfYbuD+UIixzw7pnKjXn5KM3ET8vCuoEQnSXcZnpmfKjCrvxcKe+kayg9+/RepygL+f4g=="],
+    "material": ["material@3.20.1", "", { "peerDependencies": { "react": ">=18", "solid-js": ">=1.8 <2", "svelte": ">=5", "vue": ">=3.4.20" }, "optionalPeers": ["react", "solid-js", "svelte", "vue"] }, "sha512-QK0mNWIGqnN8KEpuO2Exjx5O+xPXHB700YzcZX/niQk5UrIzUSywJwg8X0nYLA9N+yC0F0YYHySJVzse9cg43A=="],
 
     "math-intrinsics": ["math-intrinsics@1.1.0", "", {}, "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g=="],
 
@@ -957,7 +960,7 @@
 
     "vite": ["vite@8.3.2", "", { "dependencies": { "lightningcss": "^1.33.0", "picomatch": "^4.0.7", "postcss": "^8.5.28", "rolldown": "~1.2.11", "tinyglobby": "^0.2.17" }, "optionalDependencies": { "fsevents": "~2.3.3" }, "peerDependencies": { "@types/node": "^20.19.0 || >=22.12.0", "@vitejs/devtools": "^0.7.1", "esbuild": "^0.27.0 || ^0.28.0", "jiti": ">=1.21.0", "less": "^4.0.0", "sass": "^1.70.0", "sass-embedded": "^1.70.0", "stylus": ">=0.54.8", "sugarss": "^5.0.0", "terser": "^5.16.0", "tsx": "^4.8.1", "yaml": "^2.4.2" }, "optionalPeers": ["@types/node", "@vitejs/devtools", "esbuild", "jiti", "less", "sass", "sass-embedded", "stylus", "sugarss", "terser", "tsx", "yaml"], "bin": { "vite": "bin/vite.js" } }, "sha512-SQr1x6W5vVSbROg7vsyXIaxK9b0G7zsT68acdWWRmnBUsgDieLCRG+Rep9WdZgcposvv/GSnr4GUUBqB3vXq6w=="],
 
-    "vlist": ["vlist@3.8.6", "", { "peerDependencies": { "react": ">=17.0.0", "solid-js": ">=1.6.0", "svelte": ">=4.0.0", "vue": ">=3.0.0" }, "optionalPeers": ["react", "solid-js", "svelte", "vue"] }, "sha512-TPuaL3TTt7TWSQb/glevXGjoo+2UUF+ODuq6gUfFsfQrhr4f5zqdNmBZz0TzqsKWyFE/FcnIS3+lhqsFeG7i0A=="],
+    "vlist": ["vlist@3.12.0", "", { "peerDependencies": { "react": ">=17.0.0", "solid-js": ">=1.6.0", "svelte": ">=4.0.0", "vue": ">=3.0.0" }, "optionalPeers": ["react", "solid-js", "svelte", "vue"] }, "sha512-wy3lg6jlBUJvnNJJ2zzx5fEDKoGAZ3GNzEiK3rvbGUNciswbPB3n0xwLjzLG0XIm2/I+fGXmIUq70i2Fy7q1MQ=="],
 
     "vue": ["vue@3.5.45", "", { "dependencies": { "@vue/compiler-dom": "3.5.45", "@vue/compiler-sfc": "3.5.45", "@vue/runtime-dom": "3.5.45", "@vue/server-renderer": "3.5.45", "@vue/shared": "3.5.45" }, "peerDependencies": { "typescript": "*" }, "optionalPeers": ["typescript"] }, "sha512-3cvsib8m9c0vB24+MDKsgcW4+Da4xaBl9Z/5Tbm2pmSIsRPxcil4cdXjXlVsmJ2g64XJo5h+IRd7rsdGT9pZaw=="],
 
