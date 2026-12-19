@@ -1,0 +1,17 @@
+.mtrl-date-time-range {
+  justify-items: start;
+
+  &__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-inline-size: 100%;
+  }
+
+  &__endpoint {
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}

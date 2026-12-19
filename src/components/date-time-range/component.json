@@ -1,0 +1,14 @@
+{
+  "public": true,
+  "barrel": [
+    "export { createDateTimeRange } from \"./date-time-range\";",
+    "export type { DateTimeRangeComponent, DateTimeRangeConfig, DateTimeRangeValue } from \"./date-time-range\";"
+  ],
+  "styles": [[51, "@forward \"./components/date-time-range\";"]],
+  "docs": [
+    "| The date-time range factory and types | `material-addons/components/date-time-range` |"
+  ],
+  "checks": [
+    { "title": "Date-time range calendar confirmation, civil ordering and native forms" }
+  ]
+}
