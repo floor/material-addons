@@ -1,10 +1,17 @@
 {
   "public": true,
   "styles": [[60, "@forward \"./components/accordion\";"]],
+  "element": {
+    "barrel": [
+      "export { accordionListElement, defineAccordionList, accordionListElementEventNames } from \"./accordion\";",
+      "export type { AccordionListElement, AccordionListElementEventMap, AccordionListSpec } from \"./accordion\";"
+    ]
+  },
   "docs": [
-    "| The Accordion factory and types | `material-addons/components/accordion` |"
+    "| The Accordion factory and types | `material-addons/components/accordion` |",
+    "| The Accordion element and its shadow styles | `material-addons/elements/accordion`, `material-addons/elements/css/accordion` |"
   ],
   "checks": [
-    { "title": "Accordion Drawer geometry, reveal, ripple and keyboard access" }
+    { "title": "Accordion table look, Drawer reveal, ripple and keyboard access" }
   ]
 }

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-theme="baseline">
 <meta charset="utf-8">
-<title>Accordion surface variants</title>
+<title>Accordion variants</title>
 <style>
   #gallery {
     display: grid;
@@ -14,7 +14,7 @@
   h2 { margin: 0 0 12px; }
 </style>
 <body>
-  <h1>Accordion surface variants and split headers</h1>
+  <h1>Accordion options and surfaces</h1>
   <main id="gallery"></main>
 <script type="module">
   import "material/styles";
@@ -31,41 +31,55 @@
     gallery.append(section);
   }
 
-  for (const [title, variant, highlightExpanded] of [
-    ["Plain", "plain", false],
-    ["Highlighted plain", "plain", true],
-    ["Segmented", "segmented", false],
-    ["Outlined", "outlined", false],
-    ["Filled", "filled", false],
-    ["Elevated", "elevated", false],
+  for (const [title, variant, dividers] of [
+    ["Surface", "surface", "full"],
+    ["Plain", "plain", "inset"],
+    ["Surface container", "surface-container", "full"],
+    ["No dividers", "surface", "none"],
   ]) {
     mount(title, {
       variant,
-      highlightExpanded,
-      items: [
+      dividers,
+      rows: [
         {
           id: "schedule",
-          label: "Workshop schedule",
+          title: "Workshop schedule",
           supportingText: "Tuesday, 10:00–12:00",
           expanded: true,
           content: "Doors open at 09:45.",
         },
-        { id: "venue", label: "Venue", badge: "Room 4", content: "Second-floor studio" },
+        { id: "venue", title: "Venue", badge: "Room 4", content: "Second-floor studio" },
       ],
     });
   }
 
-  mount("Split header at density −5", {
-    variant: "outlined",
-    density: -5,
-    items: [{
+  mount("Chevron start", {
+    chevron: "start",
+    rows: [
+      { id: "one", title: "First section", content: "First body" },
+      { id: "two", title: "Second section", content: "Second body" },
+    ],
+  });
+
+  mount("Dense density", {
+    density: -3,
+    variant: "plain",
+    rows: [
+      { id: "one", title: "Dense row", content: "Dense body" },
+      { id: "two", title: "Another dense row", content: "Another body" },
+    ],
+  });
+
+  mount("Split header", {
+    variant: "surface",
+    rows: [{
       id: "billing",
-      label: "View billing history",
+      title: "View billing history",
       onAction() { document.querySelector("#action-status").textContent = "Billing history selected"; },
       content: "Invoices from the last 12 months.",
     }, {
       id: "receipts",
-      label: "Recent receipts",
+      title: "Recent receipts",
       content: "Receipts for your recent payments.",
     }],
   }, "split");

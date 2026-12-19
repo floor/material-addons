@@ -1,0 +1,3 @@
+Section: Added
+
+**Accordion.** Add `createAccordion` from `material-addons/components/accordion` and `<m-accordion-list>`: a configurable disclosure list whose look follows the add-ons table and the md3.io conformance summary and whose panel reveal uses the Material Drawer grid track, scaleY and chevron motion. It covers single and multiple expansion, rows with supporting text, leading icons and badges, lazy content, split action headers, expandable selection, density, surface tones, dividers, chevron position and custom icon, motion toggle, open/close/toggle events, row updates and keyboard navigation with inert panels and focus return. Material Design 3 has no dedicated Accordion component; this is an original composition from core Drawer motion and Material tokens.
