@@ -34,12 +34,12 @@ describe("accordion stylesheet", () => {
     expect(unscoped).toEqual([]);
   });
 
-  test("stays within the 1 KiB compressed CSS budget", () => {
+  test("stays within the 1.5 KiB compressed CSS budget", () => {
     const css = sass.compile("src/styles/components/_accordion.scss", {
       loadPaths: ["node_modules"],
       style: "compressed",
       logger: sass.Logger.silent,
     }).css;
-    expect(gzipSync(css, { level: 9 }).length).toBeLessThan(1024);
+    expect(gzipSync(css, { level: 9 }).length).toBeLessThan(1536);
   });
 });

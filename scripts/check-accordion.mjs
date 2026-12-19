@@ -5,7 +5,9 @@
 // row surfaces and dividers, hover/focus/press states with the real core
 // ripple, the 0fr -> 1fr reveal with scaleY and chevron sync, inert panels and
 // focus return, single/multiple expansion, keyboard navigation, options,
-// RTL, reduced motion, forced colours, zero axe violations and a clean demo.
+// RTL, reduced motion, forced colours, the table layout (roles, geometry,
+// sorting, sub-rows, total and rich-panel reflow), the md3.io conformance
+// summary demo, zero axe violations and a clean demo.
 //
 //   bun run build --production && node scripts/check-accordion.mjs
 import assert from "node:assert/strict";
@@ -20,6 +22,8 @@ const fixture = "test/browser/accordion.html";
 const gallery = "test/browser/accordion-variants.html";
 const reference = "test/browser/accordion-table-reference.html";
 const demo = "test/browser/accordion-demo.html";
+const table = "test/browser/accordion-table.html";
+const conformance = "test/browser/accordion-conformance.html";
 const engines = { chromium, webkit };
 const args = process.argv.slice(2);
 const names = args.filter((arg) => !arg.startsWith("--"));
@@ -30,7 +34,7 @@ const js = readFileSync("dist/components/accordion/index.mjs");
 const css = Buffer.from(sass.compile("src/styles/components/_accordion.scss", {
   loadPaths: ["node_modules"], style: "compressed", logger: sass.Logger.silent,
 }).css);
-for (const [label, bytes, ceiling] of [["JS", js, 3 * 1024], ["CSS", css, 1024]]) {
+for (const [label, bytes, ceiling] of [["JS", js, 4608], ["CSS", css, 1536]]) {
   const size = gzipSync(bytes, { level: 9 }).length;
   console.log(`Accordion ${label}: ${bytes.length} B raw, ${size} B gzip (budget ${ceiling} B)`);
   assert.ok(size < ceiling, `${label} exceeds the ${ceiling} B gzip budget`);
@@ -39,7 +43,7 @@ for (const [label, bytes, ceiling] of [["JS", js, 3 * 1024], ["CSS", css, 1024]]
 const axeSource = readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const server = await createServer({
   configFile: false,
-  optimizeDeps: { entries: [fixture, gallery, reference, demo] },
+  optimizeDeps: { entries: [fixture, gallery, reference, demo, table, conformance] },
   server: { host: "127.0.0.1", port: 0, hmr: false },
 });
 
@@ -52,7 +56,7 @@ try {
     const browser = await engines[name].launch();
     try {
       await runEngine(name, browser, base);
-      console.log(`${name}: table look, Drawer motion, states, keyboard, options, RTL, reduced motion, forced colours and axe passed`);
+      console.log(`${name}: table look, Drawer motion, states, keyboard, options, table layout, rich panels, conformance summary, RTL, reduced motion, forced colours and axe passed`);
     } catch (error) {
       failed.push(error instanceof Error ? error.message : String(error));
     } finally {
@@ -96,11 +100,16 @@ async function runEngine(name, browser, base) {
     const table = document.querySelector("#addons table");
     return {
       table: style(table),
+      caption: style(table.querySelector("caption")),
+      thead: style(table.querySelector("thead")),
       th: style(table.querySelector("thead th")),
       td: style(table.querySelector("tbody td")),
       summaryRow: style(document.querySelector(".summary-row__main")),
       summaryContainer: style(document.querySelector(".summary-rows")),
       summaryDetail: style(document.querySelector(".summary-detail")),
+      summaryHead: [...document.querySelectorAll(".summary-colhead > *")].map((node) => node.textContent.trim()),
+      summaryRows: [...document.querySelectorAll(".summary-row__main")].map((row) => [...row.children].map((node) => node.textContent.trim())),
+      summaryDetailText: document.querySelector(".summary-detail")?.textContent.trim(),
     };
   });
   ok(ref.summaryRow.height === "64px" && ref.summaryRow.minHeight === "64px", `${name}: reference summary row is ${ref.summaryRow.height}/${ref.summaryRow.minHeight}`);
@@ -450,6 +459,569 @@ async function runEngine(name, browser, base) {
     `${name}: forced expanded indicator reads ${JSON.stringify(forced.indicator)} vs ${forced.highlight}`);
   await page.emulateMedia({ forcedColors: "none" });
 
+  // Table layout: ARIA roles, reference geometry, sorting, sub-rows and rich panels.
+  await page.emulateMedia({ forcedColors: "none", reducedMotion: "no-preference" });
+  await page.goto(`${base}/${table}`);
+  await page.waitForFunction(() => window.accordionReady === true);
+  const tableInitial = await page.evaluate(() => {
+    const root = document.querySelector("#mount .mtrl-accordion");
+    const css = (node) => getComputedStyle(node);
+    const box = (node) => {
+      const r = node.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, width: r.width, height: r.height };
+    };
+    const headRow = root.querySelector(".mtrl-accordion__tr--header");
+    const ths = [...root.querySelectorAll('[role="columnheader"]')];
+    const groups = [...root.querySelectorAll(".mtrl-accordion__item")];
+    const firstGroup = groups[0];
+    const firstRow = firstGroup.querySelector(".mtrl-accordion__tr--group");
+    const firstCells = [...firstRow.querySelectorAll('[role="cell"]')];
+    const secondCell = firstCells[1];
+    const totalGroup = root.querySelector(".mtrl-accordion__total");
+    const totalRow = root.querySelector(".mtrl-accordion__tr--total");
+    const firstPanel = firstGroup.querySelector(".mtrl-accordion__panel");
+    const firstInner = firstPanel.querySelector(".mtrl-accordion__panel-inner");
+    const firstContent = firstPanel.querySelector(".mtrl-accordion__content");
+    const subrows = [...firstPanel.querySelectorAll(".mtrl-accordion__subrow")];
+    const venueGroup = groups[1];
+    const venuePanel = venueGroup.querySelector(".mtrl-accordion__panel");
+    const venueContent = venuePanel.querySelector(".mtrl-accordion__content");
+    const contactGroup = groups.find((group) => group.dataset.id === "contact");
+    const contactRow = contactGroup.querySelector(".mtrl-accordion__tr--group");
+    const contactCell = contactRow.querySelector('[role="cell"]');
+    const contactText = contactCell.querySelector(".mtrl-accordion__td-text");
+    const contactStyle = css(contactCell);
+    const expandableText = firstRow.querySelector(".mtrl-accordion__cell-text");
+    const range = document.createRange();
+    range.selectNodeContents(secondCell);
+    const thStyle = css(ths[1]);
+    const thCell = css(ths[0]);
+    const secondCellStyle = css(secondCell);
+    const totalStyle = css(totalRow);
+    const headStyle = css(headRow);
+    const line = getComputedStyle(headRow, "::after");
+    const button = firstRow.querySelector("button");
+    return {
+      rootRole: root.getAttribute("role"),
+      rootClass: root.className,
+      rootBg: css(root).backgroundColor,
+      rootColor: css(root).color,
+      childRoles: [...root.children].map((node) => node.getAttribute("role")),
+      colHeaders: ths.map((cell) => ({
+        role: cell.getAttribute("role"), text: cell.textContent,
+        sort: cell.getAttribute("aria-sort"), end: cell.classList.contains("mtrl-accordion__cell--end"),
+      })),
+      sortButton: (() => {
+        const node = ths[1].querySelector("button");
+        return { tag: node?.tagName, type: node?.type, name: node?.textContent, key: node?.dataset.sort };
+      })(),
+      head: {
+        bg: headStyle.backgroundColor, color: thCell.color,
+        font: [thStyle.fontSize, thStyle.lineHeight, thStyle.fontWeight, thStyle.letterSpacing],
+        padding: [thStyle.paddingTop, thStyle.paddingRight, thStyle.paddingBottom, thStyle.paddingLeft],
+        height: box(headRow).height, cells: ths.map(box),
+      },
+      divider: { content: line.content, height: line.height, color: line.backgroundColor, start: line.insetInlineStart || line.left },
+      groups: groups.map((group) => ({ id: group.dataset.id, role: group.getAttribute("role") })),
+      firstRow: {
+        role: firstRow.getAttribute("role"), height: box(firstRow).height, cells: firstCells.map(box),
+        padding: [secondCellStyle.paddingTop, secondCellStyle.paddingRight, secondCellStyle.paddingBottom, secondCellStyle.paddingLeft],
+        font: [secondCellStyle.fontSize, secondCellStyle.lineHeight, secondCellStyle.fontWeight, secondCellStyle.letterSpacing],
+        color: secondCellStyle.color,
+      },
+      button: { tag: button?.tagName, type: button?.type, expanded: button?.getAttribute("aria-expanded"), controls: button?.getAttribute("aria-controls"), panelId: firstPanel.id },
+      endAlign: {
+        justify: secondCellStyle.justifyContent, textAlign: secondCellStyle.textAlign,
+        numeric: secondCellStyle.fontVariantNumeric, paddingRight: secondCellStyle.paddingRight,
+        cell: box(secondCell), text: box(range),
+      },
+      panel: {
+        inert: firstPanel.inert, role: firstPanel.getAttribute("role"),
+        innerRole: firstInner.getAttribute("role"), contentRole: firstContent.getAttribute("role"),
+        subrows: subrows.map((row) => ({
+          role: row.getAttribute("role"),
+          cells: [...row.querySelectorAll('[role="cell"]')].map((cell) => cell.textContent),
+          indent: css(row.querySelector(".mtrl-accordion__subrow-indent")).paddingLeft,
+        })),
+      },
+      venuePanel: {
+        role: venuePanel.getAttribute("role"), innerRole: venuePanel.querySelector(".mtrl-accordion__panel-inner").getAttribute("role"),
+        contentRole: venueContent.getAttribute("role"), colspan: venueContent.getAttribute("aria-colspan"),
+        text: venueContent.textContent, inert: venuePanel.inert,
+      },
+      staticRow: {
+        hasDisclosure: contactCell.classList.contains("mtrl-accordion__td--disclosure"),
+        padding: [contactStyle.paddingTop, contactStyle.paddingRight, contactStyle.paddingBottom, contactStyle.paddingLeft],
+        text: contactText?.textContent, hasButton: Boolean(contactRow.querySelector("button")),
+        cells: [...contactRow.querySelectorAll('[role="cell"]')].map((cell) => cell.textContent),
+        textLeft: box(contactText).left, expandableTextLeft: box(expandableText).left,
+        cellsBox: [...contactRow.querySelectorAll('[role="cell"]')].map(box),
+      },
+      total: {
+        groupRole: totalGroup.getAttribute("role"), rowRole: totalRow.getAttribute("role"),
+        cells: [...totalRow.querySelectorAll('[role="cell"]')].map((cell) => cell.textContent),
+        hasButton: Boolean(totalRow.querySelector("button")),
+        font: [totalStyle.fontSize, totalStyle.lineHeight, totalStyle.fontWeight, totalStyle.letterSpacing],
+        bg: totalStyle.backgroundColor, border: [totalStyle.borderTopStyle, totalStyle.borderTopWidth, totalStyle.borderTopColor],
+        height: box(totalRow).height,
+      },
+      order: groups.map((group) => group.dataset.id),
+      rich: { created: window.fixture.richCreated(), destroyed: window.fixture.richDestroyed(), present: Boolean(document.querySelector(".rich-action")) },
+    };
+  });
+  ok(tableInitial.rootRole === "table" && tableInitial.rootClass.includes("mtrl-accordion-list") && tableInitial.rootClass.includes("mtrl-accordion--table"),
+    `${name}: table root reads ${tableInitial.rootRole}/${tableInitial.rootClass}`);
+  ok(tableInitial.childRoles.length === 7 && tableInitial.childRoles.every((role) => role === "rowgroup"),
+    `${name}: table rowgroups read ${JSON.stringify(tableInitial.childRoles)}`);
+  ok(tableInitial.groups.length === 5 && tableInitial.groups.every((group) => group.role === "rowgroup"),
+    `${name}: group rowgroups read ${JSON.stringify(tableInitial.groups)}`);
+  ok(tableInitial.colHeaders.length === 2
+    && tableInitial.colHeaders[0].text === "Section" && tableInitial.colHeaders[0].sort === null && !tableInitial.colHeaders[0].end
+    && tableInitial.colHeaders[1].text === "Items" && tableInitial.colHeaders[1].sort === "none" && tableInitial.colHeaders[1].end
+    && tableInitial.colHeaders.every((cell) => cell.role === "columnheader"),
+  `${name}: column headers read ${JSON.stringify(tableInitial.colHeaders)}`);
+  ok(tableInitial.sortButton.tag === "BUTTON" && tableInitial.sortButton.type === "button"
+    && tableInitial.sortButton.name === "Items" && tableInitial.sortButton.key === "items",
+  `${name}: sort header button reads ${JSON.stringify(tableInitial.sortButton)}`);
+  ok(tableInitial.rootBg === ref.table.backgroundColor && tableInitial.rootColor === ref.td.color,
+    `${name}: table root reads ${tableInitial.rootBg}/${tableInitial.rootColor} vs ${ref.table.backgroundColor}/${ref.td.color}`);
+  ok(tableInitial.head.bg === ref.thead.backgroundColor && tableInitial.head.color === ref.th.color
+    && tableInitial.head.font.join("/") === [ref.th.fontSize, ref.th.lineHeight, ref.th.fontWeight, ref.th.letterSpacing].join("/")
+    && tableInitial.head.padding.join(" ") === [ref.th.paddingTop, ref.th.paddingRight, ref.th.paddingBottom, ref.th.paddingLeft].join(" ")
+    && Math.abs(tableInitial.head.height - 44) <= 0.5,
+  `${name}: table head reads ${JSON.stringify(tableInitial.head)} vs table head ${JSON.stringify(ref.th)}`);
+  ok(tableInitial.divider.content === "\"\"" && tableInitial.divider.height === "1px"
+    && tableInitial.divider.color === ref.td.borderBottomColor && tableInitial.divider.start === "0px",
+  `${name}: table header divider reads ${JSON.stringify(tableInitial.divider)}`);
+  ok(tableInitial.firstRow.role === "row" && tableInitial.firstRow.cells.length === 2
+    && Math.abs(tableInitial.firstRow.height - parseFloat(ref.summaryRow.height)) <= 0.5
+    && tableInitial.firstRow.cells.every((cell, index) => Math.abs(cell.left - tableInitial.head.cells[index].left) <= 0.5
+      && Math.abs(cell.width - tableInitial.head.cells[index].width) <= 0.5)
+    && tableInitial.firstRow.padding.join(" ") === [ref.td.paddingTop, ref.td.paddingRight, ref.td.paddingBottom, ref.td.paddingLeft].join(" ")
+    && tableInitial.firstRow.font.join("/") === [ref.td.fontSize, ref.td.lineHeight, ref.td.fontWeight, ref.td.letterSpacing].join("/")
+    && tableInitial.firstRow.color === ref.td.color,
+  `${name}: table row reads ${JSON.stringify(tableInitial.firstRow)}`);
+  ok(tableInitial.button.tag === "BUTTON" && tableInitial.button.type === "button"
+    && tableInitial.button.expanded === "false" && tableInitial.button.controls === tableInitial.button.panelId,
+  `${name}: table disclosure reads ${JSON.stringify(tableInitial.button)}`);
+  ok(tableInitial.endAlign.justify === "flex-end" && tableInitial.endAlign.textAlign === "end"
+    && tableInitial.endAlign.numeric === "tabular-nums" && tableInitial.endAlign.paddingRight === "16px"
+    && Math.abs(tableInitial.endAlign.text.right - (tableInitial.endAlign.cell.right - 16)) <= 1.5,
+  `${name}: table end alignment reads ${JSON.stringify(tableInitial.endAlign)}`);
+  ok(tableInitial.panel.inert === true && tableInitial.panel.role === "presentation"
+    && tableInitial.panel.innerRole === "presentation" && tableInitial.panel.contentRole === "presentation"
+    && tableInitial.panel.subrows.length === 2
+    && tableInitial.panel.subrows.every((row) => row.role === "row" && row.indent === "32px")
+    && tableInitial.panel.subrows[0].cells.join("|") === "Morning session|8"
+    && tableInitial.panel.subrows[1].cells.join("|") === "Afternoon session|4",
+  `${name}: sub-row panel reads ${JSON.stringify(tableInitial.panel)}`);
+  ok(tableInitial.venuePanel.inert === true && tableInitial.venuePanel.role === "row"
+    && tableInitial.venuePanel.innerRole === "presentation" && tableInitial.venuePanel.contentRole === "cell"
+    && tableInitial.venuePanel.colspan === "2" && tableInitial.venuePanel.text?.includes("Doors open at 09:45."),
+  `${name}: rich content panel reads ${JSON.stringify(tableInitial.venuePanel)}`);
+  ok(!tableInitial.staticRow.hasDisclosure && !tableInitial.staticRow.hasButton
+    && tableInitial.staticRow.text === "Contact" && tableInitial.staticRow.cells.join("|") === "Contact|0"
+    && tableInitial.staticRow.padding.join(" ") === [ref.td.paddingTop, ref.td.paddingRight, ref.td.paddingBottom, ref.td.paddingLeft].join(" ")
+    && Math.abs(tableInitial.staticRow.textLeft - tableInitial.staticRow.expandableTextLeft) <= 0.5
+    && tableInitial.staticRow.cellsBox.every((cell, index) => Math.abs(cell.left - tableInitial.firstRow.cells[index].left) <= 0.5
+      && Math.abs(cell.width - tableInitial.firstRow.cells[index].width) <= 0.5),
+  `${name}: static table row reads ${JSON.stringify(tableInitial.staticRow)}`);
+  ok(tableInitial.total.groupRole === "rowgroup" && tableInitial.total.rowRole === "row"
+    && tableInitial.total.cells.join("|") === "Total|19" && !tableInitial.total.hasButton
+    && tableInitial.total.font.join("/") === [ref.caption.fontSize, ref.caption.lineHeight, ref.caption.fontWeight, ref.caption.letterSpacing].join("/")
+    && tableInitial.total.bg === ref.table.backgroundColor
+    && tableInitial.total.border.join(" ") === `solid 1px ${ref.td.borderBottomColor}`
+    && Math.abs(tableInitial.total.height - parseFloat(ref.summaryRow.height)) <= 0.5,
+  `${name}: total row reads ${JSON.stringify(tableInitial.total)} vs caption ${JSON.stringify(ref.caption)}`);
+  ok(tableInitial.order.join(",") === "workshop,venue,directions,materials,contact" && tableInitial.rich.created === 0 && !tableInitial.rich.present,
+    `${name}: initial table order/rich reads ${JSON.stringify({ order: tableInitial.order, rich: tableInitial.rich })}`);
+
+  const beforeOpen = await page.evaluate(() => {
+    const box = (node) => {
+      const r = node.getBoundingClientRect();
+      return { left: r.left, width: r.width, height: r.height };
+    };
+    const group = document.querySelector('[data-id="workshop"]');
+    return {
+      headers: [...document.querySelectorAll('[role="columnheader"]')].map(box),
+      cells: [...group.querySelectorAll(".mtrl-accordion__tr--group [role=cell]")].map(box),
+    };
+  });
+  await page.getByRole("button", { name: /^Workshop schedule/ }).click();
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('[data-id="workshop"] .mtrl-accordion__panel');
+    const inner = panel?.querySelector(".mtrl-accordion__panel-inner");
+    return panel && !panel.inert && inner && getComputedStyle(inner).opacity === "1";
+  });
+  const tableOpen = await page.evaluate((before) => {
+    const root = document.querySelector("#mount .mtrl-accordion");
+    const box = (node) => {
+      const r = node.getBoundingClientRect();
+      return { left: r.left, width: r.width, height: r.height };
+    };
+    const group = root.querySelector('[data-id="workshop"]');
+    const panel = group.querySelector(".mtrl-accordion__panel");
+    const content = panel.querySelector(".mtrl-accordion__content");
+    const subrows = [...panel.querySelectorAll(".mtrl-accordion__subrow")];
+    const button = group.querySelector("button");
+    const text = group.querySelector(".mtrl-accordion__cell-text");
+    const range = document.createRange();
+    range.selectNodeContents(subrows[0].querySelector('[role="cell"]'));
+    const subrowText = range.getBoundingClientRect();
+    const headers = [...root.querySelectorAll('[role="columnheader"]')].map(box);
+    const cells = [...group.querySelectorAll(".mtrl-accordion__tr--group [role=cell]")].map(box);
+    const same = (a, b) => a.every((item, index) => Math.abs(item.left - b[index].left) <= 0.5 && Math.abs(item.width - b[index].width) <= 0.5);
+    const total = root.lastElementChild;
+    return {
+      expanded: button.getAttribute("aria-expanded"), inert: panel.inert,
+      headersSame: same(headers, before.headers), cellsSame: same(cells, before.cells),
+      subrows: subrows.map((row) => ({ ...box(row), role: row.getAttribute("role"), text: row.textContent })),
+      indent: subrowText.left - box(text).left,
+      totalLast: total.className.includes("mtrl-accordion__total"),
+      totalCells: [...total.querySelectorAll('[role="cell"]')].map((cell) => cell.textContent),
+    };
+  }, beforeOpen);
+  ok(tableOpen.expanded === "true" && tableOpen.inert === false && tableOpen.headersSame && tableOpen.cellsSame,
+    `${name}: opening sub-rows reads ${JSON.stringify(tableOpen)}`);
+  ok(tableOpen.subrows.length === 2 && tableOpen.subrows.every((row) => row.role === "row" && Math.abs(row.height - parseFloat(ref.summaryRow.height)) <= 0.5)
+    && tableOpen.indent >= 14
+    && tableOpen.totalLast && tableOpen.totalCells.join("|") === "Total|19",
+  `${name}: sub-row geometry reads ${JSON.stringify(tableOpen)}`);
+
+  await page.getByRole("button", { name: "Items", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('[role="columnheader"][data-key="items"]')?.getAttribute("aria-sort") === "ascending");
+  const sortedAscending = await page.evaluate(() => ({
+    order: [...document.querySelectorAll(".mtrl-accordion__item")].map((item) => item.dataset.id),
+    sort: document.querySelector('[role="columnheader"][data-key="items"]')?.getAttribute("aria-sort"),
+    events: window.fixture.sorts,
+    active: document.activeElement?.dataset?.sort,
+    open: window.fixture.accordion.isOpen("workshop"),
+    expanded: document.querySelector('[data-id="workshop"] button')?.getAttribute("aria-expanded"),
+    inert: document.querySelector('[data-id="workshop"] .mtrl-accordion__panel')?.inert,
+    subrows: document.querySelectorAll('[data-id="workshop"] .mtrl-accordion__subrow').length,
+    totalLast: document.querySelector("#mount .mtrl-accordion").lastElementChild?.className.includes("mtrl-accordion__total"),
+    rich: window.fixture.richCreated(),
+  }));
+  ok(sortedAscending.order.join(",") === "contact,materials,directions,venue,workshop"
+    && sortedAscending.sort === "ascending" && sortedAscending.events.map((entry) => entry.join(":")).join(",") === "items:ascending"
+    && sortedAscending.active === "items" && sortedAscending.open && sortedAscending.expanded === "true"
+    && sortedAscending.inert === false && sortedAscending.subrows === 2 && sortedAscending.totalLast && sortedAscending.rich === 0,
+  `${name}: ascending sort reads ${JSON.stringify(sortedAscending)}`);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector('[role="columnheader"][data-key="items"]')?.getAttribute("aria-sort") === "descending");
+  const sortedDescending = await page.evaluate(() => ({
+    order: [...document.querySelectorAll(".mtrl-accordion__item")].map((item) => item.dataset.id),
+    events: window.fixture.sorts,
+    active: document.activeElement?.dataset?.sort,
+    open: window.fixture.accordion.isOpen("workshop"),
+    expanded: document.querySelector('[data-id="workshop"] button')?.getAttribute("aria-expanded"),
+  }));
+  ok(sortedDescending.order.join(",") === "workshop,venue,directions,materials,contact"
+    && sortedDescending.events.map((entry) => entry.join(":")).join(",") === "items:ascending,items:descending"
+    && sortedDescending.active === "items" && sortedDescending.open && sortedDescending.expanded === "true",
+  `${name}: descending sort reads ${JSON.stringify(sortedDescending)}`);
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => document.querySelector('[role="columnheader"][data-key="items"]')?.getAttribute("aria-sort") === "none");
+  const sortedNone = await page.evaluate(() => ({
+    order: [...document.querySelectorAll(".mtrl-accordion__item")].map((item) => item.dataset.id),
+    events: window.fixture.sorts,
+    active: document.activeElement?.dataset?.sort,
+    open: window.fixture.accordion.isOpen("workshop"),
+    expanded: document.querySelector('[data-id="workshop"] button')?.getAttribute("aria-expanded"),
+    totalCells: [...document.querySelectorAll(".mtrl-accordion__tr--total [role=cell]")].map((cell) => cell.textContent),
+  }));
+  ok(sortedNone.order.join(",") === "workshop,venue,directions,materials,contact"
+    && sortedNone.events.map((entry) => entry.join(":")).join(",") === "items:ascending,items:descending,items:none"
+    && sortedNone.active === "items" && sortedNone.open && sortedNone.expanded === "true"
+    && sortedNone.totalCells.join("|") === "Total|19",
+  `${name}: cleared sort reads ${JSON.stringify(sortedNone)}`);
+
+  await page.getByRole("button", { name: /^Materials/ }).click();
+  await page.waitForFunction(() => {
+    const button = document.querySelector(".rich-action");
+    const inner = document.querySelector('[data-id="materials"] .mtrl-accordion__panel-inner');
+    return button && inner && getComputedStyle(inner).opacity === "1";
+  });
+  await page.locator(".rich-action").click();
+  const richOpen = await page.evaluate(() => ({
+    created: window.fixture.richCreated(), destroyed: window.fixture.richDestroyed(), clicks: window.fixture.richClicks(),
+    inert: document.querySelector('[data-id="materials"] .mtrl-accordion__panel')?.inert,
+    visible: getComputedStyle(document.querySelector(".rich-action")).visibility,
+  }));
+  ok(richOpen.created === 1 && richOpen.destroyed === 0 && richOpen.clicks === 1 && richOpen.inert === false && richOpen.visible === "visible",
+    `${name}: rich panel open reads ${JSON.stringify(richOpen)}`);
+  const richWide = await page.evaluate(() => {
+    const grid = document.querySelector(".rich-grid");
+    const cards = [...grid.querySelectorAll(".rich-card")];
+    const root = document.querySelector("#mount .mtrl-accordion");
+    const panel = document.querySelector('[data-id="materials"] .mtrl-accordion__panel');
+    const rects = cards.map((card) => card.getBoundingClientRect());
+    return {
+      gridWidth: grid.clientWidth, panelHeight: panel.getBoundingClientRect().height,
+      gridHeight: grid.getBoundingClientRect().height,
+      rows: new Set(rects.map((r) => Math.round(r.top))).size,
+      overflow: [document.documentElement.scrollWidth - document.documentElement.clientWidth, root.scrollWidth - root.clientWidth, panel.scrollWidth - panel.clientWidth, grid.scrollWidth - grid.clientWidth],
+      vertical: [panel.scrollHeight - panel.clientHeight, grid.scrollHeight - grid.clientHeight],
+      within: rects.every((r) => r.left >= grid.getBoundingClientRect().left - 1 && r.right <= grid.getBoundingClientRect().right + 1),
+    };
+  });
+  await page.evaluate(() => { document.querySelector("#mount").style.maxInlineSize = "280px"; });
+  await page.waitForTimeout(350);
+  const richNarrow = await page.evaluate(() => {
+    const grid = document.querySelector(".rich-grid");
+    const cards = [...grid.querySelectorAll(".rich-card")];
+    const root = document.querySelector("#mount .mtrl-accordion");
+    const panel = document.querySelector('[data-id="materials"] .mtrl-accordion__panel');
+    const rects = cards.map((card) => card.getBoundingClientRect());
+    return {
+      gridWidth: grid.clientWidth, panelHeight: panel.getBoundingClientRect().height,
+      gridHeight: grid.getBoundingClientRect().height,
+      rows: new Set(rects.map((r) => Math.round(r.top))).size,
+      overflow: [document.documentElement.scrollWidth - document.documentElement.clientWidth, root.scrollWidth - root.clientWidth, panel.scrollWidth - panel.clientWidth, grid.scrollWidth - grid.clientWidth],
+      vertical: [panel.scrollHeight - panel.clientHeight, grid.scrollHeight - grid.clientHeight],
+      within: rects.every((r) => r.left >= grid.getBoundingClientRect().left - 1 && r.right <= grid.getBoundingClientRect().right + 1),
+    };
+  });
+  await page.evaluate(() => { document.querySelector("#mount").style.maxInlineSize = ""; });
+  ok(richNarrow.gridWidth < richWide.gridWidth && richNarrow.rows > richWide.rows && richNarrow.panelHeight > richWide.panelHeight
+    && richWide.overflow.every((value) => value <= 1) && richNarrow.overflow.every((value) => value <= 1)
+    && richWide.vertical.every((value) => value <= 1) && richNarrow.vertical.every((value) => value <= 1)
+    && richWide.within && richNarrow.within,
+  `${name}: rich reflow reads ${JSON.stringify({ wide: richWide, narrow: richNarrow })}`);
+  await page.locator(".rich-action").focus();
+  await page.evaluate(() => window.fixture.accordion.close("materials"));
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('[data-id="materials"] .mtrl-accordion__panel');
+    return panel?.inert && getComputedStyle(panel).visibility === "hidden";
+  });
+  const richFocus = await page.evaluate(() => {
+    const panel = document.querySelector('[data-id="materials"] .mtrl-accordion__panel');
+    return {
+      focusReturned: document.activeElement === document.querySelector('[data-id="materials"] button'),
+      created: window.fixture.richCreated(), destroyed: window.fixture.richDestroyed(),
+      inert: panel?.inert, panelHeight: panel?.getBoundingClientRect().height,
+      retained: Boolean(document.querySelector('[data-id="materials"] .rich-action')),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+  ok(richFocus.focusReturned && richFocus.created === 1 && richFocus.destroyed === 0 && richFocus.inert === true
+    && richFocus.panelHeight <= 0.5 && richFocus.retained && richFocus.overflow <= 1,
+    `${name}: collapsed rich panel reads ${JSON.stringify(richFocus)}`);
+  await page.getByRole("button", { name: /^Materials/ }).focus();
+  await page.keyboard.press("Tab");
+  const richTab = await page.evaluate(() => ({
+    focusOnAction: document.activeElement?.classList.contains("rich-action") ?? false,
+    inPanel: Boolean(document.activeElement?.closest('[data-id="materials"] .mtrl-accordion__panel')),
+  }));
+  ok(!richTab.focusOnAction && !richTab.inPanel, `${name}: collapsed rich panel tab reads ${JSON.stringify(richTab)}`);
+  await page.getByRole("button", { name: /^Materials/ }).click();
+  await page.waitForFunction(() => {
+    const inner = document.querySelector('[data-id="materials"] .mtrl-accordion__panel-inner');
+    return inner && getComputedStyle(inner).opacity === "1" && !document.querySelector('[data-id="materials"] .mtrl-accordion__panel').inert;
+  });
+  await page.locator(".rich-action").click();
+  const richReopen = await page.evaluate(() => ({
+    created: window.fixture.richCreated(), destroyed: window.fixture.richDestroyed(), clicks: window.fixture.richClicks(),
+  }));
+  ok(richReopen.created === 1 && richReopen.destroyed === 0 && richReopen.clicks === 2,
+    `${name}: rich panel reopen reads ${JSON.stringify(richReopen)}`);
+  await page.addScriptTag({ content: axeSource });
+  const tableAxe = await page.evaluate(async () => {
+    const result = await window.axe.run(document, { resultTypes: ["violations"] });
+    return result.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.map((node) => node.target) }));
+  });
+  ok(tableAxe.length === 0, `${name}: table axe violations: ${JSON.stringify(tableAxe)}`);
+  await page.evaluate(() => window.fixture.accordion.destroy());
+  const destroyed = await page.evaluate(() => {
+    window.fixture.accordion.destroy();
+    return {
+      destroyed: window.fixture.richDestroyed(),
+      root: Boolean(document.querySelector("#mount .mtrl-accordion")),
+    };
+  });
+  ok(destroyed.destroyed === 1 && !destroyed.root, `${name}: rich destroy reads ${JSON.stringify(destroyed)}`);
+
+  // RTL table alignment and indented sub-rows.
+  await page.goto(`${base}/${table}?dir=rtl`);
+  await page.waitForFunction(() => window.accordionReady === true);
+  await page.getByRole("button", { name: /^Workshop schedule/ }).click();
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('[data-id="workshop"] .mtrl-accordion__panel');
+    const inner = panel?.querySelector(".mtrl-accordion__panel-inner");
+    return panel && !panel.inert && inner && getComputedStyle(inner).opacity === "1";
+  });
+  const rtl = await page.evaluate(() => {
+    const root = document.querySelector("#mount .mtrl-accordion");
+    const cells = [...root.querySelectorAll('[role="columnheader"]')];
+    const items = root.querySelector(".mtrl-accordion__tr--group [role=cell]:last-child");
+    const range = document.createRange();
+    range.selectNodeContents(items);
+    const itemRect = items.getBoundingClientRect();
+    const textRect = range.getBoundingClientRect();
+    const button = root.querySelector('[data-id="workshop"] button');
+    const buttonText = button.querySelector(".mtrl-accordion__cell-text").getBoundingClientRect();
+    const subrowCell = root.querySelector(".mtrl-accordion__subrow [role=cell]");
+    const subText = document.createRange();
+    subText.selectNodeContents(subrowCell);
+    return {
+      dir: getComputedStyle(root).direction,
+      firstRight: cells[0].getBoundingClientRect().right,
+      itemsRight: cells[1].getBoundingClientRect().right,
+      justify: getComputedStyle(items).justifyContent,
+      numeric: getComputedStyle(items).fontVariantNumeric,
+      padLeft: getComputedStyle(items).paddingLeft,
+      cellLeft: itemRect.left,
+      textLeft: textRect.left,
+      indentPadding: getComputedStyle(subrowCell).paddingRight,
+      subRowRight: subText.getBoundingClientRect().right,
+      parentTextRight: buttonText.right,
+    };
+  });
+  ok(rtl.dir === "rtl" && rtl.itemsRight < rtl.firstRight && rtl.justify === "flex-end" && rtl.numeric === "tabular-nums"
+    && rtl.padLeft === "16px" && Math.abs(rtl.textLeft - (rtl.cellLeft + 16)) <= 1.5
+    && rtl.indentPadding === "32px" && rtl.subRowRight <= rtl.parentTextRight - 14,
+  `${name}: RTL table reads ${JSON.stringify(rtl)}`);
+
+  // Forced colours in the table layout.
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto(`${base}/${table}`);
+  await page.waitForFunction(() => window.accordionReady === true);
+  await page.keyboard.press("Tab");
+  const tableForced = await page.evaluate(() => {
+    const probe = (property, value) => {
+      const node = document.createElement("span");
+      node.style.setProperty(property, value);
+      document.body.append(node);
+      const result = getComputedStyle(node).getPropertyValue(property);
+      node.remove();
+      return result;
+    };
+    const active = document.activeElement;
+    const activeStyle = getComputedStyle(active);
+    const itemStyle = getComputedStyle(document.querySelector("#mount .mtrl-accordion__item"));
+    return {
+      sortFocused: active?.dataset?.sort === "items",
+      focus: [activeStyle.outlineStyle, activeStyle.outlineWidth, activeStyle.outlineColor],
+      canvasText: probe("color", "CanvasText"),
+      itemBorder: [itemStyle.borderTopStyle, itemStyle.borderTopWidth, itemStyle.borderTopColor],
+    };
+  });
+  ok(tableForced.sortFocused && tableForced.focus[0] === "solid" && tableForced.focus[1] === "3px" && tableForced.focus[2] === tableForced.canvasText
+    && tableForced.itemBorder[0] === "solid" && tableForced.itemBorder[1] === "1px" && tableForced.itemBorder[2] === tableForced.canvasText,
+  `${name}: table forced colours read ${JSON.stringify(tableForced)}`);
+  await page.emulateMedia({ forcedColors: "none" });
+
+  // md3.io conformance summary demo.
+  await page.goto(`${base}/${conformance}`);
+  await page.waitForFunction(() => window.accordionConformanceReady === true);
+  await page.waitForFunction(() => {
+    const inner = document.querySelector('[data-id="schedule"] .mtrl-accordion__panel-inner');
+    return inner && getComputedStyle(inner).opacity === "1";
+  });
+  const conformanceInitial = await page.evaluate(() => {
+    const root = document.querySelector("#mount .mtrl-accordion");
+    const css = (node) => getComputedStyle(node);
+    const box = (node) => {
+      const r = node.getBoundingClientRect();
+      return { left: r.left, width: r.width, height: r.height };
+    };
+    const ths = [...root.querySelectorAll('[role="columnheader"]')];
+    const groups = [...root.querySelectorAll(".mtrl-accordion__item")];
+    const schedule = groups[0];
+    const scheduleButton = schedule.querySelector("button");
+    const schedulePanel = schedule.querySelector(".mtrl-accordion__panel");
+    return {
+      h1: document.querySelector("h1")?.textContent,
+      h2: document.querySelector("h2")?.textContent,
+      roles: [...root.children].map((node) => node.getAttribute("role")),
+      headers: ths.map((cell) => ({
+        ...box(cell), text: cell.textContent.trim(),
+        font: [css(cell).fontSize, css(cell).lineHeight, css(cell).fontWeight, css(cell).letterSpacing].join("/"),
+        bg: css(cell.parentElement).backgroundColor, color: css(cell).color,
+        padding: [css(cell).paddingTop, css(cell).paddingRight, css(cell).paddingBottom, css(cell).paddingLeft],
+      })),
+      rows: groups.map((group) => ({
+        id: group.dataset.id,
+        texts: [...group.querySelectorAll(".mtrl-accordion__tr--group [role=cell]")].map((cell) => cell.textContent.trim()),
+        role: group.querySelector(".mtrl-accordion__tr--group").getAttribute("role"),
+        height: group.querySelector(".mtrl-accordion__tr--group").getBoundingClientRect().height,
+        cells: [...group.querySelectorAll(".mtrl-accordion__tr--group [role=cell]")].map(box),
+        padding: (() => { const node = group.querySelector(".mtrl-accordion__tr--group [role=cell]:last-child"); const style = css(node); return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft]; })(),
+        font: [css(group.querySelector(".mtrl-accordion__tr--group [role=cell]:last-child")).fontSize, css(group.querySelector(".mtrl-accordion__tr--group [role=cell]:last-child")).lineHeight, css(group.querySelector(".mtrl-accordion__tr--group [role=cell]:last-child")).fontWeight, css(group.querySelector(".mtrl-accordion__tr--group [role=cell]:last-child")).letterSpacing].join("/"),
+        color: css(group.querySelector(".mtrl-accordion__tr--group [role=cell]:last-child")).color,
+      })),
+      schedule: {
+        expanded: scheduleButton.getAttribute("aria-expanded"),
+        inert: schedulePanel.inert,
+        text: schedulePanel.textContent,
+        visible: css(schedulePanel).visibility,
+      },
+    };
+  });
+  ok(conformanceInitial.h1 === "Workshop details" && conformanceInitial.h2 === "Conformance summary"
+    && conformanceInitial.roles.length === 3 && conformanceInitial.roles.every((role) => role === "rowgroup"),
+  `${name}: conformance summary headings read ${JSON.stringify({ h1: conformanceInitial.h1, h2: conformanceInitial.h2, roles: conformanceInitial.roles })}`);
+  ok(conformanceInitial.headers.every((cell) => cell.font === [ref.th.fontSize, ref.th.lineHeight, ref.th.fontWeight, ref.th.letterSpacing].join("/")
+      && cell.bg === ref.thead.backgroundColor && cell.color === ref.th.color
+      && Math.abs(cell.height - 44) <= 0.5
+      && cell.padding.join(" ") === [ref.th.paddingTop, ref.th.paddingRight, ref.th.paddingBottom, ref.th.paddingLeft].join(" ")),
+  `${name}: conformance headers read ${JSON.stringify(conformanceInitial.headers)} vs ${JSON.stringify(ref.th)}`);
+  ok(conformanceInitial.rows.every((row, index) => row.role === "row"
+      && Math.abs(row.height - parseFloat(ref.summaryRow.height)) <= 0.5
+      && row.font === [ref.td.fontSize, ref.td.lineHeight, ref.td.fontWeight, ref.td.letterSpacing].join("/")
+      && row.color === ref.td.color
+      && row.padding.join(" ") === [ref.td.paddingTop, ref.td.paddingRight, ref.td.paddingBottom, ref.td.paddingLeft].join(" ")
+      && row.cells.every((cell, column) => Math.abs(cell.left - conformanceInitial.headers[column].left) <= 0.5
+        && Math.abs(cell.width - conformanceInitial.headers[column].width) <= 0.5)),
+  `${name}: conformance rows read ${JSON.stringify(conformanceInitial.rows)}`);
+  ok(conformanceInitial.headers.map((cell) => cell.text).join("|") === ref.summaryHead.join("|")
+    && conformanceInitial.rows.map((row) => row.texts.join("|")).join("/") === ref.summaryRows.map((row) => row.join("|")).join("/"),
+  `${name}: conformance figures read ${JSON.stringify({ head: conformanceInitial.headers.map((cell) => cell.text), rows: conformanceInitial.rows.map((row) => row.texts) })} vs ${JSON.stringify({ head: ref.summaryHead, rows: ref.summaryRows })}`);
+  ok(conformanceInitial.schedule.expanded === "true" && conformanceInitial.schedule.inert === false
+    && conformanceInitial.schedule.visible === "visible" && conformanceInitial.schedule.text.includes(ref.summaryDetailText),
+  `${name}: conformance initial expansion reads ${JSON.stringify(conformanceInitial.schedule)}`);
+  await page.getByRole("button", { name: /^Venue/ }).click();
+  await page.waitForFunction(() => {
+    const button = [...document.querySelectorAll(".mtrl-accordion__item button")].find((node) => node.textContent.includes("Venue"));
+    const inner = button?.closest(".mtrl-accordion__item")?.querySelector(".mtrl-accordion__panel-inner");
+    return button?.getAttribute("aria-expanded") === "true" && inner && getComputedStyle(inner).opacity === "1";
+  });
+  const conformanceExpanded = await page.evaluate(() => {
+    const root = document.querySelector("#mount .mtrl-accordion");
+    const box = (node) => {
+      const r = node.getBoundingClientRect();
+      return { left: r.left, width: r.width };
+    };
+    return {
+      headers: [...root.querySelectorAll('[role="columnheader"]')].map(box),
+      rows: [...root.querySelectorAll(".mtrl-accordion__tr--group")].map((row) => [...row.querySelectorAll('[role=cell]')].map(box)),
+      expanded: [...root.querySelectorAll(".mtrl-accordion__item button")].map((button) => button.getAttribute("aria-expanded")),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.waitForTimeout(50);
+  const conformanceNarrow = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    root: (() => { const root = document.querySelector("#mount .mtrl-accordion"); return root.scrollWidth - root.clientWidth; })(),
+  }));
+  await page.setViewportSize({ width: 960, height: 780 });
+  const conformanceShift = conformanceInitial.rows.map((row) => row.cells);
+  ok(conformanceExpanded.headers.every((cell, index) => Math.abs(cell.left - conformanceInitial.headers[index].left) <= 0.5
+      && Math.abs(cell.width - conformanceInitial.headers[index].width) <= 0.5)
+    && conformanceExpanded.rows.every((cells, rowIndex) => cells.every((cell, columnIndex) =>
+      Math.abs(cell.left - conformanceShift[rowIndex][columnIndex].left) <= 0.5
+      && Math.abs(cell.width - conformanceShift[rowIndex][columnIndex].width) <= 0.5))
+    && conformanceExpanded.expanded.join(",") === "false,true"
+    && conformanceExpanded.overflow <= 1 && conformanceNarrow.overflow <= 1 && conformanceNarrow.root <= 1,
+  `${name}: conformance expansion/layout reads ${JSON.stringify({ expanded: conformanceExpanded, narrow: conformanceNarrow })}`);
+  await page.addScriptTag({ content: axeSource });
+  const conformanceAxe = await page.evaluate(async () => {
+    const result = await window.axe.run(document, { resultTypes: ["violations"] });
+    return result.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.map((node) => node.target) }));
+  });
+  ok(conformanceAxe.length === 0, `${name}: conformance axe violations: ${JSON.stringify(conformanceAxe)}`);
+
   // Axe, variants, demo and screenshots.
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await gotoFixture("?support&badge&icon");
@@ -495,6 +1067,18 @@ async function runEngine(name, browser, base) {
     await shot.waitForTimeout(350);
     await shot.screenshot({ path: join(screenshots, `accordion-${name}.png`) });
     await shot.close();
+    const shotTable = await browser.newPage({ viewport: { width: 900, height: 640 } });
+    await shotTable.goto(`${base}/${table}`);
+    await shotTable.waitForFunction(() => window.accordionReady === true);
+    await shotTable.getByRole("button", { name: /^Workshop schedule/ }).click();
+    await shotTable.waitForTimeout(350);
+    await shotTable.screenshot({ path: join(screenshots, `accordion-table-${name}.png`) });
+    await shotTable.close();
+    const shotConformance = await browser.newPage({ viewport: { width: 900, height: 640 } });
+    await shotConformance.goto(`${base}/${conformance}`);
+    await shotConformance.waitForFunction(() => window.accordionConformanceReady === true);
+    await shotConformance.screenshot({ path: join(screenshots, `accordion-conformance-${name}.png`) });
+    await shotConformance.close();
   }
 
   ok(errors.length === 0, `${name}: page errors: ${errors.join("; ")}`);

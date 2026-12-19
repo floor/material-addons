@@ -16,30 +16,49 @@ export type AccordionExpandable =
   | "all"
   | "none"
   | ((row: AccordionRowConfig) => boolean);
-export type AccordionContent = Node | string;
+export type AccordionContent =
+  | Node
+  | string
+  | { element: Node; destroy?: () => void };
+
+export type AccordionSortDirection = "ascending" | "descending" | "none";
+
+export interface AccordionColumn {
+  key: string;
+  title: string;
+  align?: "start" | "end";
+  width?: string | number;
+  sortable?: boolean;
+  /** Formats a cell value; total cells pass no row. */
+  format?: (value: unknown, row?: AccordionRowConfig) => string | number | Node;
+}
 
 export interface AccordionRowConfig {
   /** Unique identifier used to open, close or update the row. */
   id: string;
-  /** Visible label and accessible name of the row. */
+  /** Required in sections, where it is the visible label and joins supporting text and badge in the button name; in table layout the first cell uses the first-column cell value with this as fallback. */
   title?: string;
-  /** Optional secondary text shown below the title. */
+  /** Optional secondary text shown below the title in the sections layout. */
   supportingText?: string;
-  /** Optional decorative leading icon rendered at 24px. */
+  /** Optional decorative leading icon rendered at 24px in the sections layout. */
   leadingIcon?: Node;
-  /** Optional trailing text, such as a count. */
+  /** Optional trailing text, such as a count, in the sections layout. */
   badge?: string;
+  /** Table cells keyed by column or in column order. */
+  cells?: Record<string, unknown> | readonly unknown[];
+  /** Table sub-rows revealed inside the group panel above any panel content. */
+  children?: readonly AccordionRowConfig[];
   /** Whether the row exposes a disclosure control. Defaults to rows with content. */
   expandable?: boolean;
   /** Starts expanded. Defaults to false. In single-expand mode the first eligible row wins. */
   expanded?: boolean;
   /** Disables the row. Defaults to false. */
   disabled?: boolean;
-  /** Panel content inserted at creation when renderContent is omitted. */
+  /** Panel content inserted at creation when renderContent is omitted; in table layout it renders in a spanning row below any sub-rows. */
   content?: AccordionContent;
-  /** Creates panel content on first expansion and takes precedence over content. */
+  /** Creates content on first expansion and takes precedence over content; in table layout it renders in a spanning row below any sub-rows. */
   renderContent?: () => AccordionContent;
-  /** Gives the label its own action button beside the separate disclosure button. */
+  /** Gives the label its own action button beside the separate disclosure button in the sections layout. */
   onAction?: () => void;
 }
 
@@ -48,10 +67,16 @@ export interface AccordionToggleDetail {
   expanded: boolean;
 }
 
+export interface AccordionSortDetail {
+  key: string;
+  direction: AccordionSortDirection;
+}
+
 export interface AccordionEventMap {
   open: AccordionToggleDetail;
   close: AccordionToggleDetail;
   toggle: AccordionToggleDetail;
+  sort: AccordionSortDetail;
 }
 
 export type AccordionItemConfig = AccordionRowConfig;
@@ -61,6 +86,12 @@ export interface AccordionConfig {
   layout?: AccordionLayout;
   /** Rows in display and keyboard order. */
   rows?: readonly AccordionRowConfig[];
+  /** Table columns; an empty list renders one Section column keyed title. */
+  columns?: readonly AccordionColumn[];
+  /** Optional table total row values. */
+  total?: false | Record<string, unknown>;
+  /** Table sorting: false, initial { key, direction }, or 'auto' to sort rows. */
+  sort?: false | "auto" | { key: string; direction?: "ascending" | "descending" };
   /** Which rows expand: all, none, or a predicate. Defaults to rows with content or children. */
   expandable?: AccordionExpandable;
   /** Allows more than one open row. Defaults to false. */
@@ -78,6 +109,7 @@ export interface AccordionConfig {
   onOpen?: (detail: AccordionToggleDetail) => void;
   onClose?: (detail: AccordionToggleDetail) => void;
   onToggle?: (detail: AccordionToggleDetail) => void;
+  onSort?: (detail: AccordionSortDetail) => void;
 }
 
 export interface AccordionComponent {
@@ -92,6 +124,9 @@ export interface AccordionComponent {
   setExpanded(id: string, expanded: boolean): AccordionComponent;
   updateRow(id: string, patch: Partial<AccordionRowConfig>): AccordionComponent;
   setRows(rows: readonly AccordionRowConfig[]): AccordionComponent;
+  setColumns(columns: readonly AccordionColumn[]): AccordionComponent;
+  setTotal(total: false | Record<string, unknown>): AccordionComponent;
+  setSort(sort: false | "auto" | { key: string; direction?: "ascending" | "descending" }): AccordionComponent;
   on<K extends keyof AccordionEventMap>(
     event: K,
     handler: (detail: AccordionEventMap[K]) => void,
@@ -112,6 +147,8 @@ interface RowData {
   X: boolean;
   E?: boolean;
   D?: boolean;
+  M?: Record<string, unknown> | readonly unknown[];
+  K?: RowData[];
   C?: AccordionContent;
   R?: () => AccordionContent;
   A?: () => void;
@@ -137,6 +174,7 @@ let instance = 0;
 function normalizeRows(
   rows: readonly AccordionRowConfig[],
   expandableOption: AccordionExpandable | "auto",
+  layout: AccordionLayout,
   ids = new Set<string>(),
 ): RowData[] {
   if (!Array.isArray(rows)) throw new TypeError();
@@ -144,8 +182,10 @@ function normalizeRows(
     const id = typeof row?.id === "string" ? row.id.trim() : "";
     if (!id || ids.has(id)) throw new TypeError();
     ids.add(id);
-    if (!String(row.title ?? "").trim()) throw new TypeError();
-    const content = row.content !== undefined || row.renderContent !== undefined;
+    const title = String(row.title ?? "");
+    if (!title.trim() && (layout !== "table" || row.cells === undefined)) throw new TypeError();
+    const children = row.children === undefined ? undefined : normalizeRows(row.children, expandableOption, layout, ids);
+    const content = Boolean(children?.length) || row.content !== undefined || row.renderContent !== undefined;
     const expandable = row.expandable ?? (
       expandableOption === "all" ? true
         : expandableOption === "none" ? false
@@ -153,9 +193,9 @@ function normalizeRows(
             : content
     );
     return {
-      I: id, T: String(row.title), S: row.supportingText, B: row.badge, L: row.leadingIcon,
-      X: Boolean(expandable), E: row.expanded, D: row.disabled, C: row.content,
-      R: row.renderContent, A: row.onAction, P: row,
+      I: id, T: title, S: row.supportingText, B: row.badge, L: row.leadingIcon,
+      X: Boolean(expandable), E: row.expanded, D: row.disabled, M: row.cells, K: children,
+      C: row.content, R: row.renderContent, A: row.onAction, P: row,
     };
   });
 }
@@ -177,8 +217,15 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
   const chevron = config.chevron ?? "end";
   const chevronPosition = typeof chevron === "string" ? chevron : chevron.position ?? "end";
   const chevronIcon = typeof chevron === "string" ? undefined : chevron.icon;
+  let columns = [...(config.columns ?? [])];
+  let total = config.total ?? false;
+  let autoSort = config.sort === "auto";
+  let sortState: { key: string; direction: "ascending" | "descending" } | null =
+    config.sort && typeof config.sort === "object"
+      ? { key: config.sort.key, direction: config.sort.direction ?? "ascending" }
+      : null;
 
-  let rows = normalizeRows(config.rows ?? [], expandableOption);
+  let rows = normalizeRows(config.rows ?? [], expandableOption, layout);
   let destroyed = false;
   const element = document.createElement("div");
   element.className = `mtrl-accordion mtrl-accordion-list mtrl-accordion--${layout} mtrl-accordion--${variant} mtrl-accordion--dividers-${dividers} mtrl-accordion--chevron-${chevronPosition}${motion ? "" : " mtrl-accordion--no-motion"}`;
@@ -228,12 +275,17 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
   const appendValue = (host: HTMLElement, value: AccordionContent | undefined): void => {
     if (value === undefined || value === null) return;
     if (typeof value === "string") host.textContent += value;
-    else host.append(value as Node);
+    else if ("nodeType" in value) host.append(value as Node);
+    else {
+      host.append(value.element);
+      if (typeof value.destroy === "function") cleanups.push(value.destroy.bind(value));
+    }
   };
 
   const iconHTML = (node: Node | string): string =>
     typeof node === "string" ? node : "outerHTML" in node ? String((node as Element).outerHTML) : "";
   const chevronMarkup = `<span class="mtrl-accordion__chevron ${cls(drawer.ITEM_CHEVRON)}" aria-hidden="true">${chevronIcon === undefined ? getIcon("expand-more", EXPAND_MORE_ICON) : iconHTML(chevronIcon)}</span>`;
+  const indicatorMarkup = `<span class="mtrl-accordion__indicator ${cls(drawer.ACTIVE_INDICATOR)}" aria-hidden="true"></span>`;
 
   const buildSection = (row: RowData): Section => {
     const uid = `${namespace}-${++sequence}`;
@@ -252,9 +304,8 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     const icon = row.L
       ? `<span class="mtrl-accordion__icon ${cls(drawer.ITEM_ICON)}" aria-hidden="true">${iconHTML(row.L)}</span>`
       : "";
-    const indicator = `<span class="mtrl-accordion__indicator ${cls(drawer.ACTIVE_INDICATOR)}" aria-hidden="true"></span>`;
     const body = (start = false, end = false): string =>
-      `${indicator}${start ? chevronMarkup : ""}${icon}${text}${badge}${end ? chevronMarkup : ""}`;
+      `${indicatorMarkup}${start ? chevronMarkup : ""}${icon}${text}${badge}${end ? chevronMarkup : ""}`;
 
     let panel: HTMLDivElement | null = null;
     let content: HTMLDivElement | null = null;
@@ -322,9 +373,212 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
       d: !row.R, o: false,
     };
     if (panel && content && !row.R) {
-      if (row.C !== undefined) appendValue(content, row.C);
+      if (row.C != null) appendValue(content, row.C);
     }
     return section;
+  };
+
+  let currentColumns: AccordionColumn[] = [];
+  const cellValue = (row: RowData, column: AccordionColumn, index: number): unknown =>
+    (Array.isArray(row.M) ? row.M[index] : (row.M as Record<string, unknown> | undefined)?.[column.key])
+    ?? (index === 0 ? row.T : undefined);
+
+  const formatCell = (value: unknown, column: AccordionColumn, row?: AccordionRowConfig): string | Node => {
+    const out = column.format ? column.format(value, row as AccordionRowConfig) : value;
+    return out instanceof Node ? out : String(out ?? "");
+  };
+
+  const put = (host: HTMLElement, value: string | Node): void => {
+    typeof value === "string" ? (host.textContent = value) : host.append(value);
+  };
+
+  const pushCell = (
+    host: HTMLElement, column: AccordionColumn, value: unknown,
+    row?: AccordionRowConfig, className = "mtrl-accordion__td",
+  ): void => {
+    const cell = createElement("div", className);
+    cell.setAttribute("role", "cell");
+    if (column.align === "end") cell.classList.add("mtrl-accordion__cell--end");
+    put(cell, formatCell(value, column, row));
+    host.append(cell);
+  };
+
+  const renderTableSubrows = (host: HTMLElement, children: RowData[]): void => {
+    for (const child of children) {
+      const row = createElement("div", "mtrl-accordion__subrow mtrl-accordion__line");
+      row.setAttribute("role", "row");
+      row.dataset.id = child.I;
+      currentColumns.forEach((column, index) => pushCell(
+        row, column, cellValue(child, column, index), child.P,
+        `mtrl-accordion__td${index === 0 ? " mtrl-accordion__subrow-indent" : ""}`,
+      ));
+      host.append(row);
+    }
+  };
+
+  const buildTableSection = (row: RowData): Section => {
+    const uid = `${namespace}-${++sequence}`;
+    const isDisabled = Boolean(row.D);
+    const item = createElement("div", `mtrl-accordion__item mtrl-accordion__group ${cls(drawer.GROUP)}`) as HTMLDivElement;
+    item.dataset.id = row.I;
+    item.setAttribute("role", "rowgroup");
+    if (isDisabled) item.classList.add("mtrl-accordion__item--disabled");
+
+    let panel: HTMLDivElement | null = null;
+    let content: HTMLDivElement | null = null;
+    if (row.X) {
+      panel = createElement("div", `mtrl-accordion__panel ${cls(drawer.GROUP_ITEMS)}`) as HTMLDivElement;
+      panel.id = `${uid}-panel`;
+      panel.inert = true;
+      const inner = createElement("div", `mtrl-accordion__panel-inner ${cls(drawer.GROUP_ITEMS_INNER)}`);
+      content = createElement("div", "mtrl-accordion__content mtrl-accordion__line") as HTMLDivElement;
+      const hasRows = row.K?.length;
+      const hasRich = row.C != null || row.R != null;
+      panel.setAttribute("role", hasRows ? "presentation" : "row");
+      inner.setAttribute("role", "presentation");
+      content.setAttribute("role", hasRows && !hasRich ? "presentation" : "cell");
+      if (!hasRows || hasRich) content.setAttribute("aria-colspan", String(currentColumns.length));
+      if (hasRows && hasRich) {
+        renderTableSubrows(inner, row.K!);
+        const detail = createElement("div", "");
+        detail.setAttribute("role", "row");
+        detail.append(content);
+        inner.append(detail);
+      } else inner.append(content);
+      panel.append(inner);
+    }
+
+    const tr = createElement("div", "mtrl-accordion__tr mtrl-accordion__tr--group mtrl-accordion__line");
+    tr.setAttribute("role", "row");
+    const firstColumn = currentColumns[0]!;
+    const firstCell = createElement("div", `mtrl-accordion__td${row.X ? " mtrl-accordion__td--disclosure" : ""}`);
+    firstCell.setAttribute("role", "cell");
+    if (firstColumn.align === "end") firstCell.classList.add("mtrl-accordion__cell--end");
+    const firstFormatted = formatCell(cellValue(row, firstColumn, 0), firstColumn, row.P);
+    let header: HTMLElement;
+    let toggle: HTMLButtonElement | null = null;
+    let navTarget: HTMLElement | null = null;
+    if (row.X) {
+      header = control(
+        `mtrl-accordion__header mtrl-accordion__cell-button ${cls(drawer.ITEM)} ${cls(drawer.ITEM_EXPANDABLE)}`,
+        isDisabled,
+        `${indicatorMarkup}${chevronPosition === "start" ? chevronMarkup : ""}<span class="mtrl-accordion__cell-text"></span>${chevronPosition === "end" ? chevronMarkup : ""}`,
+      );
+      put(header.querySelector(".mtrl-accordion__cell-text")!, firstFormatted);
+      header.setAttribute("aria-expanded", "false");
+      header.setAttribute("aria-controls", panel!.id);
+      toggle = header as HTMLButtonElement;
+      navTarget = toggle;
+    } else {
+      header = createElement("span", "mtrl-accordion__td-text");
+      put(header, firstFormatted);
+    }
+    firstCell.append(header);
+    tr.append(firstCell);
+    for (let index = 1; index < currentColumns.length; index += 1) {
+      const column = currentColumns[index]!;
+      pushCell(tr, column, cellValue(row, column, index), row.P);
+    }
+    item.append(tr);
+    if (panel) item.append(panel);
+
+    const section: Section = {
+      r: row, e: item, h: header, t: toggle, n: navTarget, p: panel, c: content,
+      d: !row.R, o: false,
+    };
+    if (panel && content && !row.R) {
+      if (row.C != null) appendValue(content, row.C);
+      else if (row.K?.length) {
+        content.classList.add("mtrl-accordion__content--rows");
+        content.classList.remove("mtrl-accordion__line");
+        renderTableSubrows(content, row.K);
+      }
+    }
+    return section;
+  };
+
+  const sortRows = (cols: AccordionColumn[]): RowData[] => {
+    if (!autoSort || !sortState) return rows;
+    const index = cols.findIndex((column) => column.key === sortState!.key);
+    if (index < 0) return rows;
+    const column = cols[index]!;
+    const sign = sortState.direction === "descending" ? -1 : 1;
+    const sorted = [...rows].sort((a, b) => {
+      const av = cellValue(a, column, index);
+      const bv = cellValue(b, column, index);
+      const left = String(av ?? "");
+      const right = String(bv ?? "");
+      const difference = Number(av) - Number(bv);
+      return (left.trim() && right.trim() && Number.isFinite(difference)
+        ? difference * sign
+        : left.localeCompare(right, undefined, { numeric: true }) * sign);
+    });
+    return sorted;
+  };
+
+  const sortBy = (key: string): void => {
+    const direction: AccordionSortDirection = sortState?.key === key
+      ? (sortState.direction === "ascending" ? "descending" : "none") : "ascending";
+    sortState = direction === "none" ? null : { key, direction };
+    emit("sort", { key, direction });
+    if (autoSort) {
+      render();
+      element.querySelector<HTMLButtonElement>(`[data-sort="${key}"]`)?.focus({ preventScroll: true });
+    } else {
+      element.querySelectorAll<HTMLElement>(".mtrl-accordion__th[data-key]").forEach((cell) => {
+        cell.setAttribute("aria-sort", sortState?.key === cell.dataset.key ? sortState!.direction : "none");
+      });
+    }
+  };
+
+  const renderTable = (signal: AbortSignal): void => {
+    element.setAttribute("role", "table");
+    currentColumns = columns.length ? [...columns] : [{ key: "title", title: "Section" }];
+    element.style.setProperty("--mtrl-accordion-columns", currentColumns.map((column) =>
+      column.width != null ? (typeof column.width === "number" ? `${column.width}px` : column.width as string)
+        : column.align === "end" ? "minmax(88px,max-content)" : "minmax(0,1fr)").join(" "));
+    const thead = createElement("div", "mtrl-accordion__thead");
+    thead.setAttribute("role", "rowgroup");
+    const headRow = createElement("div", "mtrl-accordion__tr mtrl-accordion__tr--header mtrl-accordion__line");
+    headRow.setAttribute("role", "row");
+    for (const column of currentColumns) {
+      const cell = createElement("div", "mtrl-accordion__th");
+      cell.setAttribute("role", "columnheader");
+      if (column.align === "end") cell.classList.add("mtrl-accordion__cell--end");
+      if (column.sortable) {
+        cell.dataset.key = column.key;
+        cell.setAttribute("aria-sort", sortState?.key === column.key ? sortState.direction : "none");
+        const button = createElement("button", "mtrl-accordion__sort");
+        (button as HTMLButtonElement).type = "button";
+        button.dataset.sort = column.key;
+        button.textContent = column.title;
+        button.addEventListener("click", () => sortBy(column.key), { signal });
+        cell.append(button);
+      } else {
+        cell.textContent = column.title;
+      }
+      headRow.append(cell);
+    }
+    thead.append(headRow);
+    element.append(thead);
+    const ordered = sortRows(currentColumns);
+    sections = ordered.map(buildTableSection);
+    for (const section of sections) {
+      element.append(section.e);
+      if (openIds.has(section.r.I) && section.r.X && !section.r.D) paint(section, true);
+      bind(section, signal);
+    }
+    if (total && typeof total === "object") {
+      const totalGroup = createElement("div", "mtrl-accordion__total");
+      totalGroup.setAttribute("role", "rowgroup");
+      const row = createElement("div", "mtrl-accordion__tr mtrl-accordion__tr--total");
+      row.setAttribute("role", "row");
+      currentColumns.forEach((column) => {
+        pushCell(row, column, (total as Record<string, unknown>)[column.key]);
+      });
+      totalGroup.append(row);
+      element.append(totalGroup);
+    }
   };
 
   const paint = (section: Section, open: boolean): void => {
@@ -377,7 +631,7 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
   };
 
   const bind = (section: Section, signal: AbortSignal): void => {
-    if (section.r.A) {
+    if (section.r.A && layout !== "table") {
       section.h.addEventListener("click", () => {
         if (!destroyed && !section.r.D) section.r.A?.();
       }, { signal });
@@ -396,11 +650,16 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     cleanup();
     events = new AbortController();
     element.replaceChildren();
-    sections = rows.map(buildSection);
-    for (const section of sections) {
-      element.append(section.e);
-      if (openIds.has(section.r.I) && section.r.X && !section.r.D) paint(section, true);
-      bind(section, events.signal);
+    sections = [];
+    if (layout === "table") {
+      renderTable(events.signal);
+    } else {
+      sections = rows.map(buildSection);
+      for (const section of sections) {
+        element.append(section.e);
+        if (openIds.has(section.r.I) && section.r.X && !section.r.D) paint(section, true);
+        bind(section, events.signal);
+      }
     }
     openIds.clear();
     for (const section of sections) if (section.o) openIds.add(section.r.I);
@@ -442,7 +701,7 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     updateRow(id, patch) {
       const at = rows.findIndex((row) => row.I === id);
       if (destroyed || at < 0) return api;
-      rows = normalizeRows(rows.map((row, index) => index === at ? { ...row.P, ...patch, id } : row.P), expandableOption);
+      rows = normalizeRows(rows.map((row, index) => index === at ? { ...row.P, ...patch, id } : row.P), expandableOption, layout);
       if (patch.expanded !== undefined) {
         openIds.delete(id);
         if (patch.expanded && rows[at]!.X && !rows[at]!.D) {
@@ -455,11 +714,32 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     },
     setRows(next) {
       if (destroyed) return api;
-      rows = normalizeRows(next, expandableOption);
+      rows = normalizeRows(next, expandableOption, layout);
       for (const id of [...openIds]) if (!rows.some((row) => row.I === id)) openIds.delete(id);
       rows.forEach((row) => {
         if (row.E && row.X && !row.D && (multiple || !openIds.size)) openIds.add(row.I);
       });
+      render();
+      return api;
+    },
+    setColumns(next) {
+      if (destroyed) return api;
+      columns = [...next];
+      render();
+      return api;
+    },
+    setTotal(next) {
+      if (destroyed) return api;
+      total = next;
+      render();
+      return api;
+    },
+    setSort(next) {
+      if (destroyed) return api;
+      autoSort = next === "auto";
+      sortState = next && typeof next === "object"
+        ? { key: next.key, direction: next.direction ?? "ascending" }
+        : null;
       render();
       return api;
     },
