@@ -18,6 +18,10 @@ $pad: 12px 16px;
   --_divider-color: #{t.color("outline-variant")};
   --_divider-start: 0px;
 
+  .mtrl-accordion__panel { grid-template-rows: minmax(0, 0fr); }
+
+  .mtrl-accordion__item--expanded > .mtrl-accordion__panel { grid-template-rows: minmax(0, 1fr); }
+
   &.mtrl-accordion--plain { background-color: transparent; }
 
   &.mtrl-accordion--dividers-inset {
