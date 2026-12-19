@@ -60,7 +60,7 @@ $pad: 12px 16px;
   border-radius: initial;
   color: t.color("on-surface");
   font: inherit;
-  letter-spacing: inherit;
+  letter-spacing: 0.25px;
   box-sizing: border-box;
 
 }
@@ -73,7 +73,7 @@ $pad: 12px 16px;
   border-radius: initial;
 }
 
-.mtrl-accordion__indicator::before { content: none; }
+.mtrl-accordion__item .mtrl-accordion__indicator::before { content: none; }
 
 .mtrl-accordion__chevron { margin-inline: 0; }
 

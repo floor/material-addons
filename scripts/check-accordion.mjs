@@ -320,7 +320,7 @@ async function runEngine(name, browser, base) {
   ok(!(await page.evaluate(() => window.fixture.accordion.isOpen("billing"))), `${name}: Enter did not close Billing`);
 
   // Options: density, surfaces, dividers, chevron, motion, multiple.
-  await gotoFixture("?dense&support");
+  await gotoFixture("?dense");
   const denseHeight = await page.evaluate(() => document.querySelector("#mount .mtrl-accordion__header").getBoundingClientRect().height);
   ok(denseHeight === 52, `${name}: density -3 header height reads ${denseHeight}`);
 

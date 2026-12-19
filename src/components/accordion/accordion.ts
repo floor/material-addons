@@ -250,10 +250,10 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     if (isDisabled) item.classList.add("mtrl-accordion__item--disabled");
 
     const description = row.S
-      ? `<span class="mtrl-accordion__description" id="${uid}-description">${esc(row.S)}</span>`
+      ? `<span class="mtrl-accordion__description" id="${uid}-description" aria-hidden="true">${esc(row.S)}</span>`
       : "";
     const badge = row.B
-      ? `<span class="mtrl-accordion__badge" id="${uid}-badge">${esc(row.B)}</span>`
+      ? `<span class="mtrl-accordion__badge" id="${uid}-badge" aria-hidden="true">${esc(row.B)}</span>`
       : "";
     const text = `<span class="mtrl-accordion__text ${cls(drawer.ITEM_LABEL)}"><span class="mtrl-accordion__title" id="${uid}-title">${esc(row.T)}</span>${description}</span>`;
     const icon = row.L
