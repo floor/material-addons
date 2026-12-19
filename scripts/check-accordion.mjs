@@ -13,7 +13,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium, webkit } from "playwright";
-import { compile } from "sass";
+import * as sass from "sass";
 import { createServer } from "vite";
 
 const fixture = "test/browser/accordion.html";
@@ -27,7 +27,7 @@ const screenshots = args.find((arg) => arg.startsWith("--screenshots="))?.slice(
 for (const name of names) assert.ok(Object.hasOwn(engines, name), `Unknown browser: ${name}`);
 
 const js = readFileSync("dist/components/accordion/index.mjs");
-const css = Buffer.from(compile("src/styles/components/_accordion.scss", {
+const css = Buffer.from(sass.compile("src/styles/components/_accordion.scss", {
   loadPaths: ["node_modules"], style: "compressed", logger: sass.Logger.silent,
 }).css);
 for (const [label, bytes, ceiling] of [["JS", js, 3 * 1024], ["CSS", css, 1024]]) {
@@ -231,7 +231,7 @@ async function runEngine(name, browser, base) {
       chevron: { transition: getComputedStyle(chevron).transitionDuration.split(",")[0].trim() },
       button: { transition: getComputedStyle(button).transitionDuration.split(",")[0].trim() },
       render: window.fixture.renders(),
-      download: Boolean(document.querySelector("#mount button")?.textContent === "Download invoice"),
+      download: Boolean(document.querySelector("#mount .mtrl-accordion__content button")?.textContent === "Download invoice"),
       motionVariable: root.style.getPropertyValue("--mtrl-accordion-motion-duration"),
     };
   });
@@ -250,7 +250,7 @@ async function runEngine(name, browser, base) {
   await page.waitForFunction(() => getComputedStyle(document.querySelector("#mount .mtrl-accordion__panel-inner")).opacity === "1");
   ok(await page.evaluate(() => Math.abs(1 + new DOMMatrixReadOnly(getComputedStyle(document.querySelector("#mount .mtrl-accordion__chevron")).transform).a) < 0.001),
     `${name}: chevron did not rotate 180 degrees`);
-  await page.evaluate(() => document.querySelector("#mount button").focus());
+  await page.evaluate(() => document.querySelector("#mount .mtrl-accordion__content button").focus());
   await page.evaluate(() => window.fixture.accordion.close("billing"));
   const closed = await page.evaluate(() => {
     const button = document.querySelector("#mount .mtrl-accordion__header");
@@ -295,8 +295,8 @@ async function runEngine(name, browser, base) {
   await page.mouse.move(tbox.x + tbox.width / 2, tbox.y + tbox.height / 2);
   await page.mouse.down();
   const splitPress = await page.evaluate(() => ({
-    toggleWaves: document.querySelectorAll("#mount .mtrl-accordion__toggle .mtrl-ripple-wave.active").length,
-    actionWaves: document.querySelectorAll("#mount .mtrl-accordion__header .mtrl-ripple-wave.active").length,
+    toggleWaves: document.querySelectorAll("#mount .mtrl-accordion__toggle .mtrl-ripple-wave.active:not(.fade-out)").length,
+    actionWaves: document.querySelectorAll("#mount .mtrl-accordion__header .mtrl-ripple-wave.active:not(.fade-out)").length,
   }));
   await page.mouse.up();
   ok(splitPress.toggleWaves === 1 && splitPress.actionWaves === 0, `${name}: split ripple reads ${JSON.stringify(splitPress)}`);

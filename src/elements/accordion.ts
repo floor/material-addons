@@ -30,6 +30,9 @@ const spec = {
   styles: ["accordion"],
   hostStyles: ":host{display:block}",
   config: (host: HTMLElement) => ({ rows: rowsByHost.get(host) ?? [] }),
+  setup: (host: HTMLElement, component: AccordionComponent) => {
+    rowsByHost.set(host, rowsByComponent.get(component) ?? []);
+  },
   attributes: {
     layout: { type: "string", config: "layout" },
     multiple: { type: "boolean", config: "multiple" },

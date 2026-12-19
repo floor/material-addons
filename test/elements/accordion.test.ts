@@ -96,6 +96,11 @@ describe("<m-accordion-list>", () => {
     expect(root.querySelectorAll(".mtrl-accordion__panel").length).toBe(2);
     expect(root.querySelectorAll(".mtrl-accordion__title").length).toBe(2);
     expect(host.rows.length).toBe(2);
+    host.setAttribute("dividers", "full");
+    await Promise.resolve();
+    const rebuilt = host.shadowRoot as ShadowRoot;
+    expect(rebuilt.querySelector(".mtrl-accordion")?.className).toContain("mtrl-accordion--dividers-full");
+    expect(rebuilt.querySelectorAll(".mtrl-accordion__item").length).toBe(2);
   });
 
   test("updates rows and rebuilt attributes while keeping the rows", async () => {
