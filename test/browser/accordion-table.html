@@ -81,6 +81,10 @@
         return { element: node, destroy: () => { richDestroyed += 1; } };
       },
     },
+    {
+      id: "contact",
+      cells: { section: "Contact", items: 0 },
+    },
   ];
 
   const accordion = createAccordion({

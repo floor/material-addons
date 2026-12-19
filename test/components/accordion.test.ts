@@ -141,6 +141,7 @@ describe("accordion defaults and options", () => {
     expect(() => createAccordion({ rows: "no" as never })).toThrow(TypeError);
     expect(() => createAccordion({ rows: [{ id: "", title: "One" }] })).toThrow(TypeError);
     expect(() => createAccordion({ rows: [{ id: "a", title: "" }] })).toThrow(TypeError);
+    expect(() => createAccordion({ rows: [{ id: "a", cells: { x: 1 } }] })).toThrow(TypeError);
     expect(() => createAccordion({ rows: [{ id: "a", title: "One" }, { id: "a", title: "Two" }] })).toThrow(TypeError);
   });
 });
@@ -477,6 +478,11 @@ describe("accordion table layout and rich panels", () => {
     const rows = root.querySelectorAll<HTMLElement>('.mtrl-accordion__tr--group[role="row"]');
     expect(rows.length).toBe(3);
     expect(Array.from(rows[0]!.querySelectorAll('[role="cell"]')).map((cell) => cell.textContent)).toEqual(["Alpha section", "2"]);
+    expect(rows[0]!.querySelector('[role="cell"]')?.classList.contains("mtrl-accordion__td--disclosure")).toBe(true);
+    const staticCell = rows[2]!.querySelector<HTMLElement>('[role="cell"]')!;
+    expect(staticCell.classList.contains("mtrl-accordion__td--disclosure")).toBe(false);
+    expect(staticCell.querySelector(".mtrl-accordion__td-text")?.textContent).toBe("Gamma section");
+    expect(rows[2]!.querySelector("button")).toBeNull();
     const button = rows[0]!.querySelector<HTMLButtonElement>(".mtrl-accordion__cell-button")!;
     const panel = rows[0]!.parentElement!.querySelector<HTMLElement>(".mtrl-accordion__panel")!;
     expect(button.getAttribute("aria-expanded")).toBe("false");
@@ -549,12 +555,78 @@ describe("accordion table layout and rich panels", () => {
     expect(Array.from(fixed.querySelectorAll('[role="cell"]'), (cell) => cell.textContent)).toEqual(["Alpha section", "2 (alpha)"]);
     expect(accordion.element.style.getPropertyValue("--mtrl-accordion-columns")).toContain("200px");
     accordion.setTotal({ name: "Total", items: 13 });
-    expect(accordion.element.querySelector(".mtrl-accordion__tr--total")).not.toBeNull();
+    const totalRow = accordion.element.querySelector<HTMLElement>(".mtrl-accordion__tr--total")!;
+    expect(totalRow).not.toBeNull();
+    expect(Array.from(totalRow.querySelectorAll('[role="cell"]'), (cell) => cell.textContent)).toEqual(["", "13"]);
     accordion.setTotal(false);
     expect(accordion.element.querySelector(".mtrl-accordion__tr--total")).toBeNull();
     accordion.destroy();
   });
 
+
+  test("rows with cells and no title use an empty first-column fallback", () => {
+    const accordion = mount({
+      layout: "table",
+      columns: [
+        { key: "section", title: "Section" },
+        { key: "items", title: "Items" },
+      ],
+      rows: [{ id: "untitled", cells: { items: 5 } }],
+    });
+    expect(Array.from(accordion.element.querySelectorAll<HTMLElement>('.mtrl-accordion__tr--group [role="cell"]'), (cell) => cell.textContent))
+      .toEqual(["", "5"]);
+    expect(accordion.element.querySelector(".mtrl-accordion__td-text")?.textContent).toBe("");
+    accordion.destroy();
+  });
+
+  test("rows with children and content render sub-rows then a spanning content row", () => {
+    const accordion = mount({
+      layout: "table",
+      columns: [
+        { key: "section", title: "Section" },
+        { key: "items", title: "Items" },
+      ],
+      rows: [
+        {
+          id: "eager",
+          cells: { section: "Eager", items: 2 },
+          children: [{ id: "eager-sub", cells: { section: "Eager sub", items: 1 } }],
+          content: "Eager panel",
+        },
+        {
+          id: "lazy",
+          cells: { section: "Lazy", items: 1 },
+          children: [{ id: "lazy-sub", cells: { section: "Lazy sub", items: 1 } }],
+          renderContent: () => "Lazy panel",
+        },
+      ],
+    });
+    for (const [id, expected] of [["eager", "Eager panel"], ["lazy", ""]] as const) {
+      const group = accordion.element.querySelector<HTMLElement>(`[data-id="${id}"]`)!;
+      const panel = group.querySelector<HTMLElement>(".mtrl-accordion__panel")!;
+      expect(panel.getAttribute("role")).toBe("presentation");
+      const inner = panel.querySelector<HTMLElement>(".mtrl-accordion__panel-inner")!;
+      expect(inner.getAttribute("role")).toBe("presentation");
+      expect(Array.from(inner.children, (node) => node.getAttribute("role"))).toEqual(["row", "row"]);
+      const subrow = inner.children[0]!;
+      const detail = inner.children[1]!;
+      expect(subrow.classList.contains("mtrl-accordion__subrow")).toBe(true);
+      expect(subrow.querySelectorAll('[role="cell"]').length).toBe(2);
+      expect(detail.tagName).toBe("DIV");
+      expect(detail.querySelectorAll('[role="row"]').length).toBe(0);
+      const cell = detail.querySelector<HTMLElement>('.mtrl-accordion__content[role="cell"]')!;
+      expect(cell.getAttribute("aria-colspan")).toBe("2");
+      expect(cell.querySelectorAll('[role="row"]').length).toBe(0);
+      expect(cell.textContent).toBe(expected);
+      if (id === "lazy") {
+        group.querySelector<HTMLButtonElement>(".mtrl-accordion__cell-button")!.click();
+        expect(cell.textContent).toBe("Lazy panel");
+        expect(detail.querySelectorAll('[role="row"]').length).toBe(0);
+        expect(subrow.querySelectorAll('[role="row"]').length).toBe(0);
+      }
+    }
+    accordion.destroy();
+  });
   test("rich panel components survive collapse and are destroyed with the accordion", () => {
     let destroyed = 0;
     const node = document.createElement("button");

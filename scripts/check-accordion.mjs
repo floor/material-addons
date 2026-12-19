@@ -486,11 +486,16 @@ async function runEngine(name, browser, base) {
     const venueGroup = groups[1];
     const venuePanel = venueGroup.querySelector(".mtrl-accordion__panel");
     const venueContent = venuePanel.querySelector(".mtrl-accordion__content");
+    const contactGroup = groups.find((group) => group.dataset.id === "contact");
+    const contactRow = contactGroup.querySelector(".mtrl-accordion__tr--group");
+    const contactCell = contactRow.querySelector('[role="cell"]');
+    const contactText = contactCell.querySelector(".mtrl-accordion__td-text");
+    const contactStyle = css(contactCell);
+    const expandableText = firstRow.querySelector(".mtrl-accordion__cell-text");
     const range = document.createRange();
     range.selectNodeContents(secondCell);
     const thStyle = css(ths[1]);
     const thCell = css(ths[0]);
-    const firstCellStyle = css(firstCells[0]);
     const secondCellStyle = css(secondCell);
     const totalStyle = css(totalRow);
     const headStyle = css(headRow);
@@ -544,6 +549,14 @@ async function runEngine(name, browser, base) {
         contentRole: venueContent.getAttribute("role"), colspan: venueContent.getAttribute("aria-colspan"),
         text: venueContent.textContent, inert: venuePanel.inert,
       },
+      staticRow: {
+        hasDisclosure: contactCell.classList.contains("mtrl-accordion__td--disclosure"),
+        padding: [contactStyle.paddingTop, contactStyle.paddingRight, contactStyle.paddingBottom, contactStyle.paddingLeft],
+        text: contactText?.textContent, hasButton: Boolean(contactRow.querySelector("button")),
+        cells: [...contactRow.querySelectorAll('[role="cell"]')].map((cell) => cell.textContent),
+        textLeft: box(contactText).left, expandableTextLeft: box(expandableText).left,
+        cellsBox: [...contactRow.querySelectorAll('[role="cell"]')].map(box),
+      },
       total: {
         groupRole: totalGroup.getAttribute("role"), rowRole: totalRow.getAttribute("role"),
         cells: [...totalRow.querySelectorAll('[role="cell"]')].map((cell) => cell.textContent),
@@ -558,9 +571,9 @@ async function runEngine(name, browser, base) {
   });
   ok(tableInitial.rootRole === "table" && tableInitial.rootClass.includes("mtrl-accordion-list") && tableInitial.rootClass.includes("mtrl-accordion--table"),
     `${name}: table root reads ${tableInitial.rootRole}/${tableInitial.rootClass}`);
-  ok(tableInitial.childRoles.length === 6 && tableInitial.childRoles.every((role) => role === "rowgroup"),
+  ok(tableInitial.childRoles.length === 7 && tableInitial.childRoles.every((role) => role === "rowgroup"),
     `${name}: table rowgroups read ${JSON.stringify(tableInitial.childRoles)}`);
-  ok(tableInitial.groups.length === 4 && tableInitial.groups.every((group) => group.role === "rowgroup"),
+  ok(tableInitial.groups.length === 5 && tableInitial.groups.every((group) => group.role === "rowgroup"),
     `${name}: group rowgroups read ${JSON.stringify(tableInitial.groups)}`);
   ok(tableInitial.colHeaders.length === 2
     && tableInitial.colHeaders[0].text === "Section" && tableInitial.colHeaders[0].sort === null && !tableInitial.colHeaders[0].end
@@ -606,6 +619,13 @@ async function runEngine(name, browser, base) {
     && tableInitial.venuePanel.innerRole === "presentation" && tableInitial.venuePanel.contentRole === "cell"
     && tableInitial.venuePanel.colspan === "2" && tableInitial.venuePanel.text?.includes("Doors open at 09:45."),
   `${name}: rich content panel reads ${JSON.stringify(tableInitial.venuePanel)}`);
+  ok(!tableInitial.staticRow.hasDisclosure && !tableInitial.staticRow.hasButton
+    && tableInitial.staticRow.text === "Contact" && tableInitial.staticRow.cells.join("|") === "Contact|0"
+    && tableInitial.staticRow.padding.join(" ") === [ref.td.paddingTop, ref.td.paddingRight, ref.td.paddingBottom, ref.td.paddingLeft].join(" ")
+    && Math.abs(tableInitial.staticRow.textLeft - tableInitial.staticRow.expandableTextLeft) <= 0.5
+    && tableInitial.staticRow.cellsBox.every((cell, index) => Math.abs(cell.left - tableInitial.firstRow.cells[index].left) <= 0.5
+      && Math.abs(cell.width - tableInitial.firstRow.cells[index].width) <= 0.5),
+  `${name}: static table row reads ${JSON.stringify(tableInitial.staticRow)}`);
   ok(tableInitial.total.groupRole === "rowgroup" && tableInitial.total.rowRole === "row"
     && tableInitial.total.cells.join("|") === "Total|19" && !tableInitial.total.hasButton
     && tableInitial.total.font.join("/") === [ref.caption.fontSize, ref.caption.lineHeight, ref.caption.fontWeight, ref.caption.letterSpacing].join("/")
@@ -613,7 +633,7 @@ async function runEngine(name, browser, base) {
     && tableInitial.total.border.join(" ") === `solid 1px ${ref.td.borderBottomColor}`
     && Math.abs(tableInitial.total.height - parseFloat(ref.summaryRow.height)) <= 0.5,
   `${name}: total row reads ${JSON.stringify(tableInitial.total)} vs caption ${JSON.stringify(ref.caption)}`);
-  ok(tableInitial.order.join(",") === "workshop,venue,directions,materials" && tableInitial.rich.created === 0 && !tableInitial.rich.present,
+  ok(tableInitial.order.join(",") === "workshop,venue,directions,materials,contact" && tableInitial.rich.created === 0 && !tableInitial.rich.present,
     `${name}: initial table order/rich reads ${JSON.stringify({ order: tableInitial.order, rich: tableInitial.rich })}`);
 
   const beforeOpen = await page.evaluate(() => {
@@ -682,7 +702,7 @@ async function runEngine(name, browser, base) {
     totalLast: document.querySelector("#mount .mtrl-accordion").lastElementChild?.className.includes("mtrl-accordion__total"),
     rich: window.fixture.richCreated(),
   }));
-  ok(sortedAscending.order.join(",") === "materials,directions,venue,workshop"
+  ok(sortedAscending.order.join(",") === "contact,materials,directions,venue,workshop"
     && sortedAscending.sort === "ascending" && sortedAscending.events.map((entry) => entry.join(":")).join(",") === "items:ascending"
     && sortedAscending.active === "items" && sortedAscending.open && sortedAscending.expanded === "true"
     && sortedAscending.inert === false && sortedAscending.subrows === 2 && sortedAscending.totalLast && sortedAscending.rich === 0,
@@ -696,7 +716,7 @@ async function runEngine(name, browser, base) {
     open: window.fixture.accordion.isOpen("workshop"),
     expanded: document.querySelector('[data-id="workshop"] button')?.getAttribute("aria-expanded"),
   }));
-  ok(sortedDescending.order.join(",") === "workshop,venue,directions,materials"
+  ok(sortedDescending.order.join(",") === "workshop,venue,directions,materials,contact"
     && sortedDescending.events.map((entry) => entry.join(":")).join(",") === "items:ascending,items:descending"
     && sortedDescending.active === "items" && sortedDescending.open && sortedDescending.expanded === "true",
   `${name}: descending sort reads ${JSON.stringify(sortedDescending)}`);
@@ -710,7 +730,7 @@ async function runEngine(name, browser, base) {
     expanded: document.querySelector('[data-id="workshop"] button')?.getAttribute("aria-expanded"),
     totalCells: [...document.querySelectorAll(".mtrl-accordion__tr--total [role=cell]")].map((cell) => cell.textContent),
   }));
-  ok(sortedNone.order.join(",") === "workshop,venue,directions,materials"
+  ok(sortedNone.order.join(",") === "workshop,venue,directions,materials,contact"
     && sortedNone.events.map((entry) => entry.join(":")).join(",") === "items:ascending,items:descending,items:none"
     && sortedNone.active === "items" && sortedNone.open && sortedNone.expanded === "true"
     && sortedNone.totalCells.join("|") === "Total|19",
