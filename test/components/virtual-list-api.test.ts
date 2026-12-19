@@ -302,6 +302,13 @@ describe("plugin methods and list API", () => {
       const before = changes.length;
       list.select("row-3");
       expect(changes.length).toBe(before);
+
+      const skipped: Array<Array<string | number>> = [];
+      const handler = (event: { selected: Array<string | number> }) => skipped.push(event.selected);
+      list.on("selection:change", handler);
+      list.off("selection:change", handler);
+      list.select("row-4");
+      expect(skipped).toEqual([]);
     } finally {
       list.destroy();
     }
@@ -456,6 +463,12 @@ describe("plugin methods and list API", () => {
       expect(list.remeasureItem(-1)).toBe(false);
       expect(list.remeasureItem(1.5)).toBe(false);
       expect(list.remeasureItem(999)).toBe(false);
+
+      list.setItems(contacts(5));
+      expect(list.total).toBe(5);
+      expect(list.removeItems(["row-1", "row-3"])).toBe(2);
+      expect(list.total).toBe(3);
+      expect(list.getIndexById("row-3")).toBe(-1);
     } finally {
       list.destroy();
     }

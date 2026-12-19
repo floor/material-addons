@@ -1,16 +1,40 @@
 <!doctype html>
 <html lang="en" data-theme="baseline">
 <meta charset="utf-8">
-<title>Virtual list foundation</title>
+<title>Workshop directory · Virtual list demo</title>
 <style>
-  body { margin: 16px; }
-  main { display: flex; flex-wrap: wrap; gap: 16px; }
-  main > div { width: 360px; height: 224px; }
+  body { margin: 16px; font-family: system-ui, sans-serif; }
+  main { display: grid; gap: 16px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 16px; }
+  section { min-width: 0; }
+  h1 { margin: 0; font-size: 1.25rem; }
+  h2 { margin: 0 0 4px; font-size: 0.875rem; font-weight: 500; }
+  .list { width: 360px; height: 224px; }
 </style>
 <main>
-  <div id="selection"></div>
-  <div id="navigation"></div>
-  <div id="groups"></div>
+  <h1>Workshop directory</h1>
+  <div class="grid">
+    <section>
+      <h2 id="selection-title">Selectable contacts</h2>
+      <div id="selection" class="list"></div>
+    </section>
+    <section>
+      <h2 id="navigation-title">Keyboard navigation</h2>
+      <div id="navigation" class="list"></div>
+    </section>
+    <section>
+      <h2 id="groups-title">Grouped schedule</h2>
+      <div id="groups" class="list"></div>
+    </section>
+    <section>
+      <h2 id="group-listbox-title">Grouped listbox</h2>
+      <div id="group-listbox" class="list"></div>
+    </section>
+    <section>
+      <h2 id="rtl-title">Right-to-left directory</h2>
+      <div id="rtl" class="list" dir="rtl"></div>
+    </section>
+  </div>
 </main>
 <script type="module">
   import "material/styles";
@@ -25,26 +49,40 @@
     disabled: index === 1,
   }));
 
-  const mount = (container, plugins, variant = "standard") => createVirtualList({
-    container: document.querySelector(container),
-    ariaLabel: `${container.slice(1)} contacts`,
-    items,
+  const rtlItems = Array.from({ length: 200 }, (_, index) => ({
+    id: `rtl-${index}`,
+    headline: `Contact ${index}`,
+    leading: {
+      type: "icon",
+      content: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6z" fill="currentColor"/></svg>',
+    },
+    trailing: { type: "text", content: String(index) },
+  }));
+
+  const mount = (selector, plugins, listItems = items, variant = "standard") => createVirtualList({
+    container: document.querySelector(selector),
+    ariaLabel: `${selector.slice(1)} contacts`,
+    items: listItems,
     variant,
   }, plugins);
 
   const isDisabled = (item) => item.disabled;
-  const selectable = mount("#selection", [selection({ mode: "single", isDisabled }), scrollbar()], "segmented");
+  const selectable = mount("#selection", [selection({ mode: "single", isDisabled }), scrollbar()], items, "segmented");
   const navigation = mount("#navigation", [a11y({ isDisabled })]);
-  const grouped = mount("#groups", [groups({
-    getGroupForIndex: (index) => items[index].department,
+  const makeGroups = () => groups({
+    getGroupForIndex: (index, item) => item?.department ?? items[index].department,
     header: { height: 40, template: (title) => {
       const heading = document.createElement("h3");
       heading.className = "mtrl-list__subheader";
       heading.textContent = title;
       return heading;
     } },
-  })], "segmented");
+  });
+  const grouped = mount("#groups", [makeGroups()], items, "segmented");
+  const groupListbox = mount("#group-listbox", [makeGroups(), selection({ mode: "single", isDisabled }), scrollbar()], items, "segmented");
+  const rtl = mount("#rtl", [selection({ mode: "single" }), scrollbar()], rtlItems, "segmented");
 
-  window.virtualListFixture = { selectable, navigation, grouped };
+  window.virtualListFixture = { selectable, navigation, grouped, groupListbox, rtl };
+  window.virtualListReady = true;
 </script>
 </html>
