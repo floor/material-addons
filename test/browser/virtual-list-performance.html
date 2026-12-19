@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Virtual list performance comparison</title>
+<div id="mount" style="width: 360px; height: 224px"></div>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+
+  const items = Array.from({ length: 10_000 }, (_, index) => ({
+    id: `row-${index}`,
+    headline: `Contact ${index}`,
+  }));
+
+  const frame = () => new Promise(requestAnimationFrame);
+  const oldList = new URLSearchParams(location.search).get("mode") === "long-list";
+  const factory = oldList
+    ? (await import("material-addons/components/long-list")).createLongList
+    : (await import("material-addons/virtual-list")).createVirtualList;
+  const mount = document.querySelector("#mount");
+  const viewportSelector = oldList ? ".mtrl-long-list__list-viewport" : ".mtrl-virtual-list-engine-viewport";
+  const rowSelector = oldList ? ".mtrl-long-list__list-item" : ".mtrl-list__item";
+  let viewport;
+  let handle;
+
+  window.compareLists = {
+    async mount() {
+      const start = performance.now();
+      if (oldList) {
+        handle = factory({ data: { items }, options: { height: 224, ariaLabel: "Contacts" } });
+        mount.append(handle.element);
+      } else {
+        handle = factory({ container: mount, items, ariaLabel: "Contacts", overscan: 8 });
+      }
+      viewport = mount.querySelector(viewportSelector);
+      for (let attempt = 0; attempt < 120 && !mount.querySelector(rowSelector); attempt++) await frame();
+      if (!mount.querySelector(rowSelector)) throw new Error("No rows mounted for the benchmark");
+      await frame();
+      return { renderMs: performance.now() - start, mountedRows: mount.querySelectorAll(rowSelector).length };
+    },
+    async scroll() {
+      const end = viewport.scrollHeight - viewport.clientHeight;
+      const intervals = [];
+      let maximumRows = 0;
+      let previous = await frame();
+      for (let step = 1; step <= 120; step++) {
+        viewport.scrollTop = Math.round(end * (step < 60 ? step : 120 - step) / 60);
+        const now = await frame();
+        intervals.push(now - previous);
+        previous = now;
+        maximumRows = Math.max(maximumRows, mount.querySelectorAll(rowSelector).length);
+      }
+      intervals.sort((a, b) => a - b);
+      return { frameP95Ms: intervals[Math.ceil(intervals.length * .95) - 1], maximumRows };
+    },
+    destroy() { handle.destroy(); },
+  };
+</script>

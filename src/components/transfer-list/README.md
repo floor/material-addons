@@ -31,7 +31,7 @@ document.body.append(transfer.element);
 
 Selection in each pane is local and keyed by item id. Activating a row toggles its selection; the move controls are enabled when the direction's pane has an enabled selection.
 
-Both panes are labeled native list-semantic groups: each pane is a labelled group containing a `role="list"` with `role="listitem"` rows. Each row's action is a toggle button whose accessible name is the headline, with the supporting text as its description, and `aria-pressed` conveys the pane-local selection.
+Both panes are labeled native list-semantic groups: each pane is a labelled group. The core `.mtrl-list__content` node carries the list role and accessible name, with listitem rows inside. Each row's action is a toggle button whose accessible name is the headline, with the supporting text as its description, and `aria-pressed` conveys the pane-local selection.
 
 The move controls are native buttons; they stay in the tab order and use `aria-disabled` when there is nothing to move.
 
