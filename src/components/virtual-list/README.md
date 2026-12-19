@@ -45,7 +45,7 @@ The adapter is factory-only: import `createVirtualList` from `material-addons/vi
 | `orientation` | `"vertical"` | `"horizontal"` scrolls along the inline axis with the default 56 px cross size and inline insets. |
 | `overscan` | vlist default | Number of extra rows mounted beyond the visible window. |
 | `ariaLabel` | none | Accessible name placed on the list content element. |
-| `item` | `{ height: 56 }` | Vertical main-axis `height`, horizontal `width`, `gap`, `striped`, `estimatedHeight` and `estimatedWidth` for measured rows. Segmented gap defaults to 2 px; standard gap defaults to 0. |
+| `item` | `{ height: 56 }` vertical, `{ width: 56 }` horizontal | Main-axis `height` or `width`, `gap`, `striped`, `estimatedHeight` and `estimatedWidth` for measured rows. Segmented gap defaults to 2 px; standard gap defaults to 0. |
 | `reverse` | vlist default | Forwarded to vlist's scroll model. |
 | `scroll` | vlist default | Forwarded to vlist's scroll configuration. |
 | `defer` | vlist default | Forwarded to vlist's initial-render deferral. |
@@ -60,7 +60,7 @@ Rows are core Material List items painted by `renderListRow` into vlist's pooled
 
 Fixed heights follow the core 56, 72 and 88 dp line minima. Set `item.height` or a per-index function when content uses a different fixed or measured size.
 
-The viewport carries the core `mtrl-list` class and the content carries `mtrl-list__content`. Each mounted row carries `mtrl-list__item`.
+The viewport carries the core `mtrl-list` class and the content carries `mtrl-list__content`. Only data rows carry `mtrl-list__item`. A divider carries `mtrl-list__divider` with `role="separator"`. A subheader carries `mtrl-list__subheader` with `role="presentation"`.
 
 Segmented rows use the core 2 dp gap, 4 dp inner corners and 16 dp outer corners. Selected rows take the 16 dp shape and secondary-container colours. Hover, pressed, focus, selected and disabled states come from core List layers and tokens.
 
@@ -83,7 +83,7 @@ Pass a plugin tuple as the second argument; the returned list keeps vlist's nati
 
 Selection and A11y own the listbox keyboard when either is present. Pass the same `isDisabled` predicate to both when disabled rows should be skipped for selection, focus, initial selection and `selectAll`.
 
-Groups expects sorted items and a header template; headers are presentation and excluded from option counts. Scrollbar works with vertical and horizontal lists and keeps a stable gutter when asked.
+Groups expects sorted items and a header template; `aria-setsize` counts data rows only. In a display list a group header is `role=listitem` with its heading kept; in a listbox the header and headings are `role=presentation`. Scrollbar works with vertical and horizontal lists and keeps a stable gutter when asked.
 
 The returned list also exposes vlist's core API:
 
@@ -112,5 +112,7 @@ The adapter adds no separate live region or application announcements. A11y and 
 ## Lifecycle
 
 `destroy()` removes list DOM, pooled rows, row bindings and plugin listeners, and is safe to call twice. Recycling releases adapter classes, segment stamps, disabled attributes and row bindings before a pooled host is repainted, so stale state does not leak.
+
+The minified gzip budget is 4 KiB for the component and 15 KiB combined with the vlist engine base; `bun run size:virtual-list` fails above either budget.
 
 The existing Long List component remains available alongside this adapter.
