@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Accordion conformance summary</title>
+<style>
+  body { margin: 0; padding: 18px; }
+  #mount { max-inline-size: 420px; }
+  button { color: inherit; }
+  p { margin: 0; }
+</style>
+<body>
+  <main>
+    <h1>Workshop details</h1>
+    <h2>Conformance summary</h2>
+    <div id="mount"></div>
+  </main>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createAccordion } from "/dist/components/accordion/index.mjs";
+
+  const accordion = createAccordion({
+    layout: "table",
+    columns: [
+      { key: "section", title: "Section" },
+      { key: "items", title: "Items", align: "end", sortable: true },
+    ],
+    rows: [
+      {
+        id: "schedule",
+        title: "Workshop schedule",
+        cells: { section: "Workshop schedule", items: 12 },
+        expanded: true,
+        content: "Doors open at 09:45.",
+      },
+      {
+        id: "venue",
+        title: "Venue",
+        cells: { section: "Venue", items: 4 },
+        content: "The workshop meets in the second-floor studio.",
+      },
+    ],
+  });
+  document.querySelector("#mount").append(accordion.element);
+  window.accordionDemo = accordion;
+  window.accordionConformanceReady = true;
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:tes
 import { JSDOM } from "jsdom";
 import { registerStyles } from "material/elements";
 import { defineAccordionList } from "../../src/elements/accordion";
-import type { AccordionComponent, AccordionRowConfig } from "../../src/components/accordion";
+import type { AccordionColumn, AccordionComponent, AccordionRowConfig } from "../../src/components/accordion";
 
 let dom: JSDOM;
 const originalGlobals = new Map<string, PropertyDescriptor | undefined>();
@@ -53,10 +53,16 @@ beforeEach(() => {
 type Host = HTMLElement & {
   component: AccordionComponent | null;
   rows: readonly AccordionRowConfig[];
+  columns: readonly AccordionColumn[];
+  total: false | Record<string, unknown>;
+  sort: false | "auto" | { key: string; direction?: "ascending" | "descending" };
   open: (id: string) => AccordionComponent;
   close: (id: string) => AccordionComponent;
   isOpen: (id: string) => boolean;
   getExpanded: () => string[];
+  setColumns: (columns: readonly AccordionColumn[]) => AccordionComponent;
+  setTotal: (total: false | Record<string, unknown>) => AccordionComponent;
+  setSort: (sort: false | "auto" | { key: string; direction?: "ascending" | "descending" }) => AccordionComponent;
 };
 
 const rows = (): AccordionRowConfig[] => [
@@ -134,6 +140,53 @@ describe("<m-accordion-list>", () => {
     expect(host.isOpen("one")).toBe(false);
     expect(host.getExpanded()).toEqual([]);
     expect(events).toEqual(["open:one", "close:one", "toggle:one"]);
+    host.component?.destroy();
+  });
+
+  test("bridges table columns, total, sorting and sort events", async () => {
+    document.body.innerHTML = `<m-accordion-list layout="table" sort="auto"></m-accordion-list>`;
+    const host = document.querySelector("m-accordion-list") as Host;
+    const columns: AccordionColumn[] = [
+      { key: "section", title: "Section" },
+      { key: "items", title: "Items", align: "end", sortable: true },
+    ];
+    host.columns = columns;
+    host.rows = [
+      { id: "beta", title: "Beta", cells: { section: "Beta", items: 10 }, content: "Beta body" },
+      { id: "alpha", title: "Alpha", cells: { section: "Alpha", items: 2 }, content: "Alpha body" },
+    ];
+    host.total = { section: "Total", items: 12 };
+    await Promise.resolve();
+    const root = host.shadowRoot as ShadowRoot;
+    expect(root.querySelector('[role="table"]')).not.toBeNull();
+    expect(Array.from(root.querySelectorAll('[role="columnheader"]'), (cell) => cell.textContent))
+      .toEqual(["Section", "Items"]);
+    expect(host.columns).toEqual(columns);
+    expect(host.total).toEqual({ section: "Total", items: 12 });
+    expect(host.sort).toBe("auto");
+    expect(Array.from(root.querySelectorAll(".mtrl-accordion__item"), (row) => row.getAttribute("data-id")))
+      .toEqual(["beta", "alpha"]);
+    expect(Array.from(root.querySelectorAll(".mtrl-accordion__tr--total [role=cell]"), (cell) => cell.textContent))
+      .toEqual(["Total", "12"]);
+    const events: string[] = [];
+    host.addEventListener("sort", (event) => events.push(`${(event as CustomEvent).detail.key}:${(event as CustomEvent).detail.direction}`));
+    root.querySelector<HTMLButtonElement>('[role="columnheader"] button')?.click();
+    expect(events).toEqual(["items:ascending"]);
+    expect(Array.from(root.querySelectorAll(".mtrl-accordion__item"), (row) => row.getAttribute("data-id")))
+      .toEqual(["alpha", "beta"]);
+    host.setColumns([{ key: "name", title: "Name" }, { key: "items", title: "Count", align: "end", sortable: true }]);
+    expect(Array.from(root.querySelectorAll('[role="columnheader"]'), (cell) => cell.textContent))
+      .toEqual(["Name", "Count"]);
+    host.setTotal(false);
+    expect(root.querySelector(".mtrl-accordion__tr--total")).toBeNull();
+    host.setSort(false);
+    expect(root.querySelector('[role="columnheader"][data-key="items"]')?.getAttribute("aria-sort")).toBe("none");
+    expect(Array.from(root.querySelectorAll(".mtrl-accordion__item"), (row) => row.getAttribute("data-id")))
+      .toEqual(["beta", "alpha"]);
+    host.removeAttribute("sort");
+    expect(host.sort).toBe(false);
+    host.setAttribute("sort", "auto");
+    expect(host.sort).toBe("auto");
     host.component?.destroy();
   });
 });

@@ -1,6 +1,6 @@
 // test/components/accordion.test.ts
 import { beforeEach, describe, expect, test } from "bun:test";
-import { createAccordion, type AccordionConfig, type AccordionRowConfig } from "../../src/components/accordion";
+import { createAccordion, type AccordionColumn, type AccordionConfig, type AccordionRowConfig } from "../../src/components/accordion";
 import { createAccordion as createLegacyAccordion } from "../../src/components/expansion-panel";
 import { installDom } from "../utils/dom";
 
@@ -447,5 +447,168 @@ describe("accordion style scoping", () => {
     expect(legacy.element.classList.contains("mtrl-accordion")).toBe(true);
     expect(legacy.element.classList.contains("mtrl-accordion-list")).toBe(false);
     legacy.destroy();
+  });
+});
+
+describe("accordion table layout and rich panels", () => {
+  const tableConfig = (): AccordionConfig => ({
+    layout: "table",
+    columns: [
+      { key: "section", title: "Section" },
+      { key: "items", title: "Items", align: "end", sortable: true },
+    ],
+    rows: [
+      { id: "alpha", title: "Alpha", cells: { section: "Alpha section", items: 2 }, children: [{ id: "alpha-one", title: "Alpha one", cells: { section: "Alpha one", items: 1 } }] },
+      { id: "beta", cells: { section: "Beta section", items: 10 }, content: "Beta details" },
+      { id: "gamma", cells: { section: "Gamma section", items: 1 } },
+    ],
+    total: { section: "Total", items: 13 },
+  });
+
+  test("renders ARIA table roles, columns, group rows, sub-rows and total", () => {
+    const accordion = mount(tableConfig());
+    const root = accordion.element;
+    expect(root.getAttribute("role")).toBe("table");
+    expect(root.querySelectorAll('[role="rowgroup"]').length).toBe(5);
+    expect(Array.from(root.querySelectorAll('[role="columnheader"]')).map((node) => node.textContent)).toEqual(["Section", "Items"]);
+    const headerCells = root.querySelectorAll<HTMLElement>('[role="columnheader"]');
+    expect(headerCells[1]!.getAttribute("aria-sort")).toBe("none");
+    expect(headerCells[1]!.classList.contains("mtrl-accordion__cell--end")).toBe(true);
+    const rows = root.querySelectorAll<HTMLElement>('.mtrl-accordion__tr--group[role="row"]');
+    expect(rows.length).toBe(3);
+    expect(Array.from(rows[0]!.querySelectorAll('[role="cell"]')).map((cell) => cell.textContent)).toEqual(["Alpha section", "2"]);
+    const button = rows[0]!.querySelector<HTMLButtonElement>(".mtrl-accordion__cell-button")!;
+    const panel = rows[0]!.parentElement!.querySelector<HTMLElement>(".mtrl-accordion__panel")!;
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(button.getAttribute("aria-controls")).toBe(panel.id);
+    expect(panel.inert).toBe(true);
+    expect(panel.querySelectorAll('.mtrl-accordion__subrow[role="row"]').length).toBe(1);
+    expect(panel.getAttribute("role")).toBe("presentation");
+    expect(panel.querySelector(".mtrl-accordion__panel-inner")?.getAttribute("role")).toBe("presentation");
+    expect(panel.querySelector(".mtrl-accordion__content")?.getAttribute("role")).toBe("presentation");
+    button.click();
+    expect(panel.inert).toBe(false);
+    expect(root.querySelectorAll('.mtrl-accordion__subrow[role="row"]').length).toBe(1);
+    const subrow = root.querySelector<HTMLElement>(".mtrl-accordion__subrow")!;
+    expect(Array.from(subrow.querySelectorAll('[role="cell"]')).map((cell) => cell.textContent)).toEqual(["Alpha one", "1"]);
+    expect(subrow.querySelector(".mtrl-accordion__subrow-indent")).not.toBeNull();
+    const total = root.querySelector<HTMLElement>(".mtrl-accordion__tr--total")!;
+    expect(Array.from(total.querySelectorAll('[role="cell"]')).map((cell) => cell.textContent)).toEqual(["Total", "13"]);
+    expect(total.querySelector("button")).toBeNull();
+    accordion.destroy();
+  });
+
+  test("manual sorting cycles aria-sort, emits sort events and keeps open state", () => {
+    const sorts: string[] = [];
+    const accordion = mount(tableConfig());
+    accordion.on("sort", (detail) => sorts.push(`${detail.key}:${detail.direction}`));
+    accordion.open("alpha");
+    const header = accordion.element.querySelectorAll<HTMLElement>('[role="columnheader"]')[1]!;
+    const sortButton = header.querySelector<HTMLButtonElement>("button")!;
+    sortButton.click();
+    expect(header.getAttribute("aria-sort")).toBe("ascending");
+    expect(sorts).toEqual(["items:ascending"]);
+    sortButton.click();
+    expect(header.getAttribute("aria-sort")).toBe("descending");
+    expect(sorts).toEqual(["items:ascending", "items:descending"]);
+    sortButton.click();
+    expect(header.getAttribute("aria-sort")).toBe("none");
+    expect(sorts).toEqual(["items:ascending", "items:descending", "items:none"]);
+    expect(accordion.isOpen("alpha")).toBe(true);
+    expect(Array.from(accordion.element.querySelectorAll(".mtrl-accordion__item"), (item) => item.getAttribute("data-id")))
+      .toEqual(["alpha", "beta", "gamma"]);
+  });
+
+  test("auto sorting reorders rows and keeps each group open", () => {
+    const config = tableConfig();
+    config.sort = "auto";
+    const sorts: string[] = [];
+    const accordion = mount({ ...config, onSort: (detail) => sorts.push(`${detail.key}:${detail.direction}`) });
+    accordion.open("beta");
+    let button = accordion.element.querySelector<HTMLButtonElement>('[role="columnheader"] button')!;
+    button.click();
+    expect(accordion.element.querySelectorAll(".mtrl-accordion__item")[0]!.getAttribute("data-id")).toBe("gamma");
+    expect(accordion.isOpen("beta")).toBe(true);
+    expect(sorts).toEqual(["items:ascending"]);
+    button = accordion.element.querySelector<HTMLButtonElement>('[role="columnheader"] button')!;
+    button.click();
+    expect(accordion.element.querySelectorAll(".mtrl-accordion__item")[0]!.getAttribute("data-id")).toBe("beta");
+    expect(accordion.isOpen("beta")).toBe(true);
+    accordion.setSort(false);
+    expect(accordion.element.querySelectorAll(".mtrl-accordion__item")[0]!.getAttribute("data-id")).toBe("alpha");
+  });
+
+  test("setColumns, setTotal and column format/width update the table", () => {
+    const accordion = mount({ ...tableConfig(), total: false });
+    accordion.setColumns([
+      { key: "section", title: "Name", width: 200 },
+      { key: "items", title: "Count", align: "end", sortable: true, format: (value, row) => row ? `${value} (${row.id})` : String(value) },
+    ]);
+    expect(Array.from(accordion.element.querySelectorAll('[role="columnheader"]'), (cell) => cell.textContent)).toEqual(["Name", "Count"]);
+    const fixed = accordion.element.querySelector<HTMLElement>(".mtrl-accordion__tr--group")!;
+    expect(Array.from(fixed.querySelectorAll('[role="cell"]'), (cell) => cell.textContent)).toEqual(["Alpha section", "2 (alpha)"]);
+    expect(accordion.element.style.getPropertyValue("--mtrl-accordion-columns")).toContain("200px");
+    accordion.setTotal({ name: "Total", items: 13 });
+    expect(accordion.element.querySelector(".mtrl-accordion__tr--total")).not.toBeNull();
+    accordion.setTotal(false);
+    expect(accordion.element.querySelector(".mtrl-accordion__tr--total")).toBeNull();
+    accordion.destroy();
+  });
+
+  test("rich panel components survive collapse and are destroyed with the accordion", () => {
+    let destroyed = 0;
+    const node = document.createElement("button");
+    node.type = "button";
+    node.textContent = "Scaffold action";
+    const accordion = mount({
+      layout: "table",
+      columns: [{ key: "title", title: "Title" }],
+      rows: [{
+        id: "one",
+        title: "Rich",
+        renderContent: () => ({ element: node, destroy: () => { destroyed += 1; } }),
+      }],
+    });
+    const panel = accordion.element.querySelector<HTMLElement>(".mtrl-accordion__panel")!;
+    expect(panel.getAttribute("role")).toBe("row");
+    expect(panel.querySelector(".mtrl-accordion__content")?.getAttribute("role")).toBe("cell");
+    expect(panel.querySelector(".mtrl-accordion__content")?.getAttribute("aria-colspan")).toBe("1");
+    const button = accordion.element.querySelector<HTMLButtonElement>(".mtrl-accordion__cell-button")!;
+    expect(accordion.element.contains(node)).toBe(false);
+    button.click();
+    expect(accordion.element.contains(node)).toBe(true);
+    button.click();
+    expect(accordion.element.contains(node)).toBe(true);
+    expect(destroyed).toBe(0);
+    accordion.destroy();
+    expect(destroyed).toBe(1);
+    accordion.destroy();
+    expect(destroyed).toBe(1);
+  });
+
+  test("initial sort state and host-driven reordering keep open state", () => {
+    const initial = mount({
+      ...tableConfig(),
+      sort: { key: "items", direction: "descending" },
+    });
+    expect(initial.element.querySelector('[role="columnheader"][data-key="items"]')?.getAttribute("aria-sort")).toBe("descending");
+    initial.destroy();
+
+    const manual = mount(tableConfig());
+    manual.open("beta");
+    let event = "";
+    manual.on("sort", (detail) => {
+      event = `${detail.key}:${detail.direction}`;
+      const rows = tableConfig().rows!;
+      manual.setRows([rows[1]!, rows[0]!, rows[2]!]);
+    });
+    const button = manual.element.querySelector<HTMLButtonElement>('[role="columnheader"] button')!;
+    button.click();
+    expect(event).toBe("items:ascending");
+    expect(Array.from(manual.element.querySelectorAll(".mtrl-accordion__item"), (item) => item.dataset.id))
+      .toEqual(["beta", "alpha", "gamma"]);
+    expect(manual.isOpen("beta")).toBe(true);
+    expect(manual.element.querySelector('[role="columnheader"][data-key="items"]')?.getAttribute("aria-sort")).toBe("ascending");
+    manual.destroy();
   });
 });

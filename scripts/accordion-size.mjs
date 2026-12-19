@@ -1,10 +1,10 @@
-// The Accordion's gzip budgets: 3 KiB JS and 1 KiB CSS.
+// The Accordion's gzip budgets: 4.5 KiB JS and 1.5 KiB CSS (sections 3+1 plus table 1.5+0.5).
 import { gzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import * as sass from "sass";
 
-const LIMIT_JS = 3 * 1024;
-const LIMIT_CSS = 1024;
+const LIMIT_JS = 4608;
+const LIMIT_CSS = 1536;
 const js = readFileSync("dist/components/accordion/index.mjs");
 const css = Buffer.from(sass.compile("src/styles/components/_accordion.scss", {
   loadPaths: ["node_modules"], style: "compressed", logger: sass.Logger.silent,

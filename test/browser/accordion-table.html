@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Accordion table</title>
+<style>
+  body { margin: 0; padding: 18px; }
+  #mount { max-inline-size: 420px; }
+  button { color: inherit; }
+  p { margin: 0; }
+  .rich-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+  .rich-card { min-inline-size: 0; padding: 8px; overflow-wrap: anywhere; outline: 1px solid transparent; }
+  .rich-action { margin-block-end: 8px; }
+</style>
+<body>
+  <main>
+    <h1>Accordion table</h1>
+    <div id="mount"></div>
+  </main>
+  <template id="rich-template">
+    <div class="rich-panel scaffold">
+      <button class="rich-action" type="button">Rebuild preview</button>
+      <div class="rich-grid">
+        <span class="rich-card">Direction</span>
+        <span class="rich-card">Contrast</span>
+        <span class="rich-card">Type scale</span>
+        <span class="rich-card">Shape</span>
+        <span class="rich-card">Motion</span>
+        <span class="rich-card">Density</span>
+      </div>
+    </div>
+  </template>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createAccordion } from "/dist/components/accordion/index.mjs";
+
+  const params = new URLSearchParams(location.search);
+  document.documentElement.dir = params.get("dir") || "ltr";
+  document.documentElement.dataset.themeMode = params.get("theme") || "light";
+
+  let richCreated = 0;
+  let richDestroyed = 0;
+  let richClicks = 0;
+  const sorts = [];
+  const changes = [];
+
+  const directions = document.createElement("p");
+  directions.className = "node-content";
+  directions.textContent = "Use the east entrance.";
+
+  const rows = [
+    {
+      id: "workshop",
+      title: "Workshop schedule",
+      cells: { section: "Workshop schedule", items: 12 },
+      children: [
+        { id: "morning", title: "Morning session", cells: { section: "Morning session", items: 8 } },
+        { id: "afternoon", title: "Afternoon session", cells: { section: "Afternoon session", items: 4 } },
+      ],
+    },
+    {
+      id: "venue",
+      title: "Venue",
+      cells: { section: "Venue", items: 4 },
+      content: "Doors open at 09:45.",
+    },
+    {
+      id: "directions",
+      title: "Directions",
+      cells: { section: "Directions", items: 2 },
+      content: directions,
+    },
+    {
+      id: "materials",
+      title: "Materials",
+      cells: { section: "Materials", items: 1 },
+      renderContent: () => {
+        richCreated += 1;
+        const node = document.querySelector("#rich-template").content.firstElementChild.cloneNode(true);
+        node.querySelector(".rich-action").addEventListener("click", () => { richClicks += 1; });
+        return { element: node, destroy: () => { richDestroyed += 1; } };
+      },
+    },
+  ];
+
+  const accordion = createAccordion({
+    layout: "table",
+    columns: [
+      { key: "section", title: "Section" },
+      { key: "items", title: "Items", align: "end", sortable: true },
+    ],
+    rows,
+    multiple: true,
+    total: { section: "Total", items: 19 },
+    sort: "auto",
+    onOpen: (detail) => changes.push(["open", detail.id]),
+    onClose: (detail) => changes.push(["close", detail.id]),
+    onSort: (detail) => sorts.push([detail.key, detail.direction]),
+  });
+  document.querySelector("#mount").append(accordion.element);
+
+  window.fixture = {
+    accordion,
+    sorts,
+    changes,
+    richCreated: () => richCreated,
+    richDestroyed: () => richDestroyed,
+    richClicks: () => richClicks,
+  };
+  window.accordionReady = true;
+</script>
+</body>
+</html>
