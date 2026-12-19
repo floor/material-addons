@@ -477,7 +477,7 @@ async function runEngine(name, browser, base) {
   ok(demoState.heading === "Workshop details" && demoState.sections === 2 && demoState.firstExpanded === "true"
     && demoState.firstText?.includes("Doors open at 09:45"),
   `${name}: demo reads ${JSON.stringify(demoState)}`);
-  await demoPage.getByRole("button", { name: "Venue", exact: true }).click();
+  await demoPage.getByRole("button", { name: /^Venue/ }).click();
   await demoPage.waitForFunction(() => document.querySelectorAll(".mtrl-accordion__content")[1]?.textContent.includes("second-floor studio"));
   ok(demoErrors.length === 0, `${name}: demo console: ${demoErrors.join("; ")}`);
   await demoPage.close();
