@@ -97,11 +97,13 @@ describe("<m-transfer-list>", () => {
     const target = root.querySelector<HTMLElement>('[data-pane="target"]');
     expect(source?.querySelector(".mtrl-transfer-list__label")?.textContent).toBe("Left");
     expect(target?.querySelector(".mtrl-transfer-list__label")?.textContent).toBe("Right");
-    expect(source?.querySelector(".mtrl-list")?.getAttribute("role")).toBe("list");
-    expect(source?.querySelector(".mtrl-list")?.getAttribute("aria-label")).toBe("Left");
-    expect(Array.from(source?.querySelectorAll(".mtrl-list__item") ?? []).map((row) => row.getAttribute("data-id")))
+    const sourceList = source?.querySelector('[role="list"]');
+    const targetList = target?.querySelector('[role="list"]');
+    expect(sourceList?.getAttribute("aria-label")).toBe("Left");
+    expect(targetList?.getAttribute("aria-label")).toBe("Right");
+    expect(Array.from(sourceList?.querySelectorAll('[role="listitem"]') ?? [], (row) => row.getAttribute("data-id")))
       .toEqual(["a", "b"]);
-    expect(Array.from(target?.querySelectorAll(".mtrl-list__item") ?? []).map((row) => row.getAttribute("data-id")))
+    expect(Array.from(targetList?.querySelectorAll('[role="listitem"]') ?? [], (row) => row.getAttribute("data-id")))
       .toEqual(["c"]);
     expect(root.querySelector('.mtrl-transfer-list__control[data-direction="to-target"]')?.getAttribute("aria-label"))
       .toBe("Send right");
