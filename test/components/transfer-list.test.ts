@@ -183,7 +183,7 @@ describe("transfer list rendering", () => {
       height: 320,
     })).toBe(list);
     expect(pane(list, "source").querySelector(".mtrl-transfer-list__label")?.textContent).toBe("Left");
-    expect(pane(list, "target").querySelector(".mtrl-list")?.getAttribute("aria-label")).toBe("Right");
+    expect(pane(list, "target").querySelector(".mtrl-list__content")?.getAttribute("aria-label")).toBe("Right");
     expect(control(list, "to-target").getAttribute("aria-label")).toBe("Send right");
     expect(control(list, "to-source").getAttribute("aria-label")).toBe("Send left");
     expect(list.element.getAttribute("aria-label")).toBe("Pair");
