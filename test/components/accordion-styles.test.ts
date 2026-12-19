@@ -20,6 +20,18 @@ describe("accordion stylesheet", () => {
     expect(source).toMatch(/@include m\.high-contrast/);
     expect(source).toContain("CanvasText");
     expect(source).toContain("Highlight");
+    expect(source).toContain(".mtrl-accordion-list");
+    const css = sass.compile("src/styles/components/_accordion.scss", {
+      loadPaths: ["node_modules"],
+      style: "compressed",
+      logger: sass.Logger.silent,
+    }).css;
+    const selectors = [...css.matchAll(/(?:^|[}])\s*([^{}@]+)\{/g)]
+      .flatMap((match) => match[1]!.split(","))
+      .map((selector) => selector.trim());
+    const unscoped = selectors.filter((selector) =>
+      /(?:^|[\s>+~])\.mtrl-accordion(?![_a-zA-Z0-9-])/.test(selector));
+    expect(unscoped).toEqual([]);
   });
 
   test("stays within the 1 KiB compressed CSS budget", () => {

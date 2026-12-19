@@ -1,6 +1,7 @@
 // test/components/accordion.test.ts
 import { beforeEach, describe, expect, test } from "bun:test";
 import { createAccordion, type AccordionConfig, type AccordionRowConfig } from "../../src/components/accordion";
+import { createAccordion as createLegacyAccordion } from "../../src/components/expansion-panel";
 import { installDom } from "../utils/dom";
 
 installDom();
@@ -35,7 +36,7 @@ describe("accordion defaults and options", () => {
   test("renders table-shaped section rows with native disclosure semantics", () => {
     const accordion = mount();
     const root = accordion.element;
-    expect(root.className).toContain("mtrl-accordion");
+    expect(root.className).toContain("mtrl-accordion-list");
     expect(root.className).toContain("mtrl-accordion--sections");
     expect(root.className).toContain("mtrl-accordion--surface");
     expect(root.className).toContain("mtrl-accordion--dividers-full");
@@ -297,6 +298,8 @@ describe("accordion split headers, keyboard and focus", () => {
     const action = accordion.element.querySelector<HTMLButtonElement>(".mtrl-accordion__header")!;
     const toggle = accordion.element.querySelector<HTMLButtonElement>(".mtrl-accordion__toggle")!;
     expect(action.parentElement).toBe(toggle.parentElement);
+    expect(action.parentElement?.tagName).toBe("H3");
+    expect(action.parentElement?.classList.contains("mtrl-accordion__heading")).toBe(true);
     expect(action.getAttribute("aria-expanded")).toBeNull();
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     expect(action.getAttribute("aria-labelledby")).toBeNull();
@@ -429,5 +432,20 @@ describe("accordion review regressions", () => {
     first!.click();
     expect(actions).toBe(1);
     accordion.destroy();
+  });
+});
+
+
+describe("accordion style scoping", () => {
+  test("new root carries its own list class and leaves legacy accordion roots untouched", () => {
+    const modern = mount();
+    expect(modern.element.classList.contains("mtrl-accordion")).toBe(true);
+    expect(modern.element.classList.contains("mtrl-accordion-list")).toBe(true);
+    modern.destroy();
+    const legacy = createLegacyAccordion({ panels: [{ value: "a", label: "A" }] });
+    document.body.append(legacy.element);
+    expect(legacy.element.classList.contains("mtrl-accordion")).toBe(true);
+    expect(legacy.element.classList.contains("mtrl-accordion-list")).toBe(false);
+    legacy.destroy();
   });
 });

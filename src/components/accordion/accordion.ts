@@ -48,16 +48,10 @@ export interface AccordionToggleDetail {
   expanded: boolean;
 }
 
-export interface AccordionSortDetail {
-  key: string;
-  direction: "ascending" | "descending" | "none";
-}
-
 export interface AccordionEventMap {
   open: AccordionToggleDetail;
   close: AccordionToggleDetail;
   toggle: AccordionToggleDetail;
-  sort: AccordionSortDetail;
 }
 
 export type AccordionItemConfig = AccordionRowConfig;
@@ -84,7 +78,6 @@ export interface AccordionConfig {
   onOpen?: (detail: AccordionToggleDetail) => void;
   onClose?: (detail: AccordionToggleDetail) => void;
   onToggle?: (detail: AccordionToggleDetail) => void;
-  onSort?: (detail: AccordionSortDetail) => void;
 }
 
 export interface AccordionComponent {
@@ -188,7 +181,7 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
   let rows = normalizeRows(config.rows ?? [], expandableOption);
   let destroyed = false;
   const element = document.createElement("div");
-  element.className = `mtrl-accordion mtrl-accordion--${layout} mtrl-accordion--${variant} mtrl-accordion--dividers-${dividers} mtrl-accordion--chevron-${chevronPosition}${motion ? "" : " mtrl-accordion--no-motion"}`;
+  element.className = `mtrl-accordion mtrl-accordion-list mtrl-accordion--${layout} mtrl-accordion--${variant} mtrl-accordion--dividers-${dividers} mtrl-accordion--chevron-${chevronPosition}${motion ? "" : " mtrl-accordion--no-motion"}`;
   element.style.setProperty("--mtrl-density", String(density));
 
   const namespace = `mtrl-accordion-${++instance}`;
@@ -282,7 +275,7 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     let navTarget: HTMLElement | null = null;
 
     if (row.A) {
-      const line = createElement("div", "mtrl-accordion__row mtrl-accordion__line");
+      const line = createElement("h3", "mtrl-accordion__row mtrl-accordion__heading mtrl-accordion__line");
       header = control(
         `mtrl-accordion__header ${cls(drawer.ITEM)}${row.X ? ` ${cls(drawer.ITEM_EXPANDABLE)}` : ""}`,
         isDisabled,

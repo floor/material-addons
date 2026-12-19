@@ -6,7 +6,7 @@
 $row-start: 16px;
 $pad: 12px 16px;
 
-.mtrl-accordion {
+.mtrl-accordion-list {
   font: 400 14px/20px var(--mtrl-ref-typeface-plain, sans-serif);
   letter-spacing: 0.25px;
   position: relative;
@@ -18,17 +18,17 @@ $pad: 12px 16px;
   --_divider-color: #{t.color("outline-variant")};
   --_divider-start: 0px;
 
-  &--plain { background-color: transparent; }
+  &.mtrl-accordion--plain { background-color: transparent; }
 
-  &--dividers-inset {
+  &.mtrl-accordion--dividers-inset {
     --_divider-start: #{$row-start};
   }
 
-  &--dividers-none {
+  &.mtrl-accordion--dividers-none {
     --_divider-color: transparent;
   }
 
-  &--surface-container {
+  &.mtrl-accordion--surface-container {
     background-color: t.color("surface-container-low");
     .mtrl-accordion__panel-inner { background-color: t.color("surface"); }
   }
@@ -131,7 +131,7 @@ $pad: 12px 16px;
   .mtrl-accordion__toggle::before { transition: none; }
 }
 
-.mtrl-accordion--no-motion :is(*, *::before, *::after) { transition: none !important; }
+.mtrl-accordion-list.mtrl-accordion--no-motion :is(*, *::before, *::after) { transition: none !important; }
 
 @include m.high-contrast {
   .mtrl-accordion__item { border: 1px solid CanvasText; }

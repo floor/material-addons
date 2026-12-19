@@ -11,7 +11,6 @@ export type {
   AccordionItemConfig,
   AccordionLayout,
   AccordionRowConfig,
-  AccordionSortDetail,
   AccordionToggleDetail,
   AccordionVariant,
 } from "./accordion";

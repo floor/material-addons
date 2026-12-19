@@ -167,8 +167,8 @@ async function runEngine(name, browser, base) {
     };
   });
   ok(initial.h1 === "Accordion" && initial.h2 === "Workshop settings", `${name}: headings read ${initial.h1}/${initial.h2}`);
-  ok(initial.headings === 3, `${name}: expected 3 h3 headings, found ${initial.headings}`);
-  ok(initial.rootClass.includes("mtrl-accordion--surface") && initial.rootClass.includes("mtrl-accordion--sections"), `${name}: root class reads ${initial.rootClass}`);
+  ok(initial.headings === 4, `${name}: expected 4 h3 headings, found ${initial.headings}`);
+  ok(initial.rootClass.includes("mtrl-accordion-list") && initial.rootClass.includes("mtrl-accordion--surface") && initial.rootClass.includes("mtrl-accordion--sections"), `${name}: root class reads ${initial.rootClass}`);
   ok(initial.rootBg === ref.table.backgroundColor, `${name}: root background ${initial.rootBg} != table ${ref.table.backgroundColor}`);
   ok(initial.rootColor === ref.td.color, `${name}: root colour ${initial.rootColor} != table text ${ref.td.color}`);
   ok(initial.header.tag === "BUTTON" && initial.header.type === "button", `${name}: header is ${initial.header.tag}/${initial.header.type}`);
