@@ -88,6 +88,12 @@ export function materialRows<T extends VirtualListItem>(
           row.classList.toggle(disabledClass, isItem && item.disabled === true);
           if (isItem && item.disabled) row.setAttribute("aria-disabled", "true");
           else row.removeAttribute("aria-disabled");
+          if (isDivider) row.setAttribute("role", "separator");
+          else if (isHeader) row.setAttribute("role", "presentation");
+          else if (row.getAttribute("role") === "separator" || row.getAttribute("role") === "presentation"
+            || !row.hasAttribute("role")) {
+            row.setAttribute("role", context.dom.content.getAttribute("role") === "listbox" ? "option" : "listitem");
+          }
 
           if (isItem && variant === "segmented") {
             const group = groupLayout?.getGroupAtDataIndex(index);
@@ -98,6 +104,23 @@ export function materialRows<T extends VirtualListItem>(
         }
         for (const [row, entry] of previous) {
           if (!current.has(row)) release(row, entry);
+        }
+        const contentElement = context.dom.content;
+        const listboxMode = contentElement.getAttribute("role") === "listbox";
+        if (!listboxMode && contentElement.getAttribute("tabindex") !== "0") {
+          contentElement.setAttribute("tabindex", "0");
+        }
+        if (groupLayout) {
+          for (const header of contentElement.querySelectorAll<HTMLElement>(".mtrl-virtual-list-engine-group-header")) {
+            if (listboxMode) {
+              header.setAttribute("role", "presentation");
+              for (const heading of header.querySelectorAll<HTMLElement>("h1,h2,h3,h4,h5,h6,[role='heading']")) {
+                heading.setAttribute("role", "presentation");
+              }
+            } else {
+              header.setAttribute("role", "listitem");
+            }
+          }
         }
         previous.clear();
         [previous, current] = [current, previous];
