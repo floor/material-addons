@@ -47,15 +47,19 @@ try {
   await server.listen();
   const base = `http://127.0.0.1:${server.httpServer.address().port}`;
   if (screenshots) mkdirSync(screenshots, { recursive: true });
+  const failed = [];
   for (const name of names.length ? names : Object.keys(engines)) {
     const browser = await engines[name].launch();
     try {
       await runEngine(name, browser, base);
       console.log(`${name}: table look, Drawer motion, states, keyboard, options, RTL, reduced motion, forced colours and axe passed`);
+    } catch (error) {
+      failed.push(error instanceof Error ? error.message : String(error));
     } finally {
       await browser.close();
     }
   }
+  if (failed.length) throw new Error(failed.join("\n"));
 } finally {
   await server.close();
 }
