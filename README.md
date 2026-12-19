@@ -20,7 +20,7 @@ The form and the colour picker have a page with live examples on [md3.io](https:
 npm install material-addons material
 ```
 
-This package's peer range is `material` `^3.15.1`.
+This package's peer range is `material` `^3.20.1`.
 <!-- /install -->
 
 Both packages are ESM only. The examples below import stylesheets, so they need a bundler that handles CSS imports, such as Vite.
