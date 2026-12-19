@@ -55,10 +55,10 @@ Row fields:
 
 | Field | Default | Behaviour |
 | --- | --- | --- |
-| `id`, `title` | required | Unique non-empty id and visible label, also the button's accessible name. |
+| `id`, `title` | required | Unique non-empty id and visible label at the start of the row. |
 | `supportingText` | none | Secondary body-small line under the title. |
 | `leadingIcon` | none | Decorative 24 px leading icon node. |
-| `badge` | none | Optional trailing text, exposed as the button description with supporting text. |
+| `badge` | none | Optional trailing text shown after the title. |
 | `expandable` | per `expandable` | Per-row override of the disclosure control. |
 | `expanded` | `false` | Starts open; single mode honours the first expanded eligible row. |
 | `disabled` | `false` | Disables the row and its controls. |

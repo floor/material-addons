@@ -162,7 +162,7 @@ function normalizeRows(
     return {
       I: id, T: String(row.title), S: row.supportingText, B: row.badge, L: row.leadingIcon,
       X: Boolean(expandable), E: row.expanded, D: row.disabled, C: row.content,
-      R: row.renderContent, A: row.onAction, K: row.children, P: row,
+      R: row.renderContent, A: row.onAction, P: row,
     };
   });
 }
@@ -389,8 +389,8 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
         if (!destroyed && !section.r.D) section.r.A?.();
       }, { signal });
     }
-    if (!section.r.X) return;
     section.t?.addEventListener("click", () => change(section, !section.o, "toggle"), { signal });
+    if (!section.n) return;
     for (const target of [section.h, section.t]) {
       target?.addEventListener("keydown", (event) => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
@@ -452,7 +452,10 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
       rows = normalizeRows(rows.map((row, index) => index === at ? { ...row.P, ...patch, id } : row.P), expandableOption);
       if (patch.expanded !== undefined) {
         openIds.delete(id);
-        if (patch.expanded) openIds.add(id);
+        if (patch.expanded && rows[at]!.X && !rows[at]!.D) {
+          if (!multiple) openIds.clear();
+          openIds.add(id);
+        }
       }
       render();
       return api;

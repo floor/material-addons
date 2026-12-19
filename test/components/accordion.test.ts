@@ -369,3 +369,65 @@ describe("accordion split headers, keyboard and focus", () => {
     nested.destroy();
   });
 });
+
+
+describe("accordion review regressions", () => {
+  test("updateRow expanded true follows single-expand and multiple modes", () => {
+    const single = mount({
+      rows: [
+        { id: "one", title: "One", content: "1" },
+        { id: "two", title: "Two", content: "2" },
+      ],
+    });
+    single.open("one");
+    single.updateRow("two", { expanded: true });
+    expect(single.getExpanded()).toEqual(["two"]);
+    expect(single.isOpen("one")).toBe(false);
+    single.updateRow("two", { expanded: false });
+    expect(single.getExpanded()).toEqual([]);
+    single.updateRow("one", { expanded: true });
+    single.updateRow("two", { expanded: true });
+    expect(single.getExpanded()).toEqual(["two"]);
+    single.destroy();
+
+    const multi = mount({
+      multiple: true,
+      rows: [
+        { id: "one", title: "One", content: "1" },
+        { id: "two", title: "Two", content: "2" },
+      ],
+    });
+    multi.open("one");
+    multi.updateRow("two", { expanded: true });
+    expect(multi.getExpanded()).toEqual(["one", "two"]);
+    multi.destroy();
+  });
+
+  test("non-expandable onAction rows join arrow key navigation", () => {
+    let actions = 0;
+    const accordion = mount({
+      rows: [
+        { id: "first", title: "First action", onAction: () => { actions += 1; } },
+        { id: "middle", title: "Middle", content: "Body" },
+        { id: "last", title: "Last action", onAction: () => { actions += 1; } },
+      ],
+    });
+    const [first, middle, last] = document.querySelectorAll<HTMLButtonElement>(".mtrl-accordion__header");
+    const press = (target: HTMLElement, key: string) =>
+      target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    first!.focus();
+    press(first!, "ArrowDown");
+    expect(document.activeElement).toBe(middle);
+    press(middle!, "ArrowDown");
+    expect(document.activeElement).toBe(last);
+    press(last!, "ArrowDown");
+    expect(document.activeElement).toBe(first);
+    press(first!, "End");
+    expect(document.activeElement).toBe(last);
+    press(last!, "Home");
+    expect(document.activeElement).toBe(first);
+    first!.click();
+    expect(actions).toBe(1);
+    accordion.destroy();
+  });
+});
