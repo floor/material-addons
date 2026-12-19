@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Table and conformance summary reference</title>
+<style>
+  body { margin: 0; padding: 18px; font: 400 14px/20px var(--mtrl-ref-typeface-plain, sans-serif); letter-spacing: 0.25px; }
+  #addons, #summary { max-inline-size: 420px; margin-block-end: 24px; }
+  .summary-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--mtrl-sys-color-outline-variant);
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--mtrl-sys-color-surface-container-low);
+  }
+  .summary-colhead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--mtrl-sys-color-outline-variant);
+    background: var(--mtrl-sys-color-surface-container-low);
+    font: 400 14px/20px var(--mtrl-ref-typeface-plain, sans-serif);
+    letter-spacing: 0.1px;
+    font-weight: 500;
+    color: var(--mtrl-sys-color-on-surface-variant);
+  }
+  .summary-row__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    align-items: center;
+    min-height: 64px;
+    padding: 8px 16px;
+    box-sizing: border-box;
+    border-top: 1px solid var(--mtrl-sys-color-outline-variant);
+  }
+  .summary-row:first-child .summary-row__main { border-top: 0; }
+  .summary-row__cell {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .summary-detail {
+    padding: 12px 16px;
+    border-top: 1px solid var(--mtrl-sys-color-outline-variant);
+    background: var(--mtrl-sys-color-surface);
+  }
+</style>
+<body>
+  <h1>Table reference</h1>
+  <div id="addons"></div>
+  <div id="summary">
+    <div class="summary-colhead"><span>Section</span><span style="text-align:end">Items</span></div>
+    <ul class="summary-rows">
+      <li class="summary-row">
+        <div class="summary-row__main"><span>Workshop schedule</span><span class="summary-row__cell">12</span></div>
+      </li>
+      <li class="summary-row">
+        <div class="summary-row__main"><span>Venue</span><span class="summary-row__cell">4</span></div>
+      </li>
+      <li class="summary-row">
+        <div class="summary-detail">Doors open at 09:45.</div>
+      </li>
+    </ul>
+  </div>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createTable } from "/dist/components/table/index.mjs";
+
+  const table = createTable({
+    caption: "Reference rows",
+    columns: [
+      { label: "Section", rowHeader: true, cell: (row) => row.section },
+      { label: "Items", align: "end", cell: (row) => row.items },
+    ],
+    rows: [
+      { section: "Workshop schedule", items: 12 },
+      { section: "Venue", items: 4 },
+    ],
+  });
+  document.querySelector("#addons").append(table);
+  window.accordionReferenceReady = true;
+</script>
+</body>
+</html>

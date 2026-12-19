@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Accordion</title>
+<style>
+  body { margin: 0; padding: 18px; }
+  #mount { max-inline-size: 420px; }
+  button { color: inherit; }
+  p { margin: 0; }
+</style>
+<body>
+  <main>
+    <h1>Accordion</h1>
+    <h2>Workshop settings</h2>
+    <div id="mount"></div>
+  </main>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createAccordion } from "/dist/components/accordion/index.mjs";
+
+  const params = new URLSearchParams(location.search);
+  document.documentElement.dir = params.get("dir") || "ltr";
+  document.documentElement.dataset.themeMode = params.get("theme") || "light";
+
+  let renders = 0;
+  let actions = 0;
+  const changes = [];
+  const invoice = document.createElement("div");
+  const invoiceButton = document.createElement("button");
+  invoiceButton.type = "button";
+  invoiceButton.textContent = "Download invoice";
+  invoice.append(invoiceButton);
+  const rows = [
+    {
+      id: "billing",
+      title: "Billing",
+      supportingText: params.has("support") ? "Invoices and payment methods" : undefined,
+      leadingIcon: params.has("icon") ? document.createElement("span") : undefined,
+      badge: params.has("badge") ? "2" : undefined,
+      renderContent: () => { renders += 1; return invoice; },
+      expanded: params.has("initial"),
+    },
+    { id: "disabled", title: "Unavailable", disabled: true, content: "Unavailable" },
+    { id: "settings", title: "Account settings", content: "Update account preferences." },
+    {
+      id: "reports",
+      title: "Reports",
+      onAction: () => { actions += 1; },
+      content: "Monthly summary",
+    },
+  ];
+  const accordion = createAccordion({
+    rows,
+    density: params.has("dense") ? -3 : 0,
+    variant: params.get("variant") || "surface",
+    dividers: params.get("dividers") || "full",
+    chevron: params.has("custom-chevron")
+      ? { position: params.get("chevron") || "end", icon: Object.assign(document.createElement("span"), { textContent: "↕" }) }
+      : params.get("chevron") || "end",
+    motion: !params.has("motion-off"),
+    multiple: params.has("multiple"),
+    expandable: params.get("expandable") || "auto",
+    onOpen: (detail) => changes.push(["open", detail.id, detail.expanded]),
+    onClose: (detail) => changes.push(["close", detail.id, detail.expanded]),
+    onToggle: (detail) => changes.push(["toggle", detail.id, detail.expanded]),
+  });
+  document.querySelector("#mount").append(accordion.element);
+
+  const mountShadow = () => {
+    const host = document.createElement("div");
+    const shadow = host.attachShadow({ mode: "open" });
+    const input = document.createElement("input");
+    const multiple = createAccordion({
+      multiple: true,
+      rows: [
+        { id: "one", title: "One", expanded: true, content: input },
+        { id: "two", title: "Two", expanded: true, content: "Two body" },
+      ],
+    });
+    shadow.append(multiple.element);
+    document.body.append(host);
+    input.focus();
+    multiple.close("one");
+    const result = {
+      focusReturned: shadow.activeElement === shadow.querySelector("button"),
+      open: multiple.getExpanded(),
+    };
+    multiple.destroy();
+    host.remove();
+    return result;
+  };
+  window.fixture = {
+    accordion,
+    changes,
+    renders: () => renders,
+    actions: () => actions,
+    mountShadow,
+  };
+  window.accordionReady = true;
+</script>
+</body>
+</html>

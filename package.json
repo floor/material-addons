@@ -278,6 +278,7 @@
     "size:transfer-list": "bun scripts/transfer-list-size.mjs",
     "size:time-text": "bun scripts/time-text-size.mjs",
     "size:event-calendar": "bun scripts/event-calendar-size.mjs",
+    "size:accordion": "bun scripts/accordion-size.mjs",
     "size:virtual-list": "bun scripts/virtual-list-size.mjs",
     "check:components": "node scripts/check-components.mjs",
     "prepack": "node scripts/reject-source-pack.mjs"

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Accordion demo</title>
+<body>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createAccordion } from "/dist/components/accordion/index.mjs";
+
+  const title = document.createElement("h2");
+  title.textContent = "Workshop details";
+
+  const details = createAccordion({
+    rows: [
+      {
+        id: "schedule",
+        title: "Schedule",
+        supportingText: "Tuesday, 10:00–12:00",
+        expanded: true,
+        content: "Doors open at 09:45. Bring a laptop for the working session.",
+      },
+      {
+        id: "venue",
+        title: "Venue",
+        badge: "Room 4",
+        renderContent: () => "The workshop meets in the second-floor studio.",
+      },
+    ],
+  });
+
+  document.body.append(title, details.element);
+  window.accordionDemo = details;
+  window.accordionDemoReady = true;
+</script>
+</body>
+</html>

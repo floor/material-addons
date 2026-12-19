@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Accordion variants</title>
+<style>
+  #gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+    padding: 24px;
+  }
+  h1 { margin: 24px 24px 0; }
+  h2 { margin: 0 0 12px; }
+</style>
+<body>
+  <h1>Accordion options and surfaces</h1>
+  <main id="gallery"></main>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createAccordion } from "/dist/components/accordion/index.mjs";
+
+  const gallery = document.querySelector("#gallery");
+  function mount(title, config, id) {
+    const section = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    if (id) section.id = id;
+    section.append(heading, createAccordion(config).element);
+    gallery.append(section);
+  }
+
+  for (const [title, variant, dividers] of [
+    ["Surface", "surface", "full"],
+    ["Plain", "plain", "inset"],
+    ["Surface container", "surface-container", "full"],
+    ["No dividers", "surface", "none"],
+  ]) {
+    mount(title, {
+      variant,
+      dividers,
+      rows: [
+        {
+          id: "schedule",
+          title: "Workshop schedule",
+          supportingText: "Tuesday, 10:00–12:00",
+          expanded: true,
+          content: "Doors open at 09:45.",
+        },
+        { id: "venue", title: "Venue", badge: "Room 4", content: "Second-floor studio" },
+      ],
+    });
+  }
+
+  mount("Chevron start", {
+    chevron: "start",
+    rows: [
+      { id: "one", title: "First section", content: "First body" },
+      { id: "two", title: "Second section", content: "Second body" },
+    ],
+  });
+
+  mount("Dense density", {
+    density: -3,
+    variant: "plain",
+    rows: [
+      { id: "one", title: "Dense row", content: "Dense body" },
+      { id: "two", title: "Another dense row", content: "Another body" },
+    ],
+  });
+
+  mount("Split header", {
+    variant: "surface",
+    rows: [{
+      id: "billing",
+      title: "View billing history",
+      onAction() { document.querySelector("#action-status").textContent = "Billing history selected"; },
+      content: "Invoices from the last 12 months.",
+    }, {
+      id: "receipts",
+      title: "Recent receipts",
+      content: "Receipts for your recent payments.",
+    }],
+  }, "split");
+  const actionStatus = document.createElement("output");
+  actionStatus.id = "action-status";
+  document.querySelector("#split").append(actionStatus);
+</script>
+</body>
+</html>

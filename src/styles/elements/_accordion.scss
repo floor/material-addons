@@ -1,0 +1,7 @@
+// src/styles/elements/_accordion.scss
+//
+// The accordion element's shadow sheet: the core Drawer motion and state
+// layer styles plus the accordion's table look.
+
+@use "material/src/styles/components/drawer";
+@use "../components/accordion";
