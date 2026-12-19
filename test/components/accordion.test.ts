@@ -548,16 +548,19 @@ describe("accordion table layout and rich panels", () => {
     const accordion = mount({ ...tableConfig(), total: false });
     accordion.setColumns([
       { key: "section", title: "Name", width: 200 },
-      { key: "items", title: "Count", align: "end", sortable: true, format: (value, row) => row ? `${value} (${row.id})` : String(value) },
+      { key: "items", title: "Count", align: "end", sortable: true, format: (value, row) => row ? `${value} (${row.id})` : `${value} items` },
     ]);
     expect(Array.from(accordion.element.querySelectorAll('[role="columnheader"]'), (cell) => cell.textContent)).toEqual(["Name", "Count"]);
     const fixed = accordion.element.querySelector<HTMLElement>(".mtrl-accordion__tr--group")!;
     expect(Array.from(fixed.querySelectorAll('[role="cell"]'), (cell) => cell.textContent)).toEqual(["Alpha section", "2 (alpha)"]);
     expect(accordion.element.style.getPropertyValue("--mtrl-accordion-columns")).toContain("200px");
-    accordion.setTotal({ name: "Total", items: 13 });
+    accordion.setTotal({ section: "Total", items: 13 });
     const totalRow = accordion.element.querySelector<HTMLElement>(".mtrl-accordion__tr--total")!;
     expect(totalRow).not.toBeNull();
-    expect(Array.from(totalRow.querySelectorAll('[role="cell"]'), (cell) => cell.textContent)).toEqual(["", "13"]);
+    expect(Array.from(totalRow.querySelectorAll('[role="cell"]'), (cell) => cell.textContent)).toEqual(["Total", "13 items"]);
+    accordion.setTotal({ items: 13 });
+    const missingTotal = accordion.element.querySelector<HTMLElement>(".mtrl-accordion__tr--total")!;
+    expect(Array.from(missingTotal.querySelectorAll('[role="cell"]'), (cell) => cell.textContent)).toEqual(["", "13 items"]);
     accordion.setTotal(false);
     expect(accordion.element.querySelector(".mtrl-accordion__tr--total")).toBeNull();
     accordion.destroy();
