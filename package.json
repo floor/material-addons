@@ -28,19 +28,6 @@
       "types": "./dist/core/charts/index.d.ts",
       "import": "./dist/core/charts/index.mjs"
     },
-    "./playground": {
-      "types": "./dist/components/playground/index.d.ts",
-      "import": "./dist/components/playground/index.mjs"
-    },
-    "./playground/layouts": {
-      "types": "./dist/components/playground/layouts.d.ts",
-      "import": "./dist/components/playground/layouts.mjs"
-    },
-    "./playground/schema": {
-      "types": "./dist/components/playground/schema.d.ts",
-      "import": "./dist/components/playground/schema.mjs"
-    },
-    "./playground/styles": "./dist/components/playground/playground.css",
     "./components": {
       "types": "./dist/components/index.d.ts",
       "import": "./dist/components/index.mjs"
@@ -62,14 +49,6 @@
       "types": "./dist/components/skeleton/constants.d.ts",
       "import": "./dist/components/skeleton/constants.mjs"
     },
-    "./components/tree/constants": {
-      "types": "./dist/components/tree/constants.d.ts",
-      "import": "./dist/components/tree/constants.mjs"
-    },
-    "./components/tree/virtual": {
-      "types": "./dist/components/tree/virtual.d.ts",
-      "import": "./dist/components/tree/virtual.mjs"
-    },
     "./elements": {
       "types": "./dist/elements/index.d.ts",
       "import": "./dist/elements/index.mjs"
@@ -90,10 +69,6 @@
       "types": "./dist/elements/skeleton.d.ts",
       "import": "./dist/elements/skeleton.mjs"
     },
-    "./elements/tree": {
-      "types": "./dist/elements/tree.d.ts",
-      "import": "./dist/elements/tree.mjs"
-    },
     "./elements/css/stepper": {
       "types": "./dist/elements/css/stepper.d.ts",
       "import": "./dist/elements/css/stepper.js"
@@ -109,10 +84,6 @@
     "./elements/css/skeleton": {
       "types": "./dist/elements/css/skeleton.d.ts",
       "import": "./dist/elements/css/skeleton.js"
-    },
-    "./elements/css/tree": {
-      "types": "./dist/elements/css/tree.d.ts",
-      "import": "./dist/elements/css/tree.js"
     },
     "./elements/avatar": {
       "types": "./dist/elements/avatar.d.ts",
@@ -163,14 +134,6 @@
       "types": "./dist/svelte/index.d.ts",
       "svelte": "./dist/svelte/index.js",
       "import": "./dist/svelte/index.js"
-    },
-    "./elements/expansion-panel": {
-      "types": "./dist/elements/expansion-panel.d.ts",
-      "import": "./dist/elements/expansion-panel.mjs"
-    },
-    "./elements/css/expansion-panel": {
-      "types": "./dist/elements/css/expansion-panel.d.ts",
-      "import": "./dist/elements/css/expansion-panel.js"
     },
     "./elements/alert": {
       "types": "./dist/elements/alert.d.ts",
@@ -260,7 +223,7 @@
     "ts:check": "node scripts/generate-components.mjs --barrels && tsc --noEmit -p scripts/tsconfig.check.json",
     "bench": "ADDONS_BENCH=1 bun test test/benchmarks/",
     "test": "bun test",
-    "prepublishOnly": "bun run adapters:check && bun run ts:check && bun test && bun run build --production && bun run check:package && bun run readme:check && bun run check:components stepper stepper-adapters expansion-panel avatar paginator breadcrumb alert rating",
+    "prepublishOnly": "bun run adapters:check && bun run ts:check && bun test && bun run build --production && bun run check:package && bun run readme:check && bun run check:components stepper stepper-adapters avatar paginator breadcrumb alert rating",
     "release:pack": "bun run prepublishOnly && node scripts/release-pack.mjs",
     "link:material": "node scripts/link-material.mjs",
     "check:package": "node scripts/check-package.mjs",
@@ -276,12 +239,7 @@
     "size:gauge": "bun scripts/gauge-size.mjs",
     "size:scatter-chart": "bun scripts/scatter-chart-size.mjs",
     "size:radar-chart": "bun scripts/radar-chart-size.mjs",
-    "size:meter": "bun scripts/meter-size.mjs",
     "size:timeline": "bun scripts/timeline-size.mjs",
-    "size:image-list": "bun scripts/image-list-size.mjs",
-    "size:long-list": "bun scripts/long-list-size.mjs",
-    "size:transfer-list": "bun scripts/transfer-list-size.mjs",
-    "size:time-text": "bun scripts/time-text-size.mjs",
     "size:event-calendar": "bun scripts/event-calendar-size.mjs",
     "size:accordion": "bun scripts/accordion-size.mjs",
     "size:virtual-list": "bun scripts/virtual-list-size.mjs",

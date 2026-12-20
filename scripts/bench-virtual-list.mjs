@@ -1,7 +1,7 @@
 import { chromium, webkit } from "playwright";
 import { createServer } from "vite";
 
-const modes = process.argv.includes("--baseline") ? ["long-list"] : ["long-list", "virtual-list"];
+const modes = ["virtual-list"];
 const fixture = "test/browser/virtual-list-performance.html";
 const server = await createServer({
   configFile: false,

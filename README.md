@@ -4,7 +4,7 @@ A form builder, a stepper, a colour picker, a layout schema and gesture recognit
 
 - **Form.** Builds a set of fields from a layout and keeps their data: it reads and sets it, knows when it has changed, validates it and submits it.
 - **Stepper.** An ordered list of steps over one panel at a time, with linear or free progression, a validation pipeline and compact displays.
-- **Expansion panel.** A disclosure panel with a header button and a collapsible body, and an accordion that coordinates several of them.
+- **Accordion.** A table-shaped disclosure list with Drawer reveal motion and rich panel rows.
 - **Navigation tabs.** A bar of page links with a current-page indicator and native keyboard navigation.
 - **Alert.** An inline status or severity callout with a leading icon, a headline and body copy, an optional action button and a cancellable dismiss.
 - **Colour picker.** An HSV area, a hue slider, swatches, a hex field and an eyedropper; inline, as a dropdown or as a dialog.
@@ -226,77 +226,6 @@ The element is 10.7 KB of source for ten attributes and the declaration
 class. The sheet is 8.6 KB minified for the token set, the layout blocks and the four
 displays.
 
-## Expansion panel
-
-An expansion panel shows a header and hides or reveals a body below it. Several panels can sit in an accordion, which closes the open one when another opens unless `multiSelect` is set.
-
-<!-- example: run, shows "Trip details" -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createAccordion } from 'material-addons';
-
-const accordion = createAccordion({
-  panels: [
-    { value: 'dates', label: 'Trip details', supportingText: 'May 12 to May 20', content: 'Start and end dates.' },
-    { value: 'people', label: 'Travelers', content: '2 adults.', open: true },
-  ],
-});
-document.body.append(accordion.element);
-```
-
-Opening and closing each run a cancellable before-event, then emit the state events and a change; the after-events follow the transition. The silent setter changes the state without them.
-
-`lazy` defers a content function until the first open. `divider` draws a line above the body, and `error` paints the header in the error colour.
-
-The accordion exposes its open values and can open or close them all. The arrow keys move focus between enabled headers, wrapping at the ends, with Home and End at the extremes.
-
-### The elements
-
-The children of a panel are its body. A child with a label, supporting-text or actions slot fills that part instead.
-
-| `<m-expansion-panel>` attribute | Value |
-|-----------|-------|
-| `open` | Reflects the expanded state, as `<details>` does |
-| `value` | The panel's identifier |
-| `label`, `supporting-text` | The header's two lines |
-| `variant`, `density`, `placement` | The same options as the factory |
-| `no-toggle`, `divider`, `lazy`, `error`, `disabled` | Presence flags |
-| `leading-icon`, `trailing-icon` | Markup for the header icons |
-| `heading-level`, `aria-label` | The heading level and the button's name |
-
-`<m-accordion>` coordinates its `<m-expansion-panel>` children where they stand:
-
-| `<m-accordion>` attribute | Value |
-|-----------|-------|
-| `value` | The open panel's value, the live model |
-| `multi-select` | Present to keep several panels open |
-| `variant`, `density`, `placement` | Propagated to panels that set none |
-| `separated`, `disabled` | Presence flags |
-
-<!-- example: fragment -->
-```html
-<m-accordion value="dates">
-  <m-expansion-panel value="dates" label="Trip details" supporting-text="May 12 to May 20">
-    <p>Start and end dates.</p>
-    <div slot="actions"><button data-action>Save</button></div>
-  </m-expansion-panel>
-  <m-expansion-panel value="people" label="Travelers"><p>2 adults.</p></m-expansion-panel>
-</m-accordion>
-```
-
-### Size
-
-Measured as standalone minified ESM bundles, gzipped, with `material` external; the element's bundle also has the factories external. `scripts/expansion-panel-size.mjs` prints the row.
-
-| Artifact | Measured | Target |
-|----------|----------|--------|
-| `createExpansionPanel` and `createAccordion` | 5.2 KB | 1.4 KB |
-| `<m-expansion-panel>` and `<m-accordion>` | 1.9 KB | 0.6 KB |
-| The compiled stylesheet | 1.5 KB | 0.9 KB |
-
-The targets were estimates made before the implementation and all three rows exceed them; the row records what was measured.
-
 ## Skeleton
 
 <!-- example: fragment -->
@@ -398,133 +327,6 @@ external. `scripts/skeleton-size.mjs` prints the rows.
 
 The targets were the spec note's estimates; the row records what was
 measured.
-
-## Tree
-
-<!-- example: fragment -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createTree } from 'material-addons/components/tree';
-
-const tree = createTree({
-  nodes: [
-    { value: 'src', label: 'src', children: [
-      { value: 'tree', label: 'tree.ts' },
-    ] },
-    { value: 'readme', label: 'README', supportingText: 'Notes' },
-  ],
-  selection: 'multiple',
-  expanded: ['src'],
-});
-
-document.body.append(tree.element);
-```
-
-A tree is the lists guidelines' folder: list items containing other list
-items expand and collapse in place. Material Design 3 publishes no tree
-component, so the interaction model is the WAI-ARIA Tree View pattern and
-every unpublished number — the indent, the inline padding — is a
-`--mtrl-tree-*` token. Row heights follow the list overview: 56px for a
-label, 72px with supporting text.
-
-Selection is none by default, single through `value`, or multiple through
-`values`. Multiple shows a check graphic and sets `aria-checked`. Arrow
-keys move focus, Space toggles in multiple mode, Enter activates, and
-type-ahead is on by default. Lazy parents load their children on first
-expand.
-
-The element is `<m-tree>` with item declarations in the light DOM;
-`defineTree()` registers both tags.
-
-Large trees opt in through the separate tree/virtual subpath of the package
-entry, whose virtual factory renders the same row on `vlist`'s tree plugin,
-which owns the window, flatten and partial-DOM ARIA. The default entry
-never imports `vlist` — the package check asserts it.
-
-### Size
-
-Measured as standalone minified ESM bundles, gzipped, with `material`
-(and for the virtual row, `vlist`) external. `scripts/tree-size.mjs`
-prints the rows.
-
-| Artifact | Measured | Target |
-|----------|----------|--------|
-| `createTree` | 3.5 KB | 2.2 KB |
-| The virtual entry (vlist external) | 1.3 KB | 0.8 KB |
-| The compiled stylesheet | 0.8 KB | 1.4 KB |
-
-The targets were the spec note's estimates; the row records what was
-measured.
-
-## Table
-
-Use a native table for ordinary datasets. Pass a visible `caption` or name the table with `ariaLabel`. The columns define the headings and how to render each value.
-
-<!-- example: run, shows "Warehouse inventory" -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createTable } from 'material-addons/components/table';
-
-const table = createTable({
-  caption: 'Warehouse inventory',
-  columns: [
-    { label: 'Location', rowHeader: true, cell: row => row.location },
-    { label: 'Available', align: 'end', cell: row => row.available },
-  ],
-  rows: [
-    { location: 'North warehouse', available: 24 },
-    { location: 'West warehouse', available: 0 },
-  ],
-});
-
-document.body.append(table);
-```
-
-A cell can return text, a number, a DOM node, or an empty value. Use `rowHeader` for the cells that label each row. Use `emptyText` to describe an empty dataset.
-
-For a narrow layout, place the table in a container that allows horizontal scrolling. For selection, sorting, or virtualized rows, use the [Data grid](#data-grid).
-
-## Data grid
-
-Each column has a `key` for the field it reads and a `label` for its header. Give every row a unique string `id` so the grid can keep the same rows selected when the order changes.
-
-<!-- example: run, shows "Maya Chen" -->
-```javascript
-import 'material/styles';
-import 'vlist/styles';
-import 'vlist/styles/table';
-import 'material-addons/styles';
-import 'material/elements/css/checkbox';
-import { defineCheckbox } from 'material/elements';
-import { createDataGrid } from 'material-addons/components/data-grid';
-
-defineCheckbox();
-
-const grid = createDataGrid({
-  ariaLabel: 'Team scores',
-  columns: [
-    { key: 'name', label: 'Name', width: 220, sortable: true },
-    { key: 'score', label: 'Score', width: 100, align: 'end', sortable: true },
-  ],
-  items: [
-    { id: 'maya', name: 'Maya Chen', score: 82 },
-    { id: 'eli', name: 'Eli Brooks', score: 94 },
-    { id: 'nora', name: 'Nora Patel', score: 77 },
-  ],
-  selection: 'multiple',
-  values: ['maya'],
-});
-
-grid.element.style.height = '240px';
-document.body.append(grid.element);
-grid.setSort('score', 'desc');
-```
-
-Give the grid a height for its scrollable rows. The row checkboxes select by ID, and the header checkbox toggles all rows. Read the selected IDs with `grid.getValues()`.
-
-Activate a sortable header to cycle through ascending, descending, and the original row order. The grid compares numbers numerically and other values as text.
 
 ## Colour picker
 
@@ -661,7 +463,7 @@ import { definePaginator } from 'material-addons/elements/paginator';
 definePaginator();
 ```
 
-The element dispatches one cancelable change. Its detail is `{ page, pageSize }`, raised from the factory's beforechange. Calling `preventDefault()` leaves the page where it was. `pageSizes` is a property. The data grid composes this contract.
+The element dispatches one cancelable change. Its detail is `{ page, pageSize }`, raised from the factory's beforechange. Calling `preventDefault()` leaves the page where it was. `pageSizes` is a property.
 
 | Framework | Import | Component | Event |
 | --- | --- | --- | --- |
@@ -1170,37 +972,6 @@ document.querySelector('#chart').append(chart.element);
 
 The `<m-radar-chart>` element takes the data and options as properties, and these display settings as attributes: title, summary, unit, height, aria-label, no-legend and no-table. It emits `pointfocus` and `pointactivate` with the vertex detail.
 
-## Meter
-
-`createMeter` shows one static measured reading in a known range. Use it for a value that sits at a point on a scale, such as storage used or a quality score, and use the core progress indicators when the value reports task completion. The control is a native `<meter>` element, so the platform carries the meter semantics and the low/high/optimum bands, and the value, range and optional unit are printed beside it.
-
-<!-- example: fragment -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createMeter } from 'material-addons/components/meter';
-
-const meter = createMeter({
-  data: { value: 42 },
-  options: {
-    min: 0,
-    max: 100,
-    low: 20,
-    high: 80,
-    optimum: 90,
-    unit: 'GB',
-    title: 'Storage used',
-    ariaLabel: 'Storage used',
-  },
-});
-
-document.querySelector('#meter').append(meter.element);
-```
-
-`update({ data, options })` replaces the reading and patches supplied options; `destroy` empties the figure. A degenerate range falls back to 0–100, an out-of-range reading is clamped, and thresholds are clamped into the range.
-
-The `<m-meter>` element takes the data and options as properties, and these display settings as attributes: value, min, max, low, high, optimum, unit, title, summary and aria-label. It is static and emits no events.
-
 ## Timeline
 
 `createTimeline` renders a read-only chronological list of events. Each event has a stable id and a date, and the list uses native ordered-list and `<time>` elements so the order and machine-readable dates reach assistive technology. Dates are formatted with the caller's locale, and the content is supplied by the caller as text or a DOM node.
@@ -1232,130 +1003,6 @@ document.querySelector('#timeline').append(timeline.element);
 `update({ data, options })` replaces the events and patches supplied options; `destroy` empties the figure. Events without a valid date are dropped, equal timestamps keep their input order, and `order: 'descending'` reverses the chronology.
 
 The `<m-timeline>` element takes the data and options as properties, and these display settings as attributes: title, summary, locale, order and aria-label. It is read-only and emits no events.
-
-## Image list
-
-`createImageList` renders a labelled gallery of images. Each item carries its own alternative text and can add a caption and a link. The gallery is a native unordered list of figures in a responsive CSS grid, so it reflows from several columns to one without script; linked images are native anchors, and images load with the browser's standard `<img>` loading.
-
-Material Design 3 has no dedicated Image list component, so this gallery makes no component-level conformance claim. It is an original composition that follows the general M3 guidance for colour, shape and type: surface-container-low cards, the medium corner, and title-small and body-small type.
-
-<!-- example: fragment -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createImageList } from 'material-addons/components/image-list';
-
-const gallery = createImageList({
-  data: {
-    items: [
-      { id: 'harbour', src: '/photos/harbour.jpg', alt: 'Boats in the harbour at dawn', caption: 'Harbour', href: '/photos/harbour' },
-      { id: 'hills', src: '/photos/hills.jpg', alt: 'Rolling green hills', caption: 'Hills' },
-    ],
-  },
-  options: { title: 'Walk photos', summary: 'Pictures from the harbour walk', ariaLabel: 'Walk photos' },
-});
-
-document.querySelector('#gallery').append(gallery.element);
-```
-
-`update({ data, options })` replaces the items and patches the title, summary and accessible name without emitting interaction events; a focused link keeps its focus when its item survives. `destroy` empties the gallery.
-
-The `<m-image-list>` element takes the data and options as properties, and these display settings as attributes: title, summary and aria-label. It emits no events.
-
-## Long list
-
-`createLongList` renders a virtualized list for very large collections on `vlist`. Rows are keyed by the caller's ids, and an optional section name shows a native heading above each consecutive run of rows with that section. Only the rendered window is in the DOM, so a thousand rows mount a small bounded set of entries.
-
-<!-- example: fragment -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createLongList } from 'material-addons/components/long-list';
-
-const list = createLongList({
-  data: {
-    items: Array.from({ length: 1000 }, (_, index) => ({
-      id: `row-${index}`,
-      headline: `Row ${index}`,
-      supportingText: index % 4 === 0 ? `Detail for row ${index}` : undefined,
-      section: `Section ${Math.floor(index / 100) + 1}`,
-    })),
-  },
-  options: { title: 'Activity', ariaLabel: 'Activity rows', height: 320 },
-});
-
-document.querySelector('#list').append(list.element);
-```
-
-The list has one tab stop. Arrow keys move the focused row, skipping section headings; Home and End reach the first and last row, and PageUp and PageDown move by a viewport. Focus follows the row's id: a focused row stays focused when the rows update or reorder or the rendered window recycles around it, and a removed focused row hands focus to the nearest surviving row.
-
-Rows expose list item semantics with their position and the full item count, and section headings are native headings at `headingLevel`. `headingLevel` and `height` are options, as are the title, summary and accessible name.
-
-`update({ data, options })` replaces the rows and patches supplied options without emitting custom events; `destroy` releases the list and its nodes.
-
-The `<m-long-list>` element takes the data and options as properties, and these display settings as attributes: title, summary, aria-label, height and heading-level. It emits no events.
-
-## Context menu
-
-Attach a context menu to a focusable element. Secondary-click and touch hold open it at the pointer. The Context Menu key and Shift+F10 open it beside the focused element. Touch movement, scrolling, or cancellation stops a pending hold. Editable controls keep their native menus.
-
-<!-- example: run, shows "File actions" -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createContextMenu } from 'material-addons/components/context-menu';
-
-const file = document.createElement('p');
-file.textContent = 'Project notes';
-file.tabIndex = 0;
-const actions = document.createElement('button');
-actions.textContent = 'File actions';
-const result = document.createElement('output');
-document.body.append(file, actions, result);
-
-const menu = createContextMenu({
-  trigger: file,
-  ariaLabel: 'File actions',
-  items: [
-    { id: 'preview', text: 'Preview' },
-    { id: 'rename', text: 'Rename' },
-  ],
-  onSelect: id => { result.textContent = `Selected ${id}`; },
-});
-actions.addEventListener('click', () => menu.open());
-menu.open();
-```
-
-Arrow keys move through actions, and Escape closes the menu and restores focus. Tab and Shift+Tab continue from the control that opened it. A visible button gives users another way to reach the same actions. Call `menu.destroy()` when removing the trigger.
-
-## Field wrapper
-
-Wrap an existing form control with a visible label, a description, and optional error text. Pass a native input, select, or textarea. You can also pass a Material text field that exposes its element and native input.
-
-<!-- example: run, shows "Workspace name" -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createFieldWrapper } from 'material-addons/components/field-wrapper';
-
-const form = document.createElement('form');
-const input = document.createElement('input');
-input.name = 'workspace';
-input.required = true;
-
-const field = createFieldWrapper({
-  control: input,
-  label: 'Workspace name',
-  description: 'This name is visible to your teammates.',
-});
-
-form.append(field.element);
-document.body.append(form);
-```
-
-The wrapper uses the control's existing ID when present. It adds its messages to the control's accessible description and preserves other description references. Use `setDescription()` and `setError()` to update or clear the text.
-
-The error text marks the control as invalid for assistive technology. Use the control's native constraints for form validation. Call `destroy()` to remove the wrapper and its associations while keeping the control.
 
 ## OTP field
 
@@ -1414,62 +1061,6 @@ document.body.append(form);
 Set `group.element.disabled` to disable or re-enable the group. The browser handles inheritance for nested groups and retains each child's own disabled state. Submission and reset use normal form behavior.
 
 Call `destroy()` to remove the fieldset, legend, and description. If the fieldset is mounted, its controls move into the same position in the parent. If it has no parent, its controls are released as detached nodes.
-
-## Menubar
-
-Use a menubar to group desktop commands under labeled menus. The bar has one Tab stop. Use the horizontal arrows, Home, and End to move between triggers.
-
-<!-- example: run, shows "File" -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createMenubar } from 'material-addons/components/menubar';
-
-const result = document.createElement('output');
-const commands = createMenubar({
-  label: 'Editor commands',
-  groups: [
-    { id: 'file', label: 'File', items: [{ id: 'export', text: 'Export' }] },
-    { id: 'edit', label: 'Edit', items: [{ id: 'undo', text: 'Undo' }] },
-  ],
-  onSelect: (group, item) => { result.textContent = `${group}: ${item}`; },
-});
-
-document.body.append(commands.element, result);
-```
-
-Open a menu with Down, Up, Enter, or Space. Up opens at the last available command. Horizontal arrows switch open menus, and the direction follows the bar's text direction. Escape returns focus to the trigger. Tab and Shift+Tab close the menu and continue from the bar.
-
-A disabled trigger or command accepts focus but cannot be activated. Call `destroy()` to remove the bar and its menus.
-
-## Navigation menu
-
-Group site links in a named navigation landmark. An item can go directly to a destination or open a list of related links.
-
-<!-- example: run, shows "Products" -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createNavigationMenu } from 'material-addons/components/navigation-menu';
-
-const navigation = createNavigationMenu({
-  label: 'Site navigation',
-  current: '/catalog',
-  items: [
-    { label: 'Home', href: '/' },
-    { label: 'Products', links: [
-      { label: 'Catalog', href: '/catalog' },
-      { label: 'New arrivals', href: '/new' },
-    ] },
-  ],
-});
-
-document.body.append(navigation.element);
-```
-
-Open a panel with Enter, Space, or a pointer. Tab and Shift+Tab follow the order of the links and buttons. Escape closes the panel and returns focus to its button. Clicking outside or moving focus out of the navigation closes the panel.
-
-Pass the current destination's href to `setCurrent()` to update the page marker. Pass null to clear it. Call `destroy()` to remove the navigation and its listeners.
 
 ## Number field
 
@@ -1554,25 +1145,6 @@ Name both the button and the surface. The surface uses the browser's non-modal p
 
 Prefer a position below the button with `bottom-start` or `bottom-end`. Use `top-start` or `top-end` to prefer the space above. Call `open()` and `close()` for programmatic control. Call `destroy()` to remove the surface and restore the button's original attributes.
 
-## Surface
-
-Use a surface to give arbitrary content a themed background, shape, and elevation. The returned element is a plain div. Add padding or layout where you use it, and let child controls keep their native keyboard behavior. For card headers, media, and actions, use [Material's Card](https://md3.io/components/card/develop/).
-
-<!-- example: run, shows "Delivery summary" -->
-```javascript
-import 'material/styles';
-import 'material-addons/styles';
-import { createSurface } from 'material-addons/components/surface';
-
-const heading = document.createElement('h2');
-heading.textContent = 'Delivery summary';
-const surface = createSurface({ shape: 'large', elevation: 1, children: [heading] });
-surface.style.padding = '16px';
-document.body.append(surface);
-```
-
-The default is medium shape and elevation 0. Choose none, small, medium, or large for the shape, and 0 through 5 for elevation. Pass DOM nodes or strings as children, or append content to the returned element.
-
 ## Preview card
 
 Attach a short description to a link. The preview opens on hover or keyboard focus and fits near the link. It closes on Escape, when the link leaves the viewport, or after focus and hover leave. Clicking or pressing Enter follows the link.
@@ -1655,32 +1227,21 @@ The gestures:
 | `pinch` | Two fingers moving together or apart |
 | `rotate` | Two fingers turning |
 
-## Playground
-
-Render live component examples with `renderPlayground` or `renderPlaygrounds` on the server. In the browser, use `createPlayground` to add the corner tools and fit the preview to its block. Import `material-addons/playground/styles` through a bundler that handles CSS, alongside the Material styles for the components you show.
-
-Put `FIRST_FIT` in the page head to fit server-rendered figures while the browser parses the page.
-
-Use `surfaceKit` for previews that open and close. It uses `SURFACE_EVENTS` to open a preview again, report its state and apply code edits.
-
 ## Entry points
 
 | Import | From |
 |--------|------|
-| The form, the stepper, the colour picker, the colour conversions, the expansion panel, the skeleton, the avatar, the alert and the rating, plus the layout and gestures | `material-addons` |
+| The form, the stepper, the colour picker, the colour conversions, the skeleton, the avatar, the alert and the rating, plus the layout and gestures | `material-addons` |
 | The pre-upgrade styles | `material-addons/elements/preupgrade.css` |
 | The layout | `material-addons/layout` |
 | The shared chart core: series styles, scales, SVG plot, text alternative and point navigation | `material-addons/charts` |
 | The gestures | `material-addons/gestures` |
-| The playground factory, server renderers, surface helpers and types | `material-addons/playground` |
-| Playground frame layouts and schema validation | `material-addons/playground/layouts`, `material-addons/playground/schema` |
-| The playground stylesheet | `material-addons/playground/styles` |
 | The same components, without the layout and gesture exports | `material-addons/components` |
 | The React adapter | `material-addons/react` |
 | The Vue adapter | `material-addons/vue` |
 | The Solid adapter | `material-addons/solid` |
 | The Svelte 5 adapter | `material-addons/svelte` |
-| A component's constants | `material-addons/components/form/constants`, `material-addons/components/colorpicker/constants`, `material-addons/components/stepper/constants`, `material-addons/components/expansion-panel/constants`, `material-addons/components/skeleton/constants`, `material-addons/components/avatar/constants`, `material-addons/components/alert/constants`, `material-addons/components/rating/constants` |
+| A component's constants | `material-addons/components/form/constants`, `material-addons/components/colorpicker/constants`, `material-addons/components/stepper/constants`, `material-addons/components/skeleton/constants`, `material-addons/components/avatar/constants`, `material-addons/components/alert/constants`, `material-addons/components/rating/constants` |
 | The stylesheet | `material-addons/styles` |
 
 ## Upgrading
