@@ -4,7 +4,7 @@
 // on main is refused, and registry failures fail closed.
 import { afterEach, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -104,5 +104,53 @@ describe("release-on-merge gate", () => {
     expect(() => checkCommitOnMain({ cwd: work, sha: mainCommit })).not.toThrow();
     expect(() => checkCommitOnMain({ cwd: work, sha: nextCommit })).toThrow("is not on origin/main; releases publish only from main");
     expect(() => checkCommitOnMain({ cwd: work, sha: "not-a-sha" })).toThrow("40-character commit SHA");
+  });
+});
+
+function evaluateCondition(expression: string, github: Record<string, unknown>, needs: Record<string, unknown>): boolean {
+  const source = expression.replace(/==/g, "===");
+  return new Function("github", "needs", `return (${source});`)(github, needs) as boolean;
+}
+
+describe("release workflow dispatch and release gates", () => {
+  test("workflow_dispatch can never reach publish or github-release, even on next or an old main commit", () => {
+    const text = readFileSync(new URL("../../.github/workflows/release.yml", import.meta.url), "utf8");
+    const workflow = Bun.YAML.parse(text) as {
+      concurrency: { group: string; "cancel-in-progress": boolean };
+      jobs: Record<string, {
+        if?: string;
+        permissions?: Record<string, string>;
+        environment?: unknown;
+        steps: { name?: string; run?: string; if?: string }[];
+      }>;
+    };
+    expect(Object.keys(workflow.jobs)).toEqual(["verify", "publish", "github-release"]);
+    expect(workflow.jobs["forward-merge"]).toBeUndefined();
+    expect(workflow.jobs.publish!.if).toContain("github.event_name == 'push'");
+    expect(workflow.jobs.publish!.if).toContain("github.ref == 'refs/heads/main'");
+    expect(workflow.jobs["github-release"]!.if).toContain("github.event_name == 'push'");
+    expect(workflow.jobs["github-release"]!.if).toContain("github.ref == 'refs/heads/main'");
+    expect(workflow.jobs.publish!.permissions).toEqual({ "id-token": "write" });
+    expect(workflow.jobs.publish!.environment).toBeUndefined();
+    expect(workflow.jobs["github-release"]!.permissions).toEqual({ contents: "write" });
+    expect(workflow.jobs.verify!.permissions).toBeUndefined();
+    expect(workflow.concurrency.group).toContain("github.event_name");
+    expect(workflow.concurrency["cancel-in-progress"]).toBe(false);
+    expect(workflow.jobs.verify!.steps.some(step =>
+      step.run?.includes("release-notes.mjs") && step.if === "steps.gate.outputs.release == 'true'")).toBe(true);
+
+    const needs = { verify: { outputs: { release: "true" } } };
+    const repository = "floor/material-addons";
+    for (const [label, github] of [
+      ["dispatch on next", { repository, event_name: "workflow_dispatch", ref: "refs/heads/next", event: { deleted: false } }],
+      ["dispatch on main~5", { repository, event_name: "workflow_dispatch", ref: "refs/heads/main", sha: "a".repeat(40), event: { deleted: false } }],
+    ] as const) {
+      for (const job of ["publish", "github-release"]) {
+        expect(evaluateCondition(workflow.jobs[job]!.if!, github, needs), `${label} -> ${job}`).toBe(false);
+      }
+    }
+    const pushMain = { repository, event_name: "push", ref: "refs/heads/main", event: { deleted: false } };
+    expect(evaluateCondition(workflow.jobs.publish!.if!, pushMain, needs)).toBe(true);
+    expect(evaluateCondition(workflow.jobs["github-release"]!.if!, pushMain, needs)).toBe(true);
   });
 });

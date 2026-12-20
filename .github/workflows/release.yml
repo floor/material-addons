@@ -13,27 +13,22 @@
 #   github-release alone holds contents: write, creates tag v<version> at the
 #                  release commit and the GitHub Release from that version's
 #                  CHANGELOG section.
-#   forward-merge  opens a true main -> next forward-merge PR.
 #
-# workflow_dispatch defaults to dry_run=true: verify runs, then publish,
-# github-release and forward-merge only print what they would do.
+# workflow_dispatch is verify-only (a dry run): publish and github-release run
+# only for a push to main. No job opens the forward-merge PR; after a stable
+# release the operator opens the main -> next forward merge.
 name: Release
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: "Verify only; skip npm publish, GitHub Release and forward-merge PR"
-        type: boolean
-        default: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: material-addons-release
+  group: material-addons-release-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -64,6 +59,12 @@ jobs:
         id: gate
         run: node scripts/release-on-merge.mjs gate
 
+      - name: CHANGELOG.md has a section for the version
+        if: steps.gate.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.gate.outputs.version }}
+        run: node scripts/release-notes.mjs "$VERSION" > /dev/null
+
       - if: steps.gate.outputs.release == 'true'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
@@ -91,7 +92,7 @@ jobs:
   # No environment: the npm trusted publisher is bound to this workflow path.
   publish:
     needs: verify
-    if: github.repository == 'floor/material-addons' && !github.event.deleted && needs.verify.outputs.release == 'true' && (github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    if: github.repository == 'floor/material-addons' && !github.event.deleted && needs.verify.outputs.release == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -112,7 +113,6 @@ jobs:
         env:
           EXPECTED_NAME: ${{ needs.verify.outputs.name }}
           EXPECTED_VERSION: ${{ needs.verify.outputs.version }}
-          DRY_RUN: ${{ inputs.dry_run == true }}
         run: |
           set -- material-addons-*.tgz
           if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
@@ -130,10 +130,6 @@ jobs:
             *-*) dist=next ;;
             *) dist=latest ;;
           esac
-          if [ "$DRY_RUN" = "true" ]; then
-            echo "dry-run: would publish $tgz ($name@$version) with npm publish $tgz --provenance --access public --tag $dist"
-            exit 0
-          fi
           npm publish "$tgz" --provenance --access public --tag "$dist"
 
   # The GitHub release, after npm has the version: tag the release commit and
@@ -141,7 +137,7 @@ jobs:
   # is left alone.
   github-release:
     needs: [verify, publish]
-    if: github.repository == 'floor/material-addons' && !github.event.deleted && needs.verify.outputs.release == 'true' && (github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    if: github.repository == 'floor/material-addons' && !github.event.deleted && needs.verify.outputs.release == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -158,7 +154,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.verify.outputs.version }}
-          DRY_RUN: ${{ inputs.dry_run == true }}
         run: |
           set -euo pipefail
           tag="v$VERSION"
@@ -167,10 +162,6 @@ jobs:
             *-*) flags="--prerelease --latest=false" ;;
             *) flags="--latest" ;;
           esac
-          if [ "$DRY_RUN" = "true" ]; then
-            echo "dry-run: would create tag $tag at $GITHUB_SHA and GitHub Release material-addons $VERSION"
-            exit 0
-          fi
           if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
             git tag "$tag" "$GITHUB_SHA"
             git push origin "refs/tags/$tag"
@@ -180,46 +171,3 @@ jobs:
             exit 0
           fi
           gh release create "$tag" --title "material-addons $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag $flags
-
-  # A true merge commit from main into next, opened as a PR so next carries the
-  # release commit after a stable release.
-  forward-merge:
-    needs: [verify, publish, github-release]
-    if: github.repository == 'floor/material-addons' && !github.event.deleted && needs.verify.outputs.release == 'true' && (github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0
-
-      - name: Open forward-merge PR from main into next
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.verify.outputs.version }}
-          DRY_RUN: ${{ inputs.dry_run == true }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin main next --tags
-          branch="forward-merge/v$VERSION"
-          if [ "$DRY_RUN" = "true" ]; then
-            echo "dry-run: would merge origin/main into origin/next on $branch and open a main -> next forward-merge PR"
-            exit 0
-          fi
-          git checkout -B "$branch" origin/next
-          if ! git merge --no-ff origin/main -m "chore(release): forward-merge v$VERSION into next"; then
-            git merge --abort || true
-            echo "::error::main could not be merged into next cleanly; open the forward-merge PR by hand"
-            exit 1
-          fi
-          git push origin "HEAD:refs/heads/$branch"
-          existing="$(gh pr list --base next --head "$branch" --state open --json number --jq '.[0].number // empty')"
-          if [ -n "$existing" ]; then
-            echo "Forward-merge PR #$existing is already open."
-            exit 0
-          fi
-          gh pr create --base next --head "$branch" --title "chore(release): forward-merge v$VERSION into next" --body "Merges \`main\` (\`v$VERSION\`) back into \`next\` as a true merge commit after the release published."

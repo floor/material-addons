@@ -1732,7 +1732,7 @@ Some of them need something first.
 
 ## Releasing
 
-Feature PRs go into `next`; a release PR goes from `next` into `main`, bumps `package.json` and is the only PR that edits `CHANGELOG.md`. Merging it into `main` publishes the version through the release workflow; see [RELEASING.md](RELEASING.md).
+Feature PRs go into next; a release PR goes from next into main, bumps `package.json` and is the only PR that edits `CHANGELOG.md`. Merging it into main publishes the version through the release workflow; see [RELEASING.md](RELEASING.md).
 
 `release:pack` runs the types, tests, production build, packed package check and Chromium checks. Use it in the source checkout to stage the published manifest. Plain npm pack stops before writing an archive.
 

@@ -15,8 +15,10 @@ release.
      stable one. No npm token is stored, and no hand-pushed tag is needed.
    - `github-release` creates tag `v<version>` at the release commit and the
      GitHub Release from that version's `CHANGELOG.md` section.
-   - `forward-merge` opens a `main` -> `next` forward-merge PR. Merge it so
-     `next` carries the release commit.
+3. After the release, open the `main` -> `next` forward merge by hand so `next`
+   carries the release commit. The workflow has no forward-merge job (the
+   repository does not let Actions create pull requests).
 
-`workflow_dispatch` defaults to `dry_run=true`: verify runs, and publish,
-github-release and forward-merge only print what they would do.
+`workflow_dispatch` is verify-only (a dry run): it runs the checks and never
+publishes, tags, or opens a PR. It uses its own concurrency group so it cannot
+cancel a pending release run.
