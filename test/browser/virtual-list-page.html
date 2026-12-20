@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Virtual list page mode</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; }
+  #app-bar { position: sticky; inset-block-start: 0; z-index: 10; height: 64px; background: #eee; display: flex; align-items: center; padding-inline: 16px; box-sizing: border-box; }
+  main { padding: 16px; display: grid; gap: 24px; }
+  h1 { margin: 0; font-size: 1.25rem; }
+  h2 { margin: 0 0 4px; font-size: 0.875rem; font-weight: 500; }
+  .list { width: 360px; }
+</style>
+<header id="app-bar">Workshop app bar</header>
+<main>
+  <h1>Workshop page directory</h1>
+  <section>
+    <h2 id="page-plain-title">Document-scrolled contacts</h2>
+    <div id="page-plain" class="list"></div>
+  </section>
+  <section>
+    <h2 id="page-groups-title">Document-scrolled groups</h2>
+    <div id="page-groups" class="list"></div>
+  </section>
+</main>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createVirtualList } from "material-addons/virtual-list";
+  import { a11y, groups, page, selection } from "vlist";
+
+  const appBar = document.getElementById("app-bar");
+  const items = Array.from({ length: 120 }, (_, index) => ({
+    id: `page-${index}`,
+    headline: `Page contact ${index}`,
+    supportingText: index % 3 === 0 ? `Helper ${index}` : undefined,
+  }));
+  const groupedItems = Array.from({ length: 80 }, (_, index) => ({
+    id: `grouped-${index}`,
+    headline: `Grouped contact ${index}`,
+    department: index < 40 ? "Workshops" : "Volunteers",
+  }));
+
+  const plain = createVirtualList({
+    container: document.querySelector("#page-plain"),
+    ariaLabel: "page contacts",
+    items,
+    item: { height: 56 },
+  }, [
+    page({ scrollPadding: { top: () => appBar.getBoundingClientRect().height, bottom: () => 16 } }),
+    a11y(),
+  ]);
+
+  const grouped = createVirtualList({
+    container: document.querySelector("#page-groups"),
+    ariaLabel: "page grouped contacts",
+    items: groupedItems,
+    variant: "segmented",
+    item: { height: 56 },
+  }, [
+    page({ scrollPadding: { top: () => appBar.getBoundingClientRect().height, bottom: () => 16 } }),
+    groups({
+      getGroupForIndex: (_index, item) => item?.department ?? "Workshops",
+      header: {
+        height: 40,
+        template: (title) => {
+          const heading = document.createElement("h3");
+          heading.className = "mtrl-list__subheader";
+          heading.textContent = title;
+          return heading;
+        },
+      },
+    }),
+    selection({ mode: "single" }),
+  ]);
+
+  window.virtualListPageFixture = {
+    plain,
+    grouped,
+    appBar,
+    setAppBarHeight(height) {
+      appBar.style.height = `${height}px`;
+    },
+  };
+  window.virtualListPageReady = true;
+</script>
+</html>

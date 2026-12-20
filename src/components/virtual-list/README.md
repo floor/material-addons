@@ -45,7 +45,8 @@ The adapter is factory-only: import `createVirtualList` from `material-addons/vi
 | `orientation` | `"vertical"` | `"horizontal"` scrolls along the inline axis with the default 56 px cross size and inline insets. |
 | `overscan` | vlist default | Number of extra rows mounted beyond the visible window. |
 | `ariaLabel` | none | Accessible name placed on the list content element. |
-| `item` | `{ height: 56 }` vertical, `{ width: 56 }` horizontal | Main-axis `height` or `width`, `gap`, `striped`, `estimatedHeight` and `estimatedWidth` for measured rows. Segmented gap defaults to 2 px; standard gap defaults to 0. |
+| `item` | `{ height: 56 }` vertical, `{ width: 56 }` horizontal | Main-axis `height` or `width`, `gap`, `striped`, `estimatedHeight` and `estimatedWidth` for measured rows. With `autosize()`, the adapter writes a 56 px estimate when no fixed size or estimate is set; without it, 56 px fixed. Segmented gap defaults to 2 px; standard gap defaults to 0. A resolved CSS gap is read when `gap` is unset. |
+| `status` | on for `data()` | Messages for the data() status area (`loading`, `empty`, `error`, `retry`), or `false` to omit it. |
 | `reverse` | vlist default | Forwarded to vlist's scroll model. |
 | `scroll` | vlist default | Forwarded to vlist's scroll configuration. |
 | `defer` | vlist default | Forwarded to vlist's initial-render deferral. |
@@ -60,6 +61,8 @@ Rows are core Material List items painted by `renderListRow` into vlist's pooled
 
 Fixed heights follow the core 56, 72 and 88 dp line minima. Set `item.height` or a per-index function when content uses a different fixed or measured size.
 
+The segmented gap comes from the resolved CSS gap, unless `item.gap` is set. That includes zero, rem and calc values. Segmented rows whose height reaches 80 px take the core top-aligned modifier.
+
 The viewport carries the core `mtrl-list` class and the content carries `mtrl-list__content`. Only data rows carry `mtrl-list__item`. A divider carries `mtrl-list__divider` with `role="separator"`. A subheader carries `mtrl-list__subheader` with `role="presentation"`.
 
 Segmented rows use the core 2 dp gap, 4 dp inner corners and 16 dp outer corners. Selected rows take the 16 dp shape and secondary-container colours. Hover, pressed, focus, selected and disabled states come from core List layers and tokens.
@@ -72,7 +75,7 @@ Vertical right-to-left layouts follow logical properties and the container direc
 
 ## Plugins and methods
 
-Pass a plugin tuple as the second argument; the returned list keeps vlist's native methods, events and disposer without a proxy API. M1 covers Selection, A11y, Groups and Scrollbar.
+Pass a plugin tuple as the second argument; the returned list keeps vlist's native methods, events and disposer without a proxy API. M1 covers Selection, A11y, Groups and Scrollbar; M2a adds AutoSize, Data, Page and Snapshots.
 
 | Plugin | Behaviour | Methods |
 | --- | --- | --- |
@@ -80,10 +83,24 @@ Pass a plugin tuple as the second argument; the returned list keeps vlist's nati
 | `a11y()` | Listbox roles, active-option tracking and complete keyboard navigation when no selection plugin owns them. | none |
 | `groups()` | Sorted group headers, sticky presentation header and data-index mapping. | `getGroupLayout` |
 | `scrollbar()` | Overlay scrollbar with track, thumb, drag and keyboard support. | `refreshScrollbar` |
+| `autosize()` | Measures natural row heights with one observer, pins them, re-measures loaded media and applies top alignment. | `isMeasured`, `remeasure`, `setMeasuredSize`, `getMeasuredCount` |
+| `data()` | Async pages, sparse placeholders, loading rows and status states; updates carry the adapter abort signal. | `reload`, `loadVisibleRange`, `loadInitial`, `getTotal`, `setTotal` |
+| `page()` | Document scrollport mode with live app-bar insets, sticky headers and no nested scrollbar. | none |
+| `snapshots()` | Anchor or legacy scroll capture and restore across list recreation and density changes. | `getScrollSnapshot`, `restoreScroll` |
 
 Selection and A11y own the listbox keyboard when either is present. Pass the same `isDisabled` predicate to both when disabled rows should be skipped for selection, focus, initial selection and `selectAll`.
 
 Groups expects sorted items and a header template; `aria-setsize` counts data rows only. In a display list a group header is `role=listitem` with its heading kept; in a listbox the header and headings are `role=presentation`. Scrollbar works with vertical and horizontal lists and keeps a stable gutter when asked.
+
+AutoSize reads `item.estimatedHeight` or `item.estimatedWidth`. The adapter supplies a 56 px estimate when `autosize()` is in the plugin tuple and neither a fixed size nor an estimate is set. Core media slots keep their 100×56 video and 114×64 three-line boxes. No second observer is created per row.
+
+Data rows that have not loaded render as inert, hidden placeholders with the core List text mask. The list root carries `aria-busy` while loading. One status region presents loading, empty and error states with a core loading indicator and a core Retry button; pass `status: false` to omit it.
+
+When Data is combined with selection or A11y, include placeholder rows in the `isDisabled` predicate if keyboard navigation should skip them. Pointer interaction is already excluded by the inert placeholders.
+
+Page mode follows the document scrollport and keeps the sticky group header below the caller's `scrollPadding.top` band. Pass a function for that inset when an app bar changes height. The viewport exposes no nested overflow and keeps one document scrollbar.
+
+Snapshots supports anchor restoration. Use `virtualListSnapshotKey` with the dataset, order, filter and revision to scope an `autoSave` key. Use `restoreVirtualListSnapshot` to filter obsolete selection and focus IDs and suppress motion while restoring. Both helpers are optional; the native plugin methods remain available.
 
 The returned list also exposes vlist's core API:
 
@@ -107,11 +124,11 @@ Keyboard navigation covers Arrow Up and Arrow Down, Home, End, Page Up and Page 
 
 When the active option leaves the mounted window, its reference is cleared and restored by keyed ID when the row returns. Focus stays on the list content while rows recycle, selected rows keep their state, and disabled rows stay disabled.
 
-The adapter adds no separate live region or application announcements. A11y and Selection own vlist's status updates; provide your own status element for application messages.
+A11y and Selection own vlist's selection announcements. The data() status region announces loading, empty and errors; other application messages need your own status element.
 
 ## Lifecycle
 
-`destroy()` removes list DOM, pooled rows, row bindings and plugin listeners, and is safe to call twice. Recycling releases adapter classes, segment stamps, disabled attributes and row bindings before a pooled host is repainted, so stale state does not leak.
+`destroy()` removes list DOM, pooled rows, row bindings, status components and plugin listeners, and is safe to call twice. Recycling releases adapter classes, segment and top-alignment stamps, placeholder state, disabled attributes and row bindings before a pooled host is repainted, so stale state does not leak.
 
 The minified gzip budget is 4 KiB for the component and 15 KiB combined with the vlist engine base; `bun run size:virtual-list` fails above either budget.
 

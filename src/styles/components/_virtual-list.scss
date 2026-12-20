@@ -49,6 +49,59 @@
     &::-webkit-scrollbar { display: none; }
   }
 
+  // Page mode owns the document scrollport: the viewport must not trap wheel
+  // or touch scrolling inside a second scrollbar.
+  &.mtrl-virtual-list-engine--page {
+    overflow: visible;
+
+    > .mtrl-virtual-list-engine-viewport {
+      overflow: visible;
+    }
+
+    > .mtrl-virtual-list__status {
+      position: sticky;
+      inset-block-start: var(--vlist-page-pad, 0px);
+      z-index: 6;
+    }
+  }
+
+  .mtrl-virtual-list__status {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    padding: 16px;
+    text-align: center;
+    background: t.color("surface");
+    color: t.color("on-surface-variant");
+  }
+
+  .mtrl-virtual-list__status[hidden],
+  .mtrl-virtual-list__status [hidden] {
+    display: none;
+  }
+
+  .mtrl-virtual-list__status-text {
+    margin: 0;
+    padding: 0;
+  }
+
+  .mtrl-list__item--placeholder {
+    pointer-events: none;
+  }
+
+  &.mtrl-virtual-list--restoring {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
   .mtrl-list--segmented > .mtrl-list__content > .mtrl-list__item[data-segment]:not(:is(
     :hover,
     :active,
