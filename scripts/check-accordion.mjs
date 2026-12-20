@@ -882,6 +882,91 @@ async function runEngine(name, browser, base) {
     && rtl.indentPadding === "32px" && rtl.subRowRight <= rtl.parentTextRight - 14,
   `${name}: RTL table reads ${JSON.stringify(rtl)}`);
 
+  // Narrow container (200 px) with a 3-column table: label keeps a usable minimum,
+  // no text overlaps across columns, and the table scrolls inline cleanly.
+  await page.goto(`${base}/${table}`);
+  await page.waitForFunction(() => window.accordionReady === true);
+  const narrowTable = await page.evaluate(async () => {
+    const { createAccordion } = await import("/dist/components/accordion/index.mjs");
+    const host = document.createElement("div");
+    host.style.inlineSize = "200px";
+    host.style.boxSizing = "border-box";
+    document.body.append(host);
+    const acc = createAccordion({
+      layout: "table",
+      columns: [
+        { key: "category", title: "Category" },
+        { key: "items", title: "Items", align: "end" },
+        { key: "budget", title: "Budget", align: "end" },
+      ],
+      rows: [
+        {
+          id: "design",
+          title: "Design",
+          expanded: true,
+          cells: { category: "Design", items: 4, budget: "$12,400" },
+          children: [
+            { id: "type", title: "Typography audit", cells: { category: "Typography audit", items: 2, budget: "$4,200" } },
+            { id: "tokens", title: "Component tokens", cells: { category: "Component tokens", items: 2, budget: "$8,200" } },
+          ],
+        },
+        {
+          id: "eng",
+          title: "Engineering",
+          cells: { category: "Engineering", items: 6, budget: "$18,600" },
+          children: [
+            { id: "core", title: "Core runtime", cells: { category: "Core runtime", items: 6, budget: "$18,600" } },
+          ],
+        },
+      ],
+      total: { category: "Total", items: 10, budget: "$31,000" },
+    });
+    host.append(acc.element);
+    const textRect = (node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const r = range.getBoundingClientRect();
+      return { left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10, width: Math.round(r.width * 10) / 10, height: Math.round(r.height * 10) / 10 };
+    };
+    const root = acc.element;
+    const ths = [...root.querySelectorAll('[role="columnheader"]')];
+    const headBoxes = ths.map((c) => ({ text: c.textContent.trim(), cellWidth: Math.round(c.getBoundingClientRect().width * 10) / 10, ...textRect(c) }));
+    const designLabel = root.querySelector('[data-id="design"] .mtrl-accordion__cell-text');
+    const designCell = root.querySelector('[data-id="design"] .mtrl-accordion__td--disclosure');
+    const engLabel = root.querySelector('[data-id="eng"] .mtrl-accordion__cell-text');
+    const subRow = root.querySelector('[data-id="design"] .mtrl-accordion__subrow');
+    const subCells = [...subRow.querySelectorAll('[role="cell"]')];
+    const subBoxes = subCells.map((c) => ({ text: c.textContent.trim(), cellWidth: Math.round(c.getBoundingClientRect().width * 10) / 10, ...textRect(c) }));
+    const headRowWidth = Math.round(root.querySelector(".mtrl-accordion__tr--header").getBoundingClientRect().width * 10) / 10;
+    const result = {
+      overflowX: getComputedStyle(root).overflowX,
+      clientWidth: root.clientWidth,
+      scrollWidth: root.scrollWidth,
+      pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      headRowWidth,
+      columnsProp: root.style.getPropertyValue("--mtrl-accordion-columns"),
+      headBoxes,
+      designCellWidth: Math.round(designCell.getBoundingClientRect().width * 10) / 10,
+      designText: textRect(designLabel),
+      engText: textRect(engLabel),
+      subBoxes,
+    };
+    acc.destroy();
+    host.remove();
+    return result;
+  });
+  console.log(`${name}: narrow 200px 3-col table measured:`, JSON.stringify(narrowTable));
+  ok(narrowTable.overflowX === "auto" && narrowTable.scrollWidth > narrowTable.clientWidth && narrowTable.pageOverflow <= 1,
+    `${name}: narrow 200px table should scroll inline cleanly without page overflow, got ${JSON.stringify({ overflowX: narrowTable.overflowX, clientWidth: narrowTable.clientWidth, scrollWidth: narrowTable.scrollWidth, pageOverflow: narrowTable.pageOverflow })}`);
+  ok(narrowTable.designCellWidth >= 140 && narrowTable.designText.height <= 40 && narrowTable.engText.height <= 40,
+    `${name}: narrow 200px label collapsed/wrapped: cellWidth=${narrowTable.designCellWidth} designText=${JSON.stringify(narrowTable.designText)} engText=${JSON.stringify(narrowTable.engText)}`);
+  ok(narrowTable.headBoxes[0].right <= narrowTable.headBoxes[1].left && narrowTable.headBoxes[1].right <= narrowTable.headBoxes[2].left,
+    `${name}: narrow 200px header text overlap: ${JSON.stringify(narrowTable.headBoxes)}`);
+  ok(narrowTable.subBoxes[0].right <= narrowTable.subBoxes[1].left && narrowTable.subBoxes[1].right <= narrowTable.subBoxes[2].left,
+    `${name}: narrow 200px subrow text overlap: ${JSON.stringify(narrowTable.subBoxes)}`);
+  ok(narrowTable.headRowWidth >= narrowTable.scrollWidth - 1,
+    `${name}: narrow 200px header bar width (${narrowTable.headRowWidth}) < scrollWidth (${narrowTable.scrollWidth})`);
+
   // Forced colours in the table layout.
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto(`${base}/${table}`);
