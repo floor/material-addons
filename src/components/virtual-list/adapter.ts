@@ -9,9 +9,10 @@ export interface VirtualListConfig<T extends VirtualListItem = VirtualListItem>
   variant?: ListVariant;
   /**
    * Size of a row in CSS pixels. Defaults to a fixed 56 px for single-line
-   * rows; with autosize() and neither a fixed size nor an estimate, the
-   * adapter writes a 56 px estimatedHeight/estimatedWidth instead and leaves
-   * the fixed size unset.
+   * rows (280 px along the main axis when carousel() is present); with
+   * autosize() and neither a fixed size nor an estimate, the adapter writes a
+   * 56 px estimatedHeight/estimatedWidth instead and leaves the fixed size
+   * unset.
    */
   item?: Omit<CreateVListConfig<T>["item"], "template">;
   /** Text for the data() status area, or false to omit it. */
@@ -55,8 +56,10 @@ export function createVirtualListAdapter<
   const main = horizontal ? "width" : "height";
   const estimateKey = horizontal ? "estimatedWidth" : "estimatedHeight";
   const hasAutoSize = plugins.some((plugin) => plugin.name === "autosize");
+  const hasCarousel = plugins.some((plugin) => plugin.name === "carousel");
+  const defaultSize = hasCarousel ? 280 : 56;
   const size = item?.[main] === undefined && item?.[estimateKey] === undefined
-    ? (hasAutoSize ? { [estimateKey]: 56 } : { [main]: 56 })
+    ? (hasAutoSize ? { [estimateKey]: defaultSize } : { [main]: defaultSize })
     : {};
   const gap = item?.gap ?? readGap(config.container, variant, horizontal) ?? (variant === "segmented" ? 2 : 0);
   const extra: VListPlugin<T, unknown>[] = [];

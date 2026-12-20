@@ -13,6 +13,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { checkVirtualListM2a } from "./check-virtual-list-m2a.mjs";
+import { checkVirtualListM2b } from "./check-virtual-list-m2b.mjs";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -643,6 +644,7 @@ try {
 
       // ── M2a: AutoSize, Data, Page, Snapshots and lifecycle cases ─────
       await checkVirtualListM2a(page, browser, name, url, axeSource, check);
+      await checkVirtualListM2b(browser, name, url, axeSource, check);
 
       // ── Accessibility scan in both engines ───────────────────────────
       await page.addScriptTag({ content: axeSource });

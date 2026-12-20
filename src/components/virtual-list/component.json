@@ -5,9 +5,17 @@
     "export type { RestoreVirtualListSnapshotOptions, VirtualListConfig, VirtualListItem, VirtualListSnapshotScope, VirtualListStatusConfig } from \"./virtual-list\";"
   ],
   "docs": [
-    "| The virtual list factory, snapshot helpers and types | `material-addons/virtual-list` |"
+    "| The virtual list factory, snapshot helpers and types | `material-addons/virtual-list` |",
+    "| Material action, search, sortable, transition and carousel recipes | `material-addons/virtual-list/recipes` |",
+    "| The recipe stylesheet for Search, Sortable, Transition and Carousel | `material-addons/virtual-list/recipes.css` |"
   ],
   "checks": [
-    { "title": "Material virtual list rows, selection, groups, scrollbar, autosize, data, page and snapshots in Chromium and WebKit" }
+    {
+      "title": "Material virtual list rows, plugins, actions, search, sortable, transition and carousel in Chromium and WebKit"
+    }
+  ],
+  "build": [
+    "index",
+    "recipes"
   ]
 }
