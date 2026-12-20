@@ -2,10 +2,32 @@
 
 Published as `mtrl-addons` up to 0.9.x. This file has written notes from 0.8.0, and the commit history below for everything earlier.
 
-## [3.3.0] - 2026-11-23
+## [3.3.0] - 2026-12-20
 
 ### Added
 
+- The virtual list: `createVirtualList` adapts `vlist` with Material list
+  anatomy, keyed selection and focus across recycling, and Selection, A11y,
+  Groups and Scrollbar recipes. `material-addons/virtual-list/recipes` adds
+  Search, Sortable, Transition and Carousel recipes with their own
+  `recipes.css` stylesheet. `vlist` `^3.12.0` is a runtime dependency.
+- The accordion: `createAccordion` and `<m-accordion-list>` provide a
+  table-shaped disclosure list with Drawer reveal motion and rich panel rows,
+  plus the table layout, sorting, indented sub-rows and rich panels.
+- The chart core behind `material-addons/charts`: stable theme-derived series
+  slots with dash, marker and hatch fallbacks, band, linear, time and radial
+  scales, an inline SVG plot, a native data table, a polite live status line
+  and point navigation on a single tab stop. `createBarChart`,
+  `createLineChart`, `createPieChart`, `createSparkline`, `createGauge`,
+  `createScatterChart` and `createRadarChart` and their elements build on it.
+- `createEventCalendar` and `<m-event-calendar>` show a read-only month grid
+  and chronological agenda over keyed events, with controlled navigation,
+  display time zones and a keyboard date grid.
+- `createNavigationTabs` and `<m-navigation-tabs>` add page links with a
+  current-page indicator, server rendering and React, Vue, Solid and Svelte
+  adapters.
+- `createTimeline` and `<m-timeline>` show a read-only chronological list
+  with stable event ids and native list and time semantics.
 - `createPaginator` and `<m-paginator>` provide page navigation, a live
   item range, a rows-per-page selector and optional numbered buttons.
   Page changes are cancellable.
@@ -17,38 +39,41 @@ Published as `mtrl-addons` up to 0.9.x. This file has written notes from 0.8.0, 
   outlined and filled variants, with an optional action and cancellable
   dismissal. Dismissing a focused alert moves focus to the next eligible
   control, or to the previous one if needed.
-- `createDataGrid` virtualizes table rows and supports sortable columns,
-  single or multiple row selection, and cell keyboard navigation in
-  both writing directions. Selection stays in place as rows recycle.
 - `createRating` and `<m-rating>` support whole and half stars, keyboard
   input, a read-only score and form submission with required validation.
-- The paginator, breadcrumb, alert and rating ship with shadow styles
-  and adapters for React, Vue, Svelte and Solid.
-- `createTree`, `<m-tree>` and `<m-tree-item>` provide expanding nodes,
-  keyboard navigation, type-ahead, selection and lazy children.
-  `material-addons/components/tree/virtual` adds `createVirtualTree`
-  for large trees.
-- Horizontal steppers adapt when their labels do not fit. They keep the
-  active label visible and truncate it as needed, then fall back to dots
-  at tighter widths. Each step keeps its full accessible name.
+- `createOtpField`, `createNumberField`, `createFieldset`,
+  `createCheckboxGroup`, `createDateTimePicker`, `createDurationPicker`,
+  `createAvatarGroup`, `createPopover` and `createPreviewCard` add new form,
+  grouping, overlay and preview controls.
+- The paginator, breadcrumb, alert, rating, navigation tabs, charts and
+  other new components ship with shadow styles and framework adapters.
 
 ### Changed
 
-- The data grid and virtual tree use `vlist` as a runtime dependency
-  (`>=3.8.6 <4.0.0`). The standard tree entry keeps its own DOM rendering.
-- The Sass styles index forwards the skeleton component name as
-  `$skeleton-component` alongside the tree's `$tree-component`.
+- The package requires `material` `^3.20.1` as its Material peer dependency.
+- The virtual list recipes ship in the optional
+  `material-addons/virtual-list/recipes` entry and `recipes.css` stylesheet,
+  keeping the shared virtual list stylesheet within its size budget.
 
 ### Fixed
 
-- An avatar hides a failed image and falls back to initials when needed,
-  preserving its accessible name. A subsequent image that loads restores
-  the image display.
-- A vertical stepper treats `labelPlacement: "bottom"` as `"end"` so the
-  indicators and connectors stay aligned and the label sits beside them.
-- `material-addons/styles` includes the autocomplete popup's listbox
-  stylesheet in Material's listbox layer. The popup gets its surface,
-  elevation, corners and row spacing from the shipped stylesheet.
+- The color picker positions its saturation and brightness area handle by
+  percentage like the hue and opacity handles, so its coordinates hold after
+  a plain append, when a hidden dialog or popover is shown and across resizes.
+- Horizontal stepper headers give each label its natural width and let the
+  connectors take the remaining space. Labels keep words intact, and the
+  stepper switches to compact mode when the full row cannot fit.
+
+### Removed
+
+- The autocomplete component, published in 3.2.0, is removed; nothing replaces
+  it. Filtering belongs to the select, in a later material release.
+- The expansion panel, published in 3.2.0, is removed; use the accordion
+  instead.
+- The 18 components built after 3.2.0 and dropped before release are table,
+  data-grid, sort-header, tree, long-list, image-list, page-indicator,
+  context-menu, playground, surface, scroll-area, link, field-wrapper,
+  time-text, meter, navigation-menu, menubar and transfer-list.
 
 ## [3.2.0] - 2026-11-20
 

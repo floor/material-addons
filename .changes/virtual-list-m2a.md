@@ -1,3 +1,0 @@
-Section: Added
-
-**Virtual list.** Add AutoSize, Data, Page and Snapshots recipes to `material-addons/virtual-list`. AutoSize measures natural rows with the adapter's 56 px estimate preset and segmented top alignment; Data paints inert safe placeholders, exposes `aria-busy` and presents loading, empty and error with a core loading indicator and Retry button; Page follows the document scrollport with live `scrollPadding` and sticky group headers; Snapshots ships `virtualListSnapshotKey` and `restoreVirtualListSnapshot` for scoped, valid-ID-only selection restoration without stolen focus or entrance motion. Also cover two lists, empty-to-visible layout, identical-object pool reuse, in-place swaps, recycled headings and teardown. vlist remains unchanged at `^3.12.0`.
