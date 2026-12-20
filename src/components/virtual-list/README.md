@@ -45,7 +45,7 @@ The adapter is factory-only: import `createVirtualList` from `material-addons/vi
 | `orientation` | `"vertical"` | `"horizontal"` scrolls along the inline axis with the default 56 px cross size and inline insets. |
 | `overscan` | vlist default | Number of extra rows mounted beyond the visible window. |
 | `ariaLabel` | none | Accessible name placed on the list content element. |
-| `item` | `{ height: 56 }` vertical, `{ width: 56 }` horizontal | Main-axis `height` or `width`, `gap`, `striped`, `estimatedHeight` and `estimatedWidth` for measured rows. With `autosize()`, an omitted size becomes a 56 px estimate; without it, 56 px fixed. Segmented gap defaults to 2 px; standard gap defaults to 0. A resolved CSS gap is read when `gap` is unset. |
+| `item` | `{ height: 56 }` vertical, `{ width: 56 }` horizontal | Main-axis `height` or `width`, `gap`, `striped`, `estimatedHeight` and `estimatedWidth` for measured rows. With `autosize()`, the adapter writes a 56 px estimate when no fixed size or estimate is set; without it, 56 px fixed. Segmented gap defaults to 2 px; standard gap defaults to 0. A resolved CSS gap is read when `gap` is unset. |
 | `status` | on for `data()` | Messages for the data() status area (`loading`, `empty`, `error`, `retry`), or `false` to omit it. |
 | `reverse` | vlist default | Forwarded to vlist's scroll model. |
 | `scroll` | vlist default | Forwarded to vlist's scroll configuration. |
@@ -92,7 +92,7 @@ Selection and A11y own the listbox keyboard when either is present. Pass the sam
 
 Groups expects sorted items and a header template; `aria-setsize` counts data rows only. In a display list a group header is `role=listitem` with its heading kept; in a listbox the header and headings are `role=presentation`. Scrollbar works with vertical and horizontal lists and keeps a stable gutter when asked.
 
-AutoSize reads `item.estimatedHeight` or `item.estimatedWidth`. The `autosize()` plugin also supplies a 56 px estimate when neither a fixed size nor an estimate is set. Core media slots keep their 100×56 video and 114×64 three-line boxes. No second observer is created per row.
+AutoSize reads `item.estimatedHeight` or `item.estimatedWidth`. The adapter supplies a 56 px estimate when `autosize()` is in the plugin tuple and neither a fixed size nor an estimate is set. Core media slots keep their 100×56 video and 114×64 three-line boxes. No second observer is created per row.
 
 Data rows that have not loaded render as inert, hidden placeholders with the core List text mask. The list root carries `aria-busy` while loading. One status region presents loading, empty and error states with a core loading indicator and a core Retry button; pass `status: false` to omit it.
 

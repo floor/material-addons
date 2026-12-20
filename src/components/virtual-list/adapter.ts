@@ -7,7 +7,12 @@ export interface VirtualListConfig<T extends VirtualListItem = VirtualListItem>
   extends Omit<CreateVListConfig<T>, "classPrefix" | "item" | "padding"> {
   /** Material List presentation. Defaults to standard. */
   variant?: ListVariant;
-  /** Size of a row in CSS pixels. Defaults to 56 for single-line rows. */
+  /**
+   * Size of a row in CSS pixels. Defaults to a fixed 56 px for single-line
+   * rows; with autosize() and neither a fixed size nor an estimate, the
+   * adapter writes a 56 px estimatedHeight/estimatedWidth instead and leaves
+   * the fixed size unset.
+   */
   item?: Omit<CreateVListConfig<T>["item"], "template">;
   /** Text for the data() status area, or false to omit it. */
   status?: VirtualListStatusConfig | false;
