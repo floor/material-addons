@@ -1,9 +1,9 @@
 // src/components/paginator/index.ts
 
 /**
- * Paginator module: one page of a set, with a rows-per-page select and page
- * navigation. The barrel exports the factory and its public types; the
- * constants live on `material-addons/components/paginator/constants`.
+ * Paginator module: a small standalone pager with a range look and a dots
+ * look. The barrel exports the factory and its public types; the constants
+ * live on `material-addons/components/paginator/constants`.
  *
  * @module components/paginator
  */
@@ -15,5 +15,6 @@ export type {
   PaginatorComponent,
   PaginatorConfig,
   PaginatorEvents,
+  PaginatorLook,
   PaginatorRange,
 } from "./types";

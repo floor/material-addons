@@ -1,9 +1,12 @@
 // src/components/paginator/paginator.ts
 
 /**
- * The paginator: a rows-per-page select, the live range line, and the page
- * navigation. It composes into paged views, which set `page`, `pageSize`,
- * `pageSizes` and `total` and listens for the cancelable element `change`.
+ * The paginator: a small standalone component with two looks.
+ *
+ * `range` shows an Items per page select, the live range line and previous and
+ * next icon buttons. `dots` shows previous, one dot per page within a sliding
+ * capped window, and next. Both use material's icon button and select parts
+ * and M3 tokens.
  *
  * The paginator is an exception the naming guide records: `page` is a
  * positional model, like carousel `index`, not `value`. `setPage` is the
@@ -11,10 +14,11 @@
  */
 
 import { createBase, pipe, withDisabled, withElement, withEvents, withLifecycle } from "material/core/compose";
+import type { SelectComponent } from "material/components/select";
 import { PAGINATOR_CLASSES, PAGINATOR_DEFAULTS, PAGINATOR_EVENTS, PAGINATOR_MODIFIERS } from "./constants";
 import { createBaseConfig, getElementConfig, type PaginatorSettings } from "./config";
+import { withDots, type DotsFeature } from "./features/withDots";
 import { withNavigation, type NavigationFeature } from "./features/withNavigation";
-import { withNumberedPages, type NumberedPagesFeature } from "./features/withNumberedPages";
 import { withPageSize, type PageSizeFeature } from "./features/withPageSize";
 import { getApiConfig, withAPI } from "./api";
 import type {
@@ -32,11 +36,11 @@ export type { PaginatorComponent };
 export interface PaginatorCore {
   settings: PaginatorSettings;
   state: { page: number; pageSize: number; total: number; disabled: boolean };
-  pageSize: PageSizeFeature;
+  pageSize?: PageSizeFeature;
   navigation: NavigationFeature;
-  numbered: NumberedPagesFeature;
-  select: HTMLSelectElement;
-  range: HTMLElement;
+  dots?: DotsFeature;
+  select?: SelectComponent;
+  range?: HTMLElement;
   /** The guarded move; emits beforechange, then change when it commits */
   goTo: (page: number) => boolean;
   /** Silent writes: model and DOM, no events */
@@ -44,7 +48,6 @@ export interface PaginatorCore {
   setPageSize: (pageSize: number) => void;
   setPageSizes: (pageSizes: number[]) => void;
   setTotal: (total: number) => void;
-  setNumbered: (numbered: boolean) => void;
   getPageSizes: () => number[];
   getPageCount: () => number;
   getRange: () => PaginatorRange;
@@ -64,9 +67,6 @@ const positive = (value: unknown): number | undefined => {
   const number = Number(value);
   return Number.isFinite(number) && number >= 1 ? Math.floor(number) : undefined;
 };
-
-let instance = 0;
-const nextId = (): string => `mtrl-paginator-${++instance}`;
 
 const withPaginationCore =
   (settings: PaginatorSettings) =>
@@ -100,41 +100,48 @@ const withPaginationCore =
       return { start, end, total: state.total, page: state.page, pageSize: state.pageSize };
     };
 
-    const uid = nextId();
     const root = component.element;
-    const pageSize = withPageSize(settings, component.getClass, uid, (chosen) => {
-      if (destroyed || state.disabled) return;
-      const next = positive(chosen);
-      if (!next || next === state.pageSize) {
-        pageSize.sync(state.pageSize, pageSizes);
-        return;
-      }
-      if (!propose(1, next)) pageSize.sync(state.pageSize, pageSizes);
-    });
-    const range = document.createElement("p");
-    range.className = component.getClass(PAGINATOR_CLASSES.RANGE);
-    range.setAttribute("aria-live", "polite");
-    range.setAttribute("aria-atomic", "true");
 
+    const range = settings.look === "range" ? document.createElement("p") : undefined;
+    if (range) {
+      range.className = component.getClass(PAGINATOR_CLASSES.RANGE);
+      range.setAttribute("aria-live", "polite");
+      range.setAttribute("aria-atomic", "true");
+    }
+
+    const pageSize = settings.look === "range"
+      ? withPageSize(settings, component.getClass, (chosen) => {
+        if (destroyed || state.disabled) return;
+        const next = positive(chosen);
+        if (!next || next === state.pageSize) {
+          pageSize!.sync(state.pageSize, pageSizes, state.disabled);
+          return;
+        }
+        if (!propose(1, next)) pageSize!.sync(state.pageSize, pageSizes, state.disabled);
+      })
+      : undefined;
     const navigation = withNavigation(
-      settings, component.getClass, () => ({ page: state.page, pageCount: getPageCount() }), (target) => void goTo(target),
+      settings, component.getClass, () => state.page, (target) => void goTo(target),
     );
-    const numberedPages = withNumberedPages(settings, component.getClass, navigation.pages, (target) => void goTo(target));
+    const dots = settings.look === "dots"
+      ? withDots(settings, component.getClass, (target) => void goTo(target))
+      : undefined;
 
-    root.append(pageSize.element, range, navigation.element);
+    if (dots) root.append(navigation.prev.element, dots.element, navigation.next.element);
+    else root.append(pageSize!.element, range!, navigation.prev.element, navigation.next.element);
 
     const drawRange = (): void => {
+      if (!range) return;
       const current = getRange();
       range.textContent = settings.formatRange?.(current) ?? `${current.start}–${current.end} of ${current.total}`;
     };
     const refresh = (): void => {
       const pageCount = getPageCount();
       state.page = Math.min(Math.max(1, state.page), pageCount);
-      pageSize.sync(state.pageSize, pageSizes);
-      navigation.sync(state.page, pageCount, state.disabled, settings.ends !== false);
-      numberedPages.render({ page: state.page, pageCount, disabled: state.disabled });
+      pageSize?.sync(state.pageSize, pageSizes, state.disabled);
+      navigation.sync(state.page, pageCount, state.disabled);
+      dots?.sync(state.page, pageCount, state.disabled);
       root.classList.toggle(component.getClass(PAGINATOR_MODIFIERS.DISABLED), state.disabled);
-      pageSize.select.disabled = state.disabled;
       drawRange();
       stateListeners.forEach((listener) => listener());
     };
@@ -180,10 +187,6 @@ const withPaginationCore =
       return propose(target, state.pageSize);
     };
 
-    const silent = (): void => {
-      refresh();
-    };
-
     refresh();
 
     const core: PaginatorCore = {
@@ -191,46 +194,42 @@ const withPaginationCore =
       state,
       pageSize,
       navigation,
-      numbered: numberedPages,
-      select: pageSize.select,
+      dots,
+      select: pageSize?.select,
       range,
       goTo,
       setPage: (page) => {
         const next = positive(page);
         if (!next) return;
         state.page = Math.min(next, getPageCount());
-        silent();
+        refresh();
       },
       setPageSize: (size) => {
         const next = positive(size);
         if (!next) return;
         state.pageSize = next;
         state.page = Math.min(state.page, getPageCount());
-        silent();
+        refresh();
       },
       setPageSizes: (sizes) => {
         pageSizes = sizes.filter((size) => positive(size) !== undefined).map((size) => positive(size)!);
-        silent();
+        refresh();
       },
       getPageSizes: () => [...pageSizes],
       setTotal: (total) => {
         const number = Number(total);
         state.total = Number.isFinite(number) ? Math.max(0, Math.floor(number)) : 0;
         state.page = Math.min(state.page, getPageCount());
-        silent();
-      },
-      setNumbered: (next) => {
-        settings.numbered = next;
-        silent();
+        refresh();
       },
       getPageCount,
       getRange,
       stateListeners,
       destroy: () => {
         destroyed = true;
-        pageSize.destroy();
+        pageSize?.destroy();
         navigation.destroy();
-        numberedPages.destroy();
+        dots?.destroy();
         stateListeners.length = 0;
       },
     };

@@ -1,7 +1,7 @@
 // src/components/paginator/api.ts
 
 import type { PaginatorCore } from "./paginator";
-import type { PaginatorComponent, PaginatorEvents } from "./types";
+import type { PaginatorComponent } from "./types";
 
 interface ApiOptions {
   element: HTMLElement;
@@ -50,10 +50,6 @@ export const withAPI =
       getPageCount: core.getPageCount,
       getRange: core.getRange,
       goTo: (page) => core.goTo(page),
-      setNumbered: (numbered) => {
-        core.setNumbered(numbered);
-        return self();
-      },
       enable: () => {
         disabled.enable();
         core.state.disabled = false;
