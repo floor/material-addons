@@ -35,6 +35,7 @@ The example shows one selected contact. For a display list call the factory with
 
 The adapter is factory-only: import `createVirtualList` from `material-addons/virtual-list`.
 Optional Material helpers live in `material-addons/virtual-list/recipes`.
+Their styles live in `material-addons/virtual-list/recipes.css` and are not in the shared stylesheet.
 Each helper returns or wraps the native vlist plugin without a proxy API.
 The peer range is Material `^3.20.1` for the core row renderer.
 The runtime dependency is vlist `^3.12.0`.
@@ -150,6 +151,7 @@ With `materialTransition`, vlist's adjacent-row focus restoration runs first.
 ```javascript
 import 'material/styles';
 import 'material-addons/styles';
+import 'material-addons/virtual-list/recipes.css';
 import { createSearch } from 'material/components/search';
 import { createVirtualList } from 'material-addons/virtual-list';
 import { bindVirtualListSearch, materialSearch } from 'material-addons/virtual-list/recipes';
@@ -159,6 +161,9 @@ document.body.append(bar.element);
 const list = createVirtualList({ container, items }, [materialSearch()]);
 const binding = bindVirtualListSearch(list, bar);
 ```
+
+Import the recipes stylesheet only when using recipe helpers.
+The base virtual list needs material-addons/styles only.
 
 Search operates on the local collection.
 For remote data use a new `data()` query through your adapter instead of search.
@@ -257,12 +262,12 @@ A11y and Selection own vlist's selection announcements. The data() status region
 
 `destroy()` removes list DOM, pooled rows, row bindings, status components and plugin listeners, and is safe to call twice. Recycling releases adapter classes, segment and top-alignment stamps, placeholder state, disabled attributes and row bindings before a pooled host is repainted, so stale state does not leak.
 
-The minified gzip budget is 5 KiB for the component and 16 KiB combined with the vlist engine base.
+The minified gzip budget is 4 KiB for the component and 15 KiB combined with the vlist engine base.
 `bun run size:virtual-list` fails above either budget and reports the recipes entry and each plugin delta.
 
-The factory measures 2.71 KiB with the carousel default size; the stylesheet is 2.22 KiB.
-M2b recipe styles add about 0.97 KiB to the shared stylesheet.
-The component measures 4.93 KiB and combined initial 15.21 KiB.
-The recipes entry builds separately at 3.25 KiB so the default factory does not carry recipe helpers.
+The factory measures 2.71 KiB with the carousel default size; the shared stylesheet is 1.25 KiB.
+The component measures 3.96 KiB and combined initial 14.24 KiB.
+The optional recipes entry builds separately at 3.25 KiB JS and 1.38 KiB CSS gzip.
+The default factory and shared stylesheet do not carry recipe helpers or recipe styles.
 
 The existing Long List component remains available alongside this adapter.

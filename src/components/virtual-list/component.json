@@ -6,7 +6,8 @@
   ],
   "docs": [
     "| The virtual list factory, snapshot helpers and types | `material-addons/virtual-list` |",
-    "| Material action, search, sortable, transition and carousel recipes | `material-addons/virtual-list/recipes` |"
+    "| Material action, search, sortable, transition and carousel recipes | `material-addons/virtual-list/recipes` |",
+    "| The optional attributes and plugin recipe stylesheet | `material-addons/virtual-list/recipes.css` |"
   ],
   "checks": [
     {

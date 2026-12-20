@@ -108,6 +108,8 @@ const EXPECTED_PATHS = [
   "dist/adapters/solid-paginator.d.ts",
   "dist/adapters/vue-paginator.d.ts",
   "dist/components/playground/playground.css",
+  "dist/components/virtual-list/recipes.css",
+  "src/styles/components/_virtual-list-recipes.scss",
   "dist/components/playground/schema.mjs",
   "dist/elements/css/paginator.css",
   "dist/elements/css/paginator.d.ts",

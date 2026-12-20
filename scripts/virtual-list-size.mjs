@@ -4,8 +4,8 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as sass from "sass";
 
-const COMPONENT_BUDGET = 5 * 1024;
-const COMBINED_BUDGET = 16 * 1024;
+const COMPONENT_BUDGET = 4 * 1024;
+const COMBINED_BUDGET = 15 * 1024;
 const factory = resolve("src/components/virtual-list/index.ts");
 const recipes = resolve("src/components/virtual-list/recipes.ts");
 const vlistEntry = fileURLToPath(import.meta.resolve("vlist"));
@@ -32,6 +32,12 @@ const css = sass.compile("src/styles/components/_virtual-list.scss", {
   logger: sass.Logger.silent,
 }).css;
 const cssBytes = gzipSync(css).length;
+const recipeCss = sass.compile("src/styles/components/_virtual-list-recipes.scss", {
+  loadPaths: [resolve("node_modules")],
+  style: "compressed",
+  logger: sass.Logger.silent,
+}).css;
+const recipeCssBytes = gzipSync(recipeCss).length;
 const ownBytes = await gzipBundle(factory, ["material", "vlist"]);
 const recipeBytes = await gzipBundle(recipes, ["material", "vlist"]);
 const withEngine = await gzipBundle(factory, ["material"], [resolveEngine]);
@@ -42,7 +48,7 @@ try {
   writeFileSync(probe, 'export { createVList } from "vlist";\n');
   const baseBytes = await gzipBundle(probe, [], [resolveEngine]);
   console.log(`Factory ${kb(ownBytes)} KiB, stylesheet ${kb(cssBytes)} KiB, component ${kb(componentBytes)} KiB gzip (budget ${kb(COMPONENT_BUDGET)} KiB)`);
-  console.log(`Recipes ${kb(recipeBytes)} KiB gzip (optional material-addons/virtual-list/recipes entry)`);
+  console.log(`Recipes ${kb(recipeBytes)} KiB JS, recipe stylesheet ${kb(recipeCssBytes)} KiB CSS gzip (optional material-addons/virtual-list/recipes and recipes.css entries)`);
   console.log(`Engine base ${kb(baseBytes)} KiB, combined initial ${kb(combinedBytes)} KiB gzip (budget ${kb(COMBINED_BUDGET)} KiB)`);
   const driver = readFileSync(new URL("./synthetic-driver.js", import.meta.resolve("vlist")));
   console.log(`Lazy synthetic driver ${kb(gzipSync(driver).length)} KiB gzip`);

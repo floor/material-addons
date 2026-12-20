@@ -236,6 +236,7 @@
       "types": "./dist/components/virtual-list/recipes.d.ts",
       "import": "./dist/components/virtual-list/recipes.mjs"
     },
+    "./virtual-list/recipes.css": "./dist/components/virtual-list/recipes.css",
     "./components/*": {
       "types": "./dist/components/*/index.d.ts",
       "import": "./dist/components/*/index.mjs"

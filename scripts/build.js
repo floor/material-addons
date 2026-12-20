@@ -309,7 +309,8 @@ const buildStyles = async () => {
     console.log("✓ SCSS build successful");
     console.log(`  CSS bundle: ${cssSize.toFixed(2)} KB`);
 
-    return await buildElementStyles();
+    if (!(await buildElementStyles())) return false;
+    return await buildComponentExtraStyles();
   } catch (error) {
     console.error("❌ SCSS build error:", error.message);
 
@@ -335,6 +336,34 @@ const buildStyles = async () => {
 
     return false;
   }
+};
+
+/**
+ * Optional component stylesheets that ship beside a separate module entry
+ * rather than in the shared styles.css bundle.
+ */
+const buildComponentExtraStyles = async () => {
+  const sheets = [
+    { name: "virtual-list/recipes", source: "src/styles/components/_virtual-list-recipes.scss" },
+  ];
+  for (const { name, source } of sheets) {
+    const result = Bun.spawn(
+      ["npx", "sass", source, "--style=compressed", "--no-source-map", "--load-path=node_modules"],
+      { cwd: ROOT_DIR, stdio: ["inherit", "pipe", "pipe"] },
+    );
+    const [css, stderr] = await Promise.all([
+      new Response(result.stdout).text(), new Response(result.stderr).text(),
+    ]);
+    if ((await result.exited) !== 0) {
+      console.error(`Component stylesheet build failed: ${name}`, stderr);
+      return false;
+    }
+    const output = join(DIST_DIR, "components", `${name}.css`);
+    await mkdir(dirname(output), { recursive: true });
+    await Bun.write(output, css);
+    console.log(`  Component stylesheet ${name}: ${(css.length / 1024).toFixed(2)} KB`);
+  }
+  return true;
 };
 
 /**
