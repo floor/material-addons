@@ -536,7 +536,7 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     currentColumns = columns.length ? [...columns] : [{ key: "title", title: "Section" }];
     element.style.setProperty("--mtrl-accordion-columns", currentColumns.map((column) =>
       column.width != null ? (typeof column.width === "number" ? `${column.width}px` : column.width as string)
-        : column.align === "end" ? "minmax(88px,max-content)" : "minmax(0,1fr)").join(" "));
+        : column.align === "end" ? "minmax(88px,max-content)" : "minmax(160px,1fr)").join(" "));
     const thead = createElement("div", "mtrl-accordion__thead");
     thead.setAttribute("role", "rowgroup");
     const headRow = createElement("div", "mtrl-accordion__tr mtrl-accordion__tr--header mtrl-accordion__line");

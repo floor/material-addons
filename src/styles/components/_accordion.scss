@@ -137,6 +137,13 @@ $pad: 12px 16px;
 .mtrl-accordion--table {
   display: block;
   inline-size: 100%;
+  overflow-x: auto;
+
+  .mtrl-accordion__thead,
+  .mtrl-accordion__item,
+  .mtrl-accordion__total {
+    min-inline-size: min-content;
+  }
 
   .mtrl-accordion__tr,
   .mtrl-accordion__subrow {
@@ -157,6 +164,8 @@ $pad: 12px 16px;
     display: flex;
     align-items: center;
     min-inline-size: 0;
+    overflow: hidden;
+    overflow-wrap: break-word;
     padding: $pad;
     box-sizing: border-box;
   }
