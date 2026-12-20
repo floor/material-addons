@@ -43,7 +43,7 @@ try {
   console.log(`Engine base ${kb(baseBytes)} KiB, combined initial ${kb(combinedBytes)} KiB gzip (budget ${kb(COMBINED_BUDGET)} KiB)`);
   const driver = readFileSync(new URL("./synthetic-driver.js", import.meta.resolve("vlist")));
   console.log(`Lazy synthetic driver ${kb(gzipSync(driver).length)} KiB gzip`);
-  for (const plugin of ["selection", "a11y", "groups", "scrollbar"]) {
+  for (const plugin of ["selection", "a11y", "groups", "scrollbar", "autosize", "data", "page", "snapshots"]) {
     writeFileSync(probe, `export { createVList, ${plugin} } from "vlist";\n`);
     const pluginBytes = await gzipBundle(probe, [], [resolveEngine]);
     console.log(`${plugin} adds ${kb(pluginBytes - baseBytes)} KiB gzip to the tree-shaken engine`);

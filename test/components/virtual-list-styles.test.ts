@@ -18,4 +18,13 @@ test("virtual list styles use Material tokens and springs with no literal colour
   expect(source).toContain("m.focus-ring(");
   expect(source).toContain("m.spring(opacity, fast-effects)");
   expect(source).not.toContain("150ms");
+
+  for (const marker of [
+    "mtrl-virtual-list-engine--page",
+    "overflow: visible",
+    "mtrl-virtual-list__status",
+    "mtrl-list__item--placeholder",
+    "mtrl-virtual-list--restoring",
+    "transition: none !important",
+  ]) expect(source).toContain(marker);
 });

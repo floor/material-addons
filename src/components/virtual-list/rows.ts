@@ -20,12 +20,15 @@ export type PaintListRow<T extends VirtualListItem> = (
 interface MountedRow<T> {
   item: T;
   index: number;
+  placeholder?: boolean;
   dispose?: () => void;
 }
 
 const itemClass = "mtrl-list__item";
 const selectedClass = "mtrl-list__item--selected";
 const disabledClass = "mtrl-list__item--disabled";
+const placeholderClass = "mtrl-list__item--placeholder";
+const topAlignedClass = "mtrl-list__item--top-aligned";
 
 const segmentAt = (index: number, first: number, count: number): Segment => {
   if (count === 1) return "only";
@@ -44,8 +47,10 @@ export function materialRows<T extends VirtualListItem>(
 
   function release(row: HTMLElement, entry: MountedRow<T>) {
     entry.dispose?.();
-    row.classList.remove(itemClass, selectedClass, disabledClass);
+    row.classList.remove(itemClass, selectedClass, disabledClass, placeholderClass, topAlignedClass);
     row.removeAttribute("aria-disabled");
+    row.removeAttribute("aria-hidden");
+    row.removeAttribute("inert");
     delete row.dataset.segment;
   }
 
@@ -63,6 +68,7 @@ export function materialRows<T extends VirtualListItem>(
     hooks: {
       onCommit(state) {
         const { dom, items, hooks, config } = context;
+        const horizontal = (config.axis as { primary?: string } | undefined)?.primary === "x";
         // Groups reports data indices in its commit state and layout indices in the DOM.
         const groupLayout = hooks.get("getGroupLayout")?.() as GroupLayout | undefined;
         for (let position = 0; position < state.visibleCount; position++) {
@@ -75,19 +81,32 @@ export function materialRows<T extends VirtualListItem>(
           const isDivider = item.kind === "divider";
           const isHeader = item.kind === "subheader";
           const isItem = !isDivider && !isHeader;
+          const placeholder = isItem && row.classList.contains("mtrl-virtual-list-engine-item--placeholder");
           const rowClass = isDivider ? "mtrl-list__divider" : isHeader ? "mtrl-list__subheader" : itemClass;
           let entry = previous.get(row);
-          if (!entry || entry.item !== item || entry.index !== index
+          const sameItem = placeholder ? entry?.placeholder === true : entry?.placeholder !== true && entry?.item === item;
+          if (!entry || !sameItem || entry.index !== index
             || (!isDivider && !row.firstChild) || !row.classList.contains(rowClass)) {
             if (entry) release(row, entry);
             if (isItem) row.classList.add(itemClass);
             const dispose = paint(row, item, index);
-            entry = { item, index, ...(dispose && { dispose }) };
+            entry = { item, index, ...(placeholder && { placeholder }), ...(dispose && { dispose }) };
           }
-          row.classList.toggle(selectedClass, isItem && row.classList.contains(`${config.classPrefix}-item--selected`));
-          row.classList.toggle(disabledClass, isItem && item.disabled === true);
-          if (isItem && item.disabled) row.setAttribute("aria-disabled", "true");
-          else row.removeAttribute("aria-disabled");
+          if (placeholder) {
+            row.classList.add(placeholderClass);
+            row.classList.remove(selectedClass, disabledClass);
+            row.setAttribute("inert", "");
+            row.setAttribute("aria-hidden", "true");
+            row.setAttribute("aria-disabled", "true");
+          } else {
+            row.classList.remove(placeholderClass);
+            row.removeAttribute("inert");
+            row.removeAttribute("aria-hidden");
+            row.classList.toggle(selectedClass, isItem && row.classList.contains(`${config.classPrefix}-item--selected`));
+            row.classList.toggle(disabledClass, isItem && item.disabled === true);
+            if (isItem && item.disabled) row.setAttribute("aria-disabled", "true");
+            else row.removeAttribute("aria-disabled");
+          }
           if (isDivider) row.setAttribute("role", "separator");
           else if (isHeader) row.setAttribute("role", "presentation");
           else if (row.getAttribute("role") === "separator" || row.getAttribute("role") === "presentation"
@@ -100,6 +119,12 @@ export function materialRows<T extends VirtualListItem>(
             const segment = segmentAt(index, group?.firstDataIndex ?? 0, group?.count ?? state.totalItems);
             if (row.dataset.segment !== segment) row.dataset.segment = segment;
           }
+          if (variant === "segmented" && !horizontal && isItem) {
+            const height = parseFloat(row.style.height);
+            row.classList.toggle(topAlignedClass, Number.isFinite(height) && height >= 80);
+          } else {
+            row.classList.remove(topAlignedClass);
+          }
           current.set(row, entry);
         }
         for (const [row, entry] of previous) {
@@ -111,7 +136,7 @@ export function materialRows<T extends VirtualListItem>(
           contentElement.setAttribute("tabindex", "0");
         }
         if (groupLayout) {
-          for (const header of contentElement.querySelectorAll<HTMLElement>(".mtrl-virtual-list-engine-group-header")) {
+          for (const header of contentElement.querySelectorAll<HTMLElement>(`.${context.config.classPrefix}-group-header`)) {
             if (listboxMode) {
               header.setAttribute("role", "presentation");
               for (const heading of header.querySelectorAll<HTMLElement>("h1,h2,h3,h4,h5,h6,[role='heading']")) {

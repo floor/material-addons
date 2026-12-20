@@ -1,13 +1,13 @@
 {
   "public": true,
   "barrel": [
-    "export { createVirtualList } from \"./virtual-list\";",
-    "export type { VirtualListConfig, VirtualListItem } from \"./virtual-list\";"
+    "export { createVirtualList, restoreVirtualListSnapshot, virtualListSnapshotKey } from \"./virtual-list\";",
+    "export type { RestoreVirtualListSnapshotOptions, VirtualListConfig, VirtualListItem, VirtualListSnapshotScope, VirtualListStatusConfig } from \"./virtual-list\";"
   ],
   "docs": [
-    "| The virtual list factory and types | `material-addons/virtual-list` |"
+    "| The virtual list factory, snapshot helpers and types | `material-addons/virtual-list` |"
   ],
   "checks": [
-    { "title": "Material virtual list rows, selection, groups and scrollbar in Chromium and WebKit" }
+    { "title": "Material virtual list rows, selection, groups, scrollbar, autosize, data, page and snapshots in Chromium and WebKit" }
   ]
 }
