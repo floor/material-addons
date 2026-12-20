@@ -882,6 +882,168 @@ async function runEngine(name, browser, base) {
     && rtl.indentPadding === "32px" && rtl.subRowRight <= rtl.parentTextRight - 14,
   `${name}: RTL table reads ${JSON.stringify(rtl)}`);
 
+  // Narrow container (200 px) with a 3-column table: label keeps a usable minimum,
+  // no text overlaps across columns, and the table scrolls inline cleanly.
+  await page.goto(`${base}/${table}`);
+  await page.waitForFunction(() => window.accordionReady === true);
+  const narrowTable = await page.evaluate(async () => {
+    const { createAccordion } = await import("/dist/components/accordion/index.mjs");
+    const host = document.createElement("div");
+    host.style.inlineSize = "200px";
+    host.style.boxSizing = "border-box";
+    document.body.append(host);
+    const acc = createAccordion({
+      layout: "table",
+      columns: [
+        { key: "category", title: "Category" },
+        { key: "items", title: "Items", align: "end" },
+        { key: "budget", title: "Budget", align: "end" },
+      ],
+      rows: [
+        {
+          id: "design",
+          title: "Design",
+          expanded: true,
+          cells: { category: "Design", items: 4, budget: "$12,400" },
+          children: [
+            { id: "type", title: "Typography audit", cells: { category: "Typography audit", items: 2, budget: "$4,200" } },
+            { id: "tokens", title: "Component tokens", cells: { category: "Component tokens", items: 2, budget: "$8,200" } },
+          ],
+        },
+        {
+          id: "eng",
+          title: "Engineering",
+          cells: { category: "Engineering", items: 6, budget: "$18,600" },
+          children: [
+            { id: "core", title: "Core runtime", cells: { category: "Core runtime", items: 6, budget: "$18,600" } },
+          ],
+        },
+      ],
+      total: { category: "Total", items: 10, budget: "$31,000" },
+    });
+    host.append(acc.element);
+    const textRect = (node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const r = range.getBoundingClientRect();
+      return { left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10, width: Math.round(r.width * 10) / 10, height: Math.round(r.height * 10) / 10 };
+    };
+    const root = acc.element;
+    const ths = [...root.querySelectorAll('[role="columnheader"]')];
+    const headBoxes = ths.map((c) => ({ text: c.textContent.trim(), cellWidth: Math.round(c.getBoundingClientRect().width * 10) / 10, ...textRect(c) }));
+    const designLabel = root.querySelector('[data-id="design"] .mtrl-accordion__cell-text');
+    const designCell = root.querySelector('[data-id="design"] .mtrl-accordion__td--disclosure');
+    const engLabel = root.querySelector('[data-id="eng"] .mtrl-accordion__cell-text');
+    const subRow = root.querySelector('[data-id="design"] .mtrl-accordion__subrow');
+    const subCells = [...subRow.querySelectorAll('[role="cell"]')];
+    const subBoxes = subCells.map((c) => ({ text: c.textContent.trim(), cellWidth: Math.round(c.getBoundingClientRect().width * 10) / 10, ...textRect(c) }));
+    const headRowWidth = Math.round(root.querySelector(".mtrl-accordion__tr--header").getBoundingClientRect().width * 10) / 10;
+    const result = {
+      overflowX: getComputedStyle(root).overflowX,
+      clientWidth: root.clientWidth,
+      scrollWidth: root.scrollWidth,
+      pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      headRowWidth,
+      columnsProp: root.style.getPropertyValue("--mtrl-accordion-columns"),
+      headBoxes,
+      designCellWidth: Math.round(designCell.getBoundingClientRect().width * 10) / 10,
+      designText: textRect(designLabel),
+      engText: textRect(engLabel),
+      subBoxes,
+    };
+    acc.destroy();
+    host.remove();
+    return result;
+  });
+  console.log(`${name}: narrow 200px 3-col table measured:`, JSON.stringify(narrowTable));
+  ok(narrowTable.overflowX === "auto" && narrowTable.scrollWidth > narrowTable.clientWidth && narrowTable.pageOverflow <= 1,
+    `${name}: narrow 200px table should scroll inline cleanly without page overflow, got ${JSON.stringify({ overflowX: narrowTable.overflowX, clientWidth: narrowTable.clientWidth, scrollWidth: narrowTable.scrollWidth, pageOverflow: narrowTable.pageOverflow })}`);
+  ok(narrowTable.designCellWidth >= 140 && narrowTable.designText.height <= 40 && narrowTable.engText.height <= 40,
+    `${name}: narrow 200px label collapsed/wrapped: cellWidth=${narrowTable.designCellWidth} designText=${JSON.stringify(narrowTable.designText)} engText=${JSON.stringify(narrowTable.engText)}`);
+  ok(narrowTable.headBoxes[0].right <= narrowTable.headBoxes[1].left && narrowTable.headBoxes[1].right <= narrowTable.headBoxes[2].left,
+    `${name}: narrow 200px header text overlap: ${JSON.stringify(narrowTable.headBoxes)}`);
+  ok(narrowTable.subBoxes[0].right <= narrowTable.subBoxes[1].left && narrowTable.subBoxes[1].right <= narrowTable.subBoxes[2].left,
+    `${name}: narrow 200px subrow text overlap: ${JSON.stringify(narrowTable.subBoxes)}`);
+  ok(narrowTable.headRowWidth >= narrowTable.scrollWidth - 1,
+    `${name}: narrow 200px header bar width (${narrowTable.headRowWidth}) < scrollWidth (${narrowTable.scrollWidth})`);
+
+  // Long unbroken sortable header + plain long cell at 200 px and 280 px:
+  // text must wrap inside its track without clipping, keeping explicit column widths,
+  // and a default 2-column table at 280 px must fit without horizontal scroll.
+  const wrapAnd280 = await page.evaluate(async () => {
+    const { createAccordion } = await import("/dist/components/accordion/index.mjs");
+    const measureWrap = (containerWidth) => {
+      const host = document.createElement("div");
+      host.style.inlineSize = `${containerWidth}px`;
+      host.style.boxSizing = "border-box";
+      document.body.append(host);
+      const acc = createAccordion({
+        layout: "table",
+        columns: [
+          { key: "code", title: "SupercalifragilisticSortableHeader", sortable: true, width: 110 },
+          { key: "detail", title: "Details" },
+        ],
+        rows: [
+          {
+            id: "r1",
+            title: "UnbrokenIdentifierTokenValueForTestingWrap",
+            cells: {
+              code: "UnbrokenCodeToken1234567890",
+              detail: "UnbrokenDetailIdentifierValueForTestingWrap",
+            },
+          },
+        ],
+      });
+      host.append(acc.element);
+      const th0 = acc.element.querySelector('[role="columnheader"]');
+      const sortBtn = th0.querySelector(".mtrl-accordion__sort");
+      const tds = [...acc.element.querySelectorAll('.mtrl-accordion__tr--group [role="cell"]')];
+      const out = {
+        containerWidth,
+        th0Width: Math.round(th0.getBoundingClientRect().width * 10) / 10,
+        th0Overflow: th0.scrollWidth - th0.clientWidth,
+        sortOverflow: sortBtn.scrollWidth - sortBtn.clientWidth,
+        sortHeight: Math.round(sortBtn.getBoundingClientRect().height * 10) / 10,
+        td0Overflow: tds[0].scrollWidth - tds[0].clientWidth,
+        td1Overflow: tds[1].scrollWidth - tds[1].clientWidth,
+        td1Height: Math.round(tds[1].getBoundingClientRect().height * 10) / 10,
+      };
+      acc.destroy();
+      host.remove();
+      return out;
+    };
+    const measureTwoCol280 = () => {
+      const host = document.createElement("div");
+      host.style.inlineSize = "280px";
+      host.style.boxSizing = "border-box";
+      document.body.append(host);
+      const acc = createAccordion({
+        layout: "table",
+        columns: [
+          { key: "section", title: "Section" },
+          { key: "items", title: "Items", align: "end", sortable: true },
+        ],
+        rows: [
+          { id: "s1", title: "Workshop schedule", cells: { section: "Workshop schedule", items: 12 } },
+        ],
+      });
+      host.append(acc.element);
+      const out = { clientWidth: acc.element.clientWidth, scrollWidth: acc.element.scrollWidth };
+      acc.destroy();
+      host.remove();
+      return out;
+    };
+    return { at200: measureWrap(200), at280: measureWrap(280), twoCol280: measureTwoCol280() };
+  });
+  console.log(`${name}: wrap & 280px 2-col measured:`, JSON.stringify(wrapAnd280));
+  for (const [label, m] of [["200px", wrapAnd280.at200], ["280px", wrapAnd280.at280]]) {
+    ok(Math.abs(m.th0Width - 110) <= 1 && m.th0Overflow <= 1 && m.sortOverflow <= 1 && m.sortHeight > 20
+      && m.td0Overflow <= 1 && m.td1Overflow <= 1 && m.td1Height > 20,
+    `${name}: ${label} long unbroken sortable/plain cell clipped or failed to wrap: ${JSON.stringify(m)}`);
+  }
+  ok(wrapAnd280.twoCol280.clientWidth === 280 && wrapAnd280.twoCol280.scrollWidth <= 280,
+    `${name}: 280px 2-column table should not scroll horizontally, got ${JSON.stringify(wrapAnd280.twoCol280)}`);
+
   // Forced colours in the table layout.
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto(`${base}/${table}`);
