@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Virtual list M2b · actions and plugins</title>
+<style>
+  body { margin: 16px; font-family: system-ui, sans-serif; }
+  main { display: grid; gap: 16px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  section { min-width: 0; }
+  h1 { margin: 0; font-size: 1.25rem; }
+  h2 { margin: 0 0 4px; font-size: 0.875rem; font-weight: 500; }
+  .list { width: 360px; height: 224px; }
+  .list--tall { height: 280px; }
+  .bar { width: 360px; margin-bottom: 8px; }
+  .carousel { width: 360px; height: 200px; }
+  .surface { box-sizing: border-box; width: 360px; height: 200px; }
+</style>
+<main>
+  <h1>Workshop controls</h1>
+  <div class="grid">
+    <section>
+      <h2 id="actions-title">Row actions and real controls</h2>
+      <div id="actions" class="list"></div>
+    </section>
+    <section>
+      <h2 id="search-title">Local search</h2>
+      <div id="search-bar" class="bar"></div>
+      <div id="search" class="list"></div>
+      <div id="search-status"></div>
+    </section>
+    <section>
+      <h2 id="search-nav-title">Match navigation</h2>
+      <div id="search-nav-bar" class="bar"></div>
+      <div id="search-nav" class="list"></div>
+    </section>
+    <section>
+      <h2 id="search-groups-title">Grouped search</h2>
+      <div id="search-groups-bar" class="bar"></div>
+      <div id="search-groups" class="list"></div>
+    </section>
+    <section>
+      <h2 id="sortable-title">Sortable schedule</h2>
+      <div id="sortable" class="list list--tall"></div>
+    </section>
+    <section>
+      <h2 id="transition-title">Enter and exit</h2>
+      <div id="transition" class="list"></div>
+    </section>
+    <section>
+      <h2 id="carousel-title">Carousel</h2>
+      <div id="carousel-virtual" class="carousel"></div>
+    </section>
+    <section>
+      <h2 id="carousel-core-title">Core carousel reference</h2>
+      <div id="carousel-core" class="carousel"></div>
+    </section>
+  </div>
+</main>
+<script type="module">
+  import "material/styles";
+  import "material-addons/styles";
+  import { createSearch } from "material/components/search";
+  import { createCarousel } from "material/components/carousel";
+  import { createVirtualList } from "material-addons/virtual-list";
+  import {
+    bindVirtualListSearch,
+    createVirtualListSortHandle,
+    materialActions,
+    materialCarousel,
+    materialSearch,
+    materialSortable,
+    materialTransition,
+  } from "material-addons/virtual-list/recipes";
+  import { a11y, autosize, data, grid, groups, masonry, page, selection, table, tree } from "vlist";
+
+  const svg = (colour, label) =>
+    `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="400" height="240" fill="${colour}"/><text x="20" y="220" fill="white" font-size="20">${label}</text></svg>`)}`;
+
+  // ── Actions and real controls ────────────────────────────────────────────
+  const actionLog = [];
+  let controlClicks = 0;
+  const actionItems = Array.from({ length: 200 }, (_, index) => {
+    const control = document.createElement("button");
+    control.type = "button";
+    control.className = "mtrl-list__control";
+    control.dataset.control = `control-${index}`;
+    control.setAttribute("aria-label", `Pin Control ${index}`);
+    control.textContent = "Pin";
+    control.addEventListener("click", () => { controlClicks++; });
+    return {
+      id: `act-${index}`,
+      headline: `Contact ${index}`,
+      supportingText: index % 3 === 0 ? `Team ${index % 5}` : undefined,
+      ...(index === 2 ? { disabled: true } : {}),
+      trailing: { type: "control", content: control },
+    };
+  });
+  const actionsList = createVirtualList({
+    container: document.getElementById("actions"),
+    ariaLabel: "Action contacts",
+    items: actionItems,
+  }, [materialActions({
+    onAction: (detail) => actionLog.push({
+      id: detail.id,
+      index: detail.index,
+      tag: detail.originalEvent.type,
+    }),
+  })]);
+
+  // ── Search ───────────────────────────────────────────────────────────────
+  const searchItems = Array.from({ length: 120 }, (_, index) => {
+    const control = document.createElement("button");
+    control.type = "button";
+    control.setAttribute("aria-label", `Contact ${index} details`);
+    control.textContent = `Contact ${index}`;
+    control.className = "mtrl-list__control";
+    return {
+      id: `sr-${index}`,
+      headline: `Contact ${index}`,
+      supportingText: `Team ${index % 6} member`,
+      trailing: { type: "control", content: control },
+    };
+  });
+  const searchBar = createSearch({
+    placeholder: "Search contacts",
+    ariaLabel: "Search contacts",
+    expandOnFocus: false,
+    collapseOnBlur: false,
+  });
+  searchBar.element.classList.add("mtrl-search");
+  document.getElementById("search-bar").append(searchBar.element);
+  const searchList = createVirtualList({
+    container: document.getElementById("search"),
+    ariaLabel: "Searchable contacts",
+    items: searchItems,
+  }, [materialSearch()]);
+  const searchStatus = document.getElementById("search-status");
+  const searchBinding = bindVirtualListSearch(searchList, searchBar, { status: searchStatus });
+
+  const navBar = createSearch({
+    placeholder: "Find contacts",
+    ariaLabel: "Find contacts",
+    expandOnFocus: false,
+    collapseOnBlur: false,
+  });
+  document.getElementById("search-nav-bar").append(navBar.element);
+  const navList = createVirtualList({
+    container: document.getElementById("search-nav"),
+    ariaLabel: "Navigable contacts",
+    items: searchItems,
+  }, [materialSearch({ mode: "navigate" })]);
+  const navBinding = bindVirtualListSearch(navList, navBar);
+
+  const groupedItems = Array.from({ length: 100 }, (_, index) => ({
+    id: `grp-${index}`,
+    headline: `${index < 50 ? "Workshop" : "Volunteer"} ${index}`,
+    supportingText: index % 2 === 0 ? `Team ${index % 4}` : undefined,
+    department: index < 50 ? "Workshops" : "Volunteers",
+  }));
+  const groupBar = createSearch({
+    placeholder: "Search grouped contacts",
+    ariaLabel: "Search grouped contacts",
+    expandOnFocus: false,
+    collapseOnBlur: false,
+  });
+  document.getElementById("search-groups-bar").append(groupBar.element);
+  const groupList = createVirtualList({
+    container: document.getElementById("search-groups"),
+    ariaLabel: "Grouped search contacts",
+    items: groupedItems,
+  }, [
+    materialSearch(),
+    groups({
+      getGroupForIndex: (_index, item) => item?.department ?? "Workshops",
+      header: {
+        height: 40,
+        template: (title) => {
+          const heading = document.createElement("h3");
+          heading.className = "mtrl-list__subheader";
+          heading.textContent = title;
+          return heading;
+        },
+      },
+    }),
+  ]);
+  const groupBinding = bindVirtualListSearch(groupList, groupBar);
+
+  // ── Sortable ─────────────────────────────────────────────────────────────
+  const sortLog = [];
+  let sortItems = Array.from({ length: 30 }, (_, index) => ({
+    id: `sort-${index}`,
+    headline: `Task ${index}`,
+    supportingText: `Owner ${index % 4}`,
+    trailing: { type: "control", content: createVirtualListSortHandle(`Reorder Task ${index}`) },
+  }));
+  const sortList = createVirtualList({
+    container: document.getElementById("sortable"),
+    ariaLabel: "Sortable tasks",
+    items: sortItems,
+    item: { height: 72 },
+  }, [selection({ mode: "single" }), materialSortable()]);
+  let sortPending = false;
+  sortList.on("sort:end", ({ fromIndex, toIndex }) => {
+    sortLog.push({ type: "end", fromIndex, toIndex });
+    if (sortPending) return;
+    sortPending = true;
+    const next = [...sortItems];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    sortItems = next;
+    sortList.setItems(sortItems);
+    sortPending = false;
+  });
+  sortList.on("sort:cancel", ({ originalItems }) => {
+    sortLog.push({ type: "cancel", length: originalItems.length });
+    sortItems = originalItems;
+    sortList.setItems(sortItems);
+  });
+  sortList.on("sort:start", ({ index }) => sortLog.push({ type: "start", index }));
+  sortList.on("sort:move", ({ fromIndex, currentIndex }) => sortLog.push({ type: "move", fromIndex, currentIndex }));
+
+  // ── Transitions ──────────────────────────────────────────────────────────
+  const transitionLog = [];
+  let transitionItems = Array.from({ length: 12 }, (_, index) => {
+    const control = document.createElement("button");
+    control.type = "button";
+    control.className = "mtrl-list__control";
+    control.setAttribute("aria-label", `Act Transition ${index}`);
+    control.textContent = "Act";
+    return {
+      id: `tr-${index}`,
+      headline: `Transition ${index}`,
+      supportingText: `Row ${index}`,
+      trailing: { type: "control", content: control },
+    };
+  });
+  const transitionList = createVirtualList({
+    container: document.getElementById("transition"),
+    ariaLabel: "Transition rows",
+    items: transitionItems,
+    item: { height: 56 },
+  }, [materialActions({ onAction: () => {} }), materialTransition()]);
+  transitionList.on("data:change", (event) => transitionLog.push({ type: "data", id: event.id }));
+  transitionList.on("remove:end", (event) => transitionLog.push({ type: "end", id: event.id }));
+
+  // ── Carousel ─────────────────────────────────────────────────────────────
+  const slideColours = ["#6750A4", "#7D5260", "#B3261E", "#0061A4", "#006C4E", "#974800", "#4F378B", "#625B71"];
+  const carouselItems = slideColours.map((colour, index) => ({
+    id: `slide-${index}`,
+    headline: `Slide ${index}`,
+    supportingText: `Explore ${colour}`,
+    leading: { type: "image", content: `<img src="${svg(colour, `Slide ${index}`)}" alt="">` },
+  }));
+  const carouselLog = [];
+  const virtualCarousel = createVirtualList({
+    container: document.getElementById("carousel-virtual"),
+    ariaLabel: "Virtual carousel",
+    items: carouselItems,
+    orientation: "horizontal",
+  }, [materialActions({
+    onAction: (detail) => carouselLog.push({ id: detail.id, index: detail.index }),
+  }), materialCarousel({ variant: "multi", wheel: true })]);
+
+  const coreSlides = slideColours.map((colour, index) => ({
+    image: svg(colour, `Slide ${index}`),
+    alt: `Slide ${index}`,
+    title: `Slide ${index}`,
+    description: `Explore ${colour}`,
+  }));
+  const coreCarousel = createCarousel({
+    variant: "multi-browse",
+    slides: coreSlides,
+    ariaLabel: "Core carousel",
+    itemWidth: 280,
+    gap: 8,
+    cornerRadius: 28,
+    wheel: true,
+  });
+  const coreHost = document.getElementById("carousel-core");
+  coreHost.append(coreCarousel.element);
+  coreCarousel.element.style.width = "100%";
+  coreCarousel.element.style.height = "100%";
+
+  window.virtualListM2bFixture = {
+    actions: { list: actionsList, log: actionLog, clicks: () => controlClicks },
+    search: { list: searchList, bar: searchBar, status: searchStatus, binding: searchBinding, items: searchItems },
+    nav: { list: navList, bar: navBar, binding: navBinding },
+    searchGroups: { list: groupList, bar: groupBar, binding: groupBinding },
+    sortable: { list: sortList, log: sortLog, items: () => sortItems, setItems: (items) => { sortItems = items; sortList.setItems(items); } },
+    transition: { list: transitionList, log: transitionLog, items: () => transitionItems, setItems: (items) => { transitionItems = items; transitionList.setItems(items); } },
+    carousel: { list: virtualCarousel, log: carouselLog, core: coreCarousel, items: carouselItems, svg },
+  };
+  window.virtualListM2bApi = {
+    createVirtualList,
+    materialActions,
+    materialSearch,
+    bindVirtualListSearch,
+    materialSortable,
+    createVirtualListSortHandle,
+    materialTransition,
+    materialCarousel,
+    createSearch,
+    createCarousel,
+    a11y,
+    autosize,
+    data,
+    grid,
+    groups,
+    masonry,
+    page,
+    selection,
+    table,
+    tree,
+  };
+  window.virtualListM2bReady = true;
+</script>
+</html>

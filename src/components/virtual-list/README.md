@@ -33,7 +33,11 @@ contacts.select('kai');
 
 The example shows one selected contact. For a display list call the factory without a plugin tuple. For a grouped directory order items by group and pass the Groups plugin. Give items a stable id and keep per-row heights known when content has a fixed height.
 
-The adapter is factory-only: import `createVirtualList` from `material-addons/virtual-list`. The peer range is Material `^3.20.1` for the core row renderer. The runtime dependency is vlist `^3.12.0`, which carries the eligibility and option-ID fixes.
+The adapter is factory-only: import `createVirtualList` from `material-addons/virtual-list`.
+Optional Material helpers live in `material-addons/virtual-list/recipes`.
+Each helper returns or wraps the native vlist plugin without a proxy API.
+The peer range is Material `^3.20.1` for the core row renderer.
+The runtime dependency is vlist `^3.12.0`.
 
 ## Options
 
@@ -45,7 +49,7 @@ The adapter is factory-only: import `createVirtualList` from `material-addons/vi
 | `orientation` | `"vertical"` | `"horizontal"` scrolls along the inline axis with the default 56 px cross size and inline insets. |
 | `overscan` | vlist default | Number of extra rows mounted beyond the visible window. |
 | `ariaLabel` | none | Accessible name placed on the list content element. |
-| `item` | `{ height: 56 }` vertical, `{ width: 56 }` horizontal | Main-axis `height` or `width`, `gap`, `striped`, `estimatedHeight` and `estimatedWidth` for measured rows. With `autosize()`, the adapter writes a 56 px estimate when no fixed size or estimate is set; without it, 56 px fixed. Segmented gap defaults to 2 px; standard gap defaults to 0. A resolved CSS gap is read when `gap` is unset. |
+| `item` | `{ height: 56 }` vertical, `{ width: 56 }` horizontal; `{ width: 280 }` horizontal with `carousel()` | Main-axis `height` or `width`, `gap`, `striped`, `estimatedHeight` and `estimatedWidth` for measured rows. With `autosize()`, the adapter writes a 56 px estimate when no fixed size or estimate is set; without it, 56 px fixed. Carousel lists default to 280 px along the main axis when no size is set. Segmented gap defaults to 2 px; standard gap defaults to 0. A resolved CSS gap is read when `gap` is unset. |
 | `status` | on for `data()` | Messages for the data() status area (`loading`, `empty`, `error`, `retry`), or `false` to omit it. |
 | `reverse` | vlist default | Forwarded to vlist's scroll model. |
 | `scroll` | vlist default | Forwarded to vlist's scroll configuration. |
@@ -75,7 +79,7 @@ Vertical right-to-left layouts follow logical properties and the container direc
 
 ## Plugins and methods
 
-Pass a plugin tuple as the second argument; the returned list keeps vlist's native methods, events and disposer without a proxy API. M1 covers Selection, A11y, Groups and Scrollbar; M2a adds AutoSize, Data, Page and Snapshots.
+Pass a plugin tuple as the second argument; the returned list keeps vlist's native methods, events and disposer without a proxy API. M1 covers Selection, A11y, Groups and Scrollbar; M2a adds AutoSize, Data, Page and Snapshots; M2b adds the action/control path and helpers for Search, Sortable, Transition and Carousel from `material-addons/virtual-list/recipes`.
 
 | Plugin | Behaviour | Methods |
 | --- | --- | --- |
@@ -87,6 +91,10 @@ Pass a plugin tuple as the second argument; the returned list keeps vlist's nati
 | `data()` | Async pages, sparse placeholders, loading rows and status states; updates carry the adapter abort signal. | `reload`, `loadVisibleRange`, `loadInitial`, `getTotal`, `setTotal` |
 | `page()` | Document scrollport mode with live app-bar insets, sticky headers and no nested scrollbar. | none |
 | `snapshots()` | Anchor or legacy scroll capture and restore across list recreation and density changes. | `getScrollSnapshot`, `restoreScroll` |
+| `materialSearch()` | vlist `search()` preset with `position: "none"` and highlighting scoped to `.mtrl-list__text`; pair with a core Search bar. | `setQuery`, `getQuery`, `nextMatch`, `prevMatch`, `getMatches`, `openSearch`, `closeSearch` |
+| `materialSortable()` | vlist `sortable()` with the Material 48 dp handle target, scoped themed ghost and spatial timing. | `isSorting` |
+| `materialTransition()` | vlist `transition()` with Material enter/exit timings and reduced-motion off. | `insertItem`, `removeItem`, `removeItems` |
+| `materialCarousel()` | vlist `carousel()` with Material presets, gaps, snap defaults and keylines. | `next`, `prev`, `goTo`, `getCarouselState` |
 
 Selection and A11y own the listbox keyboard when either is present. Pass the same `isDisabled` predicate to both when disabled rows should be skipped for selection, focus, initial selection and `selectAll`.
 
@@ -112,6 +120,125 @@ The returned list also exposes vlist's core API:
 
 Update items immutably through those methods so mounted rows repaint from the new item identity.
 
+## Action and control mode
+
+Rows with real buttons, checkboxes, radios or switches use the `materialActions` recipe.
+Do not pass `selection` or `a11y` with it.
+Action mode conflicts with both listbox plugins and keeps display list semantics.
+
+Each data row gets a real action button over the row.
+The button is named by the core headline and described by supporting text.
+It is disabled when the item is disabled.
+Real controls in slots stay independent siblings above the action.
+No synthetic ripple markup is added.
+
+A single delegated listener on the list content calls `onAction`.
+The payload has the item, index, ID, button and original event.
+It ignores nested lists and disabled rows.
+Pass `pressed` to set `aria-pressed` on a toggle action.
+
+If a focused action or real control leaves the mounted window, focus parks on the viewport.
+It is restored to the same control by stable ID and control order.
+Restoration happens only while focus is still parked in the same document or shadow root.
+Moving focus elsewhere cancels restoration.
+Removing the focused row parks focus and never restores a removed ID.
+With `materialTransition`, vlist's adjacent-row focus restoration runs first.
+
+## Search, Sortable, Transition and Carousel
+
+<!-- example: fragment -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createSearch } from 'material/components/search';
+import { createVirtualList } from 'material-addons/virtual-list';
+import { bindVirtualListSearch, materialSearch } from 'material-addons/virtual-list/recipes';
+
+const bar = createSearch({ placeholder: 'Search contacts', expandOnFocus: false });
+document.body.append(bar.element);
+const list = createVirtualList({ container, items }, [materialSearch()]);
+const binding = bindVirtualListSearch(list, bar);
+```
+
+Search operates on the local collection.
+For remote data use a new `data()` query through your adapter instead of search.
+
+`materialSearch({ mode: "navigate" })` keeps all rows and jumps with `nextMatch` and `prevMatch`.
+`bindVirtualListSearch` uses `setQuery` and preserves input focus and caret.
+It waits for IME composition end before filtering.
+The core Search bar stays outside the match scope.
+
+One status region announces result counts or "No results" once.
+Pass a `status` element or custom `text` to localise it.
+Highlight marks sit only inside `.mtrl-list__text` and use the tertiary-container pair.
+The current navigate mark uses tertiary and on-tertiary.
+Search also pairs with `groups()`.
+
+`materialSortable` wraps vlist sortable with a Material handle and themed ghost.
+`createVirtualListSortHandle()` returns a decorative 24 dp handle icon in a 48 dp pointer target.
+The drag ghost stays in the themed list root and copies Material row modifiers.
+It uses core elevation level 3 and the dragged state layer.
+The handle adds no second tab stop; the listbox row owns keyboard grab and drop.
+
+The ghost is inert, unnamed and has no copied IDs.
+
+Row shifts use the fast-spatial spring (425 ms) through a scoped timing override.
+The application persists `sort:end` once and restores order on `sort:cancel`.
+The cancel payload carries `originalItems`.
+Pointer, touch, keyboard, edge scroll and zoom are covered in both engines.
+
+`materialTransition` wraps vlist transition with Material enter and exit timings (200 ms).
+Insert eases in decelerated and remove accelerates out.
+Reduced motion drops insert and remove motion when the plugin is created.
+Exit copies are inert, aria-hidden and carry no copied IDs.
+
+Single and batch removals emit `remove:end` once per ID.
+Focus moves to an adjacent row.
+CSS transitions are off recycled rows while scrolling or settling.
+
+`materialCarousel` wraps vlist carousel with Material presets and keylines.
+It supports multi, hero, hero-center, uncontained and full variants.
+Gaps default to 8 dp, or 16 dp for full, and snap is on except uncontained.
+Carousel lists default to 280 px along the main axis when no size is set.
+
+Slides use the core corner token through `--mtrl-carousel-corner` (28 dp default).
+Leading media is cropped to the focal width with `object-fit: cover`.
+The text overlay opacity follows `--vlist-carousel-role-weight`.
+The full-screen focus ring is 3 dp secondary at 2 dp outside the keyline.
+Inline inset keeps that ring unclipped.
+
+Reduced motion keeps uniform slide sizing and instant navigation.
+Carousel excludes Groups, AutoSize, Search, Sortable and Page.
+Each rejected pairing throws vlist's explicit error.
+Horizontal RTL keeps vlist's explicit error; vertical RTL lists are supported.
+
+## Rejected plugin combinations
+
+Carousel conflicts with Groups, AutoSize, Search, Sortable and Page.
+Search conflicts with Data, Tree and Carousel.
+Action mode conflicts with Selection and A11y.
+
+Sortable conflicts with Grid, Masonry, Table, Tree and Carousel.
+Transition conflicts with Grid, Table and Masonry.
+Duplicate plugins throw vlist's duplicate-plugin error.
+Grid, Table, Tree and Masonry are outside this adapter's scope.
+Horizontal RTL throws `vlist: horizontal RTL lists are not supported; use a vertical list, or an LTR container`.
+
+## Comparisons with core List and Carousel
+
+Core List selectable rows use the same action button, interactive row class and state layer.
+The virtual list adds pool recycling, focus parking and delegated activation.
+
+Core Carousel and the virtual carousel share the 28 dp corner token, cover media, role-weight overlay and gaps.
+
+Differences are recorded rather than claimed as inherited conformance.
+The virtual carousel keeps the adapter's 8 px inline inset; core uses 16 px container padding.
+It always uses the vlist wrap engine; core clamps at its ends unless `loop`.
+Overlay text uses a solid scrim instead of core's gradient.
+The full preset is horizontal on a horizontal list; core full-screen is vertical.
+
+Both engines are checked for sliver widths, corners, focus, repeated navigation, wheel input, resize and reduced motion.
+
 ## Accessibility and keyboard
 
 A display list uses native list semantics. The content is a `role="list"` with `role="listitem"` rows. Dividers use `role="separator"` and subheaders use `role="presentation"`.
@@ -130,6 +257,12 @@ A11y and Selection own vlist's selection announcements. The data() status region
 
 `destroy()` removes list DOM, pooled rows, row bindings, status components and plugin listeners, and is safe to call twice. Recycling releases adapter classes, segment and top-alignment stamps, placeholder state, disabled attributes and row bindings before a pooled host is repainted, so stale state does not leak.
 
-The minified gzip budget is 4 KiB for the component and 15 KiB combined with the vlist engine base; `bun run size:virtual-list` fails above either budget.
+The minified gzip budget is 5 KiB for the component and 16 KiB combined with the vlist engine base.
+`bun run size:virtual-list` fails above either budget and reports the recipes entry and each plugin delta.
+
+The factory measures 2.71 KiB with the carousel default size; the stylesheet is 2.22 KiB.
+M2b recipe styles add about 0.97 KiB to the shared stylesheet.
+The component measures 4.93 KiB and combined initial 15.21 KiB.
+The recipes entry builds separately at 3.25 KiB so the default factory does not carry recipe helpers.
 
 The existing Long List component remains available alongside this adapter.
