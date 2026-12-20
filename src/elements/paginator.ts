@@ -1,6 +1,7 @@
 // src/elements/paginator.ts
 /**
- * `<m-paginator>`: the paginator as a custom element.
+ * `<m-paginator>`: the paginator as a custom element, with the `range` and
+ * `dots` looks.
  *
  * Client only: server rendering of the element is deferred until `material`'s
  * renderer accepts another package's specs. The model (page, page size,
@@ -40,6 +41,7 @@ const paginatorSpec = {
   hostStyles: ":host{display:block}",
   create: (config: Record<string, unknown>) => createPaginator(config as PaginatorConfig),
   attributes: {
+    look: { type: "string", config: "look" },
     page: {
       type: "number",
       config: "page",
@@ -61,11 +63,7 @@ const paginatorSpec = {
         if (number(value, 0) !== c.getTotal()) c.setTotal(number(value, 0));
       },
     },
-    numbered: {
-      type: "boolean",
-      config: "numbered",
-      update: (c: Component, value: AttributeValue) => c.setNumbered(!!value),
-    },
+    "max-dots": { type: "number", config: "maxDots" },
     disabled: {
       type: "boolean",
       config: "disabled",
@@ -73,15 +71,10 @@ const paginatorSpec = {
     },
     // These shape the created component: a change rebuilds it, which re-reads
     // the authored labels and counts
-    "sibling-count": { type: "number", config: "siblingCount" },
-    "boundary-count": { type: "number", config: "boundaryCount" },
-    "no-ends": { type: "boolean" },
     "aria-label": { type: "string", config: "ariaLabel" },
     "page-size-label": { type: "string", config: "pageSizeLabel" },
-    "first-label": { type: "string", config: "firstLabel" },
     "prev-label": { type: "string", config: "prevLabel" },
     "next-label": { type: "string", config: "nextLabel" },
-    "last-label": { type: "string", config: "lastLabel" },
   },
   properties: {
     pageSizes: {
@@ -101,13 +94,10 @@ const paginatorSpec = {
     "getPageCount",
     "getRange",
     "goTo",
-    "setNumbered",
     "enable",
     "disable",
     "isDisabled",
   ] as const,
-  // The authored opt-out is presence: first and last are on unless `no-ends`
-  config: (host: HTMLElement) => ({ ends: !host.hasAttribute("no-ends") }),
   setup: (host: ElementHost<Component>, component: Component) => {
     // The cancelable event: raised before the model commits, and cancelling
     // it vetoes the factory's beforechange
@@ -163,5 +153,4 @@ export type PaginatorElement = ElementInstance<PaginatorSpec, Component> & {
   getPageSizes(): number[];
   getTotal(): number;
   getPageCount(): number;
-  setNumbered(numbered: boolean): PaginatorComponent;
 };

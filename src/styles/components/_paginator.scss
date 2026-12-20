@@ -1,192 +1,187 @@
 // src/styles/components/_paginator.scss
 //
-// The paginator. Material Design 3 publishes no paginator; the row geometry,
-// the 25-row page and the 48dp target follow the MD2 data-table behavior
-// page the spec note cites, on the shipped system roles. Every number the
-// note fixes is a token (paginator-spec.md, 2026-11-20).
+// The paginator. Material Design 3 publishes no paginator, so there is no
+// layout spec; the tokens and states come from M3: color roles
+// (https://m3.material.io/styles/color/roles), state layers
+// (https://m3.material.io/foundations/interaction/states/applying-states)
+// and motion tokens (duration-medium1 / easing-emphasized) from material's
+// token map. The dots keep a 48x48 touch target
+// (https://m3.material.io/foundations/accessible-design/accessibility-basics,
+// read 2026-12-20) while the mark stays small.
 
-// Private: a top-level variable is not forwarded, so it cannot collide with
-// another component's own
+@use "material/src/styles/abstract/mixins" as m;
+@use "material/src/styles/abstract/theme" as t;
+@use "material/src/styles/abstract/variables" as v;
+
 $-paginator: "mtrl-paginator";
 
 .#{$-paginator} {
-  --#{$-paginator}-gap: 16px;
-  --#{$-paginator}-min-height: 52px;
+  --#{$-paginator}-gap: 8px;
+  --#{$-paginator}-color: #{t.color("on-surface-variant")};
+  --#{$-paginator}-range-color: #{t.color("on-surface-variant")};
+  --#{$-paginator}-active: #{t.color("secondary-container")};
+  --#{$-paginator}-active-content: #{t.color("on-secondary-container")};
+  --#{$-paginator}-dot: 8px;
+  --#{$-paginator}-dot-small: 6px;
+  --#{$-paginator}-pill: 28px;
   --#{$-paginator}-target: 48px;
-  --#{$-paginator}-icon-size: 24px;
-  --#{$-paginator}-label-color: var(--mtrl-sys-color-on-surface-variant);
-  --#{$-paginator}-label-font: var(--mtrl-sys-typescale-body-medium-size, 0.875rem);
-  --#{$-paginator}-button-color: var(--mtrl-sys-color-on-surface-variant);
-  --#{$-paginator}-button-shape: var(--mtrl-sys-shape-corner-full, 9999px);
-  --#{$-paginator}-page-color: var(--mtrl-sys-color-on-surface);
-  --#{$-paginator}-page-current-bg: var(--mtrl-sys-color-secondary-container);
-  --#{$-paginator}-page-current-color: var(--mtrl-sys-color-on-secondary-container);
-  --#{$-paginator}-disabled-color: color-mix(in srgb, var(--mtrl-sys-color-on-surface) 38%, transparent);
-  --#{$-paginator}-focus-outline: 2px solid var(--mtrl-sys-color-secondary);
-  --#{$-paginator}-state-hover: 0.08;
-  --#{$-paginator}-state-pressed: 0.1;
+  --#{$-paginator}-pill-duration: #{v.motion("duration-medium1")};
+  --#{$-paginator}-pill-easing: #{v.motion("easing-emphasized")};
+  --#{$-paginator}-state-hover: var(--mtrl-sys-state-hover-state-layer-opacity, 0.08);
+  --#{$-paginator}-state-pressed: var(--mtrl-sys-state-pressed-state-layer-opacity, 0.1);
 
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--#{$-paginator}-gap);
-  min-block-size: var(--#{$-paginator}-min-height);
   font-family: var(--mtrl-ref-typeface-plain, Roboto, sans-serif);
+  color: var(--#{$-paginator}-color);
+}
+
+.#{$-paginator}--range {
+  --#{$-paginator}-min-height: 48px;
+  min-block-size: var(--#{$-paginator}-min-height);
+}
+
+.#{$-paginator}--dots {
+  justify-content: center;
+  gap: 0;
+  min-block-size: var(--#{$-paginator}-target);
 }
 
 .#{$-paginator}__page-size {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--#{$-paginator}-label-color);
-  font-size: var(--#{$-paginator}-label-font);
+  min-inline-size: 0;
 }
 
-.#{$-paginator}__page-size-label {
-  white-space: nowrap;
-}
-
-.#{$-paginator}__page-size-select {
-  min-block-size: 40px;
-  padding: 0 8px;
-  border: 1px solid var(--mtrl-sys-color-outline);
-  border-radius: var(--mtrl-sys-shape-corner-extra-small, 4px);
-  background: var(--mtrl-sys-color-surface);
-  color: var(--mtrl-sys-color-on-surface);
-  font: inherit;
-}
-
-.#{$-paginator}__page-size-select:focus-visible {
-  outline: var(--#{$-paginator}-focus-outline);
-  outline-offset: 2px;
-}
-
-.#{$-paginator}__page-size-select:disabled {
-  color: var(--#{$-paginator}-disabled-color);
-  border-color: var(--#{$-paginator}-disabled-color);
+// Keep the core select compact inside the paginator while leaving its
+// label, outline and menu behavior to material.
+.#{$-paginator}__select {
+  inline-size: 9rem;
+  min-inline-size: 0;
 }
 
 .#{$-paginator}__range {
   margin: 0;
-  color: var(--#{$-paginator}-label-color);
-  font-size: var(--#{$-paginator}-label-font);
+  margin-inline-start: 8px;
+  margin-inline-end: auto;
+  color: var(--#{$-paginator}-range-color);
+  font-size: var(--mtrl-sys-typescale-body-medium-size, 0.875rem);
+  line-height: var(--mtrl-sys-typescale-body-medium-line-height, 1.25rem);
+  letter-spacing: var(--mtrl-sys-typescale-body-medium-tracking, 0.25px);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.#{$-paginator}__navigation {
-  display: flex;
+.#{$-paginator}__button {
+  color: var(--#{$-paginator}-color);
+}
+
+[dir="rtl"] .#{$-paginator}__button svg {
+  transform: scaleX(-1);
+}
+
+.#{$-paginator}__dots {
+  display: inline-flex;
   align-items: center;
-  margin-inline-start: auto;
+  gap: 0;
 }
 
-.#{$-paginator}__button,
-.#{$-paginator}__page {
+.#{$-paginator}__dot {
   position: relative;
   display: inline-grid;
   place-items: center;
   inline-size: var(--#{$-paginator}-target);
   block-size: var(--#{$-paginator}-target);
+  min-inline-size: var(--#{$-paginator}-target);
+  min-block-size: var(--#{$-paginator}-target);
   padding: 0;
   border: 0;
-  border-radius: var(--#{$-paginator}-button-shape);
+  border-radius: var(--mtrl-sys-shape-corner-full, 9999px);
   background: none;
-  color: var(--#{$-paginator}-button-color);
-  font: inherit;
+  color: var(--#{$-paginator}-color);
   cursor: pointer;
-  transition: background-color 100ms cubic-bezier(0.2, 0, 0, 1);
-}
 
-.#{$-paginator}__button span,
-.#{$-paginator}__button svg {
-  inline-size: var(--#{$-paginator}-icon-size);
-  block-size: var(--#{$-paginator}-icon-size);
-  fill: currentColor;
-}
+  &:focus-visible {
+    outline: 2px solid var(--mtrl-sys-color-secondary);
+    outline-offset: -2px;
+  }
 
-@media (hover: hover) {
-  .#{$-paginator}__button:hover:not(:disabled),
-  .#{$-paginator}__page:hover:not(:disabled) {
-    background: color-mix(in srgb, currentColor calc(var(--#{$-paginator}-state-hover) * 100%), transparent);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, currentColor calc(var(--#{$-paginator}-state-hover) * 100%), transparent);
+    }
+  }
+
+  &:active:not(:disabled) {
+    background: color-mix(in srgb, currentColor calc(var(--#{$-paginator}-state-pressed) * 100%), transparent);
+  }
+
+  &:disabled {
+    color: color-mix(in srgb, var(--mtrl-sys-color-on-surface) 38%, transparent);
+    cursor: default;
   }
 }
 
-.#{$-paginator}__button:focus-visible,
-.#{$-paginator}__page:focus-visible {
-  outline: var(--#{$-paginator}-focus-outline);
-  outline-offset: -2px;
+.#{$-paginator}__dot-mark {
+  display: block;
+  inline-size: var(--#{$-paginator}-dot);
+  block-size: var(--#{$-paginator}-dot);
+  border-radius: var(--mtrl-sys-shape-corner-full, 9999px);
+  background: currentColor;
+  transition:
+    inline-size var(--#{$-paginator}-pill-duration) var(--#{$-paginator}-pill-easing),
+    block-size var(--#{$-paginator}-pill-duration) var(--#{$-paginator}-pill-easing),
+    background-color var(--#{$-paginator}-pill-duration) var(--#{$-paginator}-pill-easing);
 }
 
-.#{$-paginator}__button:active:not(:disabled),
-.#{$-paginator}__page:active:not(:disabled) {
-  background: color-mix(in srgb, currentColor calc(var(--#{$-paginator}-state-pressed) * 100%), transparent);
+.#{$-paginator}__dot--small:not(.#{$-paginator}__dot--current) .#{$-paginator}__dot-mark {
+  inline-size: var(--#{$-paginator}-dot-small);
+  block-size: var(--#{$-paginator}-dot-small);
 }
 
-.#{$-paginator}__button:disabled,
-.#{$-paginator}__page:disabled {
-  color: var(--#{$-paginator}-disabled-color);
-  cursor: default;
+.#{$-paginator}__dot--current {
+  color: var(--#{$-paginator}-active-content);
+
+  .#{$-paginator}__dot-mark {
+    inline-size: var(--#{$-paginator}-pill);
+    background: var(--#{$-paginator}-active);
+  }
 }
 
-.#{$-paginator}__pages {
-  display: inline-flex;
-  align-items: center;
-}
-
-.#{$-paginator}__page {
-  inline-size: auto;
-  min-inline-size: var(--#{$-paginator}-target);
-  padding: 0 8px;
-  color: var(--#{$-paginator}-page-color);
-  font-variant-numeric: tabular-nums;
-}
-
-.#{$-paginator}__page--current {
-  background: var(--#{$-paginator}-page-current-bg);
-  color: var(--#{$-paginator}-page-current-color);
-}
-
-.#{$-paginator}__ellipsis {
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 24px;
-  block-size: var(--#{$-paginator}-target);
-  color: var(--#{$-paginator}-label-color);
-}
-
-// Chevrons mirror under RTL; the first and last glyphs do too, so first sits
-// at the inline start on either side.
-[dir="rtl"] .#{$-paginator}__button span,
-[dir="rtl"] .#{$-paginator}__button svg {
-  transform: scaleX(-1);
+@include m.reduced-motion {
+  .#{$-paginator}__dot-mark {
+    transition: none;
+  }
 }
 
 @media (forced-colors: active) {
-  .#{$-paginator}__button,
-  .#{$-paginator}__page {
+  .#{$-paginator}__dot {
     color: ButtonText;
-    border: 1px solid ButtonText;
+
+    &:focus-visible {
+      outline: 2px solid Highlight;
+    }
+
+    &:disabled {
+      color: GrayText;
+    }
   }
 
-  .#{$-paginator}__page--current {
-    background: Highlight;
+  .#{$-paginator}__dot-mark {
+    background: ButtonText;
+  }
+
+  .#{$-paginator}__dot--current {
     color: HighlightText;
+
+    .#{$-paginator}__dot-mark {
+      background: Highlight;
+    }
   }
 
-  .#{$-paginator}__button:focus-visible,
-  .#{$-paginator}__page:focus-visible {
-    outline: 2px solid Highlight;
-  }
-
-  .#{$-paginator}__button:disabled,
-  .#{$-paginator}__page:disabled {
-    color: GrayText;
-    border-color: GrayText;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .#{$-paginator}__button,
-  .#{$-paginator}__page {
-    transition: none;
+  .#{$-paginator}__dot:disabled .#{$-paginator}__dot-mark {
+    background: GrayText;
   }
 }
