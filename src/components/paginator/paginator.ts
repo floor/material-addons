@@ -2,7 +2,7 @@
 
 /**
  * The paginator: a rows-per-page select, the live range line, and the page
- * navigation. It composes into the data grid, which sets `page`, `pageSize`,
+ * navigation. It composes into paged views, which set `page`, `pageSize`,
  * `pageSizes` and `total` and listens for the cancelable element `change`.
  *
  * The paginator is an exception the naming guide records: `page` is a

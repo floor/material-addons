@@ -270,4 +270,3 @@ The component measures 3.96 KiB and combined initial 14.24 KiB.
 The optional recipes entry builds separately at 3.25 KiB JS and 1.38 KiB CSS gzip.
 The default factory and shared stylesheet do not carry recipe helpers or recipe styles.
 
-The existing Long List component remains available alongside this adapter.

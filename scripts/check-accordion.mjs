@@ -1,7 +1,7 @@
 // The accordion's browser conformance run.
 //
 // Verifies the table look and Drawer reveal motion in Chromium and WebKit:
-// geometry against the add-ons table and md3.io conformance summary reference,
+// geometry against the static table reference and md3.io conformance summary,
 // row surfaces and dividers, hover/focus/press states with the real core
 // ripple, the 0fr -> 1fr reveal with scaleY and chevron sync, inert panels and
 // focus return, single/multiple expansion, keyboard navigation, options,
@@ -83,7 +83,7 @@ async function runEngine(name, browser, base) {
     await page.waitForFunction(() => window.accordionReady === true);
   };
 
-  // Reference geometry from the add-ons table and md3.io summary styling.
+  // Reference geometry from the static table reference and md3.io summary styling.
   await page.goto(`${base}/${reference}`);
   await page.waitForFunction(() => window.accordionReferenceReady === true);
   const ref = await page.evaluate(() => {
