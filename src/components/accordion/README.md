@@ -1,6 +1,6 @@
 ## Accordion
 
-Group related sections in a table-shaped disclosure list with the Material Drawer reveal motion. The look follows the add-ons table and the md3.io conformance summary: body-medium rows, outline-variant dividers and surface tones. The panel reveal keeps the Drawer grid track, scaleY, opacity and chevron timing.
+Group related sections in a table-shaped disclosure list with the Material Drawer reveal motion. The look follows the static table reference (`test/browser/accordion-table-reference.html`) and the md3.io conformance summary: body-medium rows, outline-variant dividers and surface tones. The panel reveal keeps the Drawer grid track, scaleY, opacity and chevron timing.
 
 Material Design 3 has no dedicated Accordion component, so this Accordion makes no component-level conformance claim. It composes core Material Drawer motion and state styles with general Material tokens.
 
@@ -91,8 +91,6 @@ The element form is `<m-accordion-list>` from `material-addons/elements/accordio
 
 Its scalar options are attributes for layout, multiple, density, variant, dividers, chevron, motion, expandable and sort. Its rows, columns, total and sort properties mirror the factory options, and it emits open, close, toggle and sort events.
 
-The legacy `<m-accordion>` element from the expansion-panel contract stays unchanged.
-
 ## Accessibility and keyboard
 
 In the sections layout each disclosure is a native button inside an h3 heading, with `aria-expanded` and `aria-controls` for its panel. Action and split toggle buttons sit in the same h3 heading as separate siblings, so interactive content is never nested. In the table layout the disclosure button sits in the first cell of its row.
@@ -105,7 +103,7 @@ The Accordion adds no live region. Write state changes into your own status elem
 
 ## Styling and lifecycle
 
-The default surface uses the table look from the add-ons table and the md3.io conformance summary. The table layout adds a label-large header row on surface-container, end-aligned tabular numbers, indented sub-rows and a title-small total row.
+The default surface uses the table look from the static table reference (`test/browser/accordion-table-reference.html`) and the md3.io conformance summary. The table layout adds a label-large header row on surface-container, end-aligned tabular numbers, indented sub-rows and a title-small total row.
 
 Hover, focus, pressed and ripple states use core Drawer state-layer rules and the real core ripple; the focus ring is the core 3 dp secondary ring. Forced colours use CanvasText and Highlight system colours.
 

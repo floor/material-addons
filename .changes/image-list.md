@@ -1,3 +1,0 @@
-Section: Added
-
-**Image list.** Add `createImageList` and `<m-image-list>`: a labelled, responsive gallery of images with caller-supplied alternative text, optional captions and optional links. Items are a native unordered list of figures in a CSS grid that reflows at narrow widths; linked images use native anchors, images load through the platform, and updates replace the items silently while keeping focus on a linked item that survives. An empty gallery shows a visible "No images" message. Material Design 3 does not define an Image list component; this is an original composition from its general colour, shape and type guidance.
