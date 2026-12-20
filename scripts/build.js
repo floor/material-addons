@@ -48,10 +48,6 @@ const elementModules = () => componentElements().map(({ slug, entry }) => ({
 
 const MODULES = [
   {
-    name: "playground schema", entry: "src/components/playground/schema.ts", outDir: "dist/components/playground", basename: "schema",
-    plugins: [externalEntry(/^\.\/layouts$/, "./layouts.mjs")],
-  },
-  {
     name: "navigation tabs element", entry: "src/elements/navigation-tabs.ts", outDir: "dist/elements", basename: "navigation-tabs",
     plugins: [
       externalEntry(/^\.\.\/components\/navigation-tabs$/, "../components/navigation-tabs/index.mjs"),
@@ -165,20 +161,6 @@ const MODULES = [
     plugins: [externalEntry(/^\.\.\/components\/bar-chart$/, "../components/bar-chart/index.mjs")],
   },
   {
-    name: "expansion panel element",
-    entry: "src/elements/expansion-panel.ts",
-    outDir: "dist/elements",
-    basename: "expansion-panel",
-    plugins: [{
-      name: "reuse-expansion-factories",
-      setup(build) {
-        build.onResolve({ filter: /^\.\.\/components\/expansion-panel$/ }, () => ({
-          path: "../components/expansion-panel/index.mjs", external: true,
-        }));
-      },
-    }],
-  },
-  {
     name: "layout",
     entry: "src/core/layout/index.ts",
     outDir: "dist/core/layout",
@@ -208,26 +190,6 @@ const MODULES = [
     name: "components",
     entry: "src/components/index.ts",
     outDir: "dist/components",
-  },
-  {
-    name: "tree virtual",
-    entry: "src/components/tree/virtual.ts",
-    outDir: "dist/components/tree",
-    basename: "virtual",
-    // The ONLY tree module that may touch vlist; the default entry's
-    // graph stays vlist-free (asserted by the package check).
-    plugins: [{
-      name: "tree-vlist-external",
-      setup(build) {
-        build.onResolve({ filter: /^vlist(\/|$)/ }, (args) => ({ path: args.path, external: true }));
-      },
-    }],
-  },
-  {
-    name: "tree element",
-    entry: "src/elements/tree.ts",
-    outDir: "dist/elements",
-    basename: "tree",
   },
   {
     name: "skeleton element",
@@ -302,10 +264,6 @@ const buildStyles = async () => {
       ? (await Bun.file(CSS_OUTPUT).size) / 1024
       : 0;
 
-    await Bun.write(join(DIST_DIR, "components/playground/playground.css"), Bun.file(
-      join(ROOT_DIR, "src/components/playground/playground.css"),
-    ));
-
     console.log("✓ SCSS build successful");
     console.log(`  CSS bundle: ${cssSize.toFixed(2)} KB`);
 
@@ -377,7 +335,7 @@ const buildComponentExtraStyles = async () => {
 const buildElementStyles = async () => {
   const dir = join(DIST_DIR, "elements/css");
   await mkdir(dir, { recursive: true });
-  const componentSheets = ["stepper", "expansion-panel", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "tree", "navigation-tabs"];
+  const componentSheets = ["stepper", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "navigation-tabs"];
   const chartSheets = ["bar-chart", "line-chart", "pie-chart", "sparkline", "gauge", "scatter-chart", "radar-chart"];
   const sheets = [
     ...componentSheets.map(slug => ({ slug, source: `src/styles/components/_${slug}.scss` })),

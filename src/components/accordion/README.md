@@ -91,8 +91,6 @@ The element form is `<m-accordion-list>` from `material-addons/elements/accordio
 
 Its scalar options are attributes for layout, multiple, density, variant, dividers, chevron, motion, expandable and sort. Its rows, columns, total and sort properties mirror the factory options, and it emits open, close, toggle and sort events.
 
-The legacy `<m-accordion>` element from the expansion-panel contract stays unchanged.
-
 ## Accessibility and keyboard
 
 In the sections layout each disclosure is a native button inside an h3 heading, with `aria-expanded` and `aria-controls` for its panel. Action and split toggle buttons sit in the same h3 heading as separate siblings, so interactive content is never nested. In the table layout the disclosure button sits in the first cell of its row.

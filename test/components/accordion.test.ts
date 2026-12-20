@@ -1,7 +1,6 @@
 // test/components/accordion.test.ts
 import { beforeEach, describe, expect, test } from "bun:test";
 import { createAccordion, type AccordionColumn, type AccordionConfig, type AccordionRowConfig } from "../../src/components/accordion";
-import { createAccordion as createLegacyAccordion } from "../../src/components/expansion-panel";
 import { installDom } from "../utils/dom";
 
 installDom();
@@ -438,16 +437,11 @@ describe("accordion review regressions", () => {
 
 
 describe("accordion style scoping", () => {
-  test("new root carries its own list class and leaves legacy accordion roots untouched", () => {
+  test("new root carries its own list class alongside the accordion class", () => {
     const modern = mount();
     expect(modern.element.classList.contains("mtrl-accordion")).toBe(true);
     expect(modern.element.classList.contains("mtrl-accordion-list")).toBe(true);
     modern.destroy();
-    const legacy = createLegacyAccordion({ panels: [{ value: "a", label: "A" }] });
-    document.body.append(legacy.element);
-    expect(legacy.element.classList.contains("mtrl-accordion")).toBe(true);
-    expect(legacy.element.classList.contains("mtrl-accordion-list")).toBe(false);
-    legacy.destroy();
   });
 });
 

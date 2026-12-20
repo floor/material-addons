@@ -80,13 +80,6 @@ const EXPECTED_PATHS = [
   "dist/svelte/Alert.svelte.d.ts",
   "dist/svelte/alert-runtime.mjs",
   "src/styles/elements/_alert.scss",
-  "dist/components/tree/virtual.mjs",
-  "dist/elements/css/tree.css",
-  "dist/elements/css/tree.d.ts",
-  "dist/elements/css/tree.js",
-  "dist/elements/tree.d.ts",
-  "dist/elements/tree.mjs",
-  "src/styles/elements/_tree.scss",
   "dist/adapters/skeleton/contract.d.ts",
   "dist/adapters/skeleton/react.d.ts",
   "dist/adapters/skeleton/solid.d.ts",
@@ -107,10 +100,8 @@ const EXPECTED_PATHS = [
   "dist/adapters/react-paginator.d.ts",
   "dist/adapters/solid-paginator.d.ts",
   "dist/adapters/vue-paginator.d.ts",
-  "dist/components/playground/playground.css",
   "dist/components/virtual-list/recipes.css",
   "src/styles/components/_virtual-list-recipes.scss",
-  "dist/components/playground/schema.mjs",
   "dist/elements/css/paginator.css",
   "dist/elements/css/paginator.d.ts",
   "dist/elements/css/paginator.js",
@@ -144,15 +135,10 @@ const EXPECTED_PATHS = [
   "dist/adapters/rating/solid.d.ts",
   "dist/adapters/rating/svelte.d.ts",
   "dist/adapters/rating/vue.d.ts",
-  "dist/adapters/expansion-panel.d.ts",
-  "dist/adapters/react-expansion.d.ts",
   "dist/adapters/react.d.ts",
-  "dist/adapters/solid-expansion.d.ts",
   "dist/adapters/solid.d.ts",
   "dist/adapters/stepper.d.ts",
-  "dist/adapters/svelte-expansion.d.ts",
   "dist/adapters/svelte.d.ts",
-  "dist/adapters/vue-expansion.d.ts",
   "dist/adapters/vue.d.ts",
   "dist/components/bar-chart/index.mjs",
   "dist/components/line-chart/index.mjs",
@@ -228,14 +214,9 @@ const EXPECTED_PATHS = [
   "dist/elements/css/radar-chart.css",
   "dist/elements/css/radar-chart.d.ts",
   "dist/elements/css/radar-chart.js",
-  "dist/elements/css/expansion-panel.css",
-  "dist/elements/css/expansion-panel.d.ts",
-  "dist/elements/css/expansion-panel.js",
   "dist/elements/css/stepper.css",
   "dist/elements/css/stepper.d.ts",
   "dist/elements/css/stepper.js",
-  "dist/elements/expansion-panel.d.ts",
-  "dist/elements/expansion-panel.mjs",
   "dist/elements/index.d.ts",
   "dist/elements/index.mjs",
   "dist/elements/preupgrade.css",
@@ -264,12 +245,8 @@ const EXPECTED_PATHS = [
   "dist/solid/index.d.ts",
   "dist/solid/index.mjs",
   "dist/styles.css",
-  "dist/svelte/Accordion.svelte",
-  "dist/svelte/Accordion.svelte.d.ts",
   "dist/svelte/Avatar.svelte",
   "dist/svelte/Avatar.svelte.d.ts",
-  "dist/svelte/ExpansionPanel.svelte",
-  "dist/svelte/ExpansionPanel.svelte.d.ts",
   "dist/svelte/Step.svelte",
   "dist/svelte/Step.svelte.d.ts",
   "dist/svelte/Stepper.svelte",
@@ -296,7 +273,6 @@ const EXPECTED_PATHS = [
   "src/styles/elements/_gauge.scss",
   "src/styles/elements/_scatter-chart.scss",
   "src/styles/elements/_radar-chart.scss",
-  "src/styles/elements/_expansion-panel.scss",
   "src/styles/elements/_stepper.scss",
   "src/styles/index.scss",
 ];
@@ -353,13 +329,6 @@ try {
   const addon = join(modules, "material-addons");
   mkdirSync(addon, { recursive: true });
   run("tar", ["-xzf", packed.tarball, "--strip-components=1", "-C", addon], root);
-  // The default tree entry must not pull vlist: the virtual entry is the
-  // only tree module that may, and it keeps vlist external.
-  {
-    const read = (path) => readFileSync(join(addon, path), "utf8");
-    assert(!read("dist/components/tree/index.mjs").includes("vlist"), "the default tree entry bundles vlist");
-    assert(read("dist/components/tree/virtual.mjs").includes("vlist"), "the virtual tree entry lost its vlist import");
-  }
   symlinkSync(resolve(root, "node_modules/material"), join(modules, "material"), "junction");
   // The package's one runtime dependency installs with it; the fixture links
   // the copy the checkout tested against
@@ -404,10 +373,6 @@ try {
     for (const name of ['window', 'document', 'HTMLElement', 'customElements']) {
       assert.equal(typeof globalThis[name], 'undefined', name);
     }
-    const { FIRST_FIT, SURFACE_EVENTS, surfaceKit } = await import('material-addons/playground');
-    assert.match(FIRST_FIT, /window\.playgroundFirstFit/);
-    assert.deepEqual(SURFACE_EVENTS, { OPEN: 'playground:open', STATE: 'playground:state', EDIT: 'playground:edit' });
-    assert.equal(typeof surfaceKit, 'function');
     const require = createRequire(import.meta.url);
     for (const specifier of ${JSON.stringify([...specifiers])}) {
       const esm = await import(specifier);
