@@ -95,7 +95,7 @@ export interface LongPressGestureComponent extends BaseComponent {
  *   withElement(...),
  *   withLongPressGesture({
  *     longPressTime: 800,
- *     onLongPress: (e) => showContextMenu(e.x, e.y)
+ *     onLongPress: (e) => showMenu(e.x, e.y)
  *   })
  * )(config);
  * ```

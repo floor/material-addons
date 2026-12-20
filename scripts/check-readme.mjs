@@ -158,7 +158,7 @@ try {
       catch (error) { resolved[specifier] = error.code ?? String(error); }
     }
     const names = new Set();
-    for (const entry of ['${manifest.name}', '${manifest.name}/layout', '${manifest.name}/gestures', '${manifest.name}/playground']) {
+    for (const entry of ['${manifest.name}', '${manifest.name}/layout', '${manifest.name}/gestures']) {
       for (const name of Object.keys(await import(entry))) names.add(name);
     }
     console.log(JSON.stringify({ resolved, names: [...names] }));

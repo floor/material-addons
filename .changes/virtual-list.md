@@ -1,3 +1,0 @@
-Section: Added
-
-**Virtual list.** Add `createVirtualList` from `material-addons/virtual-list`: a thin vlist adapter that paints Material core List anatomy and styles onto pooled rows for display lists and listbox recipes. M1 covers Selection, A11y, Groups and Scrollbar with native vlist plugin methods; keyed rows preserve selection and focus across recycling, use Material tokens and springs with no colour, duration or radius literals, handle disabled, selected, hover, pressed and focus states, vertical RTL, forced colours and reduced motion. Material `^3.20.1` supplies `renderListRow` and vlist `^3.12.0` supplies the eligibility and option-ID fixes. Material Design 3 has no dedicated Virtual list component; this adapter makes no component-level conformance claim.
