@@ -105,7 +105,8 @@ export interface ChartConfig<T extends AnyChartType> {
   type: T;
   data?: ChartDataOf<T>;
   options?: ChartOptionsOf<T>;
-  class?: string;
+  class?: string | string[];
+  className?: string | string[];
   on?: Partial<{ [K in keyof ChartEventsOf<T>]: (detail: ChartEventsOf<T>[K]) => void }>;
   onPointFocus?: "pointfocus" extends keyof ChartEventsOf<T>
     ? (detail: ChartEventsOf<T>["pointfocus"]) => void

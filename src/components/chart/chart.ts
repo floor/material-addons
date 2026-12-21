@@ -221,7 +221,7 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
   const built = pipe(
     createBase,
     withEvents(),
-    withElement(getChartElementConfig(config.type, config.class)),
+    withElement(getChartElementConfig(config.type, config.className ?? config.class)),
     withLifecycle(),
     withChartFrame(config),
   )(config as never) as ChartHost & { chart: ChartCore<T> };
