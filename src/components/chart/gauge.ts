@@ -66,14 +66,12 @@ const resolveGaugeOptions = (
 
 const gaugeFeature = (frame: ChartFrame<GaugeData, GaugeResolvedOptions, GaugeEvents>): ChartRenderer => {
   const { surface } = frame;
-  Object.assign(surface.margin, { top: 8, right: 8, bottom: 8, left: 8 });
   surface.svg.classList.add("mtrl-chart__plot--gauge");
 
   const draw = (): void => {
     const width = surface.plotWidth;
     const height = surface.plotHeight;
     surface.plot.replaceChildren();
-    surface.svg.querySelectorAll("defs").forEach((node) => node.remove());
     const options = frame.getOptions();
     const { min, max } = options;
     const value = frame.getData().value;
@@ -113,9 +111,8 @@ const gaugeFeature = (frame: ChartFrame<GaugeData, GaugeResolvedOptions, GaugeEv
       endAngle: END_ANGLE,
     });
     const start = radial.angle(min);
-    const end = radial.angle(max);
-    createSvg("path", { class: "mtrl-gauge__track", d: radial.arc(start, end, inner, outer) }, surface.plot);
-    if (clamped !== null && max > min && clamped > min) {
+    createSvg("path", { class: "mtrl-gauge__track", d: radial.arc(start, radial.angle(max), inner, outer) }, surface.plot);
+    if (clamped !== null && clamped > min) {
       createSvg("path", { class: "mtrl-gauge__value", d: radial.arc(start, radial.angle(clamped), inner, outer) }, surface.plot);
     }
     for (const threshold of options.thresholds) {
@@ -125,15 +122,13 @@ const gaugeFeature = (frame: ChartFrame<GaugeData, GaugeResolvedOptions, GaugeEv
       createSvg("line", { class: "mtrl-gauge__threshold", x1, y1, x2, y2 }, surface.plot);
     }
 
-    const centerY = height / 2;
-    const valueNode = createSvg("text", { class: "mtrl-gauge__value-text", x: width / 2, y: centerY, "text-anchor": "middle" }, surface.plot);
-    valueNode.textContent = valueText;
-    const rangeNode = createSvg("text", { class: "mtrl-gauge__range-text", x: width / 2, y: centerY + 22, "text-anchor": "middle" }, surface.plot);
-    rangeNode.textContent = rangeText;
-    if (thresholdText) {
-      const thresholdNode = createSvg("text", { class: "mtrl-gauge__threshold-text", x: width / 2, y: centerY + 40, "text-anchor": "middle" }, surface.plot);
-      thresholdNode.textContent = `Thresholds ${thresholdText}`;
-    }
+    const label = (cls: string, y: number, content: string): void => {
+      createSvg("text", { class: cls, x: width / 2, y, "text-anchor": "middle" }, surface.plot).textContent = content;
+    };
+    const cy = height / 2;
+    label("mtrl-gauge__value-text", cy, valueText);
+    label("mtrl-gauge__range-text", cy + 22, rangeText);
+    if (thresholdText) label("mtrl-gauge__threshold-text", cy + 40, `Thresholds ${thresholdText}`);
   };
 
   return {
