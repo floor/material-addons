@@ -33,8 +33,8 @@ interface PointRect {
 const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, ScatterEvents>): ChartRenderer => {
   const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const legendHost = createLegendHost(figure);
-  const tableHost = createTableHost(figure, surface.svg);
+  const setLegend = createLegendHost(figure);
+  const setTable = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly ScatterSeries[]): SeriesStyle[] => {
@@ -222,37 +222,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
     }
   };
 
-  const renderLegend = (styles: SeriesStyle[]): void => {
-    const series = seriesList();
-    legendHost.render(styles, {
-      kind: () => "scatter",
-      label: (style) => {
-        const entry = series.find((s) => s.id === style.id);
-        return entry ? labelOf(entry) : style.id;
-      },
-    }, frame.getOptions().legend);
-  };
-
-  const renderTable = (): void => {
-    const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.render(null, options.ariaLabel);
-      return;
-    }
-    tableHost.render({
-      caption: options.title ?? options.ariaLabel,
-      rowHeader: "Point",
-      series: [{ id: "x", label: "X" }, { id: "y", label: "Y" }],
-      rows: seriesList().flatMap((series) =>
-        series.points.map((point, index) => ({
-          id: point.id ?? `${series.id}:${index}`,
-          label: `${labelOf(series)} ${point.label ?? index + 1}`,
-          cells: { x: point.x, y: point.y },
-        }))),
-      formats: { x: xText, y: yText } as Record<string, (value: number) => string>,
-    }, options.ariaLabel);
-  };
-
   return {
     render() {
       const options = frame.getOptions();
@@ -265,8 +234,25 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
 
       const series = seriesList();
       const styles = stylesFor(series).filter((style) => series.some((entry) => entry.id === style.id));
-      renderLegend(styles);
-      renderTable();
+      setLegend(styles, {
+        kind: () => "scatter",
+        label: (style) => {
+          const entry = series.find((s) => s.id === style.id);
+          return entry ? labelOf(entry) : style.id;
+        },
+      }, options.legend);
+      setTable(options.table ? {
+        caption: options.title ?? options.ariaLabel,
+        rowHeader: "Point",
+        series: [{ id: "x", label: "X" }, { id: "y", label: "Y" }],
+        rows: series.flatMap((s) =>
+          s.points.map((point, index) => ({
+            id: point.id ?? `${s.id}:${index}`,
+            label: `${labelOf(s)} ${point.label ?? index + 1}`,
+            cells: { x: point.x, y: point.y },
+          }))),
+        formats: { x: xText, y: yText } as Record<string, (value: number) => string>,
+      } : null);
 
       frame.sizeSurface(280);
       draw(styles);

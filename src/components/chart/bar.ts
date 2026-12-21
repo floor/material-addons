@@ -35,8 +35,8 @@ interface PointRect {
 const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): ChartRenderer => {
   const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const legendHost = createLegendHost(figure);
-  const tableHost = createTableHost(figure, surface.svg);
+  const setLegend = createLegendHost(figure);
+  const setTable = createTableHost(figure, surface.svg);
 
   // The series id order is fixed at first sight, so every cue stays with its
   // series when an update adds or removes one.
@@ -348,31 +348,20 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
     }
   };
 
-  const renderLegend = (styles: SeriesStyle[]): void => {
-    const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    legendHost.render(styles, { label: (style) => labels.get(style.id) ?? style.id }, frame.getOptions().legend);
-  };
-
   const renderTable = (): void => {
     const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.render(null, options.ariaLabel);
-      return;
-    }
-    const series = seriesList().map((entry) => ({ id: entry.id, label: labelOf(entry) }));
-    const rows = categories().map((category) => ({
-      id: category,
-      label: labelFor(category),
-      cells: Object.fromEntries(seriesList().map((entry) => [entry.id, pointAt(entry, category)?.value ?? null])),
-    }));
-    tableHost.render({
+    setTable(options.table ? {
       caption: options.title ?? options.ariaLabel,
       rowHeader: options.categoryAxisLabel ?? "Category",
-      series,
-      rows,
+      series: seriesList().map((entry) => ({ id: entry.id, label: labelOf(entry) })),
+      rows: categories().map((category) => ({
+        id: category,
+        label: labelFor(category),
+        cells: Object.fromEntries(seriesList().map((entry) => [entry.id, pointAt(entry, category)?.value ?? null])),
+      })),
       unit: options.unit,
       format: options.formatValue,
-    }, options.ariaLabel);
+    } : null);
   };
 
   return {
@@ -390,9 +379,10 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
       margin.left = (horizontalLayout ? 96 : 48) + (leftLabel ? 18 : 0);
       margin.bottom = 32 + (bottomLabel ? 18 : 0);
 
-      const styles = stylesFor(seriesList()).filter((style) =>
-        seriesList().some((entry) => entry.id === style.id));
-      renderLegend(styles);
+      const series = seriesList();
+      const styles = stylesFor(series).filter((style) => series.some((entry) => entry.id === style.id));
+      const labels = new Map(series.map((s) => [s.id, labelOf(s)]));
+      setLegend(styles, { label: (style) => labels.get(style.id) ?? style.id }, options.legend);
       renderTable();
 
       frame.sizeSurface(280);

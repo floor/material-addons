@@ -71,9 +71,8 @@ const KEY_DIRECTIONS: Record<string, Direction> = {
 
 export function createPointExplorer(options: PointExplorerOptions): PointExplorer {
   const { root, marker } = options;
-  const ownedStatus = options.status === undefined ? createLiveStatus() : null;
-  if (ownedStatus) root.append(ownedStatus.element);
-  const status = options.status ?? ownedStatus;
+  const status = options.status === undefined ? createLiveStatus() : options.status;
+  if (options.status === undefined && status) root.append(status.element);
   let points: ExplorerPoint[] = [];
   let activeId: string | null = null;
   let destroyed = false;
@@ -275,7 +274,7 @@ export function createPointExplorer(options: PointExplorerOptions): PointExplore
       if (previousLabel === null) root.removeAttribute("aria-label");
       else root.setAttribute("aria-label", previousLabel);
       placeMarker(null);
-      ownedStatus?.destroy();
+      if (options.status === undefined) status?.destroy();
     },
   };
 

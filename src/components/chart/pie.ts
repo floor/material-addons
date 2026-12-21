@@ -33,8 +33,8 @@ interface PointRect {
 const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): ChartRenderer => {
   const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const legendHost = createLegendHost(figure);
-  const tableHost = createTableHost(figure, surface.svg);
+  const setLegend = createLegendHost(figure);
+  const setTable = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (slices: readonly PieSlice[]): SeriesStyle[] => {
@@ -192,40 +192,27 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
     }
   };
 
-  const renderLegend = (styles: SeriesStyle[]): void => {
-    const labels = new Map(slices().map((slice) => [slice.id, labelOf(slice)]));
-    legendHost.render(styles, { label: (style) => labels.get(style.id) ?? style.id }, frame.getOptions().legend);
-  };
-
-  const renderTable = (): void => {
-    const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.render(null, options.ariaLabel);
-      return;
-    }
-    tableHost.render({
-      caption: options.title ?? options.ariaLabel,
-      rowHeader: "Slice",
-      series: [{ id: "value", label: "Value" }],
-      rows: slices().map((slice) => ({
-        id: slice.id,
-        label: labelOf(slice),
-        cells: { value: slice.value },
-      })),
-      unit: options.unit,
-      format: options.formatValue,
-    }, options.ariaLabel);
-  };
-
   return {
     render() {
       const options = frame.getOptions();
       root.classList.toggle("mtrl-pie-chart--doughnut", options.doughnut);
 
-      const styles = stylesFor(slices()).filter((style) =>
-        slices().some((slice) => slice.id === style.id));
-      renderLegend(styles);
-      renderTable();
+      const list = slices();
+      const styles = stylesFor(list).filter((style) => list.some((slice) => slice.id === style.id));
+      const labels = new Map(list.map((slice) => [slice.id, labelOf(slice)]));
+      setLegend(styles, { label: (style) => labels.get(style.id) ?? style.id }, options.legend);
+      setTable(options.table ? {
+        caption: options.title ?? options.ariaLabel,
+        rowHeader: "Slice",
+        series: [{ id: "value", label: "Value" }],
+        rows: list.map((slice) => ({
+          id: slice.id,
+          label: labelOf(slice),
+          cells: { value: slice.value },
+        })),
+        unit: options.unit,
+        format: options.formatValue,
+      } : null);
 
       frame.sizeSurface(280);
       draw();

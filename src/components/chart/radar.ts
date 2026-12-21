@@ -33,8 +33,8 @@ interface PointRect {
 const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEvents>): ChartRenderer => {
   const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const legendHost = createLegendHost(figure);
-  const tableHost = createTableHost(figure, surface.svg);
+  const setLegend = createLegendHost(figure);
+  const setTable = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly RadarSeries[]): SeriesStyle[] => {
@@ -275,41 +275,28 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
     }
   };
 
-  const renderLegend = (styles: SeriesStyle[]): void => {
-    const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    legendHost.render(styles, { label: (style) => labels.get(style.id) ?? style.id }, frame.getOptions().legend);
-  };
-
-  const renderTable = (): void => {
-    const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.render(null, options.ariaLabel);
-      return;
-    }
-    const dims = dimensions();
-    tableHost.render({
-      caption: options.title ?? options.ariaLabel,
-      rowHeader: "Dimension",
-      series: seriesList().map((series) => ({ id: series.id, label: labelOf(series) })),
-      rows: dims.map((dimension) => ({
-        id: dimension,
-        label: dimension,
-        cells: Object.fromEntries(seriesList().map((series) => {
-          const value = series.values[dimension];
-          return [series.id, value === undefined ? null : value];
-        })),
-      })),
-      unit: options.unit,
-      format: options.formatValue,
-    }, options.ariaLabel);
-  };
-
   return {
     render() {
-      const styles = stylesFor(seriesList()).filter((style) =>
-        seriesList().some((entry) => entry.id === style.id));
-      renderLegend(styles);
-      renderTable();
+      const options = frame.getOptions();
+      const series = seriesList();
+      const styles = stylesFor(series).filter((style) => series.some((entry) => entry.id === style.id));
+      const labels = new Map(series.map((s) => [s.id, labelOf(s)]));
+      setLegend(styles, { label: (style) => labels.get(style.id) ?? style.id }, options.legend);
+      setTable(options.table ? {
+        caption: options.title ?? options.ariaLabel,
+        rowHeader: "Dimension",
+        series: series.map((s) => ({ id: s.id, label: labelOf(s) })),
+        rows: dimensions().map((dimension) => ({
+          id: dimension,
+          label: dimension,
+          cells: Object.fromEntries(series.map((s) => {
+            const value = s.values[dimension];
+            return [s.id, value === undefined ? null : value];
+          })),
+        })),
+        unit: options.unit,
+        format: options.formatValue,
+      } : null);
 
       frame.sizeSurface(280);
       draw();
