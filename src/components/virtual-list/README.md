@@ -1,4 +1,4 @@
-## Virtual list
+# Virtual list
 
 Render a windowed Material List from keyed items with vlist. The adapter mounts Material List anatomy and styles on vlist's viewport, content and pooled rows, and returns vlist's list API with the native methods of the plugins you pass.
 
@@ -40,7 +40,7 @@ Each helper returns or wraps the native vlist plugin without a proxy API.
 The peer range is Material `^3.20.1` for the core row renderer.
 The runtime dependency is vlist `^3.12.0`.
 
-## Options
+# Options
 
 | Option | Default | Behaviour |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ The adapter owns `classPrefix` and `padding`. It also owns `item.template`; call
 
 A missing container throws a "Container not found" error. Heights and widths must be positive numbers. Disabled rows need an `isDisabled` predicate on the Selection or A11y plugin you pass.
 
-## Rows and geometry
+# Rows and geometry
 
 Rows are core Material List items painted by `renderListRow` into vlist's pooled hosts. They use the core `ListItem` fields: headline, supporting text, overline, line count, leading and trailing slots, disabled state, inset dividers and subheaders.
 
@@ -78,7 +78,7 @@ Styles use Material colour, shape and motion tokens and springs; there are no li
 
 Vertical right-to-left layouts follow logical properties and the container direction, including the scrollbar side. Horizontal right-to-left layouts throw vlist's explicit error; keep horizontal lists left-to-right.
 
-## Plugins and methods
+# Plugins and methods
 
 Pass a plugin tuple as the second argument; the returned list keeps vlist's native methods, events and disposer without a proxy API. M1 covers Selection, A11y, Groups and Scrollbar; M2a adds AutoSize, Data, Page and Snapshots; M2b adds the action/control path and helpers for Search, Sortable, Transition and Carousel from `material-addons/virtual-list/recipes`.
 
@@ -121,7 +121,7 @@ The returned list also exposes vlist's core API:
 
 Update items immutably through those methods so mounted rows repaint from the new item identity.
 
-## Action and control mode
+# Action and control mode
 
 Rows with real buttons, checkboxes, radios or switches use the `materialActions` recipe.
 Do not pass `selection` or `a11y` with it.
@@ -145,7 +145,7 @@ Moving focus elsewhere cancels restoration.
 Removing the focused row parks focus and never restores a removed ID.
 With `materialTransition`, vlist's adjacent-row focus restoration runs first.
 
-## Search, Sortable, Transition and Carousel
+# Search, Sortable, Transition and Carousel
 
 <!-- example: fragment -->
 ```javascript
@@ -217,7 +217,7 @@ Carousel excludes Groups, AutoSize, Search, Sortable and Page.
 Each rejected pairing throws vlist's explicit error.
 Horizontal RTL keeps vlist's explicit error; vertical RTL lists are supported.
 
-## Rejected plugin combinations
+# Rejected plugin combinations
 
 Carousel conflicts with Groups, AutoSize, Search, Sortable and Page.
 Search conflicts with Data, Tree and Carousel.
@@ -229,7 +229,7 @@ Duplicate plugins throw vlist's duplicate-plugin error.
 Grid, Table, Tree and Masonry are outside this adapter's scope.
 Horizontal RTL throws `vlist: horizontal RTL lists are not supported; use a vertical list, or an LTR container`.
 
-## Comparisons with core List and Carousel
+# Comparisons with core List and Carousel
 
 Core List selectable rows use the same action button, interactive row class and state layer.
 The virtual list adds pool recycling, focus parking and delegated activation.
@@ -244,7 +244,7 @@ The full preset is horizontal on a horizontal list; core full-screen is vertical
 
 Both engines are checked for sliver widths, corners, focus, repeated navigation, wheel input, resize and reduced motion.
 
-## Accessibility and keyboard
+# Accessibility and keyboard
 
 A display list uses native list semantics. The content is a `role="list"` with `role="listitem"` rows. Dividers use `role="separator"` and subheaders use `role="presentation"`.
 
@@ -258,7 +258,7 @@ When the active option leaves the mounted window, its reference is cleared and r
 
 A11y and Selection own vlist's selection announcements. The data() status region announces loading, empty and errors; other application messages need your own status element.
 
-## Lifecycle
+# Lifecycle
 
 `destroy()` removes list DOM, pooled rows, row bindings, status components and plugin listeners, and is safe to call twice. Recycling releases adapter classes, segment and top-alignment stamps, placeholder state, disabled attributes and row bindings before a pooled host is repainted, so stale state does not leak.
 
@@ -269,4 +269,3 @@ The factory measures 2.71 KiB with the carousel default size; the shared stylesh
 The component measures 3.96 KiB and combined initial 14.24 KiB.
 The optional recipes entry builds separately at 3.25 KiB JS and 1.38 KiB CSS gzip.
 The default factory and shared stylesheet do not carry recipe helpers or recipe styles.
-

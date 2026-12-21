@@ -10,9 +10,6 @@
       "@forward \"./components/duration-picker\";"
     ]
   ],
-  "docs": [
-    "| The duration picker factory and types | `material-addons/components/duration-picker` |"
-  ],
   "checks": [
     {
       "order": 24.3,
