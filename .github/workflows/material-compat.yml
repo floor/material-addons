@@ -32,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     outputs:
+      addons_sha: ${{ steps.addons_sha.outputs.sha }}
       material_version: ${{ steps.override.outputs.version }}
       failed_step: ${{ steps.record.outputs.failed_step }}
     steps:
@@ -39,6 +40,10 @@ jobs:
         with:
           ref: ${{ github.event_name == 'schedule' && 'next' || github.ref }}
           persist-credentials: false
+      - name: Record tested add-ons revision
+        id: addons_sha
+        shell: bash
+        run: printf 'sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: "1.4"
@@ -114,6 +119,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
+      addons_sha: ${{ steps.addons_sha.outputs.sha }}
       material_version: ${{ steps.pack_material.outputs.version }}
       material_sha: ${{ steps.pack_material.outputs.sha }}
       failed_step: ${{ steps.record.outputs.failed_step }}
@@ -122,6 +128,10 @@ jobs:
         with:
           ref: ${{ github.event_name == 'schedule' && 'next' || github.ref }}
           persist-credentials: false
+      - name: Record tested add-ons revision
+        id: addons_sha
+        shell: bash
+        run: printf 'sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: floor/material
@@ -237,11 +247,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ADDONS_REF: ${{ github.event_name == 'schedule' && 'next' || github.ref_name }}
-          ADDONS_SHA: ${{ github.sha }}
           NPM_LATEST_RESULT: ${{ needs.npm-latest.result }}
+          NPM_LATEST_ADDONS_SHA: ${{ needs.npm-latest.outputs.addons_sha }}
           NPM_LATEST_VERSION: ${{ needs.npm-latest.outputs.material_version }}
           NPM_LATEST_FAILED_STEP: ${{ needs.npm-latest.outputs.failed_step }}
           MATERIAL_NEXT_RESULT: ${{ needs.material-next.result }}
+          MATERIAL_NEXT_ADDONS_SHA: ${{ needs.material-next.outputs.addons_sha }}
           MATERIAL_NEXT_VERSION: ${{ needs.material-next.outputs.material_version }}
           MATERIAL_NEXT_SHA: ${{ needs.material-next.outputs.material_sha }}
           MATERIAL_NEXT_FAILED_STEP: ${{ needs.material-next.outputs.failed_step }}

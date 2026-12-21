@@ -119,6 +119,27 @@ describe("material-compat issue state machine", () => {
     expect(summary).toContain("| material next | success | `3.21.1` (`c45bb37`) |");
     expect(summary).toContain("Component and packed README browser checks");
   });
+
+  test("prefers tested checkout addonsSha from both jobs over fallback and shows both if next moved between jobs", () => {
+    const sameCheckout: CompatRunReport = {
+      ...RED_REPORT,
+      addonsSha: "",
+      jobs: RED_REPORT.jobs.map((job) => ({ ...job, addonsSha: "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" })),
+    };
+    expect(formatCompatSummary(sameCheckout)).toContain("- **material-addons:** `next` (`1111111`)");
+
+    const movedBetweenJobs: CompatRunReport = {
+      ...RED_REPORT,
+      addonsSha: "",
+      jobs: [
+        { ...RED_REPORT.jobs[0]!, addonsSha: "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+        { ...RED_REPORT.jobs[1]!, addonsSha: "2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
+      ],
+    };
+    expect(formatCompatSummary(movedBetweenJobs)).toContain(
+      "- **material-addons:** `next` (npm latest: `1111111`, material next: `2222222`)",
+    );
+  });
 });
 
 describe("material-compat tarball override and planted break", () => {
@@ -190,5 +211,14 @@ describe("material-compat workflow file", () => {
     expect(workflow).toContain("report:");
     expect(workflow).toContain("issues: write");
     expect(workflow).toContain("scripts/material-compat.mjs");
+  });
+
+  test("records tested add-ons revision via git rev-parse HEAD in both jobs instead of github.sha", () => {
+    const workflow = readFileSync(WORKFLOW_PATH, "utf8");
+    const revParseMatches = workflow.match(/git rev-parse HEAD/g) ?? [];
+    expect(revParseMatches).toHaveLength(2);
+    expect(workflow).toContain("NPM_LATEST_ADDONS_SHA: ${{ needs.npm-latest.outputs.addons_sha }}");
+    expect(workflow).toContain("MATERIAL_NEXT_ADDONS_SHA: ${{ needs.material-next.outputs.addons_sha }}");
+    expect(workflow).not.toContain("ADDONS_SHA: ${{ github.sha }}");
   });
 });

@@ -87,6 +87,18 @@ export function decideIssueAction(report, openIssues) {
 
 const shortSha = (sha) => (sha ? sha.slice(0, 7) : "");
 
+const formatAddonsRevision = (report) => {
+  const jobShas = report.jobs
+    .map((job) => ({ label: job.label, sha: job.addonsSha || "" }))
+    .filter((entry) => entry.sha);
+  const unique = [...new Set(jobShas.map((entry) => entry.sha))];
+  if (unique.length === 1) return ` (\`${shortSha(unique[0])}\`)`;
+  if (unique.length > 1) {
+    return ` (${jobShas.map((entry) => `${entry.label}: \`${shortSha(entry.sha)}\``).join(", ")})`;
+  }
+  return report.addonsSha ? ` (\`${shortSha(report.addonsSha)}\`)` : "";
+};
+
 const formatTargetCell = (job) => {
   const version = job.materialVersion ? `\`${job.materialVersion}\`` : "-";
   const sha = job.materialSha ? ` (\`${shortSha(job.materialSha)}\`)` : "";
@@ -120,7 +132,7 @@ export function formatCompatSummary(report) {
     "## Material compatibility",
     "",
     `- **Status:** ${overallOk ? "passing" : "failing"}`,
-    `- **material-addons:** \`${report.addonsRef}\`${report.addonsSha ? ` (\`${shortSha(report.addonsSha)}\`)` : ""}`,
+    `- **material-addons:** \`${report.addonsRef}\`${formatAddonsRevision(report)}`,
     `- **Run:** [#${report.runId}](${report.runUrl})`,
     `- **Checked at:** ${report.checkedAt}`,
     "",
@@ -271,7 +283,7 @@ async function runCli() {
     const report = {
       repository: repo,
       addonsRef: process.env.ADDONS_REF || "next",
-      addonsSha: process.env.ADDONS_SHA || process.env.GITHUB_SHA || "",
+      addonsSha: process.env.ADDONS_SHA || "",
       runId,
       runUrl: `${serverUrl}/${repo}/actions/runs/${runId}`,
       checkedAt: new Date().toISOString(),
@@ -280,6 +292,7 @@ async function runCli() {
           id: "npm-latest",
           label: "npm latest",
           result: process.env.NPM_LATEST_RESULT || "unknown",
+          addonsSha: process.env.NPM_LATEST_ADDONS_SHA || "",
           materialVersion: process.env.NPM_LATEST_VERSION || "",
           materialRef: process.env.NPM_LATEST_VERSION ? `npm:material@${process.env.NPM_LATEST_VERSION}` : "npm:material@latest",
           failedStep: process.env.NPM_LATEST_FAILED_STEP || "",
@@ -288,6 +301,7 @@ async function runCli() {
           id: "material-next",
           label: "material next",
           result: process.env.MATERIAL_NEXT_RESULT || "unknown",
+          addonsSha: process.env.MATERIAL_NEXT_ADDONS_SHA || "",
           materialVersion: process.env.MATERIAL_NEXT_VERSION || "",
           materialSha: process.env.MATERIAL_NEXT_SHA || "",
           materialRef: "floor/material@next",
