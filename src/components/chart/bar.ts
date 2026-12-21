@@ -6,6 +6,7 @@
 // keyboard-navigable point explorer.
 
 import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
 import { createLegend } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
@@ -207,74 +208,36 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
   ): void => {
     const options = frame.getOptions();
     const range = horizontal ? width : height;
-    for (const tick of valueScale.ticks(tickCount(range, options.minTickSpacing))) {
-      const at = valueScale(tick);
-      const text = createSvg("text", {
-        class: "mtrl-chart__tick-label",
-        x: horizontal ? at : -8,
-        y: horizontal ? height + 16 : at + 3,
-        "text-anchor": horizontal ? "middle" : "end",
-      }, surface.plot);
-      text.textContent = options.formatValue ? options.formatValue(tick) : String(tick);
-      createSvg("line", {
-        class: "mtrl-chart__grid-line",
-        x1: horizontal ? at : 0,
-        x2: horizontal ? at : width,
-        y1: horizontal ? 0 : at,
-        y2: horizontal ? height : at,
-      }, surface.plot);
-    }
+    drawValueTicks(
+      surface.plot,
+      width,
+      height,
+      valueScale.ticks(tickCount(range, options.minTickSpacing)),
+      valueScale,
+      (tick) => (options.formatValue ? options.formatValue(tick) : String(tick)),
+      horizontal,
+    );
     if (horizontal) {
-      createSvg("line", { class: "mtrl-chart__axis-line", x1: 0, x2: 0, y1: 0, y2: height }, surface.plot);
-      for (const key of categoryKeys) {
-        const start = band(key) ?? 0;
-        const text = createSvg("text", {
-          class: "mtrl-chart__tick-label",
-          x: -8,
-          y: start + band.bandwidth / 2 + 3,
-          "text-anchor": "end",
-        }, surface.plot);
-        text.textContent = labelFor(key);
-      }
+      drawAxisLine(surface.plot, 0, 0, 0, height);
+      drawAxisTicks(
+        surface.plot,
+        categoryKeys.map((key) => ({ at: (band(key) ?? 0) + band.bandwidth / 2 + 3, label: labelFor(key) })),
+        -8,
+        true,
+      );
     } else {
-      createSvg("line", { class: "mtrl-chart__axis-line", x1: 0, x2: width, y1: height, y2: height }, surface.plot);
-      for (const key of categoryKeys) {
-        const start = band(key) ?? 0;
-        const text = createSvg("text", {
-          class: "mtrl-chart__tick-label",
-          x: start + band.bandwidth / 2,
-          y: height + 18,
-          "text-anchor": "middle",
-        }, surface.plot);
-        text.textContent = labelFor(key);
-      }
+      drawAxisLine(surface.plot, 0, height, width, height);
+      drawAxisTicks(
+        surface.plot,
+        categoryKeys.map((key) => ({ at: (band(key) ?? 0) + band.bandwidth / 2, label: labelFor(key) })),
+        height + 18,
+      );
     }
     const margin = surface.margin;
-    const axisTitle = (text: string, x: number, y: number, vertical = false): void => {
-      const node = createSvg("text", {
-        class: "mtrl-chart__axis-title",
-        x,
-        y,
-        "text-anchor": "middle",
-        transform: vertical ? `rotate(-90 ${x} ${y})` : undefined,
-      }, surface.plot);
-      node.textContent = text;
-    };
-    if (horizontal) {
-      if (options.categoryAxisLabel) {
-        axisTitle(options.categoryAxisLabel, -(margin.left - 14), height / 2, true);
-      }
-      if (options.valueAxisLabel) {
-        axisTitle(options.valueAxisLabel, width / 2, height + margin.bottom - 6);
-      }
-    } else {
-      if (options.valueAxisLabel) {
-        axisTitle(options.valueAxisLabel, -(margin.left - 14), height / 2, true);
-      }
-      if (options.categoryAxisLabel) {
-        axisTitle(options.categoryAxisLabel, width / 2, height + margin.bottom - 6);
-      }
-    }
+    const leftTitle = horizontal ? options.categoryAxisLabel : options.valueAxisLabel;
+    const bottomTitle = horizontal ? options.valueAxisLabel : options.categoryAxisLabel;
+    if (leftTitle) drawAxisTitle(surface.plot, leftTitle, -(margin.left - 14), height / 2, true);
+    if (bottomTitle) drawAxisTitle(surface.plot, bottomTitle, width / 2, height + margin.bottom - 6);
   };
 
   const draw = (): void => {
@@ -452,22 +415,14 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
 
     explorer.setPoints(points);
     const active = explorer.getActive();
-    if (active && !tooltip.hidden) {
-      positionTooltip({
-        id: active.id,
-        seriesId: active.seriesId,
-        seriesLabel: active.seriesLabel,
-        label: active.label,
-        value: active.value,
-        unit: active.unit,
-        source: "keyboard",
-      });
-    }
+    if (active && !tooltip.hidden) positionTooltip({ ...active, source: "keyboard" });
 
-    const surfaceColor = getComputedStyle(root).backgroundColor;
-    const guarded = guardSeriesPaints(root, styles, { surface: surfaceColor, threshold: 3 });
-    const flagged = new Set(guarded.filter((entry) => entry.definition).map((entry) => entry.id));
-    for (const mark of Array.from(surface.plot.querySelectorAll<SVGElement>(".mtrl-chart__mark"))) {
+    const flagged = new Set(
+      guardSeriesPaints(root, styles, { surface: getComputedStyle(root).backgroundColor, threshold: 3 })
+        .filter((e) => e.definition)
+        .map((e) => e.id),
+    );
+    for (const mark of surface.plot.querySelectorAll<SVGElement>(".mtrl-chart__mark")) {
       mark.classList.toggle("mtrl-chart__mark--definition", flagged.has(mark.getAttribute("data-series") ?? ""));
     }
   };

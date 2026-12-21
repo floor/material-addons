@@ -2,6 +2,8 @@
 
 export { createChart, default } from "./chart";
 export { chartBar } from "./bar";
+export { chartLine } from "./line";
+export { chartScatter } from "./scatter";
 export type {
   AnyChartType,
   BarChartType,
@@ -25,4 +27,22 @@ export type {
   ChartRenderer,
   ChartResolvedOptionsOf,
   ChartType,
+  LineChartType,
+  LineData,
+  LineDetail,
+  LineEvents,
+  LineOptions,
+  LinePoint,
+  LineResolvedOptions,
+  LineSeries,
+  LineX,
+  LineXScale,
+  ScatterChartType,
+  ScatterData,
+  ScatterDetail,
+  ScatterEvents,
+  ScatterOptions,
+  ScatterPoint,
+  ScatterResolvedOptions,
+  ScatterSeries,
 } from "./types";

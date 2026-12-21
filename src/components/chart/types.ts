@@ -27,8 +27,6 @@ export interface ChartFrame<
   TEvents extends Record<string, unknown>,
 > {
   readonly element: HTMLElement;
-  readonly title: HTMLHeadingElement;
-  readonly summary: HTMLParagraphElement;
   readonly legendHost: HTMLDivElement;
   readonly figure: HTMLDivElement;
   readonly tableHost: HTMLDivElement;
@@ -37,9 +35,8 @@ export interface ChartFrame<
   getData: () => TData;
   getOptions: () => TOptions;
   emit: <K extends keyof TEvents & string>(event: K, detail: TEvents[K]) => void;
-  getClass: (name: string) => string;
   /** Measures the figure and updates the SVG viewBox to match. */
-  sizeSurface: (minWidth?: number) => { width: number; height: number };
+  sizeSurface: (minWidth?: number) => void;
 }
 
 /** The type-owned renderer created inside the shared chart frame. */
@@ -209,3 +206,127 @@ export interface BarEvents extends Record<string, unknown> {
 }
 
 export type BarChartType = ChartType<BarData, BarOptions, BarDetail, BarEvents, BarResolvedOptions>;
+
+// ---------------------------------------------------------------------------
+// Line & area chart types
+// ---------------------------------------------------------------------------
+
+export type LineX = string | number | Date;
+
+export type LineXScale = "category" | "linear" | "time";
+
+export interface LinePoint {
+  id?: string;
+  x: LineX;
+  y: number | null;
+  label?: string;
+  unit?: string;
+}
+
+export interface LineSeries {
+  id: string;
+  label?: string;
+  points: readonly LinePoint[];
+}
+
+export interface LineData {
+  series: readonly LineSeries[];
+  categories?: readonly string[];
+}
+
+export interface LineOptions extends ChartBaseOptions {
+  area?: boolean;
+  xScale?: LineXScale;
+  unit?: string;
+  formatValue?: (value: number) => string;
+  formatX?: (value: LineX) => string;
+  legend?: boolean;
+  xAxisLabel?: string;
+  valueAxisLabel?: string;
+  minTickSpacing?: number;
+  includeZero?: boolean;
+  domain?: readonly [number, number];
+}
+
+export interface LineResolvedOptions extends LineOptions {
+  area: boolean;
+  ariaLabel: string;
+  legend: boolean;
+  table: boolean;
+  height: number;
+  minTickSpacing: number;
+  includeZero: boolean;
+}
+
+export interface LineDetail extends PointDetail {
+  x: LineX;
+}
+
+export interface LineEvents extends Record<string, unknown> {
+  pointfocus: LineDetail;
+  pointactivate: LineDetail;
+}
+
+export type LineChartType = ChartType<LineData, LineOptions, LineDetail, LineEvents, LineResolvedOptions>;
+
+// ---------------------------------------------------------------------------
+// Scatter chart types
+// ---------------------------------------------------------------------------
+
+export interface ScatterPoint {
+  id?: string;
+  x: number;
+  y: number | null;
+  label?: string;
+  unit?: string;
+}
+
+export interface ScatterSeries {
+  id: string;
+  label?: string;
+  points: readonly ScatterPoint[];
+}
+
+export interface ScatterData {
+  series: readonly ScatterSeries[];
+}
+
+export interface ScatterOptions extends ChartBaseOptions {
+  unit?: string;
+  formatValue?: (value: number) => string;
+  formatX?: (value: number) => string;
+  legend?: boolean;
+  xAxisLabel?: string;
+  valueAxisLabel?: string;
+  minTickSpacing?: number;
+  includeZero?: boolean;
+  domain?: readonly [number, number];
+  xDomain?: readonly [number, number];
+}
+
+export interface ScatterResolvedOptions extends ScatterOptions {
+  ariaLabel: string;
+  legend: boolean;
+  table: boolean;
+  height: number;
+  minTickSpacing: number;
+  includeZero: boolean;
+}
+
+export interface ScatterDetail extends PointDetail {
+  x: number;
+  y: number | null;
+}
+
+export interface ScatterEvents extends Record<string, unknown> {
+  pointfocus: ScatterDetail;
+  pointactivate: ScatterDetail;
+}
+
+export type ScatterChartType = ChartType<
+  ScatterData,
+  ScatterOptions,
+  ScatterDetail,
+  ScatterEvents,
+  ScatterResolvedOptions
+>;

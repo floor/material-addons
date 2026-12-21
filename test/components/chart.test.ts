@@ -1,7 +1,17 @@
 // test/components/chart.test.ts - the unified chart frame and chartBar renderer
 import { beforeEach, describe, expect, test } from "bun:test";
-import { createChart, chartBar } from "../../src/components/chart";
-import type { BarChartType, BarData, BarDetail, BarOptions, ChartConfig } from "../../src/components/chart";
+import { createChart, chartBar, chartLine, chartScatter } from "../../src/components/chart";
+import type {
+  BarChartType,
+  BarData,
+  BarDetail,
+  BarOptions,
+  ChartConfig,
+  LineData,
+  LineDetail,
+  ScatterData,
+  ScatterDetail,
+} from "../../src/components/chart";
 import { installDom } from "../utils/dom";
 
 installDom();
@@ -339,5 +349,138 @@ describe("chartBar interaction", () => {
     chart.destroy();
     expect(chart.element.children.length).toBe(0);
     expect(() => chart.destroy()).not.toThrow();
+  });
+});
+
+describe("chartLine", () => {
+  const lineData: LineData = {
+    categories: ["q1", "q2", "q3"],
+    series: [
+      {
+        id: "north",
+        label: "North",
+        points: [
+          { id: "q1:north", x: "q1", y: 12, label: "Q1" },
+          { id: "q2:north", x: "q2", y: null, label: "Q2" },
+          { id: "q3:north", x: "q3", y: 18, label: "Q3" },
+        ],
+      },
+      {
+        id: "south",
+        label: "South",
+        points: [
+          { id: "q1:south", x: "q1", y: 9, label: "Q1" },
+          { id: "q2:south", x: "q2", y: 14, label: "Q2" },
+          { id: "q3:south", x: "q3", y: 7, label: "Q3" },
+        ],
+      },
+    ],
+  };
+
+  test("draws lines, breaks at null measurements, and applies line classes", () => {
+    const chart = createChart({ type: chartLine, data: lineData });
+    document.body.appendChild(chart.element);
+    expect(chart.element.classList.contains("mtrl-chart--line")).toBe(true);
+    expect(chart.element.classList.contains("mtrl-line-chart")).toBe(true);
+    const lines = [...chart.element.querySelectorAll<SVGPathElement>(".mtrl-chart__mark--line")];
+    expect(lines.length).toBe(2);
+    const north = lines.find((p) => p.getAttribute("data-series") === "north");
+    const south = lines.find((p) => p.getAttribute("data-series") === "south");
+    expect(north?.getAttribute("data-segments")).toBe("2");
+    expect(south?.getAttribute("data-segments")).toBe("1");
+    chart.destroy();
+  });
+
+  test("draws filled areas and switches legend cue when area is true", () => {
+    const chart = createChart({ type: chartLine, data: lineData, options: { area: true } });
+    document.body.appendChild(chart.element);
+    expect(chart.element.classList.contains("mtrl-line-chart--area")).toBe(true);
+    expect(chart.element.querySelectorAll(".mtrl-chart__mark--area").length).toBe(3);
+    expect(chart.element.querySelector(".mtrl-chart__sample [data-hatch]")).toBeTruthy();
+    chart.destroy();
+  });
+
+  test("supports linear and time x scales, table, and keyboard events with x detail", () => {
+    const t1 = new Date("2026-01-01T00:00:00Z");
+    const t2 = new Date("2026-02-01T00:00:00Z");
+    const timeChart = createChart({
+      type: chartLine,
+      data: {
+        series: [{ id: "a", points: [{ x: t1, y: 10 }, { x: t2, y: 20 }] }],
+      },
+      options: { title: "Trend", xAxisLabel: "Month", valueAxisLabel: "Value", unit: "M" },
+    });
+    document.body.appendChild(timeChart.element);
+    const focused: LineDetail[] = [];
+    timeChart.on("pointfocus", (detail) => focused.push(detail));
+    timeChart.element.focus();
+    expect(focused[0]?.x).toEqual(t1);
+    expect(focused[0]?.value).toBe(10);
+    const titles = [...timeChart.element.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent).sort();
+    expect(titles).toEqual(["Month", "Value"]);
+    const table = timeChart.element.querySelector("table");
+    expect(table?.tHead?.rows[0].cells[0].textContent).toBe("Month");
+    expect(table?.tBodies[0].rows.length).toBe(2);
+    timeChart.destroy();
+  });
+});
+
+describe("chartScatter", () => {
+  const scatterData: ScatterData = {
+    series: [
+      {
+        id: "north",
+        label: "North",
+        points: [
+          { id: "n1", x: 1, y: 4 },
+          { id: "n2", x: 2, y: 9 },
+          { id: "n3", x: 3, y: null },
+        ],
+      },
+      {
+        id: "south",
+        label: "South",
+        points: [
+          { id: "s1", x: 1, y: 7 },
+          { id: "s2", x: 2, y: 12 },
+        ],
+      },
+    ],
+  };
+
+  test("draws markers per finite point, applies scatter classes, and assigns marker shapes", () => {
+    const chart = createChart({ type: chartScatter, data: scatterData });
+    document.body.appendChild(chart.element);
+    expect(chart.element.classList.contains("mtrl-chart--scatter")).toBe(true);
+    expect(chart.element.classList.contains("mtrl-scatter-chart")).toBe(true);
+    const pts = [...chart.element.querySelectorAll<SVGElement>(".mtrl-scatter-chart__point")];
+    expect(pts.map((p) => p.getAttribute("data-point"))).toEqual(["n1", "n2", "s1", "s2"]);
+    expect(chart.element.querySelector(".mtrl-chart__sample [data-marker]")).toBeTruthy();
+    chart.destroy();
+  });
+
+  test("renders axes, titles, coordinate table, and emits typed x/y point details", () => {
+    const chart = createChart({
+      type: chartScatter,
+      data: scatterData,
+      options: { xAxisLabel: "Distance", valueAxisLabel: "Revenue", unit: "M" },
+    });
+    document.body.appendChild(chart.element);
+    const titles = [...chart.element.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent).sort();
+    expect(titles).toEqual(["Distance", "Revenue"]);
+    const table = chart.element.querySelector("table");
+    expect([...(table?.tHead?.rows[0]?.cells ?? [])].map((c) => c.textContent)).toEqual(["Point", "X", "Y"]);
+    expect(table?.tBodies[0].rows.length).toBe(5);
+    expect(table?.tBodies[0].rows[2].cells[2].textContent).toBe("—");
+
+    const focused: ScatterDetail[] = [];
+    const activated: ScatterDetail[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail));
+    chart.on("pointactivate", (detail) => activated.push(detail));
+    chart.element.focus();
+    chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(focused[0]).toEqual(expect.objectContaining({ id: "n1", x: 1, y: 4, value: 4 }));
+    expect(activated[0]).toEqual(expect.objectContaining({ id: "n1", x: 1, y: 4, value: 4 }));
+    chart.destroy();
   });
 });
