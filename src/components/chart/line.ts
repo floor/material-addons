@@ -5,10 +5,10 @@
 // slot and their dash or hatch for the lifetime of the chart; every figure
 // carries a native data table and one keyboard-navigable point explorer.
 
-import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
-import { createLegend } from "./shared/legend";
+import { createLegendHost } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
 import { createBandScale, createLinearScale, createTimeScale, tickCount } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
@@ -57,8 +57,10 @@ const isDate = (value: unknown): value is Date =>
   value instanceof Date || Object.prototype.toString.call(value) === "[object Date]";
 
 const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
+  const legendHost = createLegendHost(figure);
+  const tableHost = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly LineSeries[]): SeriesStyle[] => {
@@ -80,7 +82,6 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
 
   let rects = new Map<string, PointRect>();
   let pointXs = new Map<string, LineX>();
-  let table: HTMLTableElement | null = null;
 
   const positionTooltip = (detail: PointDetail): void => {
     const rect = rects.get(detail.id);
@@ -107,7 +108,6 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     root,
     points: [],
     marker,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
@@ -370,32 +370,23 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
   };
 
   const renderLegend = (styles: SeriesStyle[]): void => {
-    legendHost.replaceChildren();
     const options = frame.getOptions();
-    if (!options.legend) {
-      legendHost.hidden = true;
-      return;
-    }
-    legendHost.hidden = false;
     const series = seriesList();
-    legendHost.append(createLegend(styles, {
+    legendHost.render(styles, {
       kind: () => (options.area ? "area" : "line"),
       label: (style) => {
         const entry = series.find((s) => s.id === style.id);
         return entry ? labelOf(entry) : style.id;
       },
-    }).element);
+    }, options.legend);
   };
 
   const renderTable = (): void => {
     const options = frame.getOptions();
     if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
+      tableHost.render(null, options.ariaLabel);
       return;
     }
-    tableHost.hidden = false;
     const data = frame.getData();
     const series = seriesList().map((entry) => ({ id: entry.id, label: labelOf(entry) }));
     const scale = options.xScale ?? inferXScale(data);
@@ -411,19 +402,14 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     });
     const rowHeader = options.xAxisLabel
       ?? (scale === "time" ? "Date" : scale === "linear" ? "X" : "Category");
-    const model = {
+    tableHost.render({
       caption: options.title ?? options.ariaLabel,
       rowHeader,
       series,
       rows,
       unit: options.unit,
       format: options.formatValue,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
+    }, options.ariaLabel);
   };
 
   return {

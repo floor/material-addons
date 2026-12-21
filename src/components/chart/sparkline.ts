@@ -5,7 +5,7 @@
 // and the native table, tooltip and keyboard point explorer match the larger
 // charts.
 
-import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { guardSeriesPaints } from "./shared/contrast";
 import { createPointExplorer } from "./shared/navigate";
 import { createLinearScale } from "./shared/scale";
@@ -31,8 +31,9 @@ interface PointRect {
 const sparklineFeature = (
   frame: ChartFrame<SparklineData, SparklineResolvedOptions, SparklineEvents>,
 ): ChartRenderer => {
-  const { element: root, figure, tableHost, surface, status } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
+  const tableHost = createTableHost(figure, surface.svg);
 
   const styles = createSeriesStyles([{ id: "sparkline" }]);
   const style = styles[0];
@@ -49,7 +50,6 @@ const sparklineFeature = (
   const marker = createSvg("circle", { class: "mtrl-chart__focus", hidden: "", r: 4 }, surface.svg);
 
   let rects = new Map<string, PointRect>();
-  let table: HTMLTableElement | null = null;
 
   const positionTooltip = (detail: PointDetail): void => {
     const rect = rects.get(detail.id);
@@ -71,7 +71,6 @@ const sparklineFeature = (
     root,
     points: [],
     marker,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
@@ -215,13 +214,10 @@ const sparklineFeature = (
   const renderTable = (): void => {
     const options = frame.getOptions();
     if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
+      tableHost.render(null, options.ariaLabel);
       return;
     }
-    tableHost.hidden = false;
-    const model = {
+    tableHost.render({
       caption: options.title ?? options.ariaLabel,
       rowHeader: "Point",
       series: [{ id: "value", label: "Value" }],
@@ -232,12 +228,7 @@ const sparklineFeature = (
       })),
       unit: options.unit,
       format: options.formatValue,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
+    }, options.ariaLabel);
   };
 
   return {

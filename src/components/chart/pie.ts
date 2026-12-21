@@ -5,9 +5,9 @@
 // chart; every figure carries a native data table and one keyboard-navigable
 // point explorer.
 
-import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { guardSeriesPaints } from "./shared/contrast";
-import { createLegend } from "./shared/legend";
+import { createLegendHost } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
 import { createRadialScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
@@ -31,8 +31,10 @@ interface PointRect {
 }
 
 const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
+  const legendHost = createLegendHost(figure);
+  const tableHost = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (slices: readonly PieSlice[]): SeriesStyle[] => {
@@ -60,7 +62,6 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
 
   let rects = new Map<string, PointRect>();
   let shares = new Map<string, number>();
-  let table: HTMLTableElement | null = null;
 
   const positionTooltip = (detail: PointDetail): void => {
     const rect = rects.get(detail.id);
@@ -87,7 +88,6 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
     root,
     points: [],
     marker,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
@@ -193,27 +193,17 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
   };
 
   const renderLegend = (styles: SeriesStyle[]): void => {
-    legendHost.replaceChildren();
-    if (!frame.getOptions().legend) {
-      legendHost.hidden = true;
-      return;
-    }
-    legendHost.hidden = false;
     const labels = new Map(slices().map((slice) => [slice.id, labelOf(slice)]));
-    const legend = createLegend(styles, { label: (style) => labels.get(style.id) ?? style.id });
-    legendHost.append(legend.element);
+    legendHost.render(styles, { label: (style) => labels.get(style.id) ?? style.id }, frame.getOptions().legend);
   };
 
   const renderTable = (): void => {
     const options = frame.getOptions();
     if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
+      tableHost.render(null, options.ariaLabel);
       return;
     }
-    tableHost.hidden = false;
-    const model = {
+    tableHost.render({
       caption: options.title ?? options.ariaLabel,
       rowHeader: "Slice",
       series: [{ id: "value", label: "Value" }],
@@ -224,12 +214,7 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
       })),
       unit: options.unit,
       format: options.formatValue,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
+    }, options.ariaLabel);
   };
 
   return {

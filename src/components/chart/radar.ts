@@ -5,9 +5,9 @@
 // every figure carries a native data table and one keyboard-navigable point
 // explorer.
 
-import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { guardSeriesPaints } from "./shared/contrast";
-import { createLegend } from "./shared/legend";
+import { createLegendHost } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
 import { createRadialScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
@@ -31,8 +31,10 @@ interface PointRect {
 }
 
 const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
+  const legendHost = createLegendHost(figure);
+  const tableHost = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly RadarSeries[]): SeriesStyle[] => {
@@ -55,7 +57,6 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
 
   let rects = new Map<string, PointRect>();
   let pointDimensions = new Map<string, string>();
-  let table: HTMLTableElement | null = null;
 
   const positionTooltip = (detail: PointDetail): void => {
     const rect = rects.get(detail.id);
@@ -82,7 +83,6 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
     root,
     points: [],
     marker: focus,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
@@ -276,28 +276,18 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
   };
 
   const renderLegend = (styles: SeriesStyle[]): void => {
-    legendHost.replaceChildren();
-    if (!frame.getOptions().legend) {
-      legendHost.hidden = true;
-      return;
-    }
-    legendHost.hidden = false;
     const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    const legend = createLegend(styles, { label: (style) => labels.get(style.id) ?? style.id });
-    legendHost.append(legend.element);
+    legendHost.render(styles, { label: (style) => labels.get(style.id) ?? style.id }, frame.getOptions().legend);
   };
 
   const renderTable = (): void => {
     const options = frame.getOptions();
     if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
+      tableHost.render(null, options.ariaLabel);
       return;
     }
-    tableHost.hidden = false;
     const dims = dimensions();
-    const model = {
+    tableHost.render({
       caption: options.title ?? options.ariaLabel,
       rowHeader: "Dimension",
       series: seriesList().map((series) => ({ id: series.id, label: labelOf(series) })),
@@ -311,12 +301,7 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
       })),
       unit: options.unit,
       format: options.formatValue,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
+    }, options.ariaLabel);
   };
 
   return {

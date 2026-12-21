@@ -8,7 +8,6 @@
 // imports.
 
 import { createBase, pipe, withElement, withEvents, withLifecycle } from "material/core/compose";
-import { createLiveStatus } from "./shared/a11y";
 import { createPlotSurface } from "./shared/svg";
 import type {
   AnyChartType,
@@ -63,16 +62,10 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
 
   const title = el(doc, "h3", "mtrl-chart__title");
   const summary = el(doc, "p", "mtrl-chart__summary");
-  const legendHost = el(doc, "div");
   const figure = el(doc, "div", "mtrl-chart__figure");
-  const tableHost = el(doc, "div");
-  legendHost.hidden = tableHost.hidden = true;
-  const status = createLiveStatus();
-  root.append(title, summary, legendHost, figure, tableHost, status.element);
+  root.append(title, summary, figure);
 
-  const surface = createPlotSurface(figure, {
-    decorative: (options as ChartBaseOptions).table === true,
-  });
+  const surface = createPlotSurface(figure, { decorative: false });
 
   const emit = <K extends keyof ChartEventsOf<T> & string>(
     event: K,
@@ -92,11 +85,8 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
 
   const renderer = type.feature({
     element: root,
-    legendHost,
     figure,
-    tableHost,
     surface,
-    status,
     getData: () => data,
     getOptions: () => options,
     emit,
@@ -113,16 +103,8 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
     summary.hidden = !base.summary;
     if (base.summary) summary.textContent = base.summary;
     if (base.height) figure.style.height = `${base.height}px`;
-    const svg = surface.svg;
-    if (base.table === true) {
-      svg.setAttribute("aria-hidden", "true");
-      svg.removeAttribute("role");
-      svg.removeAttribute("aria-label");
-    } else {
-      svg.removeAttribute("aria-hidden");
-      svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", ariaLabel);
-    }
+    surface.svg.setAttribute("role", "img");
+    surface.svg.setAttribute("aria-label", ariaLabel);
 
     renderer.render();
   };
@@ -163,7 +145,6 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
       observer();
       renderer.destroy();
       surface.destroy();
-      status.destroy();
       root.replaceChildren();
       built.lifecycle.destroy();
     },

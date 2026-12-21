@@ -5,10 +5,10 @@
 // the lifetime of the chart; every figure carries a native data table and one
 // keyboard-navigable point explorer.
 
-import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
-import { createLegend } from "./shared/legend";
+import { createLegendHost } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
 import { createBandScale, createLinearScale, tickCount } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
@@ -33,8 +33,10 @@ interface PointRect {
 }
 
 const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
+  const legendHost = createLegendHost(figure);
+  const tableHost = createTableHost(figure, surface.svg);
 
   // The series id order is fixed at first sight, so every cue stays with its
   // series when an update adds or removes one.
@@ -58,7 +60,6 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
 
   let rects = new Map<string, PointRect>();
   let pointCategories = new Map<string, string>();
-  let table: HTMLTableElement | null = null;
 
   const positionTooltip = (detail: PointDetail): void => {
     const rect = rects.get(detail.id);
@@ -85,7 +86,6 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
     root,
     points: [],
     marker,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
@@ -349,45 +349,30 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
   };
 
   const renderLegend = (styles: SeriesStyle[]): void => {
-    legendHost.replaceChildren();
-    if (!frame.getOptions().legend) {
-      legendHost.hidden = true;
-      return;
-    }
-    legendHost.hidden = false;
     const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    const legend = createLegend(styles, { label: (style) => labels.get(style.id) ?? style.id });
-    legendHost.append(legend.element);
+    legendHost.render(styles, { label: (style) => labels.get(style.id) ?? style.id }, frame.getOptions().legend);
   };
 
   const renderTable = (): void => {
     const options = frame.getOptions();
     if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
+      tableHost.render(null, options.ariaLabel);
       return;
     }
-    tableHost.hidden = false;
     const series = seriesList().map((entry) => ({ id: entry.id, label: labelOf(entry) }));
     const rows = categories().map((category) => ({
       id: category,
       label: labelFor(category),
       cells: Object.fromEntries(seriesList().map((entry) => [entry.id, pointAt(entry, category)?.value ?? null])),
     }));
-    const model = {
+    tableHost.render({
       caption: options.title ?? options.ariaLabel,
       rowHeader: options.categoryAxisLabel ?? "Category",
       series,
       rows,
       unit: options.unit,
       format: options.formatValue,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
+    }, options.ariaLabel);
   };
 
   return {
