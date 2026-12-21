@@ -850,8 +850,8 @@ describe("seeded config parity (old vs new)", () => {
     let unifiedErr: string | null = null;
     let legacy: ReturnType<typeof makeLegacy> | null = null;
     let unified: ReturnType<typeof makeUnified> | null = null;
-    try { legacy = makeLegacy(); document.body.append(legacy.element); } catch (e) { legacyErr = String(e); }
-    try { unified = makeUnified(); document.body.append(unified.element); } catch (e) { unifiedErr = String(e); }
+    try { legacy = makeLegacy(); document.body.append(legacy.element); } catch (e) { legacyErr = e instanceof Error ? e.name : String(e); }
+    try { unified = makeUnified(); document.body.append(unified.element); } catch (e) { unifiedErr = e instanceof Error ? e.name : String(e); }
     try {
       expect(unifiedErr).toBe(legacyErr);
       if (legacy && unified) {
@@ -916,6 +916,7 @@ describe("seeded config parity (old vs new)", () => {
           ["summary", dirty(rng, () => "Summary")],
           ["ariaLabel", dirty(rng, () => "Custom bar")],
           ["unit", dirty(rng, () => "%")],
+          ["formatValue", dirty(rng, () => (v: number) => `${v}!`)],
           ["legend", dirty(rng, () => rng() < 0.5)],
           ["table", dirty(rng, () => rng() < 0.5)],
           ["categoryAxisLabel", dirty(rng, () => "Cat")],
@@ -969,6 +970,8 @@ describe("seeded config parity (old vs new)", () => {
           ["summary", dirty(rng, () => "Summary")],
           ["ariaLabel", dirty(rng, () => "Custom line")],
           ["unit", dirty(rng, () => "%")],
+          ["formatValue", dirty(rng, () => (v: number) => `${v}!`)],
+          ["formatX", dirty(rng, () => (x: unknown) => `[${String(x)}]`)],
           ["legend", dirty(rng, () => rng() < 0.5)],
           ["table", dirty(rng, () => rng() < 0.5)],
           ["xAxisLabel", dirty(rng, () => "X")],
@@ -1011,6 +1014,8 @@ describe("seeded config parity (old vs new)", () => {
           ["summary", dirty(rng, () => "Summary")],
           ["ariaLabel", dirty(rng, () => "Custom scatter")],
           ["unit", dirty(rng, () => "%")],
+          ["formatValue", dirty(rng, () => (v: number) => `${v}!`)],
+          ["formatX", dirty(rng, () => (x: number) => `[${x}]`)],
           ["legend", dirty(rng, () => rng() < 0.5)],
           ["table", dirty(rng, () => rng() < 0.5)],
           ["xAxisLabel", dirty(rng, () => "X")],
