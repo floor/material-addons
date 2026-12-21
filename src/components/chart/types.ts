@@ -1,5 +1,6 @@
 // src/components/chart/types.ts
 
+import type { LiveStatus } from "./shared/a11y";
 import type { PlotSurface } from "./shared/svg";
 import type { PointDetail } from "./shared/types";
 
@@ -30,6 +31,7 @@ export interface ChartFrame<
   readonly figure: HTMLDivElement;
   readonly tableHost: HTMLDivElement;
   readonly surface: PlotSurface;
+  readonly status: LiveStatus;
   getData: () => TData;
   getOptions: () => TOptions;
   emit: <K extends keyof TEvents & string>(event: K, detail: TEvents[K]) => void;
@@ -416,34 +418,6 @@ export interface RadarEvents extends Record<string, unknown> {
 }
 
 export type RadarChartType = ChartType<RadarData, RadarOptions, RadarDetail, RadarEvents, RadarResolvedOptions>;
-
-// ---------------------------------------------------------------------------
-// Gauge chart types
-// ---------------------------------------------------------------------------
-
-export interface GaugeData {
-  value: number | null;
-}
-
-export interface GaugeOptions extends ChartBaseOptions {
-  min?: number;
-  max?: number;
-  unit?: string;
-  formatValue?: (value: number) => string;
-  thresholds?: readonly number[];
-}
-
-export interface GaugeResolvedOptions extends GaugeOptions {
-  min: number;
-  max: number;
-  ariaLabel: string;
-  thresholds: readonly number[];
-  height: number;
-}
-
-export type GaugeEvents = Record<string, never>;
-
-export type GaugeChartType = ChartType<GaugeData, GaugeOptions, never, GaugeEvents, GaugeResolvedOptions>;
 
 // ---------------------------------------------------------------------------
 // Sparkline chart types

@@ -18,7 +18,7 @@
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
-  import { createChart, chartGauge } from "material-addons/components/chart";
+  import { createGauge } from "material-addons/components/gauge";
   import { defineGauge } from "material-addons/elements/gauge";
   import "material-addons/elements/css/gauge";
 
@@ -26,8 +26,7 @@
   const events = [];
   const mount = (hostId, value, options) => {
     const host = document.getElementById(hostId);
-    const chart = createChart({
-      type: chartGauge,
+    const chart = createGauge({
       data: { value },
       options: { ...BOUNDS, ...options },
     });

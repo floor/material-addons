@@ -5,7 +5,7 @@
 // every figure carries a native data table and one keyboard-navigable point
 // explorer.
 
-import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
+import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
 import { guardSeriesPaints } from "./shared/contrast";
 import { createLegend } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
@@ -31,10 +31,8 @@ interface PointRect {
 }
 
 const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface } = frame;
+  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
   const doc = root.ownerDocument;
-  const status = createLiveStatus();
-  root.append(status.element);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly RadarSeries[]): SeriesStyle[] => {
@@ -333,7 +331,6 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
     },
     destroy() {
       explorer.destroy();
-      status.destroy();
     },
   };
 };

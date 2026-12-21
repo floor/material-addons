@@ -5,7 +5,7 @@
 // and the native table, tooltip and keyboard point explorer match the larger
 // charts.
 
-import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
+import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
 import { guardSeriesPaints } from "./shared/contrast";
 import { createPointExplorer } from "./shared/navigate";
 import { createLinearScale } from "./shared/scale";
@@ -31,10 +31,8 @@ interface PointRect {
 const sparklineFeature = (
   frame: ChartFrame<SparklineData, SparklineResolvedOptions, SparklineEvents>,
 ): ChartRenderer => {
-  const { element: root, figure, tableHost, surface } = frame;
+  const { element: root, figure, tableHost, surface, status } = frame;
   const doc = root.ownerDocument;
-  const status = createLiveStatus();
-  root.append(status.element);
 
   const styles = createSeriesStyles([{ id: "sparkline" }]);
   const style = styles[0];
@@ -250,7 +248,6 @@ const sparklineFeature = (
     },
     destroy() {
       explorer.destroy();
-      status.destroy();
     },
   };
 };
