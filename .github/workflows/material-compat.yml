@@ -1,0 +1,248 @@
+# Nightly compatibility checks against upstream `material`:
+#   1. `npm-latest`    — overrides node_modules/material with `material@latest` from npm
+#   2. `material-next` — overrides node_modules/material with a tarball built from floor/material's `next` branch
+#
+# `package.json`'s pin is never modified. Both jobs run the add-ons' existing CI
+# steps (generated lists, adapters, types, tests, production build, packed
+# exports, and browser checks). The `report` job maintains one open issue
+# labelled `material-compat`, updating it while red and closing it when green.
+name: Material compatibility
+
+on:
+  schedule:
+    - cron: "47 4 * * *"
+  workflow_dispatch:
+    inputs:
+      material_ref:
+        description: "Branch, tag, or SHA of floor/material for the next job"
+        required: false
+        default: "next"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: material-compat-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  npm-latest:
+    name: Against material latest (npm)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      material_version: ${{ steps.override.outputs.version }}
+      failed_step: ${{ steps.record.outputs.failed_step }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'next' || github.ref }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm install -g npm@11.21.0
+      - run: bun install --frozen-lockfile
+      - name: Override material with npm latest
+        id: override
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(npm view material@latest version)"
+          pack_dir="$(mktemp -d "$RUNNER_TEMP/material-latest.XXXXXX")"
+          npm pack "material@$version" --pack-destination "$pack_dir" >/dev/null
+          node scripts/material-compat.mjs override-tarball "$pack_dir"/material-*.tgz
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Generated component lists
+        id: gen
+        run: node scripts/generate-components.mjs --check
+      - name: Generated adapters
+        id: adapters
+        run: bun run adapters:check
+      - name: Types
+        id: types
+        run: bun run ts:check
+      - name: Tests
+        id: tests
+        run: bun test
+      - name: Build
+        id: build
+        run: bun run build --production
+      - name: Packed exports
+        id: pkg
+        run: bun run check:package
+      - name: Chromium, Firefox, and WebKit for the browser checks
+        id: browsers_install
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Component and packed README browser checks
+        id: browser
+        run: bun run check:components
+      - name: Record failing step
+        id: record
+        if: always()
+        shell: bash
+        env:
+          S_OVERRIDE: ${{ steps.override.outcome }}
+          S_GEN: ${{ steps.gen.outcome }}
+          S_ADAPTERS: ${{ steps.adapters.outcome }}
+          S_TYPES: ${{ steps.types.outcome }}
+          S_TESTS: ${{ steps.tests.outcome }}
+          S_BUILD: ${{ steps.build.outcome }}
+          S_PKG: ${{ steps.pkg.outcome }}
+          S_INSTALL: ${{ steps.browsers_install.outcome }}
+          S_BROWSER: ${{ steps.browser.outcome }}
+        run: |
+          failed=""
+          check() { [ -z "$failed" ] && [ "$1" = "failure" ] && failed="$2" || true; }
+          check "$S_OVERRIDE" "Override material with npm latest"
+          check "$S_GEN" "Generated component lists"
+          check "$S_ADAPTERS" "Generated adapters"
+          check "$S_TYPES" "Types"
+          check "$S_TESTS" "Tests"
+          check "$S_BUILD" "Build"
+          check "$S_PKG" "Packed exports"
+          check "$S_INSTALL" "Playwright browser install"
+          check "$S_BROWSER" "Component and packed README browser checks"
+          echo "failed_step=$failed" >> "$GITHUB_OUTPUT"
+
+  material-next:
+    name: Against material next (source build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      material_version: ${{ steps.pack_material.outputs.version }}
+      material_sha: ${{ steps.pack_material.outputs.sha }}
+      failed_step: ${{ steps.record.outputs.failed_step }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'next' || github.ref }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: floor/material
+          ref: ${{ inputs.material_ref || 'next' }}
+          path: .material-next
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm install -g npm@11.21.0
+      - name: Build and pack material next
+        id: pack_material
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="$(git -C .material-next rev-parse HEAD)"
+          version="$(node -p 'require("./.material-next/package.json").version')"
+          pack_dir="$(mktemp -d "$RUNNER_TEMP/material-next.XXXXXX")"
+          (
+            cd .material-next
+            bun install --frozen-lockfile
+            bun run build
+            npm pack --pack-destination "$pack_dir" >/dev/null
+          )
+          rm -rf .material-next
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "pack_dir=$pack_dir" >> "$GITHUB_OUTPUT"
+      - run: bun install --frozen-lockfile
+      - name: Override material with built next tarball
+        id: override
+        shell: bash
+        env:
+          PACK_DIR: ${{ steps.pack_material.outputs.pack_dir }}
+        run: |
+          set -euo pipefail
+          node scripts/material-compat.mjs override-tarball "$PACK_DIR"/material-*.tgz
+      - name: Generated component lists
+        id: gen
+        run: node scripts/generate-components.mjs --check
+      - name: Generated adapters
+        id: adapters
+        run: bun run adapters:check
+      - name: Types
+        id: types
+        run: bun run ts:check
+      - name: Tests
+        id: tests
+        run: bun test
+      - name: Build
+        id: build
+        run: bun run build --production
+      - name: Packed exports
+        id: pkg
+        run: bun run check:package
+      - name: Chromium, Firefox, and WebKit for the browser checks
+        id: browsers_install
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Component and packed README browser checks
+        id: browser
+        run: bun run check:components
+      - name: Record failing step
+        id: record
+        if: always()
+        shell: bash
+        env:
+          S_PACK: ${{ steps.pack_material.outcome }}
+          S_OVERRIDE: ${{ steps.override.outcome }}
+          S_GEN: ${{ steps.gen.outcome }}
+          S_ADAPTERS: ${{ steps.adapters.outcome }}
+          S_TYPES: ${{ steps.types.outcome }}
+          S_TESTS: ${{ steps.tests.outcome }}
+          S_BUILD: ${{ steps.build.outcome }}
+          S_PKG: ${{ steps.pkg.outcome }}
+          S_INSTALL: ${{ steps.browsers_install.outcome }}
+          S_BROWSER: ${{ steps.browser.outcome }}
+        run: |
+          failed=""
+          check() { [ -z "$failed" ] && [ "$1" = "failure" ] && failed="$2" || true; }
+          check "$S_PACK" "Build and pack material next"
+          check "$S_OVERRIDE" "Override material with built next tarball"
+          check "$S_GEN" "Generated component lists"
+          check "$S_ADAPTERS" "Generated adapters"
+          check "$S_TYPES" "Types"
+          check "$S_TESTS" "Tests"
+          check "$S_BUILD" "Build"
+          check "$S_PKG" "Packed exports"
+          check "$S_INSTALL" "Playwright browser install"
+          check "$S_BROWSER" "Component and packed README browser checks"
+          echo "failed_step=$failed" >> "$GITHUB_OUTPUT"
+
+  report:
+    name: Update compatibility issue
+    needs: [npm-latest, material-next]
+    if: always() && github.repository == 'floor/material-addons'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'next' || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Report compatibility status
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ADDONS_REF: ${{ github.event_name == 'schedule' && 'next' || github.ref_name }}
+          ADDONS_SHA: ${{ github.sha }}
+          NPM_LATEST_RESULT: ${{ needs.npm-latest.result }}
+          NPM_LATEST_VERSION: ${{ needs.npm-latest.outputs.material_version }}
+          NPM_LATEST_FAILED_STEP: ${{ needs.npm-latest.outputs.failed_step }}
+          MATERIAL_NEXT_RESULT: ${{ needs.material-next.result }}
+          MATERIAL_NEXT_VERSION: ${{ needs.material-next.outputs.material_version }}
+          MATERIAL_NEXT_SHA: ${{ needs.material-next.outputs.material_sha }}
+          MATERIAL_NEXT_FAILED_STEP: ${{ needs.material-next.outputs.failed_step }}
+        run: node scripts/material-compat.mjs report
