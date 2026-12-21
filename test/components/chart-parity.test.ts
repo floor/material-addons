@@ -12,10 +12,12 @@
 //   mtrl-pie-chart     -> mtrl-chart--pie
 //   mtrl-radar-chart   -> mtrl-chart--radar
 //   mtrl-sparkline     -> mtrl-chart--sparkline
+//   mtrl-gauge         -> mtrl-chart--gauge
 
 import { describe, expect, test } from "bun:test";
 import {
   createBarChart,
+  createGauge,
   createLineChart,
   createPieChart,
   createRadarChart,
@@ -24,6 +26,7 @@ import {
 } from "material-addons-330/components";
 import {
   chartBar,
+  chartGauge,
   chartLine,
   chartPie,
   chartRadar,
@@ -42,12 +45,14 @@ const INTENTIONAL_ROOT_CLASS_RENAMES = new Set([
   "mtrl-pie-chart",
   "mtrl-radar-chart",
   "mtrl-sparkline",
+  "mtrl-gauge",
   "mtrl-chart--bar",
   "mtrl-chart--line",
   "mtrl-chart--scatter",
   "mtrl-chart--pie",
   "mtrl-chart--radar",
   "mtrl-chart--sparkline",
+  "mtrl-chart--gauge",
 ]);
 
 const snapshot = (el: HTMLElement) => ({
@@ -92,6 +97,18 @@ const snapshot = (el: HTMLElement) => ({
   spokes: el.querySelectorAll(".mtrl-radar-chart__spoke").length,
   rings: el.querySelectorAll(".mtrl-radar-chart__ring").length,
   emptyHidden: el.querySelector<HTMLElement>(".mtrl-pie-chart__empty")?.hidden ?? null,
+  gaugeTrack: el.querySelector(".mtrl-gauge__track")?.getAttribute("d") ?? null,
+  gaugeValueArc: el.querySelector(".mtrl-gauge__value")?.getAttribute("d") ?? null,
+  gaugeThresholds: [...el.querySelectorAll(".mtrl-gauge__threshold")].map((l) => [
+    l.getAttribute("x1"),
+    l.getAttribute("y1"),
+    l.getAttribute("x2"),
+    l.getAttribute("y2"),
+  ]),
+  gaugeTexts: [...el.querySelectorAll(".mtrl-gauge__value-text, .mtrl-gauge__range-text, .mtrl-gauge__threshold-text")].map((t) => [
+    t.getAttribute("class"),
+    t.textContent,
+  ]),
   ticks: [...el.querySelectorAll(".mtrl-chart__tick-label")].map((n) => n.textContent),
   axisTitles: [...el.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent),
   legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => ({
@@ -277,6 +294,22 @@ describe("named setOptions patch parity against material-addons@3.3.0", () => {
         { ariaLabel: undefined },
         { formatValue: undefined },
         { area: false, table: false },
+      ],
+    );
+  });
+
+  test("gauge: setOptions clearing ariaLabel and formatValue matches 3.3.0", () => {
+    const data = { value: 42 };
+    const options = { min: 0, max: 100, unit: "kg", thresholds: [60, 80], ariaLabel: "Custom gauge", formatValue: (v: number) => `$${v}` };
+    assertSetOptionsPatches(
+      "gauge",
+      () => createGauge({ data, options }) as unknown as AnyChart,
+      () => createChart({ type: chartGauge, data, options }) as unknown as AnyChart,
+      [
+        { ariaLabel: "" },
+        { ariaLabel: undefined },
+        { formatValue: undefined },
+        { title: "", thresholds: [] },
       ],
     );
   });
@@ -562,6 +595,33 @@ describe("seeded config parity against material-addons@3.3.0 (200 configs per ty
         `sparkline[${i}]`,
         () => createSparkline(cfg as never) as unknown as AnyChart,
         () => createChart({ type: chartSparkline, ...(cfg as never) }) as unknown as AnyChart,
+      );
+    }
+  });
+
+  test("gauge: 200 seeded configs match createGauge@3.3.0", () => {
+    const rng = createRng(0x6a060006);
+    for (let i = 0; i < N; i++) {
+      const cfg = obj([
+        ["data", obj([["value", dirty(rng, () => Math.round(rng() * 140) - 20)]])],
+        ["options", genOptions(rng, {
+          min: () => pick(rng, [0, -10, 50, 100]),
+          max: () => pick(rng, [50, 100, 200]),
+          unit: () => "kg",
+          formatValue: () => fmtVal(rng),
+          title: () => "Storage",
+          summary: () => "Summary",
+          ariaLabel: () => "Custom gauge",
+          thresholds: () => pick(rng, [[], [25, 75], [-5, 50, 120]]),
+          height: () => 200,
+        })],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      comparePair(
+        `gauge[${i}]`,
+        () => createGauge(cfg as never) as unknown as AnyChart,
+        () => createChart({ type: chartGauge, ...(cfg as never) }) as unknown as AnyChart,
       );
     }
   });

@@ -1,15 +1,16 @@
-// test/components/gauge.test.ts - the single-reading gauge on the shared core
+// test/components/gauge.test.ts - the single-reading gauge on createChart
 import { beforeEach, describe, expect, test } from "bun:test";
-import { createGauge } from "../../src/components/gauge";
-import type { GaugeConfig, GaugeData } from "../../src/components/gauge/types";
+import { chartGauge, createChart } from "../../src/components/chart";
+import { GAUGE_DEFAULTS } from "../../src/components/chart/configs/gauge";
+import type { GaugeData, GaugeOptions } from "../../src/components/chart/types";
 import { installDom } from "../utils/dom";
 
 installDom();
 
 const data: GaugeData = { value: 42 };
 
-const mount = (config: GaugeConfig = {}) => {
-  const chart = createGauge({ data, options: { min: 0, max: 100, unit: "kg", thresholds: [60, 80] }, ...config });
+const mount = (config: { data?: GaugeData; options?: GaugeOptions } = {}) => {
+  const chart = createChart({ type: chartGauge, data, options: { min: 0, max: 100, unit: "kg", thresholds: [60, 80] }, ...config });
   document.body.appendChild(chart.element);
   return chart;
 };
@@ -72,7 +73,7 @@ describe("gauge rendering", () => {
   });
 
   test("falls back to 0–100 for a degenerate bounds range", () => {
-    const chart = createGauge({ data, options: { min: 100, max: 50 } });
+    const chart = createChart({ type: chartGauge, data, options: { min: 100, max: 50 } });
     document.body.appendChild(chart.element);
     expect(text(chart, "mtrl-gauge__range-text")).toBe("0 – 100");
     chart.destroy();
@@ -118,5 +119,10 @@ describe("gauge options contract", () => {
     chart.destroy();
     expect(chart.element.children.length).toBe(0);
     expect(() => chart.destroy()).not.toThrow();
+  });
+
+  test("numeric angle literals match 0.75 pi and 2.25 pi exactly", () => {
+    expect(GAUGE_DEFAULTS.START_ANGLE).toBe(Math.PI * 0.75);
+    expect(GAUGE_DEFAULTS.END_ANGLE).toBe(Math.PI * 2.25);
   });
 });

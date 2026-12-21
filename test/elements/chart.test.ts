@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { installDom } from "../utils/dom";
 import {
   chartBar,
+  chartGauge,
   chartLine,
   chartPie,
   chartRadar,
@@ -110,7 +111,7 @@ describe("<m-chart> custom element", () => {
   });
 
   test("removing any observed attribute equals a chart that never had it, across every type", () => {
-    const types = [chartBar, chartLine, chartScatter, chartPie, chartRadar, chartSparkline];
+    const types = [chartBar, chartLine, chartScatter, chartPie, chartRadar, chartSparkline, chartGauge];
     defineChart({ types });
     const Ctor = customElements.get("m-chart") as (CustomElementConstructor & { observedAttributes?: string[] }) | undefined;
     const observed = (Ctor?.observedAttributes ?? []).filter((a) => a !== "type" && a !== "value");
@@ -153,6 +154,12 @@ describe("<m-chart> custom element", () => {
         target.setAttribute(attr, val);
         target.removeAttribute(attr);
         expect(target.getOptions(), `${chartType.name} after removing "${attr}"`).toEqual(expected);
+      }
+      if (chartType.name === "gauge") {
+        target.setAttribute("value", "42");
+        expect(target.getData()).toEqual({ value: 42 });
+        target.removeAttribute("value");
+        expect(target.getData()).toEqual(baseline.getData());
       }
       baseline.remove();
       target.remove();

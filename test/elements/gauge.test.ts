@@ -1,10 +1,11 @@
-// test/elements/gauge.test.ts - the <m-gauge> element around the factory
+// test/elements/gauge.test.ts - <m-chart type="gauge"> around createChart
 
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { JSDOM } from "jsdom";
 import { registerStyles } from "material/elements";
-import { defineGauge } from "../../src/elements/gauge";
-import type { GaugeComponent, GaugeData, GaugeOptions } from "../../src/components/gauge/types";
+import { chartGauge } from "../../src/components/chart";
+import { defineChart } from "../../src/elements/chart";
+import type { GaugeChartType, ChartComponent, GaugeData, GaugeOptions } from "../../src/components/chart";
 
 let dom: JSDOM;
 const originalGlobals = new Map<string, PropertyDescriptor | undefined>();
@@ -32,8 +33,8 @@ beforeAll(() => {
     originalGlobals.set(name, Object.getOwnPropertyDescriptor(globalThis, name));
     Object.defineProperty(globalThis, name, { value, writable: true, configurable: true });
   }
-  registerStyles({ ripple: "", gauge: "" });
-  defineGauge();
+  registerStyles({ ripple: "", chart: "" });
+  defineChart({ types: [chartGauge] });
 });
 
 afterAll(() => {
@@ -51,18 +52,18 @@ beforeEach(() => {
 type GaugeHost = HTMLElement & {
   data: GaugeData;
   options: GaugeOptions;
-  component: GaugeComponent | null;
+  component: ChartComponent<GaugeChartType> | null;
 };
 
 const mount = (): GaugeHost => {
-  document.body.innerHTML = "<m-gauge></m-gauge>";
-  return document.querySelector("m-gauge") as GaugeHost;
+  document.body.innerHTML = '<m-chart type="gauge"></m-chart>';
+  return document.querySelector("m-chart") as GaugeHost;
 };
 
 const root = (host: GaugeHost): HTMLElement =>
-  host.shadowRoot!.querySelector(".mtrl-gauge") as HTMLElement;
+  host.shadowRoot!.querySelector(".mtrl-chart--gauge") as HTMLElement;
 
-describe("<m-gauge>", () => {
+describe('<m-chart type="gauge">', () => {
   test("forwards data, options and the display attributes to one component", async () => {
     const host = mount();
     host.data = { value: 42 };
