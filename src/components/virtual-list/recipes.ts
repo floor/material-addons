@@ -62,12 +62,14 @@ export function materialActions<T extends VirtualListItem = VirtualListItem>(
 ): VListPlugin<T> {
   let commit: CommitHook | null = null;
   let prefix = "mtrl";
+  let actionSel = ".mtrl-list__action";
   return {
     name: "material-actions",
     priority: 2,
     conflicts: ["selection", "a11y"],
     setup(ctx: PluginContext<T>) {
       prefix = prefixOf(ctx.config);
+      actionSel = actionClass(prefix);
       const { root, viewport, content } = ctx.dom;
       const doc = root.ownerDocument;
       const rowInfo = new WeakMap<HTMLElement, { item: T; index: number }>();
@@ -122,7 +124,7 @@ export function materialActions<T extends VirtualListItem = VirtualListItem>(
 
       const ensureAction = (row: HTMLElement, item: T, index: number, placeholder: boolean) => {
         const structural = item.kind === "divider" || item.kind === "subheader";
-        let action = row.querySelector<HTMLButtonElement>(`:scope > ${actionClass(prefix)}`);
+        let action = row.querySelector<HTMLButtonElement>(`:scope > ${actionSel}`);
         if (structural || placeholder) {
           action?.remove();
           row.classList.remove(`${prefix}-list__item--interactive`);
@@ -212,11 +214,11 @@ export function materialActions<T extends VirtualListItem = VirtualListItem>(
 
       const onClick = (event: MouseEvent) => {
         const target = event.target as Element | null;
-        const button = target?.closest<HTMLButtonElement>(actionClass(prefix));
+        const button = target?.closest<HTMLButtonElement>(actionSel);
         if (!button || button.disabled) return;
         const row = button.parentElement;
         if (!row || row.parentElement !== content) return;
-        if (button !== row.querySelector(`:scope > ${actionClass(prefix)}`)) return;
+        if (button !== row.querySelector(`:scope > ${actionSel}`)) return;
         const info = rowInfo.get(row);
         if (!info) return;
         config.onAction?.({
