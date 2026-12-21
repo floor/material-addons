@@ -17,7 +17,7 @@
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
-  import { createPieChart } from "material-addons/components/pie-chart";
+  import { createChart, chartPie } from "material-addons/components/chart";
   import { definePieChart } from "material-addons/elements/pie-chart";
   import "material-addons/elements/css/pie-chart";
 
@@ -52,7 +52,8 @@
   const events = [];
   const mount = (hostId, chartData, options) => {
     const host = document.getElementById(hostId);
-    const chart = createPieChart({
+    const chart = createChart({
+      type: chartPie,
       data: chartData,
       options: { unit: "M", summary: "Revenue share by region.", ...options },
     });
