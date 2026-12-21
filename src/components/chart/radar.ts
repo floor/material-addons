@@ -44,7 +44,7 @@ const DEFAULT_OPTIONS: RadarResolvedOptions = {
 const normalizeRadarData = (data?: RadarData): RadarData => {
   const input: readonly RadarSeries[] = Array.isArray(data?.series) ? data.series : [];
   const series = input
-    .filter((entry) => entry?.id && entry.values && typeof entry.values === "object")
+    .filter((entry) => entry && typeof entry.id === "string" && entry.id !== "" && entry.values && typeof entry.values === "object")
     .map((entry) => {
       const values: Record<string, number | null> = {};
       for (const [dimension, value] of Object.entries(entry.values)) {
@@ -66,11 +66,13 @@ const resolveRadarOptions = (
   const min = patched.min === undefined ? prev.min : finiteValue(patched.min);
   const max = patched.max === undefined ? prev.max : finiteValue(patched.max);
   return {
-    ...prev,
-    ...patched,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
+    title: patched.title === undefined ? prev.title : patched.title || undefined,
+    summary: patched.summary === undefined ? prev.summary : patched.summary || undefined,
+    ariaLabel: patched.ariaLabel === undefined ? prev.ariaLabel : String(patched.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
+    unit: patched.unit === undefined ? prev.unit : patched.unit || undefined,
+    formatValue: patched.formatValue ?? prev.formatValue,
+    legend: patched.legend === undefined ? prev.legend : patched.legend !== false,
+    table: patched.table === undefined ? prev.table : patched.table !== false,
     height: positive(patched.height, prev.height),
     minTickSpacing: positive(patched.minTickSpacing, prev.minTickSpacing),
     min: min ?? prev.min,

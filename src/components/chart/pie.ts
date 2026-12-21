@@ -53,9 +53,9 @@ const normalizePieData = (data?: PieData): PieData => {
       .filter((slice) => slice && typeof slice.id === "string" && slice.id !== "")
       .map((slice) => ({
         id: slice.id,
-        label: slice.label || undefined,
+        label: typeof slice.label === "string" && slice.label !== "" ? slice.label : undefined,
         value: shareValue(slice.value),
-        unit: slice.unit || undefined,
+        unit: typeof slice.unit === "string" && slice.unit !== "" ? slice.unit : undefined,
       })),
   };
 };
@@ -67,13 +67,15 @@ const resolvePieOptions = (
   const prev = base ?? DEFAULT_OPTIONS;
   const ir = patched.innerRadius !== undefined ? Number(patched.innerRadius) : Number.NaN;
   return {
-    ...prev,
-    ...patched,
-    doughnut: patched.doughnut !== undefined ? patched.doughnut === true : prev.doughnut,
+    doughnut: patched.doughnut === undefined ? prev.doughnut : patched.doughnut === true,
     innerRadius: Number.isFinite(ir) && ir >= 0 ? Math.min(0.95, ir) : prev.innerRadius,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
+    title: patched.title === undefined ? prev.title : patched.title || undefined,
+    summary: patched.summary === undefined ? prev.summary : patched.summary || undefined,
+    ariaLabel: patched.ariaLabel === undefined ? prev.ariaLabel : String(patched.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
+    unit: patched.unit === undefined ? prev.unit : patched.unit || undefined,
+    formatValue: patched.formatValue ?? prev.formatValue,
+    legend: patched.legend === undefined ? prev.legend : patched.legend !== false,
+    table: patched.table === undefined ? prev.table : patched.table !== false,
     height: positive(patched.height, prev.height),
   };
 };

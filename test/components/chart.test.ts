@@ -881,12 +881,14 @@ describe("chartGauge", () => {
         data: {
           slices: [
             { id: "", value: 10 },
+            { id: 99, value: 10 },
             { value: 10 },
-            { id: "a", value: "25" },
+            { id: "a", value: "25", label: 7, unit: 5 },
             { id: "b", value: -5 },
             { id: "c", value: Number.NaN },
           ],
         },
+        options: { title: "", summary: "", unit: "", ariaLabel: "" },
       },
       { data: base, options: { legend: 0, table: "true", doughnut: "true", height: "240" } },
       { data: base, options: { legend: "true", table: 0, doughnut: 0 } },
@@ -935,9 +937,11 @@ describe("chartGauge", () => {
           dimensions: ["Speed", "", 42, "Quality", "Cost"],
           series: [
             { id: "", values: { Speed: 10 } },
+            { id: 99, values: { Speed: 10 } },
             { id: "v1", values: { Speed: "40", Quality: null, Cost: Number.NaN } },
           ],
         },
+        options: { title: "", summary: "", unit: "", ariaLabel: "" },
       },
       { data: base, options: { title: "Compare", table: false } },
       { data: base, options: { legend: 0, table: "true", height: "260" } },
@@ -973,7 +977,7 @@ describe("chartGauge", () => {
     });
     const cases: Record<string, unknown>[] = [
       { data: { value: 72 }, options: { title: "CPU", unit: "%", min: 0, max: 100, thresholds: [50, 85] } },
-      { data: { value: "42" }, options: { min: 10, max: 10, thresholds: [5, 50, 50, 120] } },
+      { data: { value: "42" }, options: { min: 10, max: 10, thresholds: [5, 50, 50, 120], title: "", summary: "", unit: "", ariaLabel: "" } },
       { data: { value: null }, options: { height: "180" } },
       { data: { value: Number.NaN }, class: ["a-class", "b-class"] },
       { data: { value: 150 }, className: "cn-single" },

@@ -53,11 +53,13 @@ const resolveGaugeOptions = (
         .sort((a, b) => a - b)
       : []);
   return {
-    ...prev,
-    ...patched,
     min: low,
     max: high,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
+    unit: patched.unit === undefined ? prev.unit : patched.unit || undefined,
+    formatValue: patched.formatValue ?? prev.formatValue,
+    title: patched.title === undefined ? prev.title : patched.title || undefined,
+    summary: patched.summary === undefined ? prev.summary : patched.summary || undefined,
+    ariaLabel: patched.ariaLabel === undefined ? prev.ariaLabel : String(patched.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
     thresholds,
     height: positive(patched.height, prev.height),
     table: false,
