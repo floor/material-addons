@@ -6,7 +6,6 @@ export { chartLine } from "./line";
 export { chartScatter } from "./scatter";
 export { chartPie } from "./pie";
 export { chartRadar } from "./radar";
-export { chartGauge } from "./gauge";
 export type {
   AnyChartType,
   BarChartType,
@@ -30,11 +29,6 @@ export type {
   ChartRenderer,
   ChartResolvedOptionsOf,
   ChartType,
-  GaugeChartType,
-  GaugeData,
-  GaugeEvents,
-  GaugeOptions,
-  GaugeResolvedOptions,
   LineChartType,
   LineData,
   LineDetail,

@@ -5,16 +5,13 @@ import { createLineChart } from "../../src/components/line-chart";
 import { createScatterChart } from "../../src/components/scatter-chart";
 import { createPieChart } from "../../src/components/pie-chart";
 import { createRadarChart } from "../../src/components/radar-chart";
-import { createGauge } from "../../src/components/gauge";
-import { GAUGE_DEFAULTS } from "../../src/components/gauge/constants";
-import { createChart, chartBar, chartLine, chartScatter, chartPie, chartRadar, chartGauge } from "../../src/components/chart";
+import { createChart, chartBar, chartLine, chartScatter, chartPie, chartRadar } from "../../src/components/chart";
 import type {
   BarChartType,
   BarData,
   BarDetail,
   BarOptions,
   ChartConfig,
-  GaugeOptions,
   LineData,
   LineDetail,
   LineOptions,
@@ -1130,42 +1127,6 @@ describe("seeded config parity (old vs new)", () => {
       );
     }
   });
-
-  test("gauge: 200 seeded configs match createGauge", () => {
-    const rng = createRng(0x6a060006);
-    for (let i = 0; i < 200; i++) {
-      const cfg = obj([
-        ["data", obj([["value", dirty(rng, () => Math.round(rng() * 120) - 10)]])],
-        ["options", genOptions<GaugeOptions>(rng, {
-          min: () => pick(rng, [0, 10, 50]),
-          max: () => pick(rng, [100, 10, 200]),
-          unit: () => "%",
-          formatValue: () => fmtVal(rng),
-          title: () => "Title",
-          summary: () => "Summary",
-          ariaLabel: () => "Custom gauge",
-          thresholds: () => pick(rng, [[50, 80], [10, 50, 50, 150], []]),
-          height: () => 180,
-          table: () => false,
-        })],
-        ["class", maybeClass(rng)],
-        ["className", maybeClass(rng)],
-      ]);
-      runPair(
-        () => createGauge(cfg as never),
-        () => createChart({ type: chartGauge, ...(cfg as never) }),
-        (el) => ({
-          ...snapCommon(el, "mtrl-chart--gauge"),
-          track: el.querySelector(".mtrl-gauge__track")?.getAttribute("d"),
-          valueArc: el.querySelector(".mtrl-gauge__value")?.getAttribute("d"),
-          thresholds: el.querySelectorAll(".mtrl-gauge__threshold").length,
-          valueText: el.querySelector(".mtrl-gauge__value-text")?.textContent,
-          rangeText: el.querySelector(".mtrl-gauge__range-text")?.textContent,
-          thresholdText: el.querySelector(".mtrl-gauge__threshold-text")?.textContent,
-        }),
-      );
-    }
-  });
 });
 
 describe("chartPie", () => {
@@ -1220,31 +1181,7 @@ describe("chartRadar", () => {
   });
 });
 
-describe("chartGauge", () => {
-  test("GAUGE_DEFAULTS angle literals match Math.PI * 0.75 and Math.PI * 2.25 exactly", () => {
-    expect(GAUGE_DEFAULTS.START_ANGLE).toBe(Math.PI * 0.75);
-    expect(GAUGE_DEFAULTS.END_ANGLE).toBe(Math.PI * 2.25);
-  });
-
-  test("draws track, value arc, thresholds, and full accessible svg label", () => {
-    const chart = createChart({
-      type: chartGauge,
-      data: { value: 72 },
-      options: { min: 0, max: 100, unit: "%", thresholds: [50, 85], title: "CPU" },
-    });
-    document.body.appendChild(chart.element);
-    expect(chart.element.classList.contains("mtrl-chart--gauge")).toBe(true);
-    expect(chart.element.querySelector(".mtrl-gauge__track")).toBeTruthy();
-    expect(chart.element.querySelector(".mtrl-gauge__value")).toBeTruthy();
-    expect(chart.element.querySelectorAll(".mtrl-gauge__threshold").length).toBe(2);
-    const svg = chart.element.querySelector("svg.mtrl-chart__plot--gauge");
-    expect(svg?.getAttribute("role")).toBe("img");
-    expect(svg?.getAttribute("aria-label")).toContain("72 %");
-    expect(svg?.getAttribute("aria-label")).toContain("range 0 – 100 %");
-    expect(svg?.getAttribute("aria-label")).toContain("thresholds 50, 85 %");
-    chart.destroy();
-  });
-
+describe("chartPie and chartRadar parity", () => {
   test("draws the same data, options, attributes and markup as createPieChart across clean and dirty configs", () => {
     const snap = (el: HTMLElement) => ({
       tag: el.tagName,
@@ -1340,39 +1277,6 @@ describe("chartGauge", () => {
     for (const c of cases) {
       const legacy = createRadarChart(c as never);
       const unified = createChart({ type: chartRadar, ...(c as never) });
-      document.body.append(legacy.element, unified.element);
-      expect(unified.getData()).toEqual(legacy.getData());
-      expect(unified.getOptions()).toEqual(legacy.getOptions());
-      expect(snap(unified.element)).toEqual(snap(legacy.element));
-      legacy.destroy();
-      unified.destroy();
-    }
-  });
-
-  test("draws the same data, options, attributes and markup as createGauge across clean and dirty configs", () => {
-    const snap = (el: HTMLElement) => ({
-      tag: el.tagName,
-      classes: [...el.classList].filter((c) => c !== "mtrl-chart--gauge").sort(),
-      ariaLabel: el.getAttribute("aria-label"),
-      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
-      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
-      track: el.querySelector(".mtrl-gauge__track")?.getAttribute("d"),
-      valueArc: el.querySelector(".mtrl-gauge__value")?.getAttribute("d"),
-      thresholds: el.querySelectorAll(".mtrl-gauge__threshold").length,
-      valueText: el.querySelector(".mtrl-gauge__value-text")?.textContent,
-      rangeText: el.querySelector(".mtrl-gauge__range-text")?.textContent,
-      thresholdText: el.querySelector(".mtrl-gauge__threshold-text")?.textContent,
-    });
-    const cases: Record<string, unknown>[] = [
-      { data: { value: 72 }, options: { title: "CPU", unit: "%", min: 0, max: 100, thresholds: [50, 85] } },
-      { data: { value: "42" }, options: { min: 10, max: 10, thresholds: [5, 50, 50, 120], title: "", summary: "", unit: "", ariaLabel: "" } },
-      { data: { value: null }, options: { height: "180" } },
-      { data: { value: Number.NaN }, class: ["a-class", "b-class"] },
-      { data: { value: 150 }, className: "cn-single" },
-    ];
-    for (const c of cases) {
-      const legacy = createGauge(c as never);
-      const unified = createChart({ type: chartGauge, ...(c as never) });
       document.body.append(legacy.element, unified.element);
       expect(unified.getData()).toEqual(legacy.getData());
       expect(unified.getOptions()).toEqual(legacy.getOptions());

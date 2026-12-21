@@ -67,13 +67,6 @@ const CASES = [
     baselineBytes: 8599,
     sampleData: "{ series: [] }",
   },
-  {
-    name: "gauge",
-    exportName: "chartGauge",
-    marker: "mtrl-chart--gauge",
-    baselineBytes: 3245,
-    sampleData: "{ value: 50 }",
-  },
 ];
 
 const work = mkdtempSync(join(tmpdir(), "mtrl-chart-bundle-"));
