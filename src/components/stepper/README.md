@@ -29,7 +29,7 @@ A validator returns a boolean, an object with `valid` and `supportingText`, or a
 | `goTo(value)`, `setValue(value)` | The step with that value |
 | `validate(value)` | Run the pipeline without moving |
 | `reset()` | Clear completion, reset the panel forms, first step |
-| `setStepState(value, patch)`, `completeStep(value)`, `setError(value, flag, text)` | Change a step's state |
+| `setStepState(value, patch)`, `setError(value, flag, text)` | Change a step's state |
 
 Before a move the factory emits a cancellable `beforechange`. After it, `change` and, on the last step, `complete`.
 
@@ -44,18 +44,16 @@ Each callback named after an event takes its payload; the table lists them all.
 | `reset` | `reset()` ran | No |
 | `orientationchange` | An auto layout switched | No |
 
-## Compact displays
+## Progress display
 
-A stepper can show less of each step. `display` picks how much, and defaults to `labels`.
+`display` switches between the header list (`labels`, the default) and a determinate progress bar (`progress`).
 
 | Value | Shows |
 |-------|-------|
 | `labels` | Every step's label and indicator, as above |
-| `count` | One line, "Step 2 of 4: Shipping address" |
-| `dots` | Dots only; the headers stay clickable and keep their names |
-| `progress` | A determinate progress bar and the same line as `count` |
+| `progress` | A determinate progress bar and one status line, "Step 2 of 4: Shipping address" |
 
-`count` and `progress` replace the header list with a read-only status line, so the panel's action buttons move the user; `dots` keeps the headers interactive. The polite live region announces every change in all four modes.
+`progress` replaces the header list with a read-only status line, so the panel's action buttons move the user. The polite live region announces every change in both modes.
 
 ## The element
 
@@ -91,11 +89,10 @@ The element takes the factory's options as attributes:
 | `auto-breakpoint` | A width in pixels, `600` by default |
 | `linear` | Present for linear progression |
 | `label-placement` | `end` or `bottom` |
-| `header-placement` | `top` or `bottom` |
 | `no-report-validity` | Present to skip `reportValidity()` |
 | `optional-supporting-text` | The caption for optional steps |
 | `aria-label` | The group label, `Progress` by default |
-| `display` | `labels`, `count`, `dots` or `progress` |
+| `display` | `labels` or `progress` |
 | `disabled` | Present to disable the whole stepper |
 
 A `<m-step>` declares one step:
@@ -148,6 +145,6 @@ them.
 The renderer builds fifteen parts and their ARIA state. The navigation runs
 the three validation stages and the completion rules.
 
-The element is 10.7 KB of source for ten attributes and the declaration
-class. The sheet is 8.6 KB minified for the token set, the layout blocks and the four
-displays.
+The element is 10.7 KB of source for nine attributes and the declaration
+class. The sheet is 8.3 KB minified for the token set, the layout blocks and the
+progress display.
