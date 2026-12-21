@@ -1,8 +1,0 @@
-// src/styles/elements/_gauge.scss
-//
-// The gauge element's shadow sheet: a shadow root does not inherit the page
-// stylesheet, so its own sheet carries the shared chart core and the gauge's
-// rules.
-
-@use "../components/chart";
-@use "../components/gauge";

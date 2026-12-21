@@ -32,6 +32,3 @@ export type { RatingElement, RatingElementEventMap, RatingSpec } from "./rating"
 
 export { navigationTabsElement, defineNavigationTabs } from "./navigation-tabs";
 export type { NavigationTabsElement, NavigationTabsElementEventMap, NavigationTabsSpec } from "./navigation-tabs";
-
-export { gaugeElement, defineGauge, gaugeElementEventNames } from "./gauge";
-export type { GaugeElement, GaugeElementEventMap, GaugeSpec } from "./gauge";
