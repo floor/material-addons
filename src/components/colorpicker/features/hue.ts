@@ -69,6 +69,8 @@ export const withHue =
       showValue: false,
       valueFormatter: (v) => `${Math.round(v)}°`,
     });
+    // The rainbow gradient and handle stay physical LTR in dir="rtl" containers.
+    slider.element.dir = "ltr";
     hueBar.appendChild(slider.element);
 
     if (component.area?.element) {
@@ -134,6 +136,33 @@ export const withHue =
       element.classList.remove(getClass(COLORPICKER_CLASSES.DRAGGING));
     });
 
+    // Preserve 3.3.0 hue keyboard parity: wrap at 0/359, End -> 359, PageUp/PageDown no-op.
+    const handleSliderKeyDown = (e: KeyboardEvent): void => {
+      if (slider.isDisabled()) return;
+      if (e.key === "PageUp" || e.key === "PageDown") {
+        e.stopImmediatePropagation();
+        return;
+      }
+      const step = e.shiftKey ? 10 : 1;
+      let next: number | null = null;
+      if (e.key === "End") {
+        next = 359;
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        const candidate = state.hsv.h - step;
+        if (candidate < 0) next = (candidate + 360) % 360;
+      } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        const candidate = state.hsv.h + step;
+        if (candidate >= 360) next = candidate % 360;
+      }
+      if (next !== null) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        slider.setValue(next, false);
+        updateHue(next, true);
+      }
+    };
+    slider.element.addEventListener("keydown", handleSliderKeyDown, true);
+
     const setDisabled = (isDisabled: boolean): void => {
       if (isDisabled) slider.disable();
       else slider.enable();
@@ -151,6 +180,7 @@ export const withHue =
     const originalDestroy = (component as any).lifecycle?.destroy;
     if (originalDestroy) {
       (component as any).lifecycle.destroy = () => {
+        slider.element.removeEventListener("keydown", handleSliderKeyDown, true);
         slider.destroy();
         hueBar.remove();
         originalDestroy();

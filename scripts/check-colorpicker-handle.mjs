@@ -413,19 +413,26 @@ for (const engine of [chromium, firefox, webkit]) {
       await page.mouse.move(t.x1, t.y);
       await page.mouse.down();
       await page.mouse.move(t.x2, t.y);
-      const duringDrag = await page.evaluate(() => [...window.timingEvents]);
+      const duringState = await page.evaluate(() => ({
+        events: [...window.timingEvents],
+        dragging: window.timingPicker.element.classList.contains("mtrl-colorpicker--dragging"),
+      }));
       await page.mouse.up();
       const afterUp = await page.evaluate(() => ({
         events: [...window.timingEvents],
+        dragging: window.timingPicker.element.classList.contains("mtrl-colorpicker--dragging"),
         value: window.timingPicker.getValue(),
       }));
 
+      const duringDrag = duringState.events;
       const inputsDuring = duringDrag.filter(([e]) => e === "input");
       const onInputsDuring = duringDrag.filter(([e]) => e === "onInput");
       const changesDuring = duringDrag.filter(([e]) => e === "change" || e === "onChange");
       const changesAfter = afterUp.events.filter(([e]) => e === "change");
       const onChangesAfter = afterUp.events.filter(([e]) => e === "onChange");
       if (
+        !duringState.dragging ||
+        afterUp.dragging ||
         inputsDuring.length === 0 ||
         onInputsDuring.length !== inputsDuring.length ||
         changesDuring.length !== 0 ||
@@ -435,7 +442,7 @@ for (const engine of [chromium, firefox, webkit]) {
         onChangesAfter[0][1] !== afterUp.value
       ) {
         failures.push(
-          `${engine.name()} ${label} pointer event timing mismatch: during=${JSON.stringify(duringDrag)} after=${JSON.stringify(afterUp)}`,
+          `${engine.name()} ${label} pointer event timing mismatch: during=${JSON.stringify(duringState)} after=${JSON.stringify(afterUp)}`,
         );
       }
     }
@@ -443,6 +450,68 @@ for (const engine of [chromium, firefox, webkit]) {
     await page.evaluate(() => {
       window.timingPicker.destroy();
       document.getElementById("timing-host")?.remove();
+    });
+
+    // RTL drag and keyboard parity: gradient and handle stay physical LTR
+    const rtlTargets = await page.evaluate(() => {
+      const host = document.createElement("div");
+      host.id = "rtl-drag-host";
+      host.dir = "rtl";
+      document.body.appendChild(host);
+      const picker = window.createColorPicker({
+        value: "#33cccc",
+        opacity: 0.5,
+        showOpacity: true,
+        showInput: false,
+        showSwatches: false,
+      });
+      host.appendChild(picker.element);
+      window.rtlPicker = picker;
+      const hRect = picker.element.querySelector(".mtrl-colorpicker__hue-slider").getBoundingClientRect();
+      const oRect = picker.element.querySelector(".mtrl-colorpicker__opacity-track").getBoundingClientRect();
+      return {
+        hue: { x1: hRect.left + hRect.width * 0.25, x2: hRect.left + hRect.width * 0.75, y: hRect.top + hRect.height / 2 },
+        opacity: { x1: oRect.left + oRect.width * 0.25, x2: oRect.left + oRect.width * 0.75, y: oRect.top + oRect.height / 2 },
+      };
+    });
+
+    await page.mouse.move(rtlTargets.hue.x1, rtlTargets.hue.y);
+    await page.mouse.down();
+    await page.mouse.move(rtlTargets.hue.x2, rtlTargets.hue.y);
+    await page.mouse.up();
+    const rtlHue = await page.evaluate((targetX) => {
+      const picker = window.rtlPicker;
+      const knob = picker.element.querySelector(".mtrl-colorpicker__hue-handle").getBoundingClientRect();
+      const dragH = picker.getHSV().h;
+      const dist = Math.round(Math.abs(knob.left + knob.width / 2 - targetX) * 100) / 100;
+      const slider = picker.element.querySelector('[role="slider"][aria-label="Hue"]');
+      slider.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+      return { dragH, dist, afterRight: picker.getHSV().h };
+    }, rtlTargets.hue.x2);
+    if (Math.abs(rtlHue.dragH - 270) > 1 || rtlHue.dist > 1 || rtlHue.afterRight !== rtlHue.dragH + 1) {
+      failures.push(`${engine.name()} RTL hue drag/key mismatch: ${JSON.stringify(rtlHue)}`);
+    }
+
+    await page.mouse.move(rtlTargets.opacity.x1, rtlTargets.opacity.y);
+    await page.mouse.down();
+    await page.mouse.move(rtlTargets.opacity.x2, rtlTargets.opacity.y);
+    await page.mouse.up();
+    const rtlOp = await page.evaluate((targetX) => {
+      const picker = window.rtlPicker;
+      const knob = picker.element.querySelector(".mtrl-colorpicker__opacity-handle").getBoundingClientRect();
+      const dragO = picker.getOpacity();
+      const dist = Math.round(Math.abs(knob.left + knob.width / 2 - targetX) * 100) / 100;
+      const slider = picker.element.querySelector('[role="slider"][aria-label="Opacity"]');
+      slider.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+      return { dragO, dist, afterRight: picker.getOpacity() };
+    }, rtlTargets.opacity.x2);
+    if (Math.abs(rtlOp.dragO - 0.75) > 0.01 || rtlOp.dist > 1 || rtlOp.afterRight !== Math.round((rtlOp.dragO + 0.01) * 100) / 100) {
+      failures.push(`${engine.name()} RTL opacity drag/key mismatch: ${JSON.stringify(rtlOp)}`);
+    }
+
+    await page.evaluate(() => {
+      window.rtlPicker.destroy();
+      document.getElementById("rtl-drag-host")?.remove();
     });
 
     for (const c of results) {

@@ -77,6 +77,8 @@ export const withOpacity =
       showValue: false,
       valueFormatter: (v) => `${Math.round(v)}%`,
     });
+    // The alpha gradient and handle stay physical LTR in dir="rtl" containers.
+    slider.element.dir = "ltr";
     opacityBar.appendChild(slider.element);
 
     if (component.hue?.element) {
@@ -139,6 +141,14 @@ export const withOpacity =
       element.classList.remove(getClass("colorpicker--dragging"));
     });
 
+    // Preserve 3.3.0 opacity keyboard parity: PageUp/PageDown are no-ops.
+    const handleSliderKeyDown = (e: KeyboardEvent): void => {
+      if (e.key === "PageUp" || e.key === "PageDown") {
+        e.stopImmediatePropagation();
+      }
+    };
+    slider.element.addEventListener("keydown", handleSliderKeyDown, true);
+
     const setDisabled = (isDisabled: boolean): void => {
       if (isDisabled) slider.disable();
       else slider.enable();
@@ -160,6 +170,7 @@ export const withOpacity =
     const originalDestroy = (component as any).lifecycle?.destroy;
     if (originalDestroy) {
       (component as any).lifecycle.destroy = () => {
+        slider.element.removeEventListener("keydown", handleSliderKeyDown, true);
         slider.destroy();
         opacityBar.remove();
         originalDestroy();
