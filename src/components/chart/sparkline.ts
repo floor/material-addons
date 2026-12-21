@@ -12,7 +12,7 @@ import { createLinearScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { finiteValue, positive } from "./config";
+import { normalizeData as normalizeSparklineData, resolveOptions as resolveSparklineOptions } from "../sparkline/config";
 import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
@@ -20,7 +20,6 @@ import type {
   SparklineChartType,
   SparklineData,
   SparklineEvents,
-  SparklineOptions,
   SparklinePoint,
   SparklineResolvedOptions,
 } from "./types";
@@ -36,43 +35,6 @@ const DEFAULT_OPTIONS: SparklineResolvedOptions = {
   table: true,
   height: 48,
   includeZero: false,
-};
-
-const normalizeSparklineData = (data?: SparklineData): SparklineData => {
-  const input: readonly SparklinePoint[] = Array.isArray(data?.points) ? data.points : [];
-  return {
-    points: input
-      .filter((point) => point && typeof point === "object")
-      .map((point, index) => ({
-        id: typeof point.id === "string" && point.id !== "" ? point.id : `point:${index}`,
-        value: finiteValue(point.value),
-        label: typeof point.label === "string" && point.label !== "" ? point.label : undefined,
-      })),
-  };
-};
-
-const resolveSparklineOptions = (
-  patched: SparklineOptions = {},
-  base?: SparklineResolvedOptions,
-): SparklineResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  const domain = patched.domain === undefined
-    ? prev.domain
-    : (Array.isArray(patched.domain) && patched.domain.length === 2 && patched.domain.every(Number.isFinite)
-      ? [patched.domain[0], patched.domain[1]] as const
-      : undefined);
-  return {
-    area: patched.area === undefined ? prev.area : patched.area === true,
-    title: patched.title === undefined ? prev.title : patched.title || undefined,
-    summary: patched.summary === undefined ? prev.summary : patched.summary || undefined,
-    ariaLabel: patched.ariaLabel === undefined ? prev.ariaLabel : String(patched.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
-    unit: patched.unit === undefined ? prev.unit : patched.unit || undefined,
-    formatValue: patched.formatValue ?? prev.formatValue,
-    table: patched.table === undefined ? prev.table : patched.table !== false,
-    height: positive(patched.height, prev.height),
-    includeZero: patched.includeZero === undefined ? prev.includeZero : patched.includeZero !== false,
-    domain,
-  };
 };
 
 const sparklineFeature = (

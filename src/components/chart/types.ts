@@ -439,7 +439,6 @@ export interface GaugeResolvedOptions extends GaugeOptions {
   ariaLabel: string;
   thresholds: readonly number[];
   height: number;
-  table: boolean;
 }
 
 export type GaugeEvents = Record<string, never>;

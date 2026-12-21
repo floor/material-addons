@@ -13,7 +13,7 @@ import { createRadialScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { finiteValue, positive } from "./config";
+import { normalizeData as normalizeRadarData, resolveOptions as resolveRadarOptions } from "../radar-chart/config";
 import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
@@ -22,7 +22,6 @@ import type {
   RadarData,
   RadarDetail,
   RadarEvents,
-  RadarOptions,
   RadarResolvedOptions,
   RadarSeries,
 } from "./types";
@@ -39,43 +38,6 @@ const DEFAULT_OPTIONS: RadarResolvedOptions = {
   height: 320,
   minTickSpacing: 44,
   min: 0,
-};
-
-const normalizeRadarData = (data?: RadarData): RadarData => {
-  const input: readonly RadarSeries[] = Array.isArray(data?.series) ? data.series : [];
-  const series = input
-    .filter((entry) => entry?.id && entry.values && typeof entry.values === "object")
-    .map((entry) => {
-      const values: Record<string, number | null> = {};
-      for (const [dimension, value] of Object.entries(entry.values)) {
-        if (dimension) values[dimension] = finiteValue(value);
-      }
-      return { id: entry.id, label: entry.label, values };
-    });
-  const dimensions = Array.isArray(data?.dimensions)
-    ? data.dimensions.filter((d): d is string => typeof d === "string" && d !== "")
-    : undefined;
-  return { dimensions, series };
-};
-
-const resolveRadarOptions = (
-  patched: RadarOptions = {},
-  base?: RadarResolvedOptions,
-): RadarResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  const min = patched.min === undefined ? prev.min : finiteValue(patched.min);
-  const max = patched.max === undefined ? prev.max : finiteValue(patched.max);
-  return {
-    ...prev,
-    ...patched,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
-    height: positive(patched.height, prev.height),
-    minTickSpacing: positive(patched.minTickSpacing, prev.minTickSpacing),
-    min: min ?? prev.min,
-    max: max ?? prev.max,
-  };
 };
 
 const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEvents>): ChartRenderer => {

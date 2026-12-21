@@ -13,7 +13,7 @@ import { createRadialScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { positive } from "./config";
+import { normalizeData as normalizePieData, resolveOptions as resolvePieOptions } from "../pie-chart/config";
 import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
@@ -22,7 +22,6 @@ import type {
   PieData,
   PieDetail,
   PieEvents,
-  PieOptions,
   PieResolvedOptions,
   PieSlice,
 } from "./types";
@@ -39,43 +38,6 @@ const DEFAULT_OPTIONS: PieResolvedOptions = {
   legend: true,
   table: true,
   height: 280,
-};
-
-const shareValue = (value: unknown): number => {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
-
-const normalizePieData = (data?: PieData): PieData => {
-  const input: readonly PieSlice[] = Array.isArray(data?.slices) ? data.slices : [];
-  return {
-    slices: input
-      .filter((slice) => slice && typeof slice.id === "string" && slice.id !== "")
-      .map((slice) => ({
-        id: slice.id,
-        label: slice.label || undefined,
-        value: shareValue(slice.value),
-        unit: slice.unit || undefined,
-      })),
-  };
-};
-
-const resolvePieOptions = (
-  patched: PieOptions = {},
-  base?: PieResolvedOptions,
-): PieResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  const ir = patched.innerRadius !== undefined ? Number(patched.innerRadius) : Number.NaN;
-  return {
-    ...prev,
-    ...patched,
-    doughnut: patched.doughnut !== undefined ? patched.doughnut === true : prev.doughnut,
-    innerRadius: Number.isFinite(ir) && ir >= 0 ? Math.min(0.95, ir) : prev.innerRadius,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
-    height: positive(patched.height, prev.height),
-  };
 };
 
 const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): ChartRenderer => {

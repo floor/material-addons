@@ -60,7 +60,7 @@ const buildChart = <T extends AnyChartType>(
   root.append(title, summary, legendHost, figure, tableHost);
 
   const surface = createPlotSurface(figure, {
-    decorative: (options as ChartBaseOptions).table !== false,
+    decorative: (options as ChartBaseOptions).table === true,
   });
 
   const emit = <K extends keyof ChartEventsOf<T> & string>(
@@ -108,7 +108,7 @@ const buildChart = <T extends AnyChartType>(
     if (base.summary) summary.textContent = base.summary;
     if (base.height !== undefined) figure.style.height = `${base.height}px`;
 
-    if (base.table !== false) {
+    if (base.table === true) {
       surface.svg.setAttribute("aria-hidden", "true");
       surface.svg.removeAttribute("role");
       surface.svg.removeAttribute("aria-label");
