@@ -11,14 +11,14 @@
   <div id="chart-area"></div>
   <div id="chart-flat"></div>
   <div id="chart-zero"></div>
-  <m-sparkline id="chart-element" unit="M" area aria-label="Element sparkline"></m-sparkline>
+  <m-chart id="chart-element" type="sparkline" unit="M" area aria-label="Element sparkline"></m-chart>
 </div>
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
-  import { createSparkline } from "material-addons/components/sparkline";
-  import { defineSparkline } from "material-addons/elements/sparkline";
-  import "material-addons/elements/css/sparkline";
+  import { createChart, chartSparkline } from "material-addons/components/chart";
+  import { defineChart } from "material-addons/elements/chart";
+  import "material-addons/elements/css/chart";
 
   const DATA = {
     points: [
@@ -36,7 +36,8 @@
   const events = [];
   const mount = (hostId, chartData, options) => {
     const host = document.getElementById(hostId);
-    const chart = createSparkline({
+    const chart = createChart({
+      type: chartSparkline,
       data: chartData,
       options: { unit: "M", summary: "Revenue trend.", ...options },
     });
@@ -52,7 +53,7 @@
   const flat = mount("chart-flat", FLAT, { title: "Flat" });
   const zero = mount("chart-zero", ZERO, { title: "Zero" });
 
-  defineSparkline();
+  defineChart({ types: [chartSparkline] });
   const element = document.getElementById("chart-element");
   element.data = DATA;
   element.addEventListener("pointfocus", (event) => events.push(["element-focus", event.detail.id]));

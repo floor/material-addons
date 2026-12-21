@@ -276,6 +276,12 @@ export function defineChart(options: DefineChartOptions): string {
       type: "boolean",
       update: (c, value) => c.setOptions({ table: !Boolean(value) }),
     },
+    value: {
+      type: "number",
+      update: (c, value) => {
+        if (typeof value === "number" && Number.isFinite(value)) c.setData({ value });
+      },
+    },
   };
 
   for (const entry of extraAttrs) {
@@ -339,8 +345,10 @@ export function defineChart(options: DefineChartOptions): string {
         }
       }
 
+      const rawValue = host.getAttribute("value");
       return {
         type: host.getAttribute("type") ?? "",
+        data: rawValue !== null && rawValue !== "" ? { value: Number(rawValue) } : undefined,
         options: opts,
       };
     },
