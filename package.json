@@ -207,7 +207,7 @@
     "bun-types": "^1.0.0",
     "jsdom": "^26.1.0",
     "madge": "^8.0.0",
-    "material": "3.20.1",
+    "material": "3.22.0",
     "material-addons-330": "npm:material-addons@3.3.0",
     "playwright": "^1.63.0",
     "react": "^19",
