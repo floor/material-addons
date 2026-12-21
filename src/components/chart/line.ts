@@ -62,21 +62,21 @@ const isDate = (value: unknown): value is Date =>
   value instanceof Date || Object.prototype.toString.call(value) === "[object Date]";
 
 const validX = (value: unknown): LineX | null => {
-  if (typeof value === "string") return value || null;
-  if (isDate(value)) return Number.isFinite(value.getTime()) ? value : null;
+  if (typeof value === "string") return value === "" ? null : value;
+  if (isDate(value)) return Number.isFinite(new Date(value as Date).getTime()) ? value : null;
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   return null;
 };
 
-const xKey = (value: LineX): string => (isDate(value) ? value.toISOString() : String(value));
+const xKey = (value: LineX): string => (isDate(value) ? new Date(value as Date).toISOString() : String(value));
 
 const xNumber = (value: LineX): number =>
-  isDate(value) ? value.getTime() : typeof value === "number" ? value : Number.NaN;
+  isDate(value) ? new Date(value as Date).getTime() : typeof value === "number" ? value : Number.NaN;
 
 const normalizeLineData = (data?: LineData): LineData => {
   const input: readonly LineSeries[] = Array.isArray(data?.series) ? data.series : [];
   const series = input
-    .filter((entry) => entry?.id && Array.isArray(entry.points))
+    .filter((entry) => entry && typeof entry.id === "string" && entry.id !== "" && Array.isArray(entry.points))
     .map((entry) => ({
       id: entry.id,
       label: entry.label,
@@ -85,11 +85,11 @@ const normalizeLineData = (data?: LineData): LineData => {
           const x = point ? validX(point.x) : null;
           if (x === null) return null;
           return {
-            id: point.id || `${xKey(x)}:${entry.id}`,
+            id: typeof point.id === "string" && point.id !== "" ? point.id : `${xKey(x)}:${entry.id}`,
             x,
             y: finiteValue(point.y),
             label: point.label,
-            unit: point.unit || undefined,
+            unit: typeof point.unit === "string" && point.unit !== "" ? point.unit : undefined,
           };
         })
         .filter((point): point is LinePoint => point !== null),
@@ -151,16 +151,21 @@ const resolveLineOptions = (
       ? patched.xScale
       : undefined);
   return {
-    ...prev,
-    ...patched,
-    area: patched.area !== undefined ? patched.area === true : prev.area,
+    area: patched.area === undefined ? prev.area : patched.area === true,
     xScale,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
+    title: patched.title === undefined ? prev.title : patched.title || undefined,
+    summary: patched.summary === undefined ? prev.summary : patched.summary || undefined,
+    ariaLabel: patched.ariaLabel === undefined ? prev.ariaLabel : String(patched.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
+    unit: patched.unit === undefined ? prev.unit : patched.unit || undefined,
+    formatValue: patched.formatValue ?? prev.formatValue,
+    formatX: patched.formatX ?? prev.formatX,
+    legend: patched.legend === undefined ? prev.legend : patched.legend !== false,
+    table: patched.table === undefined ? prev.table : patched.table !== false,
+    xAxisLabel: patched.xAxisLabel === undefined ? prev.xAxisLabel : patched.xAxisLabel || undefined,
+    valueAxisLabel: patched.valueAxisLabel === undefined ? prev.valueAxisLabel : patched.valueAxisLabel || undefined,
     height: positive(patched.height, prev.height),
     minTickSpacing: positive(patched.minTickSpacing, prev.minTickSpacing),
-    includeZero: patched.includeZero !== undefined ? patched.includeZero !== false : prev.includeZero,
+    includeZero: patched.includeZero === undefined ? prev.includeZero : patched.includeZero !== false,
     domain,
   };
 };
@@ -243,7 +248,7 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
       if (point?.label) return point.label;
     }
     const options = frame.getOptions();
-    return options.formatX ? options.formatX(x) : isDate(x) ? x.toLocaleDateString() : String(x);
+    return options.formatX ? options.formatX(x) : isDate(x) ? new Date(x).toLocaleDateString() : String(x);
   };
 
   const buildXAxis = (width: number): XAxis => {

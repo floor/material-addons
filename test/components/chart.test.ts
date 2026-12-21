@@ -683,19 +683,22 @@ describe("chartScatter", () => {
           categories: ["q1", 99, "q2"],
           series: [
             { id: "", points: [{ x: "q1", y: 5 }] },
+            { id: 42, points: [{ x: "q1", y: 5 }] },
             { points: [{ x: "q1", y: 5 }] },
             {
               id: "north",
               points: [
-                { x: "q1", y: "12" },
+                { id: 101, x: "q1", y: "12", unit: 5 },
                 { x: "q2", y: null },
                 { x: "q3", y: Number.NaN },
                 { y: 8 },
                 { x: "", y: 9 },
+                { x: { [Symbol.toStringTag]: "Date" }, y: 10 },
               ],
             },
           ],
         },
+        options: { title: "", summary: "", unit: "", xAxisLabel: "", valueAxisLabel: "", ariaLabel: "" },
       },
       { data: baseLine, options: { title: "Trend", domain: [5, 5], table: false } },
       { data: baseLine, options: { legend: 0, table: "true", area: "true", includeZero: undefined, height: "240" } },
@@ -716,6 +719,15 @@ describe("chartScatter", () => {
       legacy.destroy();
       unified.destroy();
     }
+    const fmt = (v: number) => `${v}!`;
+    const fmtX = (x: unknown) => `[${String(x)}]`;
+    const legacyPatch = createLineChart({ data: baseLine, options: { ariaLabel: "Custom", formatValue: fmt, formatX: fmtX } });
+    const unifiedPatch = createChart({ type: chartLine, data: baseLine, options: { ariaLabel: "Custom", formatValue: fmt, formatX: fmtX } });
+    legacyPatch.setOptions({ ariaLabel: "", formatValue: undefined, formatX: undefined });
+    unifiedPatch.setOptions({ ariaLabel: "", formatValue: undefined, formatX: undefined });
+    expect(unifiedPatch.getOptions()).toEqual(legacyPatch.getOptions());
+    legacyPatch.destroy();
+    unifiedPatch.destroy();
   });
 
   test("draws the same data, options, attributes and markup as createScatterChart across clean and dirty configs", () => {
@@ -744,11 +756,12 @@ describe("chartScatter", () => {
         data: {
           series: [
             { id: "", points: [{ x: 1, y: 2 }] },
+            { id: 42, points: [{ x: 1, y: 2 }] },
             { points: [{ x: 1, y: 2 }] },
             {
               id: "north",
               points: [
-                { x: "1", y: "12" },
+                { id: 101, x: "1", y: "12", label: 7, unit: 5 },
                 { x: 2, y: null },
                 { x: 3, y: Number.NaN },
                 { y: 8 },
@@ -757,6 +770,7 @@ describe("chartScatter", () => {
             },
           ],
         },
+        options: { title: "", summary: "", unit: "", xAxisLabel: "", valueAxisLabel: "", ariaLabel: "" },
       },
       { data: scatterData, options: { title: "Pairs", domain: [5, 5], xDomain: [2, 2], table: false } },
       { data: scatterData, options: { legend: 0, table: "true", includeZero: undefined, height: "240" } },
@@ -777,5 +791,14 @@ describe("chartScatter", () => {
       legacy.destroy();
       unified.destroy();
     }
+    const fmt = (v: number) => `${v}!`;
+    const fmtX = (x: number) => `[${x}]`;
+    const legacyPatch = createScatterChart({ data: scatterData, options: { ariaLabel: "Custom", formatValue: fmt, formatX: fmtX } });
+    const unifiedPatch = createChart({ type: chartScatter, data: scatterData, options: { ariaLabel: "Custom", formatValue: fmt, formatX: fmtX } });
+    legacyPatch.setOptions({ ariaLabel: "", formatValue: undefined, formatX: undefined });
+    unifiedPatch.setOptions({ ariaLabel: "", formatValue: undefined, formatX: undefined });
+    expect(unifiedPatch.getOptions()).toEqual(legacyPatch.getOptions());
+    legacyPatch.destroy();
+    unifiedPatch.destroy();
   });
 });

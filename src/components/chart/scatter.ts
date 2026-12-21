@@ -52,7 +52,7 @@ const domainPair = (value: unknown): readonly [number, number] | undefined => {
 const normalizeScatterData = (data?: ScatterData): ScatterData => {
   const input: readonly ScatterSeries[] = Array.isArray(data?.series) ? data.series : [];
   const series = input
-    .filter((entry) => entry?.id && Array.isArray(entry.points))
+    .filter((entry) => entry && typeof entry.id === "string" && entry.id !== "" && Array.isArray(entry.points))
     .map((entry) => ({
       id: entry.id,
       label: entry.label,
@@ -61,11 +61,11 @@ const normalizeScatterData = (data?: ScatterData): ScatterData => {
           const x = point ? finiteValue(point.x) : null;
           if (x === null) return null;
           return {
-            id: point.id || `${entry.id}:${index}`,
+            id: typeof point.id === "string" && point.id !== "" ? point.id : `${entry.id}:${index}`,
             x,
             y: finiteValue(point.y),
-            label: point.label || undefined,
-            unit: point.unit || undefined,
+            label: typeof point.label === "string" && point.label !== "" ? point.label : undefined,
+            unit: typeof point.unit === "string" && point.unit !== "" ? point.unit : undefined,
           };
         })
         .filter((point): point is ScatterPoint => point !== null),
@@ -79,14 +79,19 @@ const resolveScatterOptions = (
 ): ScatterResolvedOptions => {
   const prev = base ?? DEFAULT_OPTIONS;
   return {
-    ...prev,
-    ...patched,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
+    title: patched.title === undefined ? prev.title : patched.title || undefined,
+    summary: patched.summary === undefined ? prev.summary : patched.summary || undefined,
+    ariaLabel: patched.ariaLabel === undefined ? prev.ariaLabel : String(patched.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
+    unit: patched.unit === undefined ? prev.unit : patched.unit || undefined,
+    formatValue: patched.formatValue ?? prev.formatValue,
+    formatX: patched.formatX ?? prev.formatX,
+    legend: patched.legend === undefined ? prev.legend : patched.legend !== false,
+    table: patched.table === undefined ? prev.table : patched.table !== false,
+    xAxisLabel: patched.xAxisLabel === undefined ? prev.xAxisLabel : patched.xAxisLabel || undefined,
+    valueAxisLabel: patched.valueAxisLabel === undefined ? prev.valueAxisLabel : patched.valueAxisLabel || undefined,
     height: positive(patched.height, prev.height),
     minTickSpacing: positive(patched.minTickSpacing, prev.minTickSpacing),
-    includeZero: patched.includeZero !== undefined ? patched.includeZero !== false : prev.includeZero,
+    includeZero: patched.includeZero === undefined ? prev.includeZero : patched.includeZero !== false,
     domain: patched.domain === undefined ? prev.domain : domainPair(patched.domain),
     xDomain: patched.xDomain === undefined ? prev.xDomain : domainPair(patched.xDomain),
   };
