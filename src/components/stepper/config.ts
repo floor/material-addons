@@ -12,7 +12,6 @@ export const defaultConfig: StepperConfig = {
   autoBreakpoint: STEPPER_DEFAULTS.AUTO_BREAKPOINT,
   linear: STEPPER_DEFAULTS.LINEAR,
   labelPlacement: STEPPER_DEFAULTS.LABEL_PLACEMENT,
-  headerPlacement: STEPPER_DEFAULTS.HEADER_PLACEMENT,
   reportValidity: STEPPER_DEFAULTS.REPORT_VALIDITY,
   validateOnForward: STEPPER_DEFAULTS.VALIDATE_ON_FORWARD,
   focusOnAction: STEPPER_DEFAULTS.FOCUS_ON_ACTION,
@@ -29,7 +28,6 @@ export interface StepperSettings extends StepperConfig {
   autoBreakpoint: number;
   linear: boolean;
   labelPlacement: NonNullable<StepperConfig["labelPlacement"]>;
-  headerPlacement: NonNullable<StepperConfig["headerPlacement"]>;
   reportValidity: boolean;
   validateOnForward: boolean;
   focusOnAction: NonNullable<StepperConfig["focusOnAction"]>;
@@ -111,7 +109,6 @@ export const getElementConfig = (
     `${prefix}-${STEPPER_CLASSES.ROOT}`,
     `${prefix}-${STEPPER_MODIFIERS.HORIZONTAL}`,
     `${prefix}-${STEPPER_MODIFIERS.LABEL_END}`,
-    `${prefix}-${STEPPER_MODIFIERS.HEADER_TOP}`,
     settings.class,
   ].filter((name): name is string => Boolean(name));
 

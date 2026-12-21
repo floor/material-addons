@@ -108,7 +108,6 @@ const stepperSpec = {
     "auto-breakpoint": { type: "number", config: "autoBreakpoint" },
     linear: { type: "boolean", config: "linear", update: (c: StepperComponent, value: StepperAttributeValue) => void c.setLinear(!!value) },
     "label-placement": { type: "string", config: "labelPlacement" },
-    "header-placement": { type: "string", config: "headerPlacement" },
     // The opt-out reaches the factory through `config(host)`; a change rebuilds
     "no-report-validity": { type: "boolean" },
     "optional-supporting-text": { type: "string", config: "optionalSupportingText" },
@@ -139,15 +138,10 @@ const stepperSpec = {
     "validate",
     "getValue",
     "setValue",
-    "getActiveStep",
-    "getActiveIndex",
     "getStep",
     "getSteps",
-    "completeStep",
     "setError",
     "setStepState",
-    "addStep",
-    "removeStep",
     "setOrientation",
     "setDisplay",
     "getResolvedOrientation",
@@ -228,7 +222,6 @@ export interface StepperElement extends HTMLElement {
   autoBreakpoint: number | null;
   linear: boolean;
   labelPlacement: string | null;
-  headerPlacement: string | null;
   noReportValidity: boolean;
   optionalSupportingText: string | null;
   disabled: boolean;
@@ -240,18 +233,13 @@ export interface StepperElement extends HTMLElement {
   validate: (target?: number | string) => Promise<boolean>;
   getValue: () => string | null;
   setValue: (value: string | null) => StepperComponent;
-  getActiveStep: () => StepState | null;
-  getActiveIndex: () => number;
   getStep: (target: number | string) => StepState | null;
   getSteps: () => StepState[];
-  completeStep: (target?: number | string, completed?: boolean) => StepperComponent;
   setError: (target: number | string, error: boolean, supportingText?: string) => StepperComponent;
   setStepState: (
     target: number | string,
     patch: Partial<Pick<StepConfig, "label" | "supportingText" | "icon" | "completed" | "editable" | "optional" | "error" | "disabled">>,
   ) => StepperComponent;
-  addStep: (step: StepConfig, index?: number) => StepperComponent;
-  removeStep: (target: number | string) => StepperComponent;
   setOrientation: (orientation: StepperOrientation) => StepperComponent;
   setDisplay: (display: NonNullable<StepperConfig["display"]> | null) => StepperComponent;
   getResolvedOrientation: () => "horizontal" | "vertical";

@@ -56,11 +56,6 @@ export const withAPI =
         navigation.setValue(value);
         return component as unknown as StepperComponent;
       },
-      getActiveStep: () => {
-        const step = core.steps.find((candidate) => candidate.active);
-        return step ? { ...step } : null;
-      },
-      getActiveIndex: navigation.getActiveIndex,
       getStep: (target: number | string) => {
         const index = typeof target === "number" ? target : core.steps.findIndex((step) => step.value === target);
         const step = core.steps[index];
@@ -71,28 +66,14 @@ export const withAPI =
         navigation.setSteps(steps);
         return component as unknown as StepperComponent;
       },
-      addStep: (step: StepConfig, index?: number) => {
-        navigation.addStep(step, index);
-        return component as unknown as StepperComponent;
-      },
-      removeStep: (target: number | string) => {
-        navigation.removeStep(target);
-        return component as unknown as StepperComponent;
-      },
       setStepState: (target: number | string, patch: Partial<StepConfig>) => {
         navigation.setStepState(target, patch);
-        return component as unknown as StepperComponent;
-      },
-      completeStep: (target?: number | string, completed = true) => {
-        navigation.completeStep(target, completed);
         return component as unknown as StepperComponent;
       },
       setError: (target: number | string, error: boolean, supportingText?: string) => {
         navigation.setError(target, error, supportingText);
         return component as unknown as StepperComponent;
       },
-      getPanelElement: navigation.getPanelElement,
-      getHeaderElement: navigation.getHeaderElement,
       setOrientation: (orientation: StepperOrientation) => {
         core.setOrientation(orientation);
         return component as unknown as StepperComponent;

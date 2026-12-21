@@ -1,7 +1,6 @@
 // src/components/stepper/types.ts
 
 import type {
-  STEPPER_HEADER_PLACEMENTS,
   STEPPER_LABEL_PLACEMENTS,
   STEPPER_ORIENTATIONS,
 } from "./constants";
@@ -14,9 +13,6 @@ export type StepperResolvedOrientation = "horizontal" | "vertical";
 /** Where the label sits relative to the indicator in horizontal layout */
 export type StepperLabelPlacement =
   (typeof STEPPER_LABEL_PLACEMENTS)[keyof typeof STEPPER_LABEL_PLACEMENTS];
-/** Where the header list sits relative to the panels in horizontal layout */
-export type StepperHeaderPlacement =
-  (typeof STEPPER_HEADER_PLACEMENTS)[keyof typeof STEPPER_HEADER_PLACEMENTS];
 
 /** What a validator returns: a boolean, or a result whose copy replaces the supporting text */
 export interface StepValidationResult {
@@ -152,7 +148,6 @@ export interface StepperConfig {
   /** Require every earlier non-optional step to be completed before moving forward */
   linear?: boolean;
   labelPlacement?: StepperLabelPlacement;
-  headerPlacement?: StepperHeaderPlacement;
   /** Call reportValidity() on the first invalid control inside a step */
   reportValidity?: boolean;
   /** Run validation on forward moves even when linear is false */
@@ -161,18 +156,17 @@ export interface StepperConfig {
   /** Where focus goes after a panel action changes the step (default: "panel") */
   focusOnAction?: "none" | "panel" | "heading";
   /**
-   * How much of each step the header list shows (default: "labels"). "dots"
-   * restyles the headers to dots and keeps them interactive; "count" and
-   * "progress" replace the list with a read-only status line, and panel
+   * How much of each step the header list shows (default: "labels"). "progress"
+   * replaces the list with a read-only progress bar and status line, and panel
    * actions are how the user moves.
    */
-  display?: "labels" | "count" | "dots" | "progress";
+  display?: "labels" | "progress";
   /** Supporting text a step shows when it is optional and has none of its own */
   optionalSupportingText?: string;
   /** The root's accessible name */
   ariaLabel?: string;
   /** Indicator glyph overrides */
-  icons?: { check?: string; edit?: string; error?: string };
+  icons?: { check?: string; error?: string };
   /** Stepper-level validator */
   validate?: StepValidator;
   disabled?: boolean;
@@ -198,22 +192,14 @@ export interface StepperComponent {
   validate: (indexOrValue?: number | string) => Promise<boolean>;
   getValue: () => string | null;
   setValue: (value: string | null) => StepperComponent;
-  getActiveStep: () => StepState | null;
-  /** Index of the active step, -1 when none */
-  getActiveIndex: () => number;
   getStep: (indexOrValue: number | string) => StepState | null;
   getSteps: () => StepState[];
   setSteps: (steps: StepConfig[]) => StepperComponent;
-  addStep: (step: StepConfig, index?: number) => StepperComponent;
-  removeStep: (indexOrValue: number | string) => StepperComponent;
   setStepState: (
     indexOrValue: number | string,
     patch: Partial<Pick<StepConfig, "label" | "supportingText" | "icon" | "completed" | "editable" | "optional" | "error" | "disabled">>,
   ) => StepperComponent;
-  completeStep: (indexOrValue?: number | string, completed?: boolean) => StepperComponent;
   setError: (indexOrValue: number | string, error: boolean, supportingText?: string) => StepperComponent;
-  getPanelElement: (indexOrValue: number | string) => HTMLElement | null;
-  getHeaderElement: (indexOrValue: number | string) => HTMLButtonElement | null;
   setOrientation: (orientation: StepperOrientation) => StepperComponent;
   /** Presentation only; null returns to the default "labels" */
   setDisplay: (display: NonNullable<StepperConfig["display"]> | null) => StepperComponent;

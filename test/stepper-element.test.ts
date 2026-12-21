@@ -115,7 +115,6 @@ describe("<m-stepper> and <m-step>", () => {
       "auto-breakpoint",
       "disabled",
       "display",
-      "header-placement",
       "label-placement",
       "linear",
       "no-report-validity",
@@ -236,10 +235,9 @@ describe("<m-stepper> and <m-step>", () => {
   });
 
   test("assigning the value property moves the step, and a placement reaches the class list", async () => {
-    const host = mount('label-placement="bottom" header-placement="bottom"');
+    const host = mount('label-placement="bottom"');
     const root = shadow(host).querySelector(".mtrl-stepper")!;
     expect(root.classList.contains("mtrl-stepper--label-bottom")).toBe(true);
-    expect(root.classList.contains("mtrl-stepper--header-bottom")).toBe(true);
     host.value = "review";
     await flush();
     expect(host.value).toBe("review");
@@ -247,18 +245,15 @@ describe("<m-stepper> and <m-step>", () => {
   });
 
   test("the display attribute picks the compact presentation and survives a change", async () => {
-    const host = mount('display="dots"');
+    const host = mount('display="progress"');
     const root = () => shadow(host).querySelector(".mtrl-stepper")!;
-    expect(root().classList.contains("mtrl-stepper--display-dots")).toBe(true);
-    host.setAttribute("display", "progress");
-    await flush();
     expect(root().classList.contains("mtrl-stepper--display-progress")).toBe(true);
     expect(shadow(host).querySelector('[role="progressbar"]')!.getAttribute("aria-valuenow")).toBe("1");
     expect(host.display).toBe("progress");
   });
 
   test("a removed display attribute returns to labels, and the method is exposed", async () => {
-    const host = mount('display="dots"');
+    const host = mount('display="progress"');
     const root = () => shadow(host).querySelector(".mtrl-stepper")!;
     expect(typeof host.setDisplay).toBe("function");
     host.removeAttribute("display");
@@ -280,13 +275,13 @@ describe("<m-stepper> and <m-step>", () => {
     const host = document.querySelector("m-stepper") as unknown as StepperHost;
     expect(await host.next()).toBe(true);
     const component = (host as unknown as { component: unknown }).component;
-    host.setAttribute("display", "dots");
+    host.setAttribute("display", "progress");
     await flush();
     // Same component: presentation only, completion and the linear lock stay
     expect((host as unknown as { component: unknown }).component).toBe(component);
     expect(host.getSteps()[0]!.completed).toBe(true);
     expect(await host.prev()).toBe(false);
-    expect(shadow(host).querySelector(".mtrl-stepper")!.classList.contains("mtrl-stepper--display-dots")).toBe(true);
+    expect(shadow(host).querySelector(".mtrl-stepper")!.classList.contains("mtrl-stepper--display-progress")).toBe(true);
   });
 
   test("no inline style.order is ever written on the consumer's steps", () => {
