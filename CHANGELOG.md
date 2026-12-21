@@ -2,6 +2,38 @@
 
 Published as `mtrl-addons` up to 0.9.x. This file has written notes from 0.8.0, and the commit history below for everything earlier.
 
+## [3.4.0] - 2026-12-21
+
+### Breaking changes
+
+- `createPaginator` / `<m-paginator>`: the `numbered`, `siblingCount`,
+  `boundaryCount`, `ends`, `firstLabel` and `lastLabel` options, the
+  `setNumbered` method and the `no-ends` element attribute are removed; `select`
+  and `range` can now be undefined. Use `look` (`"range"` or `"dots"`) and
+  `maxDots` instead.
+
+### Added
+
+- The paginator gets two looks. `look="range"` shows a rows-per-page select,
+  the live `1–10 of 100` range and previous/next icon buttons. `look="dots"`
+  shows previous, one dot per page capped by `maxDots` (default 7, with a sliding
+  window and smaller edge dots when more pages lie beyond them) and next; each
+  dot keeps a 48x48 target, the current page carries `aria-current="page"`, and
+  the dots are one roving tab stop with arrow, Home and End movement.
+
+### Fixed
+
+- **Accordion**: in table layout, non-end-aligned label columns keep a 160 px
+  minimum, cell overflow is contained, and the table scrolls inline
+  (`overflow-x: auto`) in narrow containers, so column labels never collapse
+  or overlap adjacent cells.
+- **Virtual list**: striped rows shade odd rows with the
+  `surface-container-low` Material token when only `material/styles/list` and
+  the add-on stylesheet are loaded.
+- **Accordion and virtual list**: a custom `config.prefix` now applies to the
+  components' classes and custom properties, so both can be themed under
+  another prefix. (The snapshot storage key is unchanged.)
+
 ## [3.3.0] - 2026-12-20
 
 ### Added
