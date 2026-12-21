@@ -17,7 +17,7 @@
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
-  import { createScatterChart } from "material-addons/components/scatter-chart";
+  import { createChart, chartScatter } from "material-addons/components/chart";
   import { defineScatterChart } from "material-addons/elements/scatter-chart";
   import "material-addons/elements/css/scatter-chart";
 
@@ -48,7 +48,8 @@
   const events = [];
   const mount = (hostId, chartData, options) => {
     const host = document.getElementById(hostId);
-    const chart = createScatterChart({
+    const chart = createChart({
+      type: chartScatter,
       data: chartData,
       options: { unit: "M", summary: "Revenue by distance.", ...options },
     });

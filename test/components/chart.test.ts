@@ -647,9 +647,13 @@ describe("chartScatter", () => {
     chart.destroy();
   });
 
-  test("draws the same lines, areas, ticks, legend, table and data as createLineChart side by side", () => {
+  test("draws the same data, options, attributes and markup as createLineChart across clean and dirty configs", () => {
     const snap = (el: HTMLElement) => ({
       tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--line").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
       lines: [...el.querySelectorAll(".mtrl-chart__mark--line")].map((m) => ({
         series: m.getAttribute("data-series"),
         segments: m.getAttribute("data-segments"),
@@ -664,27 +668,47 @@ describe("chartScatter", () => {
       legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
       rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
     });
-    const cases: { data: LineData; options: LineOptions }[] = [
+    const baseLine: LineData = {
+      categories: ["q1", "q2", "q3"],
+      series: [
+        { id: "n", label: "North", points: [{ x: "q1", y: 12 }, { x: "q2", y: null }, { x: "q3", y: 18 }] },
+        { id: "s", label: "South", points: [{ x: "q1", y: 9 }, { x: "q2", y: 14 }, { x: "q3", y: 7 }] },
+      ],
+    };
+    const cases: Record<string, unknown>[] = [
+      { data: baseLine, options: { title: "Trend", unit: "M", xAxisLabel: "Quarter", valueAxisLabel: "Revenue" } },
+      { data: { series: [{ id: "a", points: [{ x: 1, y: 5 }, { x: 2, y: 15 }, { x: 4, y: 10 }] }] }, options: { area: true, includeZero: true, domain: [0, 20] } },
       {
         data: {
-          categories: ["q1", "q2", "q3"],
+          categories: ["q1", 99, "q2"],
           series: [
-            { id: "n", label: "North", points: [{ x: "q1", y: 12 }, { x: "q2", y: null }, { x: "q3", y: 18 }] },
-            { id: "s", label: "South", points: [{ x: "q1", y: 9 }, { x: "q2", y: 14 }, { x: "q3", y: 7 }] },
+            { id: "", points: [{ x: "q1", y: 5 }] },
+            { points: [{ x: "q1", y: 5 }] },
+            {
+              id: "north",
+              points: [
+                { x: "q1", y: "12" },
+                { x: "q2", y: null },
+                { x: "q3", y: Number.NaN },
+                { y: 8 },
+                { x: "", y: 9 },
+              ],
+            },
           ],
         },
-        options: { title: "Trend", unit: "M", xAxisLabel: "Quarter", valueAxisLabel: "Revenue" },
       },
-      {
-        data: {
-          series: [{ id: "a", points: [{ x: 1, y: 5 }, { x: 2, y: 15 }, { x: 4, y: 10 }] }],
-        },
-        options: { area: true, includeZero: true, domain: [0, 20] },
-      },
+      { data: baseLine, options: { title: "Trend", domain: [5, 5], table: false } },
+      { data: baseLine, options: { legend: 0, table: "true", area: "true", includeZero: undefined, height: "240" } },
+      { data: baseLine, options: { legend: "true", table: 0, area: 0, includeZero: 0 } },
+      { data: baseLine, class: "one-class" },
+      { data: baseLine, class: ["a-class", "b-class"] },
+      { data: baseLine, className: "cn-single" },
+      { data: baseLine, className: ["cn-one", "cn-two"] },
+      { data: { series: [] } },
     ];
     for (const c of cases) {
-      const legacy = createLineChart(c);
-      const unified = createChart({ type: chartLine, ...c });
+      const legacy = createLineChart(c as never);
+      const unified = createChart({ type: chartLine, ...(c as never) });
       document.body.append(legacy.element, unified.element);
       expect(unified.getData()).toEqual(legacy.getData());
       expect(unified.getOptions()).toEqual(legacy.getOptions());
@@ -694,9 +718,13 @@ describe("chartScatter", () => {
     }
   });
 
-  test("draws the same markers, ticks, legend, table and data as createScatterChart side by side", () => {
+  test("draws the same data, options, attributes and markup as createScatterChart across clean and dirty configs", () => {
     const snap = (el: HTMLElement) => ({
       tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--scatter").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
       markers: [...el.querySelectorAll(".mtrl-scatter-chart__point")].map((m) => ({
         series: m.getAttribute("data-series"),
         point: m.getAttribute("data-point"),
@@ -710,14 +738,44 @@ describe("chartScatter", () => {
       legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
       rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
     });
-    const opts: ScatterOptions = { title: "Pairs", unit: "M", xAxisLabel: "X", valueAxisLabel: "Y", xDomain: [0, 5], domain: [0, 20] };
-    const legacy = createScatterChart({ data: scatterData, options: opts });
-    const unified = createChart({ type: chartScatter, data: scatterData, options: opts });
-    document.body.append(legacy.element, unified.element);
-    expect(unified.getData()).toEqual(legacy.getData());
-    expect(unified.getOptions()).toEqual(legacy.getOptions());
-    expect(snap(unified.element)).toEqual(snap(legacy.element));
-    legacy.destroy();
-    unified.destroy();
+    const cases: Record<string, unknown>[] = [
+      { data: scatterData, options: { title: "Pairs", unit: "M", xAxisLabel: "X", valueAxisLabel: "Y", xDomain: [0, 5], domain: [0, 20] } },
+      {
+        data: {
+          series: [
+            { id: "", points: [{ x: 1, y: 2 }] },
+            { points: [{ x: 1, y: 2 }] },
+            {
+              id: "north",
+              points: [
+                { x: "1", y: "12" },
+                { x: 2, y: null },
+                { x: 3, y: Number.NaN },
+                { y: 8 },
+                { x: Number.NaN, y: 9 },
+              ],
+            },
+          ],
+        },
+      },
+      { data: scatterData, options: { title: "Pairs", domain: [5, 5], xDomain: [2, 2], table: false } },
+      { data: scatterData, options: { legend: 0, table: "true", includeZero: undefined, height: "240" } },
+      { data: scatterData, options: { legend: "true", table: 0, includeZero: 0 } },
+      { data: scatterData, class: "one-class" },
+      { data: scatterData, class: ["a-class", "b-class"] },
+      { data: scatterData, className: "cn-single" },
+      { data: scatterData, className: ["cn-one", "cn-two"] },
+      { data: { series: [] } },
+    ];
+    for (const c of cases) {
+      const legacy = createScatterChart(c as never);
+      const unified = createChart({ type: chartScatter, ...(c as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
   });
 });
