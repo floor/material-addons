@@ -117,6 +117,18 @@ const MODULES = [
     outDir: "dist/components",
   },
   {
+    name: "gauge",
+    entry: "src/components/gauge/index.ts",
+    outDir: "dist/components/gauge",
+  },
+  {
+    name: "gauge element",
+    entry: "src/elements/gauge.ts",
+    outDir: "dist/elements",
+    basename: "gauge",
+    plugins: [externalEntry(/^\.\.\/components\/gauge$/, "../components/gauge/index.mjs")],
+  },
+  {
     name: "skeleton element",
     entry: "src/elements/skeleton.ts",
     outDir: "dist/elements",
@@ -263,6 +275,7 @@ const buildElementStyles = async () => {
   const componentSheets = ["stepper", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "navigation-tabs"];
   const sheets = [
     ...componentSheets.map(slug => ({ slug, source: `src/styles/components/_${slug}.scss` })),
+    { slug: "gauge", source: "src/styles/elements/_gauge.scss" },
     ...componentElements().filter(element => element.shadow).map(({ slug, shadow }) => ({ slug, source: shadow })),
   ];
   for (const { slug: name, source } of sheets) {
