@@ -17,6 +17,8 @@ export interface VirtualListConfig<T extends VirtualListItem = VirtualListItem>
   item?: Omit<CreateVListConfig<T>["item"], "template">;
   /** Text for the data() status area, or false to omit it. */
   status?: VirtualListStatusConfig | false;
+  /** Class prefix for the Material List probe and engine classes. Defaults to "mtrl". */
+  prefix?: string;
 }
 
 /**
@@ -28,14 +30,15 @@ const readGap = (
   container: HTMLElement | string,
   variant: ListVariant,
   horizontal: boolean,
+  prefix = "mtrl",
 ): number | undefined => {
   if (typeof document === "undefined") return undefined;
   const host = typeof container === "string" ? document.querySelector<HTMLElement>(container) : container;
   if (!host) return undefined;
   const probe = document.createElement("div");
-  probe.className = variant === "segmented" ? "mtrl-list mtrl-list--segmented" : "mtrl-list";
+  probe.className = variant === "segmented" ? `${prefix}-list ${prefix}-list--segmented` : `${prefix}-list`;
   probe.style.cssText = "position:absolute;visibility:hidden;inline-size:0;block-size:0";
-  probe.innerHTML = '<div class="mtrl-list__content"></div>';
+  probe.innerHTML = `<div class="${prefix}-list__content"></div>`;
   host.append(probe);
   const style = getComputedStyle(probe.firstElementChild!);
   const gap = parseFloat(horizontal ? style.columnGap : style.rowGap);
@@ -52,6 +55,7 @@ export function createVirtualListAdapter<
   { variant = "standard", item, status, ...config }: VirtualListConfig<T>,
   plugins: P,
 ): VList<T> & PluginMethods<P> {
+  const prefix = config.prefix || "mtrl";
   const horizontal = config.orientation === "horizontal";
   const main = horizontal ? "width" : "height";
   const estimateKey = horizontal ? "estimatedWidth" : "estimatedHeight";
@@ -61,7 +65,7 @@ export function createVirtualListAdapter<
   const size = item?.[main] === undefined && item?.[estimateKey] === undefined
     ? (hasAutoSize ? { [estimateKey]: defaultSize } : { [main]: defaultSize })
     : {};
-  const gap = item?.gap ?? readGap(config.container, variant, horizontal) ?? (variant === "segmented" ? 2 : 0);
+  const gap = item?.gap ?? readGap(config.container, variant, horizontal, prefix) ?? (variant === "segmented" ? 2 : 0);
   const extra: VListPlugin<T, unknown>[] = [];
   if (status !== false && plugins.some((plugin) => plugin.name === "data")) {
     extra.push(materialStatus<T>(status));
@@ -69,7 +73,7 @@ export function createVirtualListAdapter<
   return createVList(
     {
       ...config,
-      classPrefix: "mtrl-virtual-list-engine",
+      classPrefix: `${prefix}-virtual-list-engine`,
       padding: horizontal ? [0, 8, 0, 8] : [8, 0, 8, 0],
       item: { ...size, ...item, gap, template: () => "" },
     },

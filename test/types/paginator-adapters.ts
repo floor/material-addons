@@ -18,7 +18,8 @@ export type EventMapChecks = [
 export type PropChecks = [
   Assert<Same<ReactPaginatorProps["page"], number | undefined>>,
   Assert<Same<ReactPaginatorProps["pageSizes"], number[] | undefined>>,
-  Assert<Same<ReactPaginatorProps["numbered"], boolean | undefined>>,
+  Assert<Same<ReactPaginatorProps["maxDots"], number | undefined>>,
+  Assert<Same<VuePaginatorProps["look"], "range" | "dots" | undefined>>,
   Assert<Same<VuePaginatorProps["total"], number | undefined>>,
   Assert<Same<SolidPaginatorProps["pageSize"], number | undefined>>,
 ];

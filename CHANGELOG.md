@@ -2,6 +2,48 @@
 
 Published as `mtrl-addons` up to 0.9.x. This file has written notes from 0.8.0, and the commit history below for everything earlier.
 
+## [3.4.0] - 2026-12-22
+
+### Breaking changes
+
+- `createPaginator` / `<m-paginator>`: the `numbered`, `siblingCount`,
+  `boundaryCount`, `ends`, `firstLabel` and `lastLabel` options, the
+  `setNumbered` method and the `numbered`, `sibling-count`, `boundary-count`,
+  `first-label`, `last-label` and `no-ends` element attributes are removed. Use
+  `look` (`"range"` or `"dots"`) and `maxDots` instead.
+- The default paginator no longer draws first and last buttons; the old
+  default `ends: true` is gone — add your own first/last buttons if you want
+  them.
+- The default `pageSizeLabel` is now `Items per page` (was `Rows per page`); set
+  `pageSizeLabel: "Rows per page"` to keep the old text.
+- `paginator.select` was an `HTMLSelectElement` (`select.value`,
+  `select.options`, `dispatchEvent`) and is now the library's select component
+  in the `range` look — use `getValue()` / `getOptions()` — and is `undefined`
+  in the `dots` look; `paginator.range` is likewise `undefined` in the `dots`
+  look.
+
+### Added
+
+- The paginator gets two looks. `look="range"` shows an items-per-page select,
+  the live `1–10 of 100` range and previous/next icon buttons. `look="dots"`
+  shows previous, one dot per page capped by `maxDots` (default 7, with a sliding
+  window and smaller edge dots when more pages lie beyond them) and next; each
+  dot keeps a 48x48 target, the current page carries `aria-current="page"`, and
+  the dots are one roving tab stop with arrow, Home and End movement.
+
+### Fixed
+
+- **Accordion**: in table layout, non-end-aligned label columns keep a 160 px
+  minimum, cell overflow is contained, and the table scrolls inline
+  (`overflow-x: auto`) in narrow containers, so column labels never collapse
+  or overlap adjacent cells.
+- **Virtual list**: striped rows shade odd rows with the
+  `surface-container-low` Material token when only `material/styles/list` and
+  the add-on stylesheet are loaded.
+- **Accordion and virtual list**: a custom `config.prefix` now applies to the
+  components' classes and custom properties, so both can be themed under
+  another prefix. (The snapshot storage key is unchanged.)
+
 ## [3.3.0] - 2026-12-20
 
 ### Added

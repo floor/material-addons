@@ -19,13 +19,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, webkit } from "playwright";
 import { createServer } from "vite";
+import { MATERIAL_DEPS } from "./vite-deps.mjs";
 
 const fixture = "test/browser/virtual-list.html";
 const axeSource = readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const screenshots = await mkdtemp(join(process.env.TMPDIR ?? tmpdir(), "virtual-list-screenshots."));
 const server = await createServer({
   configFile: false,
-  optimizeDeps: { entries: [fixture] },
+  optimizeDeps: { include: MATERIAL_DEPS, entries: [fixture] },
   server: { host: "127.0.0.1", port: 0, hmr: false },
 });
 
@@ -364,6 +365,21 @@ try {
 
       // Hover and pressed state layers.
       const hoverRow = page.locator("#selection [data-id='row-2']");
+      await hoverRow.scrollIntoViewIfNeeded();
+      await page.evaluate(() => new Promise((resolve) => {
+        let last = window.scrollY;
+        let stable = 0;
+        let frames = 0;
+        const step = () => {
+          frames++;
+          const y = window.scrollY;
+          if (y === last) stable++;
+          else { last = y; stable = 0; }
+          if (stable >= 5 || frames >= 60) resolve();
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }));
       await page.mouse.move(0, 0);
       await hoverRow.hover();
       const hover = await page.evaluate(() => {
@@ -690,6 +706,45 @@ try {
           `${name}: demo errors ${JSON.stringify({ demoErrors, demoConsole })}`);
       } finally {
         await demo.close();
+      }
+
+      // Striped rows with only material/styles/list and the add-on stylesheet.
+      const striped = await browser.newPage({ viewport: { width: 760, height: 420 } });
+      const stripedErrors = [];
+      striped.on("pageerror", (error) => stripedErrors.push(error.message));
+      try {
+        await striped.goto(new URL("virtual-list-striped.html", url).href);
+        await striped.waitForFunction(() => window.virtualListStripedReady === true);
+        await striped.locator("#striped .mtrl-virtual-list-engine-item").first().waitFor();
+        const stripedState = await striped.evaluate(() => {
+          const rows = [...document.querySelectorAll("#striped .mtrl-virtual-list-engine-item")];
+          const probe = document.createElement("div");
+          document.body.append(probe);
+          probe.style.backgroundColor = "var(--mtrl-sys-color-surface)";
+          const surface = getComputedStyle(probe).backgroundColor;
+          probe.style.backgroundColor = "var(--mtrl-sys-color-surface-container-low)";
+          const stripedToken = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return {
+            rows: rows.map((row) => ({
+              id: row.getAttribute("data-id"),
+              odd: row.classList.contains("mtrl-virtual-list-engine-item--odd"),
+              background: getComputedStyle(row).backgroundColor,
+            })),
+            surface,
+            stripedToken,
+          };
+        });
+        const even = stripedState.rows.find((row) => !row.odd);
+        const odd = stripedState.rows.find((row) => row.odd);
+        check(Boolean(even && odd), `${name}: striped rows need both parities ${JSON.stringify(stripedState)}`);
+        check(even && odd && even.background !== odd.background,
+          `${name}: striped odd and even rows share background ${JSON.stringify(stripedState)}`);
+        check(even && odd && even.background === stripedState.surface && odd.background === stripedState.stripedToken,
+          `${name}: striped rows do not match surface and surface-container-low ${JSON.stringify(stripedState)}`);
+        check(stripedErrors.length === 0, `${name}: striped fixture errors ${JSON.stringify(stripedErrors)}`);
+      } finally {
+        await striped.close();
       }
       console.log(`${name}: geometry, states, keyboard, recycling, RTL, motion, forced colours, axe and demo console passed (${mounted}/1000 rows mounted).`);
     } catch (error) {

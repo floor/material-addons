@@ -1,6 +1,7 @@
 import { createButton } from "material/components/button";
 import { createLoadingIndicator } from "material/components/loading-indicator";
 import type { VListItem, VListPlugin } from "vlist";
+import { prefixOf } from "./rows";
 
 /** Text shown in the data() status area. */
 export interface VirtualListStatusConfig {
@@ -32,9 +33,10 @@ export function materialStatus<T extends VListItem>(
     name: "material-status",
     priority: 1,
     setup(ctx) {
+      const prefix = prefixOf(ctx.config);
       const doc = ctx.dom.root.ownerDocument;
       const region = doc.createElement("div");
-      region.className = "mtrl-virtual-list__status";
+      region.className = `${prefix}-virtual-list__status`;
       region.hidden = true;
       region.dataset.state = "idle";
       region.setAttribute("role", "status");
@@ -43,9 +45,9 @@ export function materialStatus<T extends VListItem>(
       indicator.stop();
       indicator.element.hidden = true;
       const label = doc.createElement("p");
-      label.className = "mtrl-list__empty mtrl-virtual-list__status-text";
+      label.className = `${prefix}-list__empty ${prefix}-virtual-list__status-text`;
       const retry = createButton({ text: text.retry, variant: "text", size: "xs" });
-      retry.element.classList.add("mtrl-virtual-list__status-retry");
+      retry.element.classList.add(`${prefix}-virtual-list__status-retry`);
       retry.element.hidden = true;
       retry.element.addEventListener("click", () => {
         const load = (ctx.getState().totalItems > 0

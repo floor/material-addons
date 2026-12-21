@@ -50,11 +50,13 @@ export async function restoreVirtualListSnapshot<T extends VirtualListItem>(
   }
   if (next.focusedId !== undefined && !valid(next.focusedId)) delete next.focusedId;
   const root = list.element;
-  root.classList.add("mtrl-virtual-list--restoring");
+  const rootClass = Array.from(root.classList).find((name) => name.endsWith("-virtual-list"));
+  const restoring = `${rootClass ? rootClass.slice(0, -"-virtual-list".length) : "mtrl"}-virtual-list--restoring`;
+  root.classList.add(restoring);
   try {
     await restore.call(list, next, true);
   } finally {
-    root.classList.remove("mtrl-virtual-list--restoring");
+    root.classList.remove(restoring);
   }
   return true;
 }

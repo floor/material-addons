@@ -18,9 +18,14 @@ beforeAll(() => {
     Event: dom.window.Event,
     CustomEvent: dom.window.CustomEvent,
     MouseEvent: dom.window.MouseEvent,
+    KeyboardEvent: dom.window.KeyboardEvent,
     MutationObserver: dom.window.MutationObserver,
     customElements: dom.window.customElements,
     getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
+    AbortController: dom.window.AbortController,
+    AbortSignal: dom.window.AbortSignal,
+    ResizeObserver: (dom.window as unknown as { ResizeObserver?: unknown }).ResizeObserver,
+    PointerEvent: (dom.window as unknown as { PointerEvent?: unknown }).PointerEvent,
   };
   for (const [name, value] of Object.entries(globals)) {
     originalGlobals.set(name, Object.getOwnPropertyDescriptor(globalThis, name));
@@ -29,8 +34,11 @@ beforeAll(() => {
   definePaginator();
 });
 
-afterAll(() => {
+afterAll(async () => {
+  document.body.replaceChildren();
+  await Promise.resolve();
   dom.window.close();
+  await Promise.resolve();
   for (const [name, descriptor] of originalGlobals) {
     if (descriptor) Object.defineProperty(globalThis, name, descriptor);
     else Reflect.deleteProperty(globalThis, name);
@@ -46,7 +54,6 @@ interface PaginatorHost extends HTMLElement {
   page: number;
   pageSize: number;
   total: number;
-  numbered: boolean;
   pageSizes: number[];
   goTo: (page: number) => boolean;
   setPage: (page: number) => unknown;
@@ -58,18 +65,35 @@ const mount = (attributes = ""): PaginatorHost => {
   return document.querySelector("m-paginator") as PaginatorHost;
 };
 
-describe("<m-paginator>", () => {
+const dots = (host: PaginatorHost) =>
+  [...host.shadowRoot!.querySelectorAll(".mtrl-paginator__dot")] as HTMLButtonElement[];
 
-  test("the attributes build the model and reflect after silent writes", () => {
-    const host = mount('page="2" page-size="25" total="100"');
+describe("<m-paginator>", () => {
+  test("range attributes build the model and reflect after silent writes", () => {
+    const host = mount('page="2" page-size="10" total="100"');
     const component = host.component!;
-    expect([component.getPage(), component.getPageSize(), component.getTotal()]).toEqual([2, 25, 100]);
+    expect([component.getPage(), component.getPageSize(), component.getTotal()]).toEqual([2, 10, 100]);
+    expect(component.element.classList.contains("mtrl-paginator--range")).toBe(true);
+    expect(component.range?.textContent).toBe("11–20 of 100");
     expect(host.getAttribute("page")).toBe("2");
     host.setPage(3);
     expect(host.getAttribute("page")).toBe("3");
-    host.setTotal(25);
+    expect(component.range?.textContent).toBe("21–30 of 100");
+    host.setTotal(5);
     expect(host.getAttribute("page")).toBe("1");
-    expect(host.getAttribute("total")).toBe("25");
+    expect(host.getAttribute("total")).toBe("5");
+  });
+
+  test("look=dots and max-dots build the capped window", () => {
+    const host = mount('look="dots" page="50" page-size="1" total="100" max-dots="5"');
+    const component = host.component!;
+    expect(component.element.classList.contains("mtrl-paginator--dots")).toBe(true);
+    expect(component.select).toBeUndefined();
+    expect(component.range).toBeUndefined();
+    expect(dots(host).map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Page 48", "Page 49", "Page 50", "Page 51", "Page 52",
+    ]);
+    expect(host.shadowRoot!.querySelector('[aria-current="page"]')?.getAttribute("aria-label")).toBe("Page 50");
   });
 
   test("page and page size are numbers on the host", () => {
@@ -86,7 +110,7 @@ describe("<m-paginator>", () => {
   test("pageSizes is a property, not an attribute", () => {
     const host = mount('total="100"');
     host.pageSizes = [5, 15];
-    const options = [...host.component!.select.options].map((option) => option.value);
+    const options = host.component!.select!.getOptions().map((option) => option.id);
     // The current size stays selectable even though the list omits it
     expect(options).toEqual(["5", "15", "25"]);
     expect(host.getAttribute("page-sizes")).toBe(null);
@@ -110,24 +134,27 @@ describe("<m-paginator>", () => {
     expect(host.getAttribute("page")).toBe("2");
   });
 
-  test("numbered and no-ends reach the DOM", () => {
-    const numbered = mount('total="500" page="10" numbered');
-    expect(numbered.component!.getPageCount()).toBe(20);
-    expect(numbered.shadowRoot!.querySelectorAll(".mtrl-paginator__page").length).toBeGreaterThan(0);
-    const plain = mount('total="100" no-ends');
-    const buttons = [...plain.shadowRoot!.querySelectorAll(".mtrl-paginator__button")] as HTMLButtonElement[];
-    expect(buttons[0]!.hidden).toBe(true);
-    expect(buttons[3]!.hidden).toBe(true);
+  test("dots keyboard roving works inside the shadow root", () => {
+    const host = mount('look="dots" page="50" page-size="1" total="100"');
+    const first = dots(host).find((button) => button.getAttribute("aria-label") === "Page 50")!;
+    first.focus();
+    expect(host.shadowRoot!.activeElement).toBe(first);
+    first.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+    const focused = host.shadowRoot!.activeElement as HTMLButtonElement;
+    expect(focused.getAttribute("aria-label")).toBe("Page 51");
+    expect(focused.tabIndex).toBe(0);
+    expect(dots(host).filter((button) => button.tabIndex === 0)).toEqual([focused]);
   });
 
   test("disabled disables the select and every button", () => {
     const host = mount('total="100" disabled');
     const component = host.component!;
     expect(component.isDisabled()).toBe(true);
-    expect(component.select.disabled).toBe(true);
+    expect(component.select!.isDisabled()).toBe(true);
     expect([...host.shadowRoot!.querySelectorAll("button")].every((button) => button.disabled)).toBe(true);
     host.removeAttribute("disabled");
     expect(component.isDisabled()).toBe(false);
+    expect(component.select!.isDisabled()).toBe(false);
   });
 
   test("the method surface forwards to the factory", () => {

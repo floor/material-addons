@@ -1,4 +1,4 @@
-## Event calendar
+# Event calendar
 
 `createEventCalendar` renders a read-only month grid or chronological agenda from keyed events. The calendar is controlled: navigation, view controls and activating a month day emit `rangechange` proposals. Only `update` or `setOptions` commits the proposed view or date.
 
