@@ -24,10 +24,6 @@
       "@forward \"./components/timeline\";"
     ]
   ],
-  "docs": [
-    "| The timeline factory and types | `material-addons/components/timeline` |",
-    "| The timeline element and its shadow styles | `material-addons/elements/timeline`, `material-addons/elements/css/timeline` |"
-  ],
   "checks": [
     {
       "order": 23.75,

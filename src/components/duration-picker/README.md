@@ -1,4 +1,4 @@
-## Duration picker
+# Duration picker
 
 `createDurationPicker` edits an elapsed duration with native numeric inputs for
 hours, minutes, and seconds. The fieldset legend names the group.

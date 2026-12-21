@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statS
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { publishedExports, renderReadme, renderStyleIndex, styleIndex } from "./generate-components.mjs";
+import { publishedExports, renderStyleIndex, styleIndex } from "./generate-components.mjs";
 
 // scripts and devDependencies are the development fields on this package.
 // The rest are tooling config keys; each is stripped only when it is present.
@@ -50,7 +50,7 @@ export function releasePack({ root = process.cwd(), destination, log = true } = 
   // or not. Nothing else is ever removed.
   const stage = mkdtempSync(join(tmpdir(), "material-addons-release-"));
   try {
-    cpSync(join(root, "LICENSE"), join(stage, "LICENSE"));
+    for (const file of ["LICENSE", "README.md"]) cpSync(join(root, file), join(stage, file));
     for (const rel of source.files ?? []) {
       cpSync(join(root, rel), join(stage, rel), { recursive: true });
     }
@@ -58,10 +58,7 @@ export function releasePack({ root = process.cwd(), destination, log = true } = 
     const staged = { ...source };
     if (existsSync(join(root, "src/components"))) {
       staged.exports = publishedExports(source.exports, root);
-      writeFileSync(join(stage, "README.md"), renderReadme(root));
       writeFileSync(join(stage, styleIndex), renderStyleIndex(root));
-    } else {
-      cpSync(join(root, "README.md"), join(stage, "README.md"));
     }
     const stripped = [...DEVELOPMENT_FIELDS, ...TOOLING_FIELDS].filter((key) => Object.hasOwn(staged, key));
     for (const key of stripped) delete staged[key];

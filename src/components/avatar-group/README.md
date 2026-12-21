@@ -1,4 +1,4 @@
-## Avatar group
+# Avatar group
 
 Show a compact list of people with the Avatar factory. Each visible avatar keeps its person's name for assistive technology. The overflow indicator shows how many people are hidden, with an accessible count such as “2 more people.”
 
