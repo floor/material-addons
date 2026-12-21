@@ -5,7 +5,7 @@
 // slot and their dash or hatch for the lifetime of the chart; every figure
 // carries a native data table and one keyboard-navigable point explorer.
 
-import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
 import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
 import { createLegend } from "./shared/legend";
@@ -166,8 +166,10 @@ const resolveLineOptions = (
 };
 
 const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
+  const { element: root, legendHost, figure, tableHost, surface } = frame;
   const doc = root.ownerDocument;
+  const status = createLiveStatus();
+  root.append(status.element);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly LineSeries[]): SeriesStyle[] => {
@@ -567,6 +569,7 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     },
     destroy() {
       explorer.destroy();
+      status.destroy();
     },
   };
 };

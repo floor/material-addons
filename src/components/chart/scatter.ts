@@ -4,7 +4,7 @@
 // Series ids keep their colour slot and marker shape; every figure carries a
 // native data table and one keyboard-navigable point explorer.
 
-import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
 import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
 import { createLegend } from "./shared/legend";
@@ -93,8 +93,10 @@ const resolveScatterOptions = (
 };
 
 const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, ScatterEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
+  const { element: root, legendHost, figure, tableHost, surface } = frame;
   const doc = root.ownerDocument;
+  const status = createLiveStatus();
+  root.append(status.element);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly ScatterSeries[]): SeriesStyle[] => {
@@ -377,6 +379,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
     },
     destroy() {
       explorer.destroy();
+      status.destroy();
     },
   };
 };

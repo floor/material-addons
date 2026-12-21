@@ -5,7 +5,7 @@
 // the lifetime of the chart; every figure carries a native data table and one
 // keyboard-navigable point explorer.
 
-import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
 import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
 import { createLegend } from "./shared/legend";
@@ -109,8 +109,10 @@ const orderedCategories = (data: BarData): string[] => {
 };
 
 const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
+  const { element: root, legendHost, figure, tableHost, surface } = frame;
   const doc = root.ownerDocument;
+  const status = createLiveStatus();
+  root.append(status.element);
 
   // The series id order is fixed at first sight, so every cue stays with its
   // series when an update adds or removes one.
@@ -494,6 +496,7 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
     },
     destroy() {
       explorer.destroy();
+      status.destroy();
     },
   };
 };

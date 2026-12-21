@@ -8,7 +8,6 @@
 // imports.
 
 import { createBase, pipe, withElement, withEvents, withLifecycle } from "material/core/compose";
-import { createLiveStatus } from "./shared/a11y";
 import { createPlotSurface } from "./shared/svg";
 import { getChartElementConfig } from "./config";
 import type {
@@ -58,8 +57,7 @@ const buildChart = <T extends AnyChartType>(
   const figure = el(doc, "div", "mtrl-chart__figure");
   const tableHost = el(doc, "div");
   tableHost.hidden = true;
-  const status = createLiveStatus();
-  root.append(title, summary, legendHost, figure, tableHost, status.element);
+  root.append(title, summary, legendHost, figure, tableHost);
 
   const surface = createPlotSurface(figure, {
     decorative: (options as ChartBaseOptions).table !== false,
@@ -91,7 +89,6 @@ const buildChart = <T extends AnyChartType>(
     figure,
     tableHost,
     surface,
-    status,
     getData: () => data,
     getOptions: () => options,
     emit,
@@ -161,7 +158,6 @@ const buildChart = <T extends AnyChartType>(
       observer();
       renderer.destroy();
       surface.destroy();
-      status.destroy();
       root.replaceChildren();
       built.lifecycle.destroy();
     },

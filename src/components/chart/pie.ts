@@ -5,7 +5,7 @@
 // chart; every figure carries a native data table and one keyboard-navigable
 // point explorer.
 
-import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
 import { guardSeriesPaints } from "./shared/contrast";
 import { createLegend } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
@@ -79,8 +79,10 @@ const resolvePieOptions = (
 };
 
 const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
+  const { element: root, legendHost, figure, tableHost, surface } = frame;
   const doc = root.ownerDocument;
+  const status = createLiveStatus();
+  root.append(status.element);
 
   const styleIds: string[] = [];
   const stylesFor = (slices: readonly PieSlice[]): SeriesStyle[] => {
@@ -295,6 +297,7 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
     },
     destroy() {
       explorer.destroy();
+      status.destroy();
     },
   };
 };
