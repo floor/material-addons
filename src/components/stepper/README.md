@@ -46,7 +46,7 @@ Each callback named after an event takes its payload; the table lists them all.
 
 ## Progress display
 
-`display` switches between the header list (`labels`, the default) and a determinate progress bar (`progress`).
+`display` switches between the header list and a determinate progress bar. It defaults to `labels`, and accepts `progress`.
 
 | Value | Shows |
 |-------|-------|
