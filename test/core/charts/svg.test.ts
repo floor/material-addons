@@ -1,8 +1,8 @@
 // test/core/charts/svg.test.ts - generated ids stay document-unique
 import { describe, expect, test } from "bun:test";
-import { createLegendSample } from "../../../src/core/charts/legend";
-import { createHatches, createPlotSurface } from "../../../src/core/charts/svg";
-import { createSeriesStyles } from "../../../src/core/charts/theme";
+import { createLegendSample } from "../../../src/components/chart/shared/legend";
+import { createHatches, createPlotSurface } from "../../../src/components/chart/shared/svg";
+import { createSeriesStyles } from "../../../src/components/chart/shared/theme";
 import { installDom } from "../../utils/dom";
 
 installDom();

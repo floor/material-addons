@@ -7,7 +7,7 @@ import {
   createTimeScale,
   niceStep,
   tickCount,
-} from "../../../src/core/charts/scale";
+} from "../../../src/components/chart/shared/scale";
 
 describe("band scale", () => {
   test("maps every key to a band start inside the range", () => {

@@ -1,8 +1,0 @@
-// src/styles/elements/_line-chart.scss
-//
-// The line and area chart element's shadow sheet: a shadow root does not
-// inherit the page stylesheet, so its own sheet carries the shared chart core
-// and the line chart's rules.
-
-@use "../core/charts";
-@use "../components/line-chart";
