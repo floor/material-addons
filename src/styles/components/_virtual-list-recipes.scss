@@ -1,23 +1,26 @@
+@use "material/src/styles/abstract/base" as base;
 @use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 @use "material/src/styles/abstract/variables" as v;
 
+$_prefix: base.$prefix;
+
 // Optional styles for the Material virtual-list recipes entry: action
 // helpers, Search marks, Sortable handle/ghost and Transition timing.
 // Import material-addons/virtual-list/recipes.css when using those recipes.
-.mtrl-virtual-list {
-  mark.mtrl-virtual-list-engine-search-match {
+.#{$_prefix}-virtual-list {
+  mark.#{$_prefix}-virtual-list-engine-search-match {
     background-color: t.color("tertiary-container");
     color: t.color("on-tertiary-container");
     border-radius: v.shape("extra-small");
   }
 
-  mark.mtrl-virtual-list-engine-search-match--current {
+  mark.#{$_prefix}-virtual-list-engine-search-match--current {
     background-color: t.color("tertiary");
     color: t.color("on-tertiary");
   }
 
-  .mtrl-virtual-list__search-status {
+  .#{$_prefix}-virtual-list__search-status {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -28,27 +31,27 @@
     white-space: nowrap;
   }
 
-  &.mtrl-virtual-list-engine--sorting .mtrl-virtual-list-engine-item {
+  &.#{$_prefix}-virtual-list-engine--sorting .#{$_prefix}-virtual-list-engine-item {
     transition-timing-function: v.motion("spring-fast-spatial-easing") !important;
   }
 
-  &.mtrl-virtual-list-engine--scrolling .mtrl-virtual-list-engine-item,
-  &.mtrl-virtual-list-engine--settling .mtrl-virtual-list-engine-item {
+  &.#{$_prefix}-virtual-list-engine--scrolling .#{$_prefix}-virtual-list-engine-item,
+  &.#{$_prefix}-virtual-list-engine--settling .#{$_prefix}-virtual-list-engine-item {
     transition: none !important;
   }
 
-  .mtrl-virtual-list-engine-item--drag-source {
+  .#{$_prefix}-virtual-list-engine-item--drag-source {
     opacity: 0 !important;
     pointer-events: none;
   }
 
-  .mtrl-virtual-list-engine-item--kb-sorting {
+  .#{$_prefix}-virtual-list-engine-item--kb-sorting {
     z-index: 1;
     background-color: t.color("secondary-container");
     @include m.focus-ring($offset: -3px, $wrap: false);
   }
 
-  .mtrl-virtual-list__sort-handle {
+  .#{$_prefix}-virtual-list__sort-handle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -77,22 +80,22 @@
     }
   }
 
-  &.mtrl-virtual-list--carousel.mtrl-virtual-list-engine--horizontal {
-    > .mtrl-virtual-list-engine-viewport {
+  &.#{$_prefix}-virtual-list--carousel.#{$_prefix}-virtual-list-engine--horizontal {
+    > .#{$_prefix}-virtual-list-engine-viewport {
       scrollbar-width: none;
       overscroll-behavior: contain;
 
       &::-webkit-scrollbar { display: none; }
     }
 
-    &.mtrl-virtual-list--carousel-full {
+    &.#{$_prefix}-virtual-list--carousel-full {
       box-sizing: border-box;
       padding-inline: 6px;
 
-      > .mtrl-virtual-list-engine-viewport { overflow: visible !important; }
+      > .#{$_prefix}-virtual-list-engine-viewport { overflow: visible !important; }
     }
 
-    .mtrl-virtual-list-engine-item {
+    .#{$_prefix}-virtual-list-engine-item {
       inset-block-start: 8px;
       block-size: calc(100% - 16px);
       padding: 0;
@@ -103,10 +106,10 @@
       user-select: none;
       touch-action: pan-y;
 
-      > .mtrl-list__action { z-index: 1; }
+      > .#{$_prefix}-list__action { z-index: 1; }
 
-      > .mtrl-list__leading--image,
-      > .mtrl-list__leading--video {
+      > .#{$_prefix}-list__leading--image,
+      > .#{$_prefix}-list__leading--video {
         position: absolute;
         inset: 0;
         inline-size: 100%;
@@ -127,7 +130,7 @@
         }
       }
 
-      > .mtrl-list__text {
+      > .#{$_prefix}-list__text {
         position: absolute;
         inset: auto 0 0 0;
         z-index: 1;
@@ -137,45 +140,45 @@
         opacity: var(--vlist-carousel-role-weight, 1);
         pointer-events: none;
 
-        > .mtrl-list__headline,
-        > .mtrl-list__supporting { color: inherit; }
+        > .#{$_prefix}-list__headline,
+        > .#{$_prefix}-list__supporting { color: inherit; }
       }
 
-      > .mtrl-list__trailing {
+      > .#{$_prefix}-list__trailing {
         position: relative;
         z-index: 2;
         margin-inline-start: auto;
       }
 
       &:focus-visible,
-      &:has(> .mtrl-list__action:focus-visible) {
+      &:has(> .#{$_prefix}-list__action:focus-visible) {
         outline: 3px solid t.color("secondary");
         outline-offset: 2px;
       }
 
-      > .mtrl-list__action:focus-visible { outline: none; }
+      > .#{$_prefix}-list__action:focus-visible { outline: none; }
     }
   }
 
   @media (forced-colors: active) {
-    mark.mtrl-virtual-list-engine-search-match {
+    mark.#{$_prefix}-virtual-list-engine-search-match {
       background-color: Mark;
       color: MarkText;
     }
-    .mtrl-virtual-list__sort-handle { color: ButtonText; }
-    .mtrl-virtual-list-engine-item--kb-sorting,
-    &.mtrl-virtual-list--carousel .mtrl-virtual-list-engine-item:focus-visible,
-    &.mtrl-virtual-list--carousel .mtrl-virtual-list-engine-item:has(> .mtrl-list__action:focus-visible) { outline-color: Highlight !important; }
-    .mtrl-virtual-list__sort-ghost { box-shadow: none; border: 1px solid Highlight; }
+    .#{$_prefix}-virtual-list__sort-handle { color: ButtonText; }
+    .#{$_prefix}-virtual-list-engine-item--kb-sorting,
+    &.#{$_prefix}-virtual-list--carousel .#{$_prefix}-virtual-list-engine-item:focus-visible,
+    &.#{$_prefix}-virtual-list--carousel .#{$_prefix}-virtual-list-engine-item:has(> .#{$_prefix}-list__action:focus-visible) { outline-color: Highlight !important; }
+    .#{$_prefix}-virtual-list__sort-ghost { box-shadow: none; border: 1px solid Highlight; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &.mtrl-virtual-list-engine--sorting .mtrl-virtual-list-engine-item { transition: none !important; }
-    .mtrl-virtual-list-engine-item--kb-sorting { transition: none; }
+    &.#{$_prefix}-virtual-list-engine--sorting .#{$_prefix}-virtual-list-engine-item { transition: none !important; }
+    .#{$_prefix}-virtual-list-engine-item--kb-sorting { transition: none; }
   }
 }
 
-.mtrl-virtual-list__sort-ghost {
+.#{$_prefix}-virtual-list__sort-ghost {
   @include m.elevation(3);
   z-index: 10000;
   opacity: 1;
@@ -194,12 +197,12 @@
   }
 }
 
-.mtrl-virtual-list-engine-sort-ghost--touch,
-.mtrl-virtual-list__sort-ghost:focus-visible {
+.#{$_prefix}-virtual-list-engine-sort-ghost--touch,
+.#{$_prefix}-virtual-list__sort-ghost:focus-visible {
   outline: 2px solid t.color("secondary");
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mtrl-virtual-list__sort-ghost { transition: none !important; }
+  .#{$_prefix}-virtual-list__sort-ghost { transition: none !important; }
 }

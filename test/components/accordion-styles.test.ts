@@ -20,7 +20,7 @@ describe("accordion stylesheet", () => {
     expect(source).toMatch(/@include m\.high-contrast/);
     expect(source).toContain("CanvasText");
     expect(source).toContain("Highlight");
-    expect(source).toContain(".mtrl-accordion-list");
+    expect(source).toContain(".#{$_prefix}-accordion-list");
     const css = sass.compile("src/styles/components/_accordion.scss", {
       loadPaths: ["node_modules"],
       style: "compressed",

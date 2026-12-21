@@ -25,10 +25,16 @@ interface MountedRow<T> {
 }
 
 /** Class prefix for Material List classes; read from the vlist config so a custom prefix applies. */
-export const prefixOf = (config: unknown): string =>
-  (typeof config === "object" && config !== null && typeof (config as { prefix?: unknown }).prefix === "string"
-    ? (config as { prefix: string }).prefix
-    : "") || "mtrl";
+export const prefixOf = (config: unknown): string => {
+  const cfg = (typeof config === "object" && config !== null ? config : {}) as { prefix?: unknown; classPrefix?: unknown };
+  if (typeof cfg.prefix === "string" && cfg.prefix) return cfg.prefix;
+  // Inside plugins the vlist config carries no `prefix`; the adapter maps it to classPrefix.
+  if (typeof cfg.classPrefix === "string") {
+    const engine = cfg.classPrefix.match(/^(.*)-virtual-list-engine$/);
+    if (engine) return engine[1];
+  }
+  return "mtrl";
+};
 
 const segmentAt = (index: number, first: number, count: number): Segment => {
   if (count === 1) return "only";
