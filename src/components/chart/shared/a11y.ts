@@ -119,40 +119,29 @@ export function updateDataTable(table: HTMLTableElement, model: TableModel): voi
   }
 }
 
-export interface TableHost {
-  readonly element: HTMLDivElement;
-  render: (model: DataTableModel | null, ariaLabel: string) => void;
-}
-
 /**
  * Creates the native table host after `figure` and owns the SVG aria switch:
- * hides the SVG when a table describes the same data, and exposes it as an
- * image otherwise.
+ * hides the SVG when a table describes the same data, and exposes it otherwise.
  */
-export function createTableHost(figure: HTMLElement, svg: SVGSVGElement): TableHost {
+export function createTableHost(figure: HTMLElement, svg: SVGSVGElement): (model: TableModel | null) => void {
   const host = figure.ownerDocument.createElement("div");
   host.hidden = true;
   figure.after(host);
   let table: HTMLTableElement | null = null;
-  return {
-    element: host,
-    render(model, ariaLabel) {
-      if (!model) {
-        host.replaceChildren();
-        host.hidden = true;
-        table = null;
-        svg.removeAttribute("aria-hidden");
-        svg.setAttribute("role", "img");
-        svg.setAttribute("aria-label", ariaLabel);
-        return;
-      }
-      host.hidden = false;
-      if (table) updateDataTable(table, model);
-      else host.append((table = createDataTable(model)));
-      svg.setAttribute("aria-hidden", "true");
-      svg.removeAttribute("role");
-      svg.removeAttribute("aria-label");
-    },
+  return (model) => {
+    if (!model) {
+      host.replaceChildren();
+      host.hidden = true;
+      table = null;
+      svg.removeAttribute("aria-hidden");
+      return;
+    }
+    host.hidden = false;
+    if (table) updateDataTable(table, model);
+    else host.append((table = createDataTable(model)));
+    svg.setAttribute("aria-hidden", "true");
+    svg.removeAttribute("role");
+    svg.removeAttribute("aria-label");
   };
 }
 

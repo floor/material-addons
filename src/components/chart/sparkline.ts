@@ -33,7 +33,7 @@ const sparklineFeature = (
 ): ChartRenderer => {
   const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const tableHost = createTableHost(figure, surface.svg);
+  const setTable = createTableHost(figure, surface.svg);
 
   const styles = createSeriesStyles([{ id: "sparkline" }]);
   const style = styles[0];
@@ -211,29 +211,21 @@ const sparklineFeature = (
     }
   };
 
-  const renderTable = (): void => {
-    const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.render(null, options.ariaLabel);
-      return;
-    }
-    tableHost.render({
-      caption: options.title ?? options.ariaLabel,
-      rowHeader: "Point",
-      series: [{ id: "value", label: "Value" }],
-      rows: frame.getData().points.map((point, index) => ({
-        id: point.id ?? `point:${index}`,
-        label: labelOf(point, index),
-        cells: { value: point.value },
-      })),
-      unit: options.unit,
-      format: options.formatValue,
-    }, options.ariaLabel);
-  };
-
   return {
     render() {
-      renderTable();
+      const options = frame.getOptions();
+      setTable(options.table ? {
+        caption: options.title ?? options.ariaLabel,
+        rowHeader: "Point",
+        series: [{ id: "value", label: "Value" }],
+        rows: frame.getData().points.map((point, index) => ({
+          id: point.id ?? `point:${index}`,
+          label: labelOf(point, index),
+          cells: { value: point.value },
+        })),
+        unit: options.unit,
+        format: options.formatValue,
+      } : null);
       frame.sizeSurface(120);
       draw();
     },
