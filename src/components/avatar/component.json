@@ -21,6 +21,12 @@
     {
       "order": 28,
       "title": "Avatar and framework adapters in Chromium"
+    },
+    {
+      "order": 29,
+      "script": "check:avatar-group",
+      "title": "Avatar group labels, overflow, image fallback and RTL layout",
+      "command": "node scripts/check-avatar-group.mjs"
     }
   ],
   "exportOrder": {
