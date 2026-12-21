@@ -1,4 +1,4 @@
-Section: Changed
+Section: Breaking changes
 
 **Unified chart component.** Fold the seven separate chart add-ons (bar, line, scatter, pie, radar, sparkline and gauge) into one tree-shakeable `createChart({ type, ... })` component (`material-addons/components/chart`), one `<m-chart>` custom element (`material-addons/elements/chart` via `defineChart({ types })`), and one shadow stylesheet (`material-addons/elements/css/chart`). Breaking change, with no aliases: remove the seven separate chart component folders, element modules, shadow stylesheets and the `material-addons/charts` toolkit subpath.
 
@@ -26,3 +26,5 @@ Section: Changed
 | `defineGauge()` from `material-addons/elements/gauge` and `<m-gauge>` | `defineChart({ types: [chartGauge] })` from `material-addons/elements/chart` and `<m-chart type="gauge">` |
 | `material-addons/elements/css/gauge` | `material-addons/elements/css/chart` |
 | `material-addons/charts` | none: the shared toolkit becomes internal to `material-addons/components/chart` |
+
+On `<m-chart>`, removing any observed attribute now restores the type's default (equivalent to never setting it); in particular, removing `x-scale` on `<m-chart type="line">` returns to inferred scaling (whereas 3.3.0 `<m-line-chart>` kept the previous scale).

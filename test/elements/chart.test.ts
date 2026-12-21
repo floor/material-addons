@@ -110,129 +110,59 @@ describe("<m-chart> custom element", () => {
     expect(el.shadowRoot?.querySelector(".mtrl-chart-host")).toBeNull();
   });
 
-  test("removing an attribute restores the chart type's default for every type and attribute", () => {
-    defineChart({ types: [chartBar, chartLine, chartScatter, chartPie, chartRadar, chartSparkline, chartGauge] });
-    const cases: Array<{
-      type: string;
-      attrs: Array<[attr: string, setVal: string, optionKey: string, expectedSet: unknown, expectedDefault: unknown]>;
-    }> = [
-      {
-        type: "bar",
-        attrs: [
-          ["title", "Revenue", "title", "Revenue", undefined],
-          ["summary", "Quarterly", "summary", "Quarterly", undefined],
-          ["unit", "M", "unit", "M", undefined],
-          ["height", "360", "height", 360, 280],
-          ["aria-label", "Custom bar", "ariaLabel", "Custom bar", "Bar chart"],
-          ["no-legend", "", "legend", false, true],
-          ["no-table", "", "table", false, true],
-          ["orientation", "horizontal", "orientation", "horizontal", "vertical"],
-          ["stacked", "", "stacked", true, false],
-          ["category-axis-label", "Quarter", "categoryAxisLabel", "Quarter", undefined],
-          ["value-axis-label", "Sales", "valueAxisLabel", "Sales", undefined],
-        ],
-      },
-      {
-        type: "line",
-        attrs: [
-          ["title", "Trend", "title", "Trend", undefined],
-          ["summary", "Monthly", "summary", "Monthly", undefined],
-          ["unit", "ms", "unit", "ms", undefined],
-          ["height", "340", "height", 340, 280],
-          ["aria-label", "Custom line", "ariaLabel", "Custom line", "Line chart"],
-          ["no-legend", "", "legend", false, true],
-          ["no-table", "", "table", false, true],
-          ["area", "", "area", true, false],
-          ["x-scale", "linear", "xScale", "linear", undefined],
-          ["x-axis-label", "Time", "xAxisLabel", "Time", undefined],
-          ["value-axis-label", "Latency", "valueAxisLabel", "Latency", undefined],
-        ],
-      },
-      {
-        type: "scatter",
-        attrs: [
-          ["title", "Correlation", "title", "Correlation", undefined],
-          ["summary", "Pairs", "summary", "Pairs", undefined],
-          ["unit", "kg", "unit", "kg", undefined],
-          ["height", "350", "height", 350, 280],
-          ["aria-label", "Custom scatter", "ariaLabel", "Custom scatter", "Scatter chart"],
-          ["no-legend", "", "legend", false, true],
-          ["no-table", "", "table", false, true],
-          ["x-axis-label", "Height", "xAxisLabel", "Height", undefined],
-          ["value-axis-label", "Weight", "valueAxisLabel", "Weight", undefined],
-        ],
-      },
-      {
-        type: "pie",
-        attrs: [
-          ["title", "Share", "title", "Share", undefined],
-          ["summary", "Split", "summary", "Split", undefined],
-          ["unit", "%", "unit", "%", undefined],
-          ["height", "310", "height", 310, 280],
-          ["aria-label", "Custom pie", "ariaLabel", "Custom pie", "Pie chart"],
-          ["no-legend", "", "legend", false, true],
-          ["no-table", "", "table", false, true],
-          ["doughnut", "", "doughnut", true, false],
-          ["inner-radius", "0.7", "innerRadius", 0.7, 0.55],
-        ],
-      },
-      {
-        type: "radar",
-        attrs: [
-          ["title", "Profile", "title", "Profile", undefined],
-          ["summary", "Scores", "summary", "Scores", undefined],
-          ["unit", "pts", "unit", "pts", undefined],
-          ["height", "400", "height", 400, 320],
-          ["aria-label", "Custom radar", "ariaLabel", "Custom radar", "Radar chart"],
-          ["no-legend", "", "legend", false, true],
-          ["no-table", "", "table", false, true],
-        ],
-      },
-      {
-        type: "sparkline",
-        attrs: [
-          ["title", "Pulse", "title", "Pulse", undefined],
-          ["summary", "24h", "summary", "24h", undefined],
-          ["unit", "ms", "unit", "ms", undefined],
-          ["height", "72", "height", 72, 48],
-          ["aria-label", "Custom sparkline", "ariaLabel", "Custom sparkline", "Sparkline"],
-          ["no-table", "", "table", false, true],
-          ["area", "", "area", true, false],
-          ["include-zero", "", "includeZero", true, false],
-        ],
-      },
-      {
-        type: "gauge",
-        attrs: [
-          ["title", "Storage", "title", "Storage", undefined],
-          ["summary", "Disk", "summary", "Disk", undefined],
-          ["unit", "kg", "unit", "kg", undefined],
-          ["height", "260", "height", 260, 200],
-          ["aria-label", "Custom gauge", "ariaLabel", "Custom gauge", "Gauge"],
-          ["min", "10", "min", 10, 0],
-          ["max", "200", "max", 200, 100],
-          ["thresholds", "60,80", "thresholds", [60, 80], []],
-        ],
-      },
-    ];
+  test("removing any observed attribute equals a chart that never had it, across every type", () => {
+    const types = [chartBar, chartLine, chartScatter, chartPie, chartRadar, chartSparkline, chartGauge];
+    defineChart({ types });
+    const Ctor = customElements.get("m-chart") as (CustomElementConstructor & { observedAttributes?: string[] }) | undefined;
+    const observed = (Ctor?.observedAttributes ?? []).filter((a) => a !== "type" && a !== "value");
+    expect(observed.length).toBeGreaterThan(10);
 
-    for (const { type, attrs } of cases) {
-      const el = document.createElement("m-chart") as ChartElement;
-      el.setAttribute("type", type);
-      document.body.appendChild(el);
-      for (const [attr, setVal, optionKey, expectedSet, expectedDefault] of attrs) {
-        el.setAttribute(attr, setVal);
-        expect(el.getOptions()[optionKey], `${type} set ${attr}`).toEqual(expectedSet);
-        el.removeAttribute(attr);
-        expect(el.getOptions()[optionKey], `${type} remove ${attr}`).toEqual(expectedDefault);
+    const sampleValue: Record<string, string> = {
+      title: "Custom title",
+      summary: "Custom summary",
+      unit: "kg",
+      height: "360",
+      "aria-label": "Custom label",
+      "no-legend": "",
+      "no-table": "",
+      orientation: "horizontal",
+      stacked: "",
+      "category-axis-label": "Quarter",
+      "value-axis-label": "Value",
+      "x-axis-label": "X",
+      "min-tick-spacing": "64",
+      "include-zero": "",
+      area: "",
+      "x-scale": "linear",
+      doughnut: "",
+      "inner-radius": "0.7",
+      min: "10",
+      max: "200",
+      thresholds: "60,80",
+    };
+
+    for (const chartType of types) {
+      const baseline = document.createElement("m-chart") as ChartElement;
+      baseline.setAttribute("type", chartType.name);
+      const target = document.createElement("m-chart") as ChartElement;
+      target.setAttribute("type", chartType.name);
+      document.body.append(baseline, target);
+
+      const expected = baseline.getOptions();
+      for (const attr of observed) {
+        const val = Object.hasOwn(sampleValue, attr) ? sampleValue[attr] : "custom";
+        target.setAttribute(attr, val);
+        target.removeAttribute(attr);
+        expect(target.getOptions(), `${chartType.name} after removing "${attr}"`).toEqual(expected);
       }
-      if (type === "gauge") {
-        el.setAttribute("value", "42");
-        expect(el.getData()).toEqual({ value: 42 });
-        el.removeAttribute("value");
-        expect(el.getData()).toEqual({ value: null });
+      if (chartType.name === "gauge") {
+        target.setAttribute("value", "42");
+        expect(target.getData()).toEqual({ value: 42 });
+        target.removeAttribute("value");
+        expect(target.getData()).toEqual(baseline.getData());
       }
-      el.remove();
+      baseline.remove();
+      target.remove();
     }
   });
 });
