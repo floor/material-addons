@@ -19,13 +19,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, webkit } from "playwright";
 import { createServer } from "vite";
+import { MATERIAL_DEPS } from "./vite-deps.mjs";
 
 const fixture = "test/browser/virtual-list.html";
 const axeSource = readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const screenshots = await mkdtemp(join(process.env.TMPDIR ?? tmpdir(), "virtual-list-screenshots."));
 const server = await createServer({
   configFile: false,
-  optimizeDeps: { entries: [fixture] },
+  optimizeDeps: { include: MATERIAL_DEPS, entries: [fixture] },
   server: { host: "127.0.0.1", port: 0, hmr: false },
 });
 
