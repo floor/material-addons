@@ -1,3 +1,4 @@
+@use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 
 @mixin avatar-font($role, $size, $line, $weight, $property: font) {
@@ -144,8 +145,7 @@
       &:hover { --_avatar-state: #{t.state('hover-state-layer-opacity')}; }
       &:focus-visible {
         --_avatar-state: #{t.state('focus-state-layer-opacity')};
-        outline: var(--mtrl-avatar-focus-outline, 2px solid var(--mtrl-sys-color-secondary));
-        outline-offset: 2px;
+        @include m.focus-ring($wrap: false);
       }
       &:active { --_avatar-state: #{t.state('pressed-state-layer-opacity')}; }
     }
@@ -159,5 +159,47 @@
     &--disabled { opacity: 1; }
     &--disabled :is(&__text, &__content, &__label, &__supporting) { color: GrayText; }
     &:is(button, a):not(.mtrl-avatar--disabled):focus-visible { outline: 2px solid Highlight; }
+  }
+}
+
+.mtrl-avatar-group {
+  --_avatar-group-size: var(--mtrl-avatar-size, 30px);
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    position: relative;
+    display: flex;
+    flex: none;
+  }
+
+  > li + li {
+    margin-inline-start: -6px;
+  }
+
+  .mtrl-avatar__shape,
+  &__overflow {
+    outline: 2px solid t.color("surface");
+  }
+
+  &__overflow {
+    @include m.shape("full");
+    @include m.typography("label-medium");
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: var(--_avatar-group-size);
+    block-size: var(--_avatar-group-size);
+    padding-inline: 5px;
+    background-color: t.color("secondary-container");
+    color: t.color("on-secondary-container");
+  }
+
+  &__description {
+    @include m.visually-hidden;
   }
 }
