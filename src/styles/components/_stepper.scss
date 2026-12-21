@@ -264,6 +264,7 @@
   .mtrl-stepper__item {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
   }
 
   .mtrl-stepper__connector {
