@@ -14,8 +14,41 @@ import { componentChecks } from "../../scripts/generate-components.mjs";
 const extractCheckScripts = (text: string): string[] =>
   [...text.matchAll(/scripts\/(check-[A-Za-z0-9_.-]+\.mjs)/g)].map((m) => m[1]);
 
-const collectCoveredCheckScripts = (rootDir: string): Set<string> => {
-  const ci = readFileSync(join(rootDir, ".github/workflows/ci.yml"), "utf8");
+const extractCiRunCommands = (yaml: string): string => {
+  const lines = yaml.split(/\r?\n/);
+  const out: string[] = [];
+  let blockIndent: number | null = null;
+
+  const stripComment = (line: string): string => line.replace(/(?:^|\s+)#.*$/, "");
+
+  for (const raw of lines) {
+    if (blockIndent !== null) {
+      if (raw.trim() === "") continue;
+      const indent = raw.match(/^\s*/)![0].length;
+      if (indent > blockIndent) {
+        const cleaned = stripComment(raw).trim();
+        if (cleaned) out.push(cleaned);
+        continue;
+      }
+      blockIndent = null;
+    }
+
+    const cleaned = stripComment(raw);
+    const match = cleaned.match(/^(\s*)(?:-\s+)?run:\s*(.*)$/);
+    if (!match) continue;
+    const indent = match[1].length;
+    const value = match[2].trim();
+    if (/^[|>][-+]?$/.test(value)) {
+      blockIndent = indent;
+    } else if (value) {
+      out.push(value);
+    }
+  }
+  return out.join("\n");
+};
+
+const collectCoveredCheckScripts = (rootDir: string, ciOverride?: string): Set<string> => {
+  const ci = ciOverride ?? readFileSync(join(rootDir, ".github/workflows/ci.yml"), "utf8");
   const pkg = JSON.parse(readFileSync(join(rootDir, "package.json"), "utf8")) as {
     scripts?: Record<string, string>;
   };
@@ -32,7 +65,7 @@ const collectCoveredCheckScripts = (rootDir: string): Set<string> => {
     }
   };
 
-  addFromCommand(ci);
+  addFromCommand(extractCiRunCommands(ci));
 
   if (covered.has("check-components.mjs")) {
     for (const check of componentChecks(rootDir)) {
@@ -64,5 +97,25 @@ describe("CI check script coverage", () => {
     const covered = collectCoveredCheckScripts(root);
     const uncovered = onDisk.filter((file) => !covered.has(file));
     expect(uncovered).toEqual([]);
+  });
+
+  test("ignores check scripts mentioned only in YAML comments or non-run fields", () => {
+    const fakeCi = [
+      "jobs:",
+      "  check:",
+      "    steps:",
+      "      # see scripts/check-demo-hole.mjs",
+      "      - name: Mention scripts/check-name-only.mjs",
+      "        run: echo ok # scripts/check-inline-comment.mjs",
+      "      - name: Multiline block",
+      "        run: |",
+      "          # node scripts/check-block-comment.mjs",
+      "          echo ok",
+    ].join("\n");
+    const covered = collectCoveredCheckScripts(root, fakeCi);
+    expect(covered.has("check-demo-hole.mjs")).toBe(false);
+    expect(covered.has("check-name-only.mjs")).toBe(false);
+    expect(covered.has("check-inline-comment.mjs")).toBe(false);
+    expect(covered.has("check-block-comment.mjs")).toBe(false);
   });
 });
