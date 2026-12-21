@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { installDom } from "../utils/dom";
 import {
   chartBar,
+  chartGauge,
   chartLine,
   chartPie,
   chartRadar,
@@ -110,7 +111,7 @@ describe("<m-chart> custom element", () => {
   });
 
   test("removing an attribute restores the chart type's default for every type and attribute", () => {
-    defineChart({ types: [chartBar, chartLine, chartScatter, chartPie, chartRadar, chartSparkline] });
+    defineChart({ types: [chartBar, chartLine, chartScatter, chartPie, chartRadar, chartSparkline, chartGauge] });
     const cases: Array<{
       type: string;
       attrs: Array<[attr: string, setVal: string, optionKey: string, expectedSet: unknown, expectedDefault: unknown]>;
@@ -200,6 +201,19 @@ describe("<m-chart> custom element", () => {
           ["include-zero", "", "includeZero", true, false],
         ],
       },
+      {
+        type: "gauge",
+        attrs: [
+          ["title", "Storage", "title", "Storage", undefined],
+          ["summary", "Disk", "summary", "Disk", undefined],
+          ["unit", "kg", "unit", "kg", undefined],
+          ["height", "260", "height", 260, 200],
+          ["aria-label", "Custom gauge", "ariaLabel", "Custom gauge", "Gauge"],
+          ["min", "10", "min", 10, 0],
+          ["max", "200", "max", 200, 100],
+          ["thresholds", "60,80", "thresholds", [60, 80], []],
+        ],
+      },
     ];
 
     for (const { type, attrs } of cases) {
@@ -211,6 +225,12 @@ describe("<m-chart> custom element", () => {
         expect(el.getOptions()[optionKey], `${type} set ${attr}`).toEqual(expectedSet);
         el.removeAttribute(attr);
         expect(el.getOptions()[optionKey], `${type} remove ${attr}`).toEqual(expectedDefault);
+      }
+      if (type === "gauge") {
+        el.setAttribute("value", "42");
+        expect(el.getData()).toEqual({ value: 42 });
+        el.removeAttribute("value");
+        expect(el.getData()).toEqual({ value: null });
       }
       el.remove();
     }

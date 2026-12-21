@@ -1,6 +1,6 @@
 Section: Changed
 
-**Unified chart component.** Fold the separate bar, line, scatter, pie, radar and sparkline chart add-ons into one tree-shakeable `createChart({ type, ... })` component (`material-addons/components/chart`), one `<m-chart>` custom element (`material-addons/elements/chart` via `defineChart({ types })`), and one shadow stylesheet (`material-addons/elements/css/chart`). Breaking change, with no aliases: remove the six separate chart component folders, element modules, shadow stylesheets and the `material-addons/charts` toolkit subpath.
+**Unified chart component.** Fold the seven separate chart add-ons (bar, line, scatter, pie, radar, sparkline and gauge) into one tree-shakeable `createChart({ type, ... })` component (`material-addons/components/chart`), one `<m-chart>` custom element (`material-addons/elements/chart` via `defineChart({ types })`), and one shadow stylesheet (`material-addons/elements/css/chart`). Breaking change, with no aliases: remove the seven separate chart component folders, element modules, shadow stylesheets and the `material-addons/charts` toolkit subpath.
 
 | Today | After |
 |---|---|
@@ -22,4 +22,7 @@ Section: Changed
 | `createSparkline(config)` from `material-addons/components/sparkline` | `createChart({ type: chartSparkline, ...config })` from `material-addons/components/chart` |
 | `defineSparkline()` from `material-addons/elements/sparkline` and `<m-sparkline>` | `defineChart({ types: [chartSparkline] })` from `material-addons/elements/chart` and `<m-chart type="sparkline">` |
 | `material-addons/elements/css/sparkline` | `material-addons/elements/css/chart` |
+| `createGauge(config)` from `material-addons/components/gauge` | `createChart({ type: chartGauge, ...config })` from `material-addons/components/chart` |
+| `defineGauge()` from `material-addons/elements/gauge` and `<m-gauge>` | `defineChart({ types: [chartGauge] })` from `material-addons/elements/chart` and `<m-chart type="gauge">` |
+| `material-addons/elements/css/gauge` | `material-addons/elements/css/chart` |
 | `material-addons/charts` | none: the shared toolkit becomes internal to `material-addons/components/chart` |
