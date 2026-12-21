@@ -49,34 +49,55 @@ const extractCiRunCommands = (yaml: string): string[] => {
 
 const jsTranspiler = new Bun.Transpiler({ loader: "js" });
 
+const resolvePackageRuns = (cmd: string, pkgScripts: Record<string, string | undefined>): string => {
+  const expand = (text: string, active: Set<string>): string =>
+    text.replace(
+      /((?:bun|npm)\s+run\s+([A-Za-z0-9:_-]+))(?:\s+--(?=\s|$))?(?=$|[\s"'&;|)])/g,
+      (_whole, _invocation: string, name: string) => {
+        if (active.has(name)) {
+          throw new Error(`Cyclic package script: ${[...active, name].join(" -> ")}`);
+        }
+        const target = pkgScripts[name];
+        if (target === undefined) {
+          throw new Error(`Missing package script: ${name}`);
+        }
+        const next = new Set(active);
+        next.add(name);
+        return expand(target, next);
+      },
+    );
+  return expand(cmd, new Set());
+};
+
 const collectCoveredCheckScripts = (
   rootDir: string,
   ciOverride?: string,
   sourceOverrides?: Map<string, string>,
+  pkgScriptsOverride?: Record<string, string | undefined>,
 ): Set<string> => {
   const ci = ciOverride ?? readFileSync(join(rootDir, ".github/workflows/ci.yml"), "utf8");
   const pkg = JSON.parse(readFileSync(join(rootDir, "package.json"), "utf8")) as {
     scripts?: Record<string, string>;
   };
-  const pkgScripts = pkg.scripts ?? {};
+  const pkgScripts: Record<string, string | undefined> = { ...(pkg.scripts ?? {}), ...(pkgScriptsOverride ?? {}) };
   const covered = new Set<string>();
 
   const addFromCommand = (cmd: string): void => {
-    for (const file of extractCheckScripts(cmd)) covered.add(file);
-    for (const m of cmd.matchAll(/(?:bun|npm)\s+run\s+([A-Za-z0-9:_-]+)(?=$|[\s"'&;|)])/g)) {
-      const target = pkgScripts[m[1]];
-      if (target) {
-        for (const file of extractCheckScripts(target)) covered.add(file);
-      }
-    }
+    for (const file of extractCheckScripts(resolvePackageRuns(cmd, pkgScripts))) covered.add(file);
   };
 
   let allComponentChecks = false;
   const namedComponentChecks = new Set<string>();
+  const commands = extractCiRunCommands(ci).flatMap((cmd) =>
+    resolvePackageRuns(cmd, pkgScripts)
+      .split(/\s*(?:&&|\|\||;)\s*/)
+      .map((part) => part.trim())
+      .filter(Boolean),
+  );
 
-  for (const cmd of extractCiRunCommands(ci)) {
+  for (const cmd of commands) {
     const compMatch = cmd.match(
-      /(?:(?:bun|npm)\s+run\s+check:components|(?:node|bun)\s+scripts\/check-components\.mjs)(?=$|\s)(.*)$/,
+      /(?:(?:node|bun)\s+scripts\/check-components\.mjs)(?=$|\s)(.*)$/,
     );
     if (compMatch) {
       covered.add("check-components.mjs");
@@ -177,5 +198,58 @@ describe("CI check script coverage", () => {
     const covered = collectCoveredCheckScripts(root, fakeCi);
     expect(covered.has("check-foo.mjs")).toBe(false);
     expect(covered.has("check-bar.mjs")).toBe(false);
+  });
+
+  test("follows bun run check:components into package.json scripts and reads names there (4)", () => {
+    const fakeCi = "jobs:\n  check:\n    steps:\n      - run: bun run check:components\n";
+    const covered = collectCoveredCheckScripts(root, fakeCi, undefined, {
+      "check:components": "node scripts/check-components.mjs avatar",
+    });
+    expect(covered.has("check-components.mjs")).toBe(true);
+    expect(covered.has("check-avatar.mjs")).toBe(true);
+    expect(covered.has("check-bar-chart.mjs")).toBe(false);
+    expect(covered.has("check-rating.mjs")).toBe(false);
+  });
+
+  test("follows nested package scripts and reads names from script and invocation (5)", () => {
+    const fakeCi = "jobs:\n  check:\n    steps:\n      - run: bun run check:components rating\n";
+    const covered = collectCoveredCheckScripts(root, fakeCi, undefined, {
+      "check:components": "bun run check:components:inner",
+      "check:components:inner": "node scripts/check-components.mjs avatar",
+    });
+    expect(covered.has("check-components.mjs")).toBe(true);
+    expect(covered.has("check-avatar.mjs")).toBe(true);
+    expect(covered.has("check-rating.mjs")).toBe(true);
+    expect(covered.has("check-bar-chart.mjs")).toBe(false);
+  });
+
+  test("fails when the check:components package script is missing (6)", () => {
+    const fakeCi = "jobs:\n  check:\n    steps:\n      - run: bun run check:components\n";
+    expect(() =>
+      collectCoveredCheckScripts(root, fakeCi, undefined, { "check:components": undefined }),
+    ).toThrow(/Missing package script: check:components/);
+  });
+
+  test("fails when package scripts form a cycle (7)", () => {
+    const fakeCi = "jobs:\n  check:\n    steps:\n      - run: bun run check:components\n";
+    expect(() =>
+      collectCoveredCheckScripts(root, fakeCi, undefined, {
+        "check:components": "bun run check:components:inner",
+        "check:components:inner": "bun run check:components",
+      }),
+    ).toThrow(/Cyclic package script/);
+  });
+
+  test("strips the runner -- separator before reading names (8)", () => {
+    for (const runner of ["npm run", "bun run"]) {
+      const fakeCi = `jobs:\n  check:\n    steps:\n      - run: ${runner} check:components -- rating\n`;
+      const covered = collectCoveredCheckScripts(root, fakeCi, undefined, {
+        "check:components": "node scripts/check-components.mjs",
+      });
+      expect(covered.has("check-components.mjs")).toBe(true);
+      expect(covered.has("check-rating.mjs")).toBe(true);
+      expect(covered.has("check-avatar.mjs")).toBe(false);
+      expect(covered.has("check-bar-chart.mjs")).toBe(false);
+    }
   });
 });
