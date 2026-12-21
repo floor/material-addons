@@ -4,7 +4,7 @@
 // Series ids keep their colour slot and marker shape; every figure carries a
 // native data table and one keyboard-navigable point explorer.
 
-import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
+import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
 import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
 import { createLegend } from "./shared/legend";
@@ -31,10 +31,8 @@ interface PointRect {
 }
 
 const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, ScatterEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface } = frame;
+  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
   const doc = root.ownerDocument;
-  const status = createLiveStatus();
-  root.append(status.element);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly ScatterSeries[]): SeriesStyle[] => {
@@ -85,8 +83,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
 
   const pointPayload = (detail: PointDetail): ScatterDetail => ({
     ...detail,
-    x: pointData.get(detail.id)?.x ?? 0,
-    y: pointData.get(detail.id)?.y ?? null,
+    ...(pointData.get(detail.id) ?? { x: 0, y: null }),
   });
 
   const explorer = createPointExplorer({
@@ -264,10 +261,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
       formats: { x: xText, y: yText } as Record<string, (value: number) => string>,
     };
     if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
+    else tableHost.append((table = createDataTable(model)));
   };
 
   return {
@@ -280,8 +274,8 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
         bottom: 32 + (options.xAxisLabel ? 18 : 0),
       });
 
-      const styles = stylesFor(seriesList()).filter((style) =>
-        seriesList().some((entry) => entry.id === style.id));
+      const series = seriesList();
+      const styles = stylesFor(series).filter((style) => series.some((entry) => entry.id === style.id));
       renderLegend(styles);
       renderTable();
 
@@ -290,7 +284,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
     },
     destroy() {
       explorer.destroy();
-      status.destroy();
     },
   };
 };

@@ -8,6 +8,7 @@
 // imports.
 
 import { createBase, pipe, withElement, withEvents, withLifecycle } from "material/core/compose";
+import { createLiveStatus } from "./shared/a11y";
 import { createPlotSurface } from "./shared/svg";
 import type {
   AnyChartType,
@@ -66,7 +67,8 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
   const figure = el(doc, "div", "mtrl-chart__figure");
   const tableHost = el(doc, "div");
   legendHost.hidden = tableHost.hidden = true;
-  root.append(title, summary, legendHost, figure, tableHost);
+  const status = createLiveStatus();
+  root.append(title, summary, legendHost, figure, tableHost, status.element);
 
   const surface = createPlotSurface(figure, {
     decorative: (options as ChartBaseOptions).table === true,
@@ -94,6 +96,7 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
     figure,
     tableHost,
     surface,
+    status,
     getData: () => data,
     getOptions: () => options,
     emit,
@@ -160,6 +163,7 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
       observer();
       renderer.destroy();
       surface.destroy();
+      status.destroy();
       root.replaceChildren();
       built.lifecycle.destroy();
     },
