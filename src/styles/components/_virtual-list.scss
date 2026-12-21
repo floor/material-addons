@@ -93,6 +93,16 @@
     pointer-events: none;
   }
 
+  // vlist marks odd rows with the engine prefix when item.striped is set; the
+  // add-on does not load vlist's default theme. Material 3 List rows use
+  // surface (m3.material.io/components/lists/specs, read 2026-12-21), and the
+  // surface-container-low role gives the alternate row its tonal separation
+  // (m3.material.io/styles/color/roles, read 2026-12-21). Selected rows keep
+  // the core secondary-container colour.
+  .mtrl-virtual-list-engine-content > .mtrl-list__item.mtrl-virtual-list-engine-item--odd:not(.mtrl-list__item--selected) {
+    background-color: t.color("surface-container-low");
+  }
+
   &.mtrl-virtual-list--restoring {
     *,
     *::before,

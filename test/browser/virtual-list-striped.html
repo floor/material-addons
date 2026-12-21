@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="baseline">
+<meta charset="utf-8">
+<title>Striped virtual list · List and add-on styles only</title>
+<style>
+  body { margin: 16px; }
+  #striped { width: 360px; height: 224px; }
+</style>
+<main>
+  <h1>Striped directory</h1>
+  <div id="striped"></div>
+</main>
+<script type="module">
+  import "material/themes/baseline";
+  import "material/styles/list";
+  import "material-addons/styles";
+  import { createVirtualList } from "material-addons/virtual-list";
+
+  const items = Array.from({ length: 40 }, (_, index) => ({
+    id: `striped-${index}`,
+    headline: `Contact ${index + 1} of 5000`,
+    supportingText: `Row ${index + 1}`,
+  }));
+  const list = createVirtualList({
+    container: "#striped",
+    ariaLabel: "Striped contacts",
+    items,
+    item: { height: 72, striped: true },
+  });
+  window.virtualListStriped = { list };
+  window.virtualListStripedReady = true;
+</script>
+</html>

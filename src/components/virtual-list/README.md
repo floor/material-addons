@@ -70,7 +70,7 @@ The segmented gap comes from the resolved CSS gap, unless `item.gap` is set. Tha
 
 The viewport carries the core `mtrl-list` class and the content carries `mtrl-list__content`. Only data rows carry `mtrl-list__item`. A divider carries `mtrl-list__divider` with `role="separator"`. A subheader carries `mtrl-list__subheader` with `role="presentation"`.
 
-Segmented rows use the core 2 dp gap, 4 dp inner corners and 16 dp outer corners. Selected rows take the 16 dp shape and secondary-container colours. Hover, pressed, focus, selected and disabled states come from core List layers and tokens.
+Segmented rows use the core 2 dp gap, 4 dp inner corners and 16 dp outer corners. Selected rows take the 16 dp shape and secondary-container colours. Hover, pressed, focus, selected and disabled states come from core List layers and tokens. Striped rows alternate the core surface row colour with the Material surface-container-low role; selected rows keep the core secondary-container colour.
 
 The active option ring is the Material 3 dp secondary inset ring. The scrollbar maps outline-variant, outline and on-surface-variant to its thumb states with the full shape token.
 

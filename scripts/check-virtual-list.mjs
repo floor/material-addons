@@ -691,6 +691,45 @@ try {
       } finally {
         await demo.close();
       }
+
+      // Striped rows with only material/styles/list and the add-on stylesheet.
+      const striped = await browser.newPage({ viewport: { width: 760, height: 420 } });
+      const stripedErrors = [];
+      striped.on("pageerror", (error) => stripedErrors.push(error.message));
+      try {
+        await striped.goto(new URL("virtual-list-striped.html", url).href);
+        await striped.waitForFunction(() => window.virtualListStripedReady === true);
+        await striped.locator("#striped .mtrl-virtual-list-engine-item").first().waitFor();
+        const stripedState = await striped.evaluate(() => {
+          const rows = [...document.querySelectorAll("#striped .mtrl-virtual-list-engine-item")];
+          const probe = document.createElement("div");
+          document.body.append(probe);
+          probe.style.backgroundColor = "var(--mtrl-sys-color-surface)";
+          const surface = getComputedStyle(probe).backgroundColor;
+          probe.style.backgroundColor = "var(--mtrl-sys-color-surface-container-low)";
+          const stripedToken = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return {
+            rows: rows.map((row) => ({
+              id: row.getAttribute("data-id"),
+              odd: row.classList.contains("mtrl-virtual-list-engine-item--odd"),
+              background: getComputedStyle(row).backgroundColor,
+            })),
+            surface,
+            stripedToken,
+          };
+        });
+        const even = stripedState.rows.find((row) => !row.odd);
+        const odd = stripedState.rows.find((row) => row.odd);
+        check(Boolean(even && odd), `${name}: striped rows need both parities ${JSON.stringify(stripedState)}`);
+        check(even && odd && even.background !== odd.background,
+          `${name}: striped odd and even rows share background ${JSON.stringify(stripedState)}`);
+        check(even && odd && even.background === stripedState.surface && odd.background === stripedState.stripedToken,
+          `${name}: striped rows do not match surface and surface-container-low ${JSON.stringify(stripedState)}`);
+        check(stripedErrors.length === 0, `${name}: striped fixture errors ${JSON.stringify(stripedErrors)}`);
+      } finally {
+        await striped.close();
+      }
       console.log(`${name}: geometry, states, keyboard, recycling, RTL, motion, forced colours, axe and demo console passed (${mounted}/1000 rows mounted).`);
     } catch (error) {
       failures.push(`${name}: ${error.message}`);

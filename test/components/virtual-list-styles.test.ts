@@ -34,6 +34,8 @@ test("virtual list base styles use Material tokens and springs with no literal c
     "mtrl-virtual-list--restoring",
     "transition: none !important",
   ]) expect(base).toContain(marker);
+  expect(base).toContain("mtrl-virtual-list-engine-item--odd");
+  expect(base).toContain('t.color("surface-container-low")');
   for (const marker of [
     "mtrl-virtual-list-engine-search-match",
     "mtrl-virtual-list__search-status",
