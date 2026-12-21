@@ -39,52 +39,67 @@ const DEFAULT_OPTIONS: BarResolvedOptions = {
   stacked: false,
   includeZero: true,
   height: 280,
-  minTickSpacing: 48,
+  minTickSpacing: 44,
   legend: true,
   table: true,
   ariaLabel: "Bar chart",
 };
 
-const resolveDomain = (domain?: readonly [number, number]): readonly [number, number] | undefined => {
-  if (!Array.isArray(domain) || domain.length !== 2) return undefined;
-  const [min, max] = domain;
-  return Number.isFinite(min) && Number.isFinite(max) && min !== max ? [min, max] : undefined;
-};
+const resolveDomain = (domain?: readonly [number, number]): readonly [number, number] | undefined =>
+  Array.isArray(domain) && domain.length === 2 && domain.every((value) => Number.isFinite(value))
+    ? [domain[0], domain[1]] as const
+    : undefined;
 
-const normalizeBarData = (data?: BarData): BarData => ({
-  categories: data?.categories ? [...data.categories] : undefined,
-  series: (data?.series ?? []).map((series) => ({
-    id: series.id,
-    label: series.label,
-    points: (series.points ?? []).map((point) => ({
-      ...point,
-      value: finiteValue(point.value),
-    })),
-  })),
-});
+const normalizeBarData = (data?: BarData): BarData => {
+  const input: readonly BarSeries[] = Array.isArray(data?.series) ? data.series : [];
+  const series = input
+    .filter((entry) => entry && typeof entry.id === "string" && entry.id !== "" && Array.isArray(entry.points))
+    .map((entry) => ({
+      id: entry.id,
+      label: entry.label,
+      points: entry.points
+        .filter((point) => point && typeof point.category === "string")
+        .map((point) => ({
+          id: typeof point.id === "string" && point.id !== "" ? point.id : `${point.category}:${entry.id}`,
+          category: point.category,
+          value: finiteValue(point.value),
+          label: point.label,
+          unit: typeof point.unit === "string" && point.unit !== "" ? point.unit : undefined,
+        })),
+    }));
+  const categories = Array.isArray(data?.categories)
+    ? data.categories.filter((category): category is string => typeof category === "string")
+    : undefined;
+  return { categories, series };
+};
 
 const resolveBarOptions = (
   options: BarOptions = {},
   previous?: BarResolvedOptions,
 ): BarResolvedOptions => {
   const base: BarResolvedOptions = previous ?? DEFAULT_OPTIONS;
-  const orientation = options.orientation === "horizontal"
-    ? "horizontal"
-    : options.orientation === "vertical"
-      ? "vertical"
-      : base.orientation;
+  const orientation = options.orientation === undefined
+    ? base.orientation
+    : (options.orientation === "horizontal" ? "horizontal" : "vertical");
   return {
     ...base,
     ...options,
     orientation,
-    stacked: options.stacked !== undefined ? Boolean(options.stacked) : base.stacked,
-    includeZero: options.includeZero !== undefined ? Boolean(options.includeZero) : base.includeZero,
-    domain: options.domain !== undefined ? resolveDomain(options.domain) : base.domain,
-    height: positive(options.height, base.height),
-    minTickSpacing: positive(options.minTickSpacing, base.minTickSpacing),
-    legend: options.legend !== undefined ? Boolean(options.legend) : base.legend,
-    table: options.table !== undefined ? Boolean(options.table) : base.table,
-    ariaLabel: options.ariaLabel ?? options.title ?? base.ariaLabel,
+    stacked: options.stacked === undefined ? base.stacked : options.stacked === true,
+    title: options.title === undefined ? base.title : options.title || undefined,
+    summary: options.summary === undefined ? base.summary : options.summary || undefined,
+    ariaLabel: options.ariaLabel === undefined ? base.ariaLabel : String(options.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
+    unit: options.unit === undefined ? base.unit : options.unit || undefined,
+    categoryAxisLabel: options.categoryAxisLabel === undefined ? base.categoryAxisLabel : options.categoryAxisLabel || undefined,
+    valueAxisLabel: options.valueAxisLabel === undefined ? base.valueAxisLabel : options.valueAxisLabel || undefined,
+    includeZero: options.includeZero === undefined ? base.includeZero : options.includeZero !== false,
+    domain: options.domain === undefined ? base.domain : resolveDomain(options.domain),
+    height: options.height === undefined ? base.height : positive(options.height, base.height),
+    minTickSpacing: options.minTickSpacing === undefined
+      ? base.minTickSpacing
+      : positive(options.minTickSpacing, base.minTickSpacing),
+    legend: options.legend === undefined ? base.legend : options.legend !== false,
+    table: options.table === undefined ? base.table : options.table !== false,
   };
 };
 

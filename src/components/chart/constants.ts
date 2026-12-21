@@ -24,7 +24,7 @@ export const BAR_DEFAULTS = {
   STACKED: false,
   INCLUDE_ZERO: true,
   HEIGHT: 280,
-  MIN_TICK_SPACING: 48,
+  MIN_TICK_SPACING: 44,
   LEGEND: true,
   TABLE: true,
   ARIA_LABEL: "Bar chart",

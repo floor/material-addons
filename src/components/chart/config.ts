@@ -13,10 +13,11 @@ export const finiteValue = (value: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-export const getChartElementConfig = (type: AnyChartType, extraClass?: string) => ({
-  tag: "section",
+export const getChartElementConfig = (type: AnyChartType, extraClass?: string | string[]) => ({
+  tag: "div",
   prefix: "mtrl",
   componentName: "chart",
-  className: [type.className, type.legacyClassName, extraClass].filter(Boolean).join(" ") || undefined,
-  attributes: { role: "region" },
+  className: [type.className, type.legacyClassName, extraClass]
+    .flat()
+    .filter((name): name is string => typeof name === "string" && name.length > 0),
 });
