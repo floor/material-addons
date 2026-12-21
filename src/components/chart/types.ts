@@ -1,6 +1,5 @@
 // src/components/chart/types.ts
 
-import type { LiveStatus } from "./shared/a11y";
 import type { PlotSurface } from "./shared/svg";
 import type { PointDetail } from "./shared/types";
 
@@ -27,11 +26,8 @@ export interface ChartFrame<
   TEvents extends Record<string, unknown>,
 > {
   readonly element: HTMLElement;
-  readonly legendHost: HTMLDivElement;
   readonly figure: HTMLDivElement;
-  readonly tableHost: HTMLDivElement;
   readonly surface: PlotSurface;
-  readonly status: LiveStatus;
   getData: () => TData;
   getOptions: () => TOptions;
   emit: <K extends keyof TEvents & string>(event: K, detail: TEvents[K]) => void;

@@ -82,3 +82,17 @@ export function createLegend(
   }
   return { element, items };
 }
+
+/** Creates the legend host before `figure`, hidden when empty or disabled. */
+export function createLegendHost(
+  figure: HTMLElement,
+): (styles: readonly SeriesStyle[], options: LegendOptions, visible: boolean) => void {
+  const host = figure.ownerDocument.createElement("div");
+  host.hidden = true;
+  figure.before(host);
+  return (styles, options, visible) => {
+    host.replaceChildren();
+    host.hidden = !visible;
+    if (visible) host.append(createLegend(styles, options).element);
+  };
+}
