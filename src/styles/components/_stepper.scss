@@ -305,11 +305,9 @@
   display: block;
 }
 
-// Compact displays. "count" and "progress" replace the header list with a
-// read-only status line; "dots" keeps the headers interactive and moves the
-// labels into the accessible name only.
-// The `hidden` attribute switches the compact read-outs and the list; the
-// list's own `display` would otherwise beat the user agent's [hidden] rule
+// Progress display replaces the header list with a read-only status bar.
+// The `hidden` attribute switches the progress bar and the list; the list's
+// own `display` would otherwise beat the user agent's [hidden] rule.
 .mtrl-stepper [hidden] {
   display: none !important;
 }
