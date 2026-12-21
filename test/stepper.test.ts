@@ -95,7 +95,40 @@ describe("Stepper creation and anatomy", () => {
     expect(stepper.element.classList.contains("mtrl-stepper--horizontal")).toBe(true);
     expect(stepper.element.classList.contains("mtrl-stepper--label-end")).toBe(true);
     expect(stepper.getValue()).toBe("account");
-    expect(stepper.getResolvedOrientation()).toBe("horizontal");
+    stepper.destroy();
+  });
+
+  test("one DOM: each item holds its header, connector and panel permanently, with inert inactive panels and lazy fill", async () => {
+    const calls: string[] = [];
+    const stepper = createStepper({
+      steps: [
+        { value: "one", label: "One", content: (body) => { calls.push("one"); body.textContent = "P1"; } },
+        { value: "two", label: "Two", content: (body) => { calls.push("two"); body.textContent = "P2"; } },
+      ],
+    });
+    document.body.append(stepper.element);
+    expect(stepper.element.querySelector(".mtrl-stepper__panels")).toBeNull();
+    const items = Array.from(stepper.element.querySelectorAll("li.mtrl-stepper__item"));
+    const p0 = panelOf(stepper, 0)!;
+    const p1 = panelOf(stepper, 1)!;
+    expect(p0.parentElement).toBe(items[0]);
+    expect(p1.parentElement).toBe(items[1]);
+    expect(p0.hidden).toBe(false);
+    expect(p0.inert).toBe(false);
+    expect(p1.hidden).toBe(true);
+    expect(p1.inert).toBe(true);
+    expect(calls).toEqual(["one"]);
+
+    stepper.setOrientation("vertical");
+    expect(p0.parentElement).toBe(items[0]);
+    expect(p1.parentElement).toBe(items[1]);
+
+    await stepper.next();
+    expect(calls).toEqual(["one", "two"]);
+    expect(p0.hidden).toBe(true);
+    expect(p0.inert).toBe(true);
+    expect(p1.hidden).toBe(false);
+    expect(p1.inert).toBe(false);
     stepper.destroy();
   });
 
@@ -301,17 +334,17 @@ describe("Stepper compact displays", () => {
     stepper.destroy();
   });
 
-  test("vertical progress display keeps the active panel out of the hidden list", async () => {
+  test("vertical progress display hides headers with presentation roles and keeps the active panel visible", async () => {
     document.body.replaceChildren();
     const stepper = createStepper({ orientation: "vertical", display: "progress", steps: steps() });
     document.body.append(stepper.element);
     const list = stepper.element.querySelector<HTMLOListElement>(".mtrl-stepper__list")!;
-    expect(list.hidden).toBe(true);
+    expect(list.getAttribute("role")).toBe("presentation");
+    expect(list.children[0]!.getAttribute("role")).toBe("presentation");
     const panel = panelOf(stepper, 0)!;
     expect(panel.hidden).toBe(false);
-    // The panel is not inside the list a compact display hides
-    expect(panel.closest(".mtrl-stepper__list")).toBeNull();
-    expect(headerOf(stepper, 0)!.closest("[hidden]")).not.toBeNull();
+    expect(panel.inert).toBe(false);
+    expect(headerOf(stepper, 0)!.hidden).toBe(true);
     stepper.destroy();
   });
 

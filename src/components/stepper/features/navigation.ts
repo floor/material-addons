@@ -24,7 +24,6 @@ export interface StepperContext {
   declarations: StepConfig[];
   steps: StepState[];
   validating: boolean;
-  resolved: () => "horizontal" | "vertical";
   component: StepperHost & { config?: StepperSettings };
 }
 
@@ -75,7 +74,7 @@ export const withNavigation = (
   let destroyed = false;
 
   const sync = (): void => {
-    renderer.sync(ctx.steps, ctx.resolved());
+    renderer.sync(ctx.steps);
   };
 
   const activeIndex = (): number => ctx.steps.findIndex((step) => step.active);

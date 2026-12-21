@@ -13,7 +13,6 @@ export interface StepperCore {
   navigation: Navigation;
   setOrientation: (orientation: StepperOrientation) => void;
   setDisplay: (display: NonNullable<StepperConfig["display"]> | null) => void;
-  resolved: () => "horizontal" | "vertical";
   sync: () => void;
 }
 
@@ -82,7 +81,6 @@ export const withAPI =
         core.setDisplay(display);
         return component as unknown as StepperComponent;
       },
-      getResolvedOrientation: core.resolved,
       setLinear: (linear: boolean) => {
         navigation.setLinear(linear);
         return component as unknown as StepperComponent;

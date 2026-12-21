@@ -156,7 +156,7 @@ try {
       max: progress.getAttribute("aria-valuemax"),
       label: progress.querySelector(".mtrl-stepper__progress-label").textContent,
       fill: fill.getBoundingClientRect().width,
-      listHidden: getComputedStyle(progressStepper.element.querySelector(".mtrl-stepper__list")).display === "none",
+      listHidden: getComputedStyle(progressStepper.element.querySelector(".mtrl-stepper__header")).display === "none",
       visible: progress.getBoundingClientRect().height > 0,
     };
     progressStepper.element.remove();
@@ -234,7 +234,7 @@ try {
     const button = stepper.element.querySelector("[data-stepper-next]");
     const row = {
       display: "progress",
-      listHidden: list.hidden,
+      listHidden: list.getAttribute("role") === "presentation" && stepper.element.querySelectorAll(".mtrl-stepper__header")[0].hidden,
       panelVisible: panel.getBoundingClientRect().height > 0,
       buttonVisible: button.getBoundingClientRect().height > 0,
       headerTabStop: stepper.element.querySelectorAll(".mtrl-stepper__header")[0].closest("[hidden]") === null,

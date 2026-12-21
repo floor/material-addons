@@ -8,8 +8,6 @@ import type {
 /** The layout axis, or `auto` to follow the container width */
 export type StepperOrientation =
   (typeof STEPPER_ORIENTATIONS)[keyof typeof STEPPER_ORIENTATIONS];
-/** The axis a stepper is actually laid out on */
-export type StepperResolvedOrientation = "horizontal" | "vertical";
 /** Where the label sits relative to the indicator in horizontal layout */
 export type StepperLabelPlacement =
   (typeof STEPPER_LABEL_PLACEMENTS)[keyof typeof STEPPER_LABEL_PLACEMENTS];
@@ -120,11 +118,6 @@ export interface StepperResetEvent {
   previousValue: string | null;
 }
 
-/** Orientation: "auto" resolved to the other axis */
-export interface StepperOrientationChangeEvent {
-  orientation: StepperResolvedOrientation;
-}
-
 /** Payloads delivered to the factory's event listeners. */
 export interface StepperEvents {
   beforechange: StepperBeforeChangeEvent;
@@ -132,7 +125,6 @@ export interface StepperEvents {
   complete: StepperCompleteEvent;
   error: StepperErrorEvent;
   reset: StepperResetEvent;
-  orientationchange: StepperOrientationChangeEvent;
 }
 
 export type StepperEventName = keyof StepperEvents;
@@ -143,8 +135,6 @@ export interface StepperConfig {
   /** The initially active step's value (defaults to the first enabled step) */
   value?: string | null;
   orientation?: StepperOrientation;
-  /** Container width, in px, below which `orientation: "auto"` lays out vertically */
-  autoBreakpoint?: number;
   /** Require every earlier non-optional step to be completed before moving forward */
   linear?: boolean;
   labelPlacement?: StepperLabelPlacement;
@@ -203,7 +193,6 @@ export interface StepperComponent {
   setOrientation: (orientation: StepperOrientation) => StepperComponent;
   /** Presentation only; null returns to the default "labels" */
   setDisplay: (display: NonNullable<StepperConfig["display"]> | null) => StepperComponent;
-  getResolvedOrientation: () => StepperResolvedOrientation;
   setLinear: (linear: boolean) => StepperComponent;
   enable: () => StepperComponent;
   disable: () => StepperComponent;
