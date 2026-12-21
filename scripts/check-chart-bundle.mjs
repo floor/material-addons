@@ -78,9 +78,9 @@ const CASES = [
     name: "gauge",
     exportName: "chartGauge",
     marker: "mtrl-chart--gauge",
-    // Measured post-Step-5 size (standalone 3.3.0 gauge was 3245 B; delta is
-    // the shared createChart frame's on/off/emit and surface wiring).
-    baselineBytes: 4000,
+    // Measured post-Step-5 size (3,292 B vs 3,245 B standalone 3.3.0 gauge;
+    // +47 B is the shared createChart frame's on/off/emit event surface).
+    baselineBytes: 3292,
     sampleData: "{ value: 42 }",
   },
 ];
