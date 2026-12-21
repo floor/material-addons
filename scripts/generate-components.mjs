@@ -133,6 +133,7 @@ export function componentChecks(rootDir = root) {
   }));
   checks.push(
     { order: 10, title: "README examples, as written, against the packed package", script: "readme:check", command: "bun run readme:check" },
+    { order: 16, title: "Shared chart core contrast, patterns, table and navigation in Chromium", script: "check:charts", command: "bun run check:charts" },
   );
   const names = new Set(checks.map(({ script }) => script));
   assert.equal(names.size, checks.length, "Duplicate component check");
