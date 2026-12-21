@@ -6,6 +6,7 @@
 import { createRadialScale } from "./shared/scale";
 import { createSvg } from "./shared/svg";
 import { normalizeData as normalizeGaugeData, resolveOptions as resolveGaugeOptions } from "../gauge/config";
+import { GAUGE_DEFAULTS } from "../gauge/constants";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -56,8 +57,8 @@ const gaugeFeature = (frame: ChartFrame<GaugeData, GaugeResolvedOptions, GaugeEv
       innerRadius: inner,
       outerRadius: outer,
       domain: [min, max],
-      startAngle: START_ANGLE,
-      endAngle: END_ANGLE,
+      startAngle: GAUGE_DEFAULTS.START_ANGLE,
+      endAngle: GAUGE_DEFAULTS.END_ANGLE,
     });
     const start = radial.angle(min);
     createSvg("path", { class: "mtrl-gauge__track", d: radial.arc(start, radial.angle(max), inner, outer) }, surface.plot);
