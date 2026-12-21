@@ -113,14 +113,14 @@ describe("chart frame contract", () => {
     chart.destroy();
   });
 
-  test("draws the same marks, ticks, legend and table as createBarChart side by side", () => {
-    const modes: BarOptions[] = [
-      { title: "Revenue", unit: "M", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" },
-      { stacked: true, unit: "M" },
-      { orientation: "horizontal", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" },
-    ];
+  test("draws the same data, options, attributes and markup as createBarChart across clean and dirty configs", () => {
     const snapshot = (el: HTMLElement) => ({
       tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--bar").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      svgAriaHidden: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-hidden"),
       marks: [...el.querySelectorAll(".mtrl-chart__marks .mtrl-chart__mark")].map((m) => ({
         series: m.getAttribute("data-series"),
         point: m.getAttribute("data-point"),
@@ -135,10 +135,97 @@ describe("chart frame contract", () => {
       legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
       rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
     });
-    for (const options of modes) {
-      const legacy = createBarChart({ data, options });
-      const unified = createChart({ type: chartBar, data, options });
+    const configs: Array<{ name: string; config: Record<string, unknown> }> = [
+      {
+        name: "grouped with axis titles",
+        config: { data, options: { title: "Revenue", unit: "M", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" } },
+      },
+      {
+        name: "stacked",
+        config: { data, options: { stacked: true, unit: "M" } },
+      },
+      {
+        name: "horizontal with axis titles",
+        config: { data, options: { orientation: "horizontal", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" } },
+      },
+      {
+        name: "dirty data (missing series id, missing category, missing point id, numeric string, null, NaN)",
+        config: {
+          data: {
+            categories: ["q1", 99, "q2"],
+            series: [
+              { id: "", points: [{ category: "q1", value: 5 }] },
+              { points: [{ category: "q1", value: 5 }] },
+              {
+                id: "north",
+                points: [
+                  { category: "q1", value: "12" },
+                  { category: "q2", value: null },
+                  { category: "q3", value: Number.NaN },
+                  { value: 8 },
+                  { category: 42, value: 9 },
+                ],
+              },
+            ],
+          },
+        },
+      },
+      {
+        name: "equal domain ends and title without ariaLabel (table off)",
+        config: { data, options: { title: "Revenue", domain: [5, 5], table: false } },
+      },
+      {
+        name: "legend/table/stacked/includeZero as undefined, 0 and 'true', height as string",
+        config: {
+          data,
+          options: {
+            legend: 0,
+            table: "true",
+            stacked: "true",
+            includeZero: undefined,
+            height: "240",
+          },
+        },
+      },
+      {
+        name: "legend/table/stacked/includeZero as 'true', 0, 0, 0",
+        config: {
+          data,
+          options: {
+            legend: "true",
+            table: 0,
+            stacked: 0,
+            includeZero: 0,
+          },
+        },
+      },
+      {
+        name: "class as string",
+        config: { data, class: "one-class" },
+      },
+      {
+        name: "class as list",
+        config: { data, class: ["a-class", "b-class"] },
+      },
+      {
+        name: "className as string",
+        config: { data, className: "cn-single" },
+      },
+      {
+        name: "className as list",
+        config: { data, className: ["cn-one", "cn-two"] },
+      },
+      {
+        name: "empty series",
+        config: { data: { series: [] } },
+      },
+    ];
+    for (const { config } of configs) {
+      const legacy = createBarChart(config as never);
+      const unified = createChart({ type: chartBar, ...(config as never) });
       document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
       expect(snapshot(unified.element)).toEqual(snapshot(legacy.element));
       legacy.destroy();
       unified.destroy();
