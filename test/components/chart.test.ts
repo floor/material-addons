@@ -1,5 +1,6 @@
 // test/components/chart.test.ts - the unified chart frame and chartBar renderer
 import { beforeEach, describe, expect, test } from "bun:test";
+import { createBarChart } from "../../src/components/bar-chart";
 import { createChart, chartBar } from "../../src/components/chart";
 import type { BarChartType, BarData, BarDetail, BarOptions, ChartConfig } from "../../src/components/chart";
 import { installDom } from "../utils/dom";
@@ -96,6 +97,38 @@ describe("chart frame contract", () => {
     expect(chart.getOptions().ariaLabel).toBe("Bar chart");
     expect(chart.element.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label")).toBe("Bar chart");
     chart.destroy();
+  });
+
+  test("draws the same marks, ticks, legend and table as createBarChart side by side", () => {
+    const modes: BarOptions[] = [
+      { title: "Revenue", unit: "M", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" },
+      { stacked: true, unit: "M" },
+      { orientation: "horizontal", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" },
+    ];
+    const snapshot = (el: HTMLElement) => ({
+      tag: el.tagName,
+      marks: [...el.querySelectorAll(".mtrl-chart__marks .mtrl-chart__mark")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        point: m.getAttribute("data-point"),
+        hatch: m.getAttribute("data-hatch"),
+        x: m.getAttribute("x"),
+        y: m.getAttribute("y"),
+        width: m.getAttribute("width"),
+        height: m.getAttribute("height"),
+      })),
+      ticks: [...el.querySelectorAll(".mtrl-chart__tick-label")].map((n) => n.textContent),
+      axisTitles: [...el.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent),
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    for (const options of modes) {
+      const legacy = createBarChart({ data, options });
+      const unified = createChart({ type: chartBar, data, options });
+      document.body.append(legacy.element, unified.element);
+      expect(snapshot(unified.element)).toEqual(snapshot(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
   });
 });
 
