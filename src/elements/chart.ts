@@ -101,9 +101,9 @@ interface ChartController {
   element: HTMLElement;
   setType: (name: string) => void;
   getType: () => string;
-  update: (next: { data?: unknown; options?: Record<string, unknown> }) => void;
-  setData: (data: unknown) => void;
-  setOptions: (options: Record<string, unknown>) => void;
+  update: (next: { data?: unknown; options?: Record<string, unknown> }) => ChartController;
+  setData: (data: unknown) => ChartController;
+  setOptions: (options: Record<string, unknown>) => ChartController;
   getData: () => unknown;
   getOptions: () => Record<string, unknown>;
   on: (event: string, handler: (detail: unknown) => void) => void;
@@ -165,7 +165,7 @@ const createController = (
     mount(initialType);
   }
 
-  return {
+  const controller: ChartController = {
     element: wrapper,
     setType(name: string) {
       if (!name) return;
@@ -177,14 +177,17 @@ const createController = (
       if (next.data !== undefined) currentData = next.data;
       if (next.options !== undefined) currentOptions = { ...currentOptions, ...next.options };
       inner?.update(next as never);
+      return controller;
     },
     setData(data) {
       currentData = data;
       inner?.setData(data as never);
+      return controller;
     },
     setOptions(options) {
       currentOptions = { ...currentOptions, ...options };
       inner?.setOptions(options as never);
+      return controller;
     },
     getData: () => (inner ? inner.getData() : currentData),
     getOptions: () => (inner ? (inner.getOptions() as Record<string, unknown>) : currentOptions),
@@ -206,11 +209,22 @@ const createController = (
       wrapper.replaceChildren();
     },
   };
+  return controller;
 };
 
-// Tracks registered tag -> sorted type names so a second defineChart with a
-// different set of types on the same tag throws cleanly.
-const registeredTags = new Map<string, string>();
+// Tracks registered tag -> sorted type names per CustomElementRegistry so a
+// second defineChart with a different set of types on the same tag throws.
+const registeredByRegistry = new WeakMap<CustomElementRegistry, Map<string, string>>();
+
+const registryMap = (): Map<string, string> => {
+  const reg = globalThis.customElements;
+  let map = registeredByRegistry.get(reg);
+  if (!map) {
+    map = new Map();
+    registeredByRegistry.set(reg, map);
+  }
+  return map;
+};
 
 export function defineChart(options: DefineChartOptions): string {
   const { types, ...defineOptions } = options ?? ({} as DefineChartOptions);
@@ -227,6 +241,7 @@ export function defineChart(options: DefineChartOptions): string {
     typeMap.set(type.name, type);
   }
   const signature = [...typeMap.keys()].sort().join(",");
+  const registeredTags = registryMap();
   const existing = registeredTags.get(tag);
   if (existing !== undefined) {
     if (existing === signature) return tag;
