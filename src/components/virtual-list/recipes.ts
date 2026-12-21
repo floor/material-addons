@@ -280,7 +280,7 @@ export function materialSortable<T extends VirtualListItem = VirtualListItem>(
     conflicts: ["grid", "masonry", "table", "tree", "carousel"],
     setup(ctx) {
       const prefix = prefixOf(ctx.config);
-      handle ??= `${prefix}-virtual-list__sort-handle`;
+      handle ??= `.${prefix}-virtual-list__sort-handle`;
       ghostClass ??= `${prefix}-virtual-list__sort-ghost`;
       const ghostContainer = config.ghostContainer ?? ctx.dom.root;
       inner = vlistSortable<T>({
