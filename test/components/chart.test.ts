@@ -1,0 +1,502 @@
+// test/components/chart.test.ts - the unified chart frame and chartBar renderer
+import { beforeEach, describe, expect, test } from "bun:test";
+import { createBarChart } from "../../src/components/bar-chart";
+import { createChart, chartBar } from "../../src/components/chart";
+import type { BarChartType, BarData, BarDetail, BarOptions, ChartConfig } from "../../src/components/chart";
+import { installDom } from "../utils/dom";
+
+installDom();
+
+const data: BarData = {
+  categories: ["q1", "q2", "q3"],
+  series: [
+    {
+      id: "north",
+      label: "North",
+      points: [
+        { id: "q1:north", category: "q1", value: 12, label: "Q1" },
+        { id: "q2:north", category: "q2", value: 18, label: "Q2" },
+        { id: "q3:north", category: "q3", value: null, label: "Q3" },
+      ],
+    },
+    {
+      id: "south",
+      label: "South",
+      points: [
+        { id: "q1:south", category: "q1", value: 9, label: "Q1" },
+        { id: "q2:south", category: "q2", value: 14, label: "Q2" },
+        { id: "q3:south", category: "q3", value: 7, label: "Q3" },
+      ],
+    },
+  ],
+};
+
+const mount = (config: Omit<ChartConfig<BarChartType>, "type"> = {}) => {
+  const chart = createChart({ type: chartBar, data, ...config });
+  document.body.appendChild(chart.element);
+  return chart;
+};
+
+const marks = (chart: ReturnType<typeof mount>) =>
+  [...chart.element.querySelectorAll<SVGRectElement>(".mtrl-chart__marks .mtrl-chart__mark")];
+
+beforeEach(() => {
+  document.body.replaceChildren();
+});
+
+describe("chart frame contract", () => {
+  test("requires a chart type at creation", () => {
+    expect(() => createChart({} as ChartConfig<BarChartType>)).toThrow(TypeError);
+  });
+
+  test("applies shared and type-specific classes on a div root and accepts class/className lists", () => {
+    const chart = mount({ className: ["custom-chart", "extra-chart"] });
+    expect(chart.element.tagName).toBe("DIV");
+    expect(chart.element.getAttribute("role")).toBe("group");
+    expect(chart.element.classList.contains("mtrl-chart")).toBe(true);
+    expect(chart.element.classList.contains("mtrl-chart--bar")).toBe(true);
+    expect(chart.element.classList.contains("mtrl-bar-chart")).toBe(true);
+    expect(chart.element.classList.contains("custom-chart")).toBe(true);
+    expect(chart.element.classList.contains("extra-chart")).toBe(true);
+    chart.destroy();
+  });
+
+  test("matches bar-chart normalization, defaults and option semantics", () => {
+    const chart = createChart({
+      type: chartBar,
+      data: {
+        categories: ["q1", 123 as unknown as string],
+        series: [
+          { id: "", points: [{ category: "q1", value: 1 }] },
+          {
+            id: "north",
+            points: [
+              { category: "q1", value: "12" as unknown as number },
+              { category: 42 as unknown as string, value: 5 },
+            ],
+          },
+        ],
+      },
+      options: {
+        title: "Revenue",
+        stacked: "yes" as unknown as boolean,
+        domain: [5, 5],
+        height: "280" as unknown as number,
+        table: false,
+      },
+    });
+    document.body.appendChild(chart.element);
+    expect(chart.getData().categories).toEqual(["q1"]);
+    expect(chart.getData().series.length).toBe(1);
+    expect(chart.getData().series[0]?.points).toEqual([
+      { id: "q1:north", category: "q1", value: 12, label: undefined, unit: undefined },
+    ]);
+    expect(chart.getOptions().minTickSpacing).toBe(44);
+    expect(chart.getOptions().stacked).toBe(false);
+    expect(chart.getOptions().domain).toEqual([5, 5]);
+    expect(chart.getOptions().ariaLabel).toBe("Bar chart");
+    expect(chart.element.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label")).toBe("Bar chart");
+    chart.destroy();
+  });
+
+  test("draws the same data, options, attributes and markup as createBarChart across clean and dirty configs", () => {
+    const snapshot = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--bar").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      svgAriaHidden: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-hidden"),
+      marks: [...el.querySelectorAll(".mtrl-chart__marks .mtrl-chart__mark")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        point: m.getAttribute("data-point"),
+        hatch: m.getAttribute("data-hatch"),
+        x: m.getAttribute("x"),
+        y: m.getAttribute("y"),
+        width: m.getAttribute("width"),
+        height: m.getAttribute("height"),
+      })),
+      ticks: [...el.querySelectorAll(".mtrl-chart__tick-label")].map((n) => n.textContent),
+      axisTitles: [...el.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent),
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const configs: Array<{ name: string; config: Record<string, unknown> }> = [
+      {
+        name: "grouped with axis titles",
+        config: { data, options: { title: "Revenue", unit: "M", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" } },
+      },
+      {
+        name: "stacked",
+        config: { data, options: { stacked: true, unit: "M" } },
+      },
+      {
+        name: "horizontal with axis titles",
+        config: { data, options: { orientation: "horizontal", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" } },
+      },
+      {
+        name: "dirty data (missing series id, missing category, missing point id, numeric string, null, NaN)",
+        config: {
+          data: {
+            categories: ["q1", 99, "q2"],
+            series: [
+              { id: "", points: [{ category: "q1", value: 5 }] },
+              { points: [{ category: "q1", value: 5 }] },
+              {
+                id: "north",
+                points: [
+                  { category: "q1", value: "12" },
+                  { category: "q2", value: null },
+                  { category: "q3", value: Number.NaN },
+                  { value: 8 },
+                  { category: 42, value: 9 },
+                ],
+              },
+            ],
+          },
+        },
+      },
+      {
+        name: "equal domain ends and title without ariaLabel (table off)",
+        config: { data, options: { title: "Revenue", domain: [5, 5], table: false } },
+      },
+      {
+        name: "legend/table/stacked/includeZero as undefined, 0 and 'true', height as string",
+        config: {
+          data,
+          options: {
+            legend: 0,
+            table: "true",
+            stacked: "true",
+            includeZero: undefined,
+            height: "240",
+          },
+        },
+      },
+      {
+        name: "legend/table/stacked/includeZero as 'true', 0, 0, 0",
+        config: {
+          data,
+          options: {
+            legend: "true",
+            table: 0,
+            stacked: 0,
+            includeZero: 0,
+          },
+        },
+      },
+      {
+        name: "class as string",
+        config: { data, class: "one-class" },
+      },
+      {
+        name: "class as list",
+        config: { data, class: ["a-class", "b-class"] },
+      },
+      {
+        name: "className as string",
+        config: { data, className: "cn-single" },
+      },
+      {
+        name: "className as list",
+        config: { data, className: ["cn-one", "cn-two"] },
+      },
+      {
+        name: "empty series",
+        config: { data: { series: [] } },
+      },
+    ];
+    for (const { config } of configs) {
+      const legacy = createBarChart(config as never);
+      const unified = createChart({ type: chartBar, ...(config as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snapshot(unified.element)).toEqual(snapshot(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
+  });
+});
+
+describe("chartBar rendering", () => {
+  test("draws one mark per finite value and skips a missing measurement", () => {
+    const chart = mount();
+    expect(marks(chart).length).toBe(5);
+    expect(marks(chart).every((mark) => mark.getAttribute("data-series"))).toBe(true);
+    expect(marks(chart).some((mark) => mark.getAttribute("data-point") === "q3:north")).toBe(false);
+    chart.destroy();
+  });
+
+  test("groups bars inside each category", () => {
+    const chart = mount();
+    const q1 = marks(chart)
+      .filter((mark) => mark.getAttribute("data-point")?.startsWith("q1:"))
+      .map((mark) => Number(mark.getAttribute("x")));
+    expect(q1.length).toBe(2);
+    expect(q1[0]).not.toBe(q1[1]);
+    chart.destroy();
+  });
+
+  test("stacks the series in one column per category", () => {
+    const chart = mount({ options: { stacked: true } });
+    const q1 = marks(chart)
+      .filter((mark) => mark.getAttribute("data-point")?.startsWith("q1:"))
+      .map((mark) => Number(mark.getAttribute("x")));
+    expect(q1[0]).toBe(q1[1]);
+    expect(chart.element.classList.contains("mtrl-bar-chart--stacked")).toBe(true);
+    chart.destroy();
+  });
+
+  test("draws horizontal bars on request", () => {
+    const chart = mount({ options: { orientation: "horizontal" } });
+    expect(chart.element.classList.contains("mtrl-bar-chart--horizontal")).toBe(true);
+    expect(marks(chart).length).toBe(5);
+    chart.destroy();
+  });
+
+  test("renders the title, summary, legend and the native table", () => {
+    const chart = mount({ options: { title: "Revenue", summary: "Every region grows." } });
+    expect(chart.element.querySelector(".mtrl-chart__title")?.textContent).toBe("Revenue");
+    expect(chart.element.querySelector(".mtrl-chart__summary")?.textContent).toBe("Every region grows.");
+    expect(chart.element.querySelectorAll(".mtrl-chart__legend-item").length).toBe(2);
+    const table = chart.element.querySelector("table");
+    expect(table?.tHead?.rows[0].cells.length).toBe(3);
+    expect(table?.tBodies[0].rows.length).toBe(3);
+    expect(table?.tBodies[0].rows[2].cells[1].textContent).toBe("—");
+    chart.destroy();
+  });
+
+  test("keeps the plot accessible when the table is off", () => {
+    const chart = mount({ options: { table: false } });
+    const svg = chart.element.querySelector("svg.mtrl-chart__plot");
+    expect(chart.element.querySelector("table")).toBeNull();
+    expect(svg?.getAttribute("role")).toBe("img");
+    expect(svg?.getAttribute("aria-label")).toBe("Bar chart");
+    chart.destroy();
+  });
+});
+
+describe("chartBar updates", () => {
+  test("update replaces data and re-renders, announcing nothing", () => {
+    const chart = mount();
+    const events: string[] = [];
+    chart.on("pointfocus", (detail) => events.push(detail.id));
+    chart.on("pointactivate", (detail) => events.push(detail.id));
+    chart.update({
+      data: {
+        series: [...data.series, {
+          id: "east",
+          label: "East",
+          points: [
+            { id: "q1:east", category: "q1", value: 4 },
+            { id: "q2:east", category: "q2", value: 6 },
+            { id: "q3:east", category: "q3", value: 8 },
+          ],
+        }],
+      },
+    });
+    expect(marks(chart).length).toBe(8);
+    expect(chart.element.querySelectorAll(".mtrl-chart__legend-item").length).toBe(3);
+    expect(events).toEqual([]);
+    chart.destroy();
+  });
+
+  test("keeps a series' slot when the data is reordered", () => {
+    const chart = mount();
+    const first = marks(chart).find((mark) => mark.getAttribute("data-series") === "north");
+    const paint = first?.getAttribute("fill");
+    chart.setData({ ...data, series: [data.series[1], data.series[0]] });
+    const again = marks(chart).find((mark) => mark.getAttribute("data-series") === "north");
+    expect(again?.getAttribute("fill")).toBe(paint);
+    chart.destroy();
+  });
+
+  test("patches options without dropping the others", () => {
+    const opts: BarOptions = { title: "Revenue" };
+    const chart = mount({ options: opts });
+    chart.setOptions({ stacked: true });
+    expect(chart.getOptions().title).toBe("Revenue");
+    expect(chart.getOptions().stacked).toBe(true);
+    chart.destroy();
+  });
+});
+
+describe("chartBar point identity", () => {
+  const custom: BarData = {
+    categories: ["q1", "q2"],
+    series: [{
+      id: "north",
+      label: "North",
+      points: [
+        { id: "custom-pt-1", category: "q1", value: 12, unit: "kg" },
+        { id: "custom-pt-2", category: "q2", value: 18 },
+      ],
+    }],
+  };
+
+  test("keeps caller-supplied point ids and point units in marks and details", () => {
+    const chart = createChart({ type: chartBar, data: custom, options: { unit: "M" } });
+    document.body.appendChild(chart.element);
+    expect(marks(chart).map((mark) => mark.getAttribute("data-point"))).toEqual(["custom-pt-1", "custom-pt-2"]);
+
+    const focused: BarDetail[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail));
+    chart.element.focus();
+    expect(focused[0]).toEqual(expect.objectContaining({
+      id: "custom-pt-1", category: "q1", unit: "kg", value: 12,
+    }));
+    const tooltip = chart.element.querySelector<HTMLElement>(".mtrl-bar-chart__tooltip");
+    expect(tooltip?.textContent).toBe("North, q1, 12 kg");
+    chart.destroy();
+  });
+
+  test("falls back to a deterministic category:series id when a point has none", () => {
+    const chart = createChart({
+      type: chartBar,
+      data: { series: [{ id: "south", points: [{ category: "q1", value: 4 }] }] },
+    });
+    document.body.appendChild(chart.element);
+    expect(marks(chart)[0]?.getAttribute("data-point")).toBe("q1:south");
+    const focused: string[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail.id));
+    chart.element.focus();
+    expect(focused[0]).toBe("q1:south");
+    chart.destroy();
+  });
+
+  test("keeps focus by point id across update and refreshes the detail silently", () => {
+    const chart = createChart({ type: chartBar, data: custom });
+    document.body.appendChild(chart.element);
+    const focused: string[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail.id));
+    chart.element.focus();
+    chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(focused.at(-1)).toBe("custom-pt-2");
+
+    const activated: BarDetail[] = [];
+    chart.on("pointactivate", (detail) => activated.push(detail));
+    const focusedBefore = focused.length;
+    chart.update({
+      data: {
+        ...custom,
+        series: [{
+          ...custom.series[0],
+          points: [
+            { id: "custom-pt-1", category: "q1", value: 12 },
+            { id: "custom-pt-2", category: "q2", value: 30 },
+          ],
+        }],
+      },
+    });
+    expect(focused.length).toBe(focusedBefore);
+    expect(chart.element.querySelector(".mtrl-chart__focus")?.getAttribute("data-active")).toBe("custom-pt-2");
+    const tooltip = chart.element.querySelector<HTMLElement>(".mtrl-bar-chart__tooltip");
+    expect(tooltip?.textContent).toBe("North, q2, 30");
+    chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(activated[0]).toEqual(expect.objectContaining({ id: "custom-pt-2", category: "q2", value: 30 }));
+    chart.destroy();
+  });
+});
+
+describe("chartBar options contract", () => {
+  const axisTitles = (chart: ReturnType<typeof mount>) =>
+    [...chart.element.querySelectorAll(".mtrl-chart__axis-title")].map((node) => node.textContent).sort();
+
+  test("renders both axis titles in vertical and horizontal layouts", () => {
+    const vertical = mount({ options: { categoryAxisLabel: "Quarter", valueAxisLabel: "Revenue" } });
+    expect(axisTitles(vertical)).toEqual(["Quarter", "Revenue"]);
+    vertical.destroy();
+    const horizontal = mount({
+      options: { categoryAxisLabel: "Quarter", valueAxisLabel: "Revenue", orientation: "horizontal" },
+    });
+    expect(axisTitles(horizontal)).toEqual(["Quarter", "Revenue"]);
+    horizontal.destroy();
+  });
+
+  test("formatValue reaches ticks, table cells and the tooltip", () => {
+    const chart = mount({ options: { formatValue: (value) => `$${value}` } });
+    const ticks = [...chart.element.querySelectorAll(".mtrl-chart__tick-label")].map((node) => node.textContent);
+    expect(ticks.some((text) => text?.startsWith("$"))).toBe(true);
+    expect(chart.element.querySelector("tbody tr td")?.textContent).toBe("$12");
+    chart.element.focus();
+    expect(chart.element.querySelector(".mtrl-bar-chart__tooltip")?.textContent).toBe("North, Q1, $12");
+    chart.destroy();
+  });
+
+  test("unit formats table cells and the tooltip when no formatter is set", () => {
+    const chart = mount({ options: { unit: "kg" } });
+    expect(chart.element.querySelector("tbody tr td")?.textContent).toBe("12 kg");
+    chart.element.focus();
+    expect(chart.element.querySelector(".mtrl-bar-chart__tooltip")?.textContent).toBe("North, Q1, 12 kg");
+    chart.destroy();
+  });
+
+  test("fluent methods return the same public API", () => {
+    const chart = mount();
+    expect(chart.setOptions({ stacked: true })).toBe(chart);
+    expect(chart.setData(data)).toBe(chart);
+    expect(chart.update({ options: { legend: false } })).toBe(chart);
+    const handler = () => {};
+    expect(chart.on("pointfocus", handler)).toBe(chart);
+    expect(chart.off("pointfocus", handler)).toBe(chart);
+    chart.destroy();
+  });
+});
+
+describe("chartBar interaction", () => {
+  test("focus selects the first point and keyboard moves along the data", () => {
+    const chart = mount();
+    const focused: string[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail.id));
+    chart.element.focus();
+    expect(focused[0]).toBe("q1:north");
+    chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(focused.at(-1)).toBe("q2:north");
+    chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(focused.at(-1)).toBe("q2:south");
+    chart.destroy();
+  });
+
+  test("Enter activates the active point with its series and value", () => {
+    const chart = mount();
+    const activated: { id: string; seriesId?: string; value: number | null }[] = [];
+    chart.on("pointactivate", (detail) => activated.push({ id: detail.id, seriesId: detail.seriesId, value: detail.value }));
+    chart.element.focus();
+    chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(activated[0]).toEqual({ id: "q1:north", seriesId: "north", value: 12 });
+    chart.destroy();
+  });
+
+  test("config callbacks on, onPointFocus and onPointActivate fire", () => {
+    const seen: string[] = [];
+    const chart = mount({
+      on: { pointfocus: (d) => seen.push(`on:${d.id}`) },
+      onPointFocus: (d) => seen.push(`prop:${d.id}`),
+      onPointActivate: (d) => seen.push(`act:${d.id}`),
+    });
+    chart.element.focus();
+    chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(seen).toEqual(["prop:q1:north", "on:q1:north", "act:q1:north"]);
+    chart.destroy();
+  });
+
+  test("one tab stop, and Escape dismisses the tooltip", () => {
+    const chart = mount();
+    expect(chart.element.getAttribute("tabindex")).toBe("0");
+    expect(chart.element.querySelectorAll("[tabindex]:not([tabindex='-1'])").length).toBe(0);
+    chart.element.focus();
+    const tooltip = chart.element.querySelector<HTMLElement>(".mtrl-bar-chart__tooltip");
+    expect(tooltip?.hidden).toBe(false);
+    chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(tooltip?.hidden).toBe(true);
+    chart.destroy();
+  });
+
+  test("destroy is idempotent and empties the root", () => {
+    const chart = mount();
+    chart.destroy();
+    expect(chart.element.children.length).toBe(0);
+    expect(() => chart.destroy()).not.toThrow();
+  });
+});

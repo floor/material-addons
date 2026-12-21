@@ -15,7 +15,7 @@
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
-  import { createBarChart } from "material-addons/components/bar-chart";
+  import { createChart, chartBar } from "material-addons/components/chart";
   import { defineBarChart } from "material-addons/elements/bar-chart";
   import "material-addons/elements/css/bar-chart";
 
@@ -54,7 +54,8 @@
   const events = [];
   const mount = (hostId, options) => {
     const host = document.getElementById(hostId);
-    const chart = createBarChart({
+    const chart = createChart({
+      type: chartBar,
       data: DATA,
       options: { unit: "M", summary: "Revenue grows every quarter.", ...options },
     });

@@ -1,0 +1,14 @@
+{
+  "barrel": [
+    "export * from \"./chart\";"
+  ],
+  "public": true,
+  "checks": [
+    {
+      "order": 18,
+      "script": "check:chart-bundle",
+      "title": "Chart bundle tree-shaking and gzipped JS size",
+      "command": "bun scripts/check-chart-bundle.mjs"
+    }
+  ]
+}
