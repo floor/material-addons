@@ -7,7 +7,6 @@ import {
   chartScatter,
   chartPie,
   chartRadar,
-  chartGauge,
   chartSparkline,
 } from "../../src/components/chart";
 import type {
@@ -18,10 +17,15 @@ import type {
   ChartConfig,
   LineData,
   LineDetail,
+  LineOptions,
   PieDetail,
+  PieOptions,
   RadarDetail,
+  RadarOptions,
   ScatterData,
   ScatterDetail,
+  ScatterOptions,
+  SparklineOptions,
 } from "../../src/components/chart";
 import { installDom } from "../utils/dom";
 
@@ -67,6 +71,36 @@ beforeEach(() => {
 describe("chart frame contract", () => {
   test("requires a chart type at creation", () => {
     expect(() => createChart({} as ChartConfig<BarChartType>)).toThrow(TypeError);
+  });
+
+  test("places part hosts in title, summary, legend, figure, table, status order and defaults svg to role=img", () => {
+    const chart = createChart({ type: chartBar, data });
+    const children = [...chart.element.children];
+    expect(children.map((n) => n.tagName)).toEqual(["H3", "P", "DIV", "DIV", "DIV", "DIV"]);
+    expect(children[0].className).toBe("mtrl-chart__title");
+    expect(children[1].className).toBe("mtrl-chart__summary");
+    expect(children[2].querySelector(".mtrl-chart__legend")).toBeTruthy();
+    expect(children[3].className).toBe("mtrl-chart__figure");
+    expect(children[4].querySelector("table")).toBeTruthy();
+    expect(children[5].getAttribute("role")).toBe("status");
+    chart.destroy();
+
+    const minimal = createChart({
+      type: {
+        name: "minimal",
+        className: "mtrl-chart--minimal",
+        normalizeData: (d) => d ?? {},
+        resolveOptions: (o) => ({ ariaLabel: "Minimal", ...o }),
+        feature: () => ({ render() {}, destroy() {} }),
+      },
+      data: {},
+    });
+    const svg = minimal.element.querySelector("svg");
+    expect(svg?.getAttribute("role")).toBe("img");
+    expect(svg?.getAttribute("aria-label")).toBe("Minimal");
+    expect(svg?.hasAttribute("aria-hidden")).toBe(false);
+    expect(minimal.element.children.length).toBe(3);
+    minimal.destroy();
   });
 
   test("applies shared and type-specific classes on a div root and accepts class/className lists", () => {
@@ -531,7 +565,6 @@ describe("chartScatter", () => {
     chart.destroy();
   });
 });
-
 describe("chartPie", () => {
   test("draws slices, supports doughnut mode, empty state, and share detail", () => {
     const chart = createChart({
@@ -583,28 +616,6 @@ describe("chartRadar", () => {
     chart.destroy();
   });
 });
-
-describe("chartGauge", () => {
-  test("draws track, value arc, thresholds, and full accessible svg label", () => {
-    const chart = createChart({
-      type: chartGauge,
-      data: { value: 72 },
-      options: { min: 0, max: 100, unit: "%", thresholds: [50, 85], title: "CPU" },
-    });
-    document.body.appendChild(chart.element);
-    expect(chart.element.classList.contains("mtrl-chart--gauge")).toBe(true);
-    expect(chart.element.querySelector(".mtrl-gauge__track")).toBeTruthy();
-    expect(chart.element.querySelector(".mtrl-gauge__value")).toBeTruthy();
-    expect(chart.element.querySelectorAll(".mtrl-gauge__threshold").length).toBe(2);
-    const svg = chart.element.querySelector("svg.mtrl-chart__plot--gauge");
-    expect(svg?.getAttribute("role")).toBe("img");
-    expect(svg?.getAttribute("aria-label")).toContain("72 %");
-    expect(svg?.getAttribute("aria-label")).toContain("range 0 – 100 %");
-    expect(svg?.getAttribute("aria-label")).toContain("thresholds 50, 85 %");
-    chart.destroy();
-  });
-});
-
 describe("chartSparkline", () => {
   test("draws line and area segments with null gaps, table and point navigation", () => {
     const chart = createChart({

@@ -12,7 +12,6 @@ One accessible SVG chart component in the theme's colours, driven by a tree-shak
 | Pie and doughnut | `chartPie` | Labelled nonnegative slices in a full circle or ring |
 | Radar | `chartRadar` | Multi-series values keyed by dimension on a radial grid |
 | Sparkline | `chartSparkline` | Compact single-series line or area with no axes |
-| Gauge | `chartGauge` | One reading on an explicit bounds arc with optional thresholds |
 
 ## Factory
 
@@ -82,5 +81,4 @@ Changing the `type` attribute rebuilds the inner chart from the current data and
 | Pie chart factory, element and shadow CSS | `createChart` with `chartPie`, `defineChart` (`type="pie"`), `material-addons/elements/css/chart` |
 | Radar chart factory, element and shadow CSS | `createChart` with `chartRadar`, `defineChart` (`type="radar"`), `material-addons/elements/css/chart` |
 | Sparkline factory, element and shadow CSS | `createChart` with `chartSparkline`, `defineChart` (`type="sparkline"`), `material-addons/elements/css/chart` |
-| Gauge factory, element and shadow CSS | `createChart` with `chartGauge`, `defineChart` (`type="gauge"`), `material-addons/elements/css/chart` |
 | Shared chart toolkit subpath | Internal to `material-addons/components/chart` |

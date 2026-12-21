@@ -1,0 +1,23 @@
+{
+  "barrel": [
+    "export { createGauge } from \"./gauge\";",
+    "export type { GaugeComponent, GaugeConfig, GaugeData, GaugeOptions } from \"./gauge\";"
+  ],
+  "public": true,
+  "styles": [
+    [
+      36,
+      "@forward \"./components/gauge\";"
+    ]
+  ],
+  "checks": [
+    {
+      "order": 21,
+      "title": "Gauge value, bounds, thresholds and forced colors in Chromium"
+    }
+  ],
+  "build": [],
+  "exportOrder": {
+    "factory": 75
+  }
+}

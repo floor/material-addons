@@ -68,13 +68,6 @@ const CASES = [
     sampleData: "{ series: [] }",
   },
   {
-    name: "gauge",
-    exportName: "chartGauge",
-    marker: "mtrl-chart--gauge",
-    baselineBytes: 3245,
-    sampleData: "{ value: 50 }",
-  },
-  {
     name: "sparkline",
     exportName: "chartSparkline",
     marker: "mtrl-chart--sparkline",

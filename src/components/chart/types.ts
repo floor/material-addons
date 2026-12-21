@@ -26,9 +26,7 @@ export interface ChartFrame<
   TEvents extends Record<string, unknown>,
 > {
   readonly element: HTMLElement;
-  readonly legendHost: HTMLDivElement;
   readonly figure: HTMLDivElement;
-  readonly tableHost: HTMLDivElement;
   readonly surface: PlotSurface;
   getData: () => TData;
   getOptions: () => TOptions;
@@ -56,8 +54,9 @@ export interface ChartType<
 > {
   readonly name: string;
   readonly className: string;
-  readonly defaults: Readonly<TResolvedOptions>;
-  /** Compact attribute spec parsed by defineChart (e.g. "stacked:?,height:#"). */
+  /** Legacy class kept while the seven old stylesheets migrate to _chart.scss. */
+  readonly legacyClassName?: string;
+  readonly defaults?: Readonly<Partial<TResolvedOptions>>;
   readonly attributes?: string;
   readonly normalizeData: (data?: TData) => TData;
   readonly resolveOptions: (options?: TOptions, previous?: TResolvedOptions) => TResolvedOptions;
@@ -415,35 +414,6 @@ export interface RadarEvents extends Record<string, unknown> {
 }
 
 export type RadarChartType = ChartType<RadarData, RadarOptions, RadarDetail, RadarEvents, RadarResolvedOptions>;
-
-// ---------------------------------------------------------------------------
-// Gauge chart types
-// ---------------------------------------------------------------------------
-
-export interface GaugeData {
-  value: number | null;
-}
-
-export interface GaugeOptions extends ChartBaseOptions {
-  min?: number;
-  max?: number;
-  unit?: string;
-  formatValue?: (value: number) => string;
-  thresholds?: readonly number[];
-}
-
-export interface GaugeResolvedOptions extends GaugeOptions {
-  min: number;
-  max: number;
-  ariaLabel: string;
-  thresholds: readonly number[];
-  height: number;
-  table: boolean;
-}
-
-export type GaugeEvents = Record<string, never>;
-
-export type GaugeChartType = ChartType<GaugeData, GaugeOptions, never, GaugeEvents, GaugeResolvedOptions>;
 
 // ---------------------------------------------------------------------------
 // Sparkline chart types

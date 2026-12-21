@@ -4,17 +4,16 @@
 // Series ids keep their colour slot and marker shape; every figure carries a
 // native data table and one keyboard-navigable point explorer.
 
-import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
-import { createLegend } from "./shared/legend";
+import { createLegendHost } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
 import { createLinearScale, tickCount } from "./shared/scale";
 import { createMarker, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { finiteValue, positive } from "./config";
-import { CHART_EVENTS } from "./constants";
+import { normalizeData as normalizeScatterData, resolveOptions as resolveScatterOptions } from "./configs/scatter";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -22,8 +21,6 @@ import type {
   ScatterData,
   ScatterDetail,
   ScatterEvents,
-  ScatterOptions,
-  ScatterPoint,
   ScatterResolvedOptions,
   ScatterSeries,
 } from "./types";
@@ -33,70 +30,11 @@ interface PointRect {
   y: number;
 }
 
-const DEFAULT_OPTIONS: ScatterResolvedOptions = {
-  ariaLabel: "Scatter chart",
-  legend: true,
-  table: true,
-  height: 280,
-  minTickSpacing: 44,
-  includeZero: false,
-};
-
-const domainPair = (value: unknown): readonly [number, number] | undefined => {
-  if (!Array.isArray(value) || value.length !== 2 || !value.every((entry) => Number.isFinite(Number(entry)))) {
-    return undefined;
-  }
-  return [Number(value[0]), Number(value[1])] as const;
-};
-
-const normalizeScatterData = (data?: ScatterData): ScatterData => {
-  const input: readonly ScatterSeries[] = Array.isArray(data?.series) ? data.series : [];
-  const series = input
-    .filter((entry) => entry?.id && Array.isArray(entry.points))
-    .map((entry) => ({
-      id: entry.id,
-      label: entry.label,
-      points: entry.points
-        .map((point, index): ScatterPoint | null => {
-          const x = point ? finiteValue(point.x) : null;
-          if (x === null) return null;
-          return {
-            id: point.id || `${entry.id}:${index}`,
-            x,
-            y: finiteValue(point.y),
-            label: point.label || undefined,
-            unit: point.unit || undefined,
-          };
-        })
-        .filter((point): point is ScatterPoint => point !== null),
-    }));
-  return { series };
-};
-
-const resolveScatterOptions = (
-  patched: ScatterOptions = {},
-  base?: ScatterResolvedOptions,
-): ScatterResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  return {
-    ...prev,
-    ...patched,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
-    height: positive(patched.height, prev.height),
-    minTickSpacing: positive(patched.minTickSpacing, prev.minTickSpacing),
-    includeZero: patched.includeZero !== undefined ? patched.includeZero !== false : prev.includeZero,
-    domain: patched.domain === undefined ? prev.domain : domainPair(patched.domain),
-    xDomain: patched.xDomain === undefined ? prev.xDomain : domainPair(patched.xDomain),
-  };
-};
-
 const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, ScatterEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const status = createLiveStatus();
-  root.append(status.element);
+  const setLegend = createLegendHost(figure);
+  const setTable = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly ScatterSeries[]): SeriesStyle[] => {
@@ -106,7 +44,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
     return createSeriesStyles(styleIds.map((id) => ({ id })));
   };
 
-  Object.assign(surface.margin, { top: 16, right: 12, bottom: 32, left: 48 });
   surface.svg.classList.add("mtrl-chart__plot--scatter");
 
   const tooltip = doc.createElement("div");
@@ -119,16 +56,14 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
 
   let rects = new Map<string, PointRect>();
   let pointData = new Map<string, { x: number; y: number | null }>();
-  let table: HTMLTableElement | null = null;
 
   const xText = (value: number): string => {
-    const options = frame.getOptions();
-    return options.formatX ? options.formatX(value) : String(value);
+    const fn = frame.getOptions().formatX;
+    return fn ? fn(value) : String(value);
   };
   const yText = (value: number): string => {
-    const options = frame.getOptions();
-    if (options.formatValue) return options.formatValue(value);
-    return options.unit ? `${value} ${options.unit}` : String(value);
+    const { formatValue, unit } = frame.getOptions();
+    return formatValue ? formatValue(value) : unit ? `${value} ${unit}` : String(value);
   };
 
   const positionTooltip = (detail: PointDetail): void => {
@@ -149,23 +84,21 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
 
   const pointPayload = (detail: PointDetail): ScatterDetail => ({
     ...detail,
-    x: pointData.get(detail.id)?.x ?? 0,
-    y: pointData.get(detail.id)?.y ?? null,
+    ...(pointData.get(detail.id) ?? { x: 0, y: null }),
   });
 
   const explorer = createPointExplorer({
     root,
     points: [],
     marker: focus,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, pointPayload(detail));
+      frame.emit("pointfocus", pointPayload(detail));
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, pointPayload(detail));
+      frame.emit("pointactivate", pointPayload(detail));
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -175,39 +108,13 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
   const seriesList = (): readonly ScatterSeries[] => frame.getData().series;
   const labelOf = (series: ScatterSeries): string => series.label ?? series.id;
 
-  const drawAxes = (
-    width: number,
-    height: number,
-    xScale: ReturnType<typeof createLinearScale>,
-    yScale: ReturnType<typeof createLinearScale>,
-  ): void => {
-    const options = frame.getOptions();
-    drawValueTicks(
-      surface.plot,
-      width,
-      height,
-      yScale.ticks(tickCount(height, options.minTickSpacing)),
-      yScale,
-      yText,
-    );
-    drawAxisLine(surface.plot, 0, height, width, height);
-    drawAxisLine(surface.plot, 0, 0, 0, height);
-    drawAxisTicks(
-      surface.plot,
-      xScale.ticks(tickCount(width, options.minTickSpacing)).map((tick) => ({ at: xScale(tick), label: xText(tick) })),
-      height + 18,
-    );
-    const margin = surface.margin;
-    if (options.valueAxisLabel) drawAxisTitle(surface.plot, options.valueAxisLabel, -(margin.left - 14), height / 2, true);
-    if (options.xAxisLabel) drawAxisTitle(surface.plot, options.xAxisLabel, width / 2, height + margin.bottom - 6);
-  };
-
-  const draw = (): void => {
+  const draw = (styles: SeriesStyle[]): void => {
     const options = frame.getOptions();
     const width = surface.plotWidth;
     const height = surface.plotHeight;
-    surface.plot.replaceChildren();
-    surface.svg.querySelectorAll("defs").forEach((node) => node.remove());
+    const plot = surface.plot;
+    const margin = surface.margin;
+    plot.replaceChildren();
     rects = new Map();
     pointData = new Map();
     if (width <= 0 || height <= 0) {
@@ -216,10 +123,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
     }
 
     const series = seriesList();
-    const ids = new Set(series.map((entry) => entry.id));
-    const styles = stylesFor(series).filter((style) => ids.has(style.id));
-    const styleOf = (id: string): SeriesStyle | undefined => styles.find((style) => style.id === id);
-
     let xMin = Infinity;
     let xMax = -Infinity;
     let yMin = Infinity;
@@ -244,7 +147,16 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
       nice: !options.domain,
     });
 
-    drawAxes(width, height, xScale, yScale);
+    drawValueTicks(plot, width, height, yScale.ticks(tickCount(height, options.minTickSpacing)), yScale, yText);
+    drawAxisLine(plot, 0, height, width, height);
+    drawAxisLine(plot, 0, 0, 0, height);
+    drawAxisTicks(
+      plot,
+      xScale.ticks(tickCount(width, options.minTickSpacing)).map((tick) => ({ at: xScale(tick), label: xText(tick) })),
+      height + 18,
+    );
+    if (options.valueAxisLabel) drawAxisTitle(plot, options.valueAxisLabel, -(margin.left - 14), height / 2, true);
+    if (options.xAxisLabel) drawAxisTitle(plot, options.xAxisLabel, width / 2, height + margin.bottom - 6);
 
     const points: {
       id: string;
@@ -257,7 +169,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
       y: number;
     }[] = [];
     for (const entry of series) {
-      const style = styleOf(entry.id);
+      const style = styles.find((s) => s.id === entry.id);
       if (!style) continue;
       for (const point of entry.points) {
         if (point.y === null) continue;
@@ -265,7 +177,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
         const py = yScale(point.y);
         if (!Number.isFinite(at) || !Number.isFinite(py)) continue;
         const pointId = point.id ?? `${entry.id}:${points.length}`;
-        const label = point.label ?? xText(point.x);
         const marker = createMarker(style.marker, {
           cx: at,
           cy: py,
@@ -276,11 +187,10 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
           "data-series": entry.id,
           "data-point": pointId,
           "data-marker": style.marker,
-        }, surface.plot);
+        }, plot);
         marker.classList.add("mtrl-scatter-chart__point");
         marker.addEventListener("pointerenter", (event) => {
-          const pointerType = (event as PointerEvent).pointerType;
-          explorer.point(pointId, pointerType === "touch" ? "touch" : "pointer");
+          explorer.point(pointId, (event as PointerEvent).pointerType === "touch" ? "touch" : "pointer");
         });
         marker.addEventListener("click", () => explorer.activate(pointId));
         rects.set(pointId, { x: at, y: py });
@@ -289,11 +199,11 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
           id: pointId,
           seriesId: entry.id,
           seriesLabel: labelOf(entry),
-          label,
+          label: point.label ?? xText(point.x),
           value: point.y,
           unit: point.unit ?? options.unit,
-          x: surface.margin.left + at,
-          y: surface.margin.top + py,
+          x: margin.left + at,
+          y: margin.top + py,
         });
       }
     }
@@ -307,79 +217,48 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
         .filter((e) => e.definition)
         .map((e) => e.id),
     );
-    for (const marker of surface.plot.querySelectorAll<SVGElement>(".mtrl-scatter-chart__point")) {
+    for (const marker of plot.querySelectorAll<SVGElement>(".mtrl-scatter-chart__point")) {
       marker.classList.toggle("mtrl-chart__mark--definition", flagged.has(marker.getAttribute("data-series") ?? ""));
-    }
-  };
-
-  const renderLegend = (styles: SeriesStyle[]): void => {
-    legendHost.replaceChildren();
-    if (!frame.getOptions().legend) {
-      legendHost.hidden = true;
-      return;
-    }
-    legendHost.hidden = false;
-    const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    const legend = createLegend(styles, {
-      kind: () => "scatter",
-      label: (style) => labels.get(style.id) ?? style.id,
-    });
-    legendHost.append(legend.element);
-  };
-
-  const renderTable = (): void => {
-    const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
-      return;
-    }
-    tableHost.hidden = false;
-    const rows: { id: string; label: string; cells: Record<string, number | null> }[] = [];
-    for (const series of seriesList()) {
-      series.points.forEach((point, index) => {
-        rows.push({
-          id: point.id ?? `${series.id}:${index}`,
-          label: `${labelOf(series)} ${point.label ?? index + 1}`,
-          cells: { x: point.x, y: point.y },
-        });
-      });
-    }
-    const model = {
-      caption: options.title ?? options.ariaLabel,
-      rowHeader: "Point",
-      series: [{ id: "x", label: "X" }, { id: "y", label: "Y" }],
-      rows,
-      formats: { x: xText, y: yText } as Record<string, (value: number) => string>,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
     }
   };
 
   return {
     render() {
       const options = frame.getOptions();
-      const margin = surface.margin;
-      margin.top = 16;
-      margin.right = 12;
-      margin.left = 48 + (options.valueAxisLabel ? 18 : 0);
-      margin.bottom = 32 + (options.xAxisLabel ? 18 : 0);
+      Object.assign(surface.margin, {
+        top: 16,
+        right: 12,
+        left: 48 + (options.valueAxisLabel ? 18 : 0),
+        bottom: 32 + (options.xAxisLabel ? 18 : 0),
+      });
 
-      const styles = stylesFor(seriesList()).filter((style) =>
-        seriesList().some((entry) => entry.id === style.id));
-      renderLegend(styles);
-      renderTable();
+      const series = seriesList();
+      const styles = stylesFor(series).filter((style) => series.some((entry) => entry.id === style.id));
+      setLegend(styles, {
+        kind: () => "scatter",
+        label: (style) => {
+          const entry = series.find((s) => s.id === style.id);
+          return entry ? labelOf(entry) : style.id;
+        },
+      }, options.legend);
+      setTable(options.table ? {
+        caption: options.title ?? options.ariaLabel,
+        rowHeader: "Point",
+        series: [{ id: "x", label: "X" }, { id: "y", label: "Y" }],
+        rows: series.flatMap((s) =>
+          s.points.map((point, index) => ({
+            id: point.id ?? `${s.id}:${index}`,
+            label: `${labelOf(s)} ${point.label ?? index + 1}`,
+            cells: { x: point.x, y: point.y },
+          }))),
+        formats: { x: xText, y: yText } as Record<string, (value: number) => string>,
+      } : null);
 
       frame.sizeSurface(280);
-      draw();
+      draw(styles);
     },
     destroy() {
       explorer.destroy();
-      status.destroy();
     },
   };
 };
@@ -387,7 +266,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
 export const chartScatter: ScatterChartType = {
   name: "scatter",
   className: "mtrl-chart--scatter",
-  defaults: DEFAULT_OPTIONS,
   attributes: "x-axis-label,value-axis-label,min-tick-spacing:#,include-zero:?",
   normalizeData: normalizeScatterData,
   resolveOptions: resolveScatterOptions,

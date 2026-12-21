@@ -5,16 +5,15 @@
 // every figure carries a native data table and one keyboard-navigable point
 // explorer.
 
-import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { guardSeriesPaints } from "./shared/contrast";
-import { createLegend } from "./shared/legend";
+import { createLegendHost } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
 import { createRadialScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { finiteValue, positive } from "./config";
-import { CHART_EVENTS } from "./constants";
+import { normalizeData as normalizeRadarData, resolveOptions as resolveRadarOptions } from "./configs/radar";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -22,7 +21,6 @@ import type {
   RadarData,
   RadarDetail,
   RadarEvents,
-  RadarOptions,
   RadarResolvedOptions,
   RadarSeries,
 } from "./types";
@@ -32,57 +30,11 @@ interface PointRect {
   y: number;
 }
 
-const DEFAULT_OPTIONS: RadarResolvedOptions = {
-  ariaLabel: "Radar chart",
-  legend: true,
-  table: true,
-  height: 320,
-  minTickSpacing: 44,
-  min: 0,
-};
-
-const normalizeRadarData = (data?: RadarData): RadarData => {
-  const input: readonly RadarSeries[] = Array.isArray(data?.series) ? data.series : [];
-  const series = input
-    .filter((entry) => entry?.id && entry.values && typeof entry.values === "object")
-    .map((entry) => {
-      const values: Record<string, number | null> = {};
-      for (const [dimension, value] of Object.entries(entry.values)) {
-        if (dimension) values[dimension] = finiteValue(value);
-      }
-      return { id: entry.id, label: entry.label, values };
-    });
-  const dimensions = Array.isArray(data?.dimensions)
-    ? data.dimensions.filter((d): d is string => typeof d === "string" && d !== "")
-    : undefined;
-  return { dimensions, series };
-};
-
-const resolveRadarOptions = (
-  patched: RadarOptions = {},
-  base?: RadarResolvedOptions,
-): RadarResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  const min = patched.min === undefined ? prev.min : finiteValue(patched.min);
-  const max = patched.max === undefined ? prev.max : finiteValue(patched.max);
-  return {
-    ...prev,
-    ...patched,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
-    height: positive(patched.height, prev.height),
-    minTickSpacing: positive(patched.minTickSpacing, prev.minTickSpacing),
-    min: min ?? prev.min,
-    max: max ?? prev.max,
-  };
-};
-
 const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const status = createLiveStatus();
-  root.append(status.element);
+  const setLegend = createLegendHost(figure);
+  const setTable = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly RadarSeries[]): SeriesStyle[] => {
@@ -105,7 +57,6 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
 
   let rects = new Map<string, PointRect>();
   let pointDimensions = new Map<string, string>();
-  let table: HTMLTableElement | null = null;
 
   const positionTooltip = (detail: PointDetail): void => {
     const rect = rects.get(detail.id);
@@ -132,15 +83,14 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
     root,
     points: [],
     marker: focus,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, pointPayload(detail));
+      frame.emit("pointfocus", pointPayload(detail));
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, pointPayload(detail));
+      frame.emit("pointactivate", pointPayload(detail));
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -325,63 +275,34 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
     }
   };
 
-  const renderLegend = (styles: SeriesStyle[]): void => {
-    legendHost.replaceChildren();
-    if (!frame.getOptions().legend) {
-      legendHost.hidden = true;
-      return;
-    }
-    legendHost.hidden = false;
-    const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    const legend = createLegend(styles, { label: (style) => labels.get(style.id) ?? style.id });
-    legendHost.append(legend.element);
-  };
-
-  const renderTable = (): void => {
-    const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
-      return;
-    }
-    tableHost.hidden = false;
-    const dims = dimensions();
-    const model = {
-      caption: options.title ?? options.ariaLabel,
-      rowHeader: "Dimension",
-      series: seriesList().map((series) => ({ id: series.id, label: labelOf(series) })),
-      rows: dims.map((dimension) => ({
-        id: dimension,
-        label: dimension,
-        cells: Object.fromEntries(seriesList().map((series) => {
-          const value = series.values[dimension];
-          return [series.id, value === undefined ? null : value];
-        })),
-      })),
-      unit: options.unit,
-      format: options.formatValue,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
-  };
-
   return {
     render() {
-      const styles = stylesFor(seriesList()).filter((style) =>
-        seriesList().some((entry) => entry.id === style.id));
-      renderLegend(styles);
-      renderTable();
+      const options = frame.getOptions();
+      const series = seriesList();
+      const styles = stylesFor(series).filter((style) => series.some((entry) => entry.id === style.id));
+      const labels = new Map(series.map((s) => [s.id, labelOf(s)]));
+      setLegend(styles, { label: (style) => labels.get(style.id) ?? style.id }, options.legend);
+      setTable(options.table ? {
+        caption: options.title ?? options.ariaLabel,
+        rowHeader: "Dimension",
+        series: series.map((s) => ({ id: s.id, label: labelOf(s) })),
+        rows: dimensions().map((dimension) => ({
+          id: dimension,
+          label: dimension,
+          cells: Object.fromEntries(series.map((s) => {
+            const value = s.values[dimension];
+            return [s.id, value === undefined ? null : value];
+          })),
+        })),
+        unit: options.unit,
+        format: options.formatValue,
+      } : null);
 
       frame.sizeSurface(280);
       draw();
     },
     destroy() {
       explorer.destroy();
-      status.destroy();
     },
   };
 };
@@ -389,7 +310,6 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
 export const chartRadar: RadarChartType = {
   name: "radar",
   className: "mtrl-chart--radar",
-  defaults: DEFAULT_OPTIONS,
   attributes: "min-tick-spacing:#,min:#,max:#",
   normalizeData: normalizeRadarData,
   resolveOptions: resolveRadarOptions,

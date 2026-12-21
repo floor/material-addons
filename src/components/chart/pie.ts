@@ -5,16 +5,15 @@
 // chart; every figure carries a native data table and one keyboard-navigable
 // point explorer.
 
-import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { guardSeriesPaints } from "./shared/contrast";
-import { createLegend } from "./shared/legend";
+import { createLegendHost } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
 import { createRadialScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { positive } from "./config";
-import { CHART_EVENTS } from "./constants";
+import { normalizeData as normalizePieData, resolveOptions as resolvePieOptions } from "./configs/pie";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -22,7 +21,6 @@ import type {
   PieData,
   PieDetail,
   PieEvents,
-  PieOptions,
   PieResolvedOptions,
   PieSlice,
 } from "./types";
@@ -32,57 +30,11 @@ interface PointRect {
   y: number;
 }
 
-const DEFAULT_OPTIONS: PieResolvedOptions = {
-  doughnut: false,
-  innerRadius: 0.55,
-  ariaLabel: "Pie chart",
-  legend: true,
-  table: true,
-  height: 280,
-};
-
-const shareValue = (value: unknown): number => {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
-
-const normalizePieData = (data?: PieData): PieData => {
-  const input: readonly PieSlice[] = Array.isArray(data?.slices) ? data.slices : [];
-  return {
-    slices: input
-      .filter((slice) => slice && typeof slice.id === "string" && slice.id !== "")
-      .map((slice) => ({
-        id: slice.id,
-        label: slice.label || undefined,
-        value: shareValue(slice.value),
-        unit: slice.unit || undefined,
-      })),
-  };
-};
-
-const resolvePieOptions = (
-  patched: PieOptions = {},
-  base?: PieResolvedOptions,
-): PieResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  const ir = patched.innerRadius !== undefined ? Number(patched.innerRadius) : Number.NaN;
-  return {
-    ...prev,
-    ...patched,
-    doughnut: patched.doughnut !== undefined ? patched.doughnut === true : prev.doughnut,
-    innerRadius: Number.isFinite(ir) && ir >= 0 ? Math.min(0.95, ir) : prev.innerRadius,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
-    height: positive(patched.height, prev.height),
-  };
-};
-
 const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const status = createLiveStatus();
-  root.append(status.element);
+  const setLegend = createLegendHost(figure);
+  const setTable = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (slices: readonly PieSlice[]): SeriesStyle[] => {
@@ -110,7 +62,6 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
 
   let rects = new Map<string, PointRect>();
   let shares = new Map<string, number>();
-  let table: HTMLTableElement | null = null;
 
   const positionTooltip = (detail: PointDetail): void => {
     const rect = rects.get(detail.id);
@@ -137,15 +88,14 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
     root,
     points: [],
     marker,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, pointPayload(detail));
+      frame.emit("pointfocus", pointPayload(detail));
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, pointPayload(detail));
+      frame.emit("pointactivate", pointPayload(detail));
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -242,62 +192,33 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
     }
   };
 
-  const renderLegend = (styles: SeriesStyle[]): void => {
-    legendHost.replaceChildren();
-    if (!frame.getOptions().legend) {
-      legendHost.hidden = true;
-      return;
-    }
-    legendHost.hidden = false;
-    const labels = new Map(slices().map((slice) => [slice.id, labelOf(slice)]));
-    const legend = createLegend(styles, { label: (style) => labels.get(style.id) ?? style.id });
-    legendHost.append(legend.element);
-  };
-
-  const renderTable = (): void => {
-    const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
-      return;
-    }
-    tableHost.hidden = false;
-    const model = {
-      caption: options.title ?? options.ariaLabel,
-      rowHeader: "Slice",
-      series: [{ id: "value", label: "Value" }],
-      rows: slices().map((slice) => ({
-        id: slice.id,
-        label: labelOf(slice),
-        cells: { value: slice.value },
-      })),
-      unit: options.unit,
-      format: options.formatValue,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
-  };
-
   return {
     render() {
       const options = frame.getOptions();
       root.classList.toggle("mtrl-pie-chart--doughnut", options.doughnut);
 
-      const styles = stylesFor(slices()).filter((style) =>
-        slices().some((slice) => slice.id === style.id));
-      renderLegend(styles);
-      renderTable();
+      const list = slices();
+      const styles = stylesFor(list).filter((style) => list.some((slice) => slice.id === style.id));
+      const labels = new Map(list.map((slice) => [slice.id, labelOf(slice)]));
+      setLegend(styles, { label: (style) => labels.get(style.id) ?? style.id }, options.legend);
+      setTable(options.table ? {
+        caption: options.title ?? options.ariaLabel,
+        rowHeader: "Slice",
+        series: [{ id: "value", label: "Value" }],
+        rows: list.map((slice) => ({
+          id: slice.id,
+          label: labelOf(slice),
+          cells: { value: slice.value },
+        })),
+        unit: options.unit,
+        format: options.formatValue,
+      } : null);
 
       frame.sizeSurface(280);
       draw();
     },
     destroy() {
       explorer.destroy();
-      status.destroy();
     },
   };
 };
@@ -305,7 +226,6 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
 export const chartPie: PieChartType = {
   name: "pie",
   className: "mtrl-chart--pie",
-  defaults: DEFAULT_OPTIONS,
   attributes: "doughnut:?,inner-radius:#",
   normalizeData: normalizePieData,
   resolveOptions: resolvePieOptions,

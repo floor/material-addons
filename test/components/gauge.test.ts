@@ -1,9 +1,7 @@
 // test/components/gauge.test.ts - the single-reading gauge on the shared core
 import { beforeEach, describe, expect, test } from "bun:test";
-import { createChart, chartGauge } from "../../src/components/chart";
-import type { ChartConfig, GaugeChartType, GaugeData } from "../../src/components/chart";
-type GaugeConfig = Omit<ChartConfig<GaugeChartType>, "type">;
-const createGauge = (config: GaugeConfig = {}) => createChart({ type: chartGauge, ...config });
+import { createGauge } from "../../src/components/gauge";
+import type { GaugeConfig, GaugeData } from "../../src/components/gauge/types";
 import { installDom } from "../utils/dom";
 
 installDom();

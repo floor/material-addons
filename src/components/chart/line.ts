@@ -5,17 +5,23 @@
 // slot and their dash or hatch for the lifetime of the chart; every figure
 // carries a native data table and one keyboard-navigable point explorer.
 
-import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
-import { createLegend } from "./shared/legend";
+import { createLegendHost } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
 import { createBandScale, createLinearScale, createTimeScale, tickCount } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { finiteValue, positive } from "./config";
-import { CHART_EVENTS } from "./constants";
+import {
+  inferXScale,
+  normalizeData as normalizeLineData,
+  resolveOptions as resolveLineOptions,
+  xKey,
+  xNumber,
+  xValues,
+} from "./configs/line";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -23,7 +29,6 @@ import type {
   LineData,
   LineDetail,
   LineEvents,
-  LineOptions,
   LinePoint,
   LineResolvedOptions,
   LineSeries,
@@ -48,128 +53,14 @@ interface Segment {
   y: number;
 }
 
-const DEFAULT_OPTIONS: LineResolvedOptions = {
-  area: false,
-  ariaLabel: "Line chart",
-  legend: true,
-  table: true,
-  height: 280,
-  minTickSpacing: 44,
-  includeZero: false,
-};
-
 const isDate = (value: unknown): value is Date =>
   value instanceof Date || Object.prototype.toString.call(value) === "[object Date]";
 
-const validX = (value: unknown): LineX | null => {
-  if (typeof value === "string") return value || null;
-  if (isDate(value)) return Number.isFinite(value.getTime()) ? value : null;
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  return null;
-};
-
-const xKey = (value: LineX): string => (isDate(value) ? value.toISOString() : String(value));
-
-const xNumber = (value: LineX): number =>
-  isDate(value) ? value.getTime() : typeof value === "number" ? value : Number.NaN;
-
-const normalizeLineData = (data?: LineData): LineData => {
-  const input: readonly LineSeries[] = Array.isArray(data?.series) ? data.series : [];
-  const series = input
-    .filter((entry) => entry?.id && Array.isArray(entry.points))
-    .map((entry) => ({
-      id: entry.id,
-      label: entry.label,
-      points: entry.points
-        .map((point): LinePoint | null => {
-          const x = point ? validX(point.x) : null;
-          if (x === null) return null;
-          return {
-            id: point.id || `${xKey(x)}:${entry.id}`,
-            x,
-            y: finiteValue(point.y),
-            label: point.label,
-            unit: point.unit || undefined,
-          };
-        })
-        .filter((point): point is LinePoint => point !== null),
-    }));
-  const categories = Array.isArray(data?.categories)
-    ? data.categories.filter((c): c is string => typeof c === "string")
-    : undefined;
-  return { series, categories };
-};
-
-const inferXScale = (data: LineData): LineXScale => {
-  for (const series of data.series) {
-    for (const point of series.points) {
-      if (isDate(point.x)) return "time";
-      if (typeof point.x === "number") return "linear";
-      return "category";
-    }
-  }
-  return "category";
-};
-
-const xValues = (data: LineData, scale: LineXScale): LineX[] => {
-  if (scale === "category") {
-    const values: string[] = [];
-    const add = (value: string): void => {
-      if (!values.includes(value)) values.push(value);
-    };
-    if (data.categories) data.categories.forEach(add);
-    for (const series of data.series) {
-      for (const point of series.points) {
-        if (typeof point.x === "string") add(point.x);
-      }
-    }
-    return values;
-  }
-  const seen = new Map<string, LineX>();
-  for (const series of data.series) {
-    for (const point of series.points) {
-      const key = xKey(point.x);
-      if (!seen.has(key)) seen.set(key, point.x);
-    }
-  }
-  return [...seen.values()].sort((a, b) => xNumber(a) - xNumber(b));
-};
-
-const resolveLineOptions = (
-  patched: LineOptions = {},
-  base?: LineResolvedOptions,
-): LineResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  const domain = patched.domain === undefined
-    ? prev.domain
-    : (Array.isArray(patched.domain) && patched.domain.length === 2 && patched.domain.every(Number.isFinite)
-      ? [patched.domain[0], patched.domain[1]] as const
-      : undefined);
-  const xScale = patched.xScale === undefined
-    ? prev.xScale
-    : (patched.xScale === "category" || patched.xScale === "linear" || patched.xScale === "time"
-      ? patched.xScale
-      : undefined);
-  return {
-    ...prev,
-    ...patched,
-    area: patched.area !== undefined ? patched.area === true : prev.area,
-    xScale,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
-    height: positive(patched.height, prev.height),
-    minTickSpacing: positive(patched.minTickSpacing, prev.minTickSpacing),
-    includeZero: patched.includeZero !== undefined ? patched.includeZero !== false : prev.includeZero,
-    domain,
-  };
-};
-
 const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const status = createLiveStatus();
-  root.append(status.element);
+  const setLegend = createLegendHost(figure);
+  const setTable = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly LineSeries[]): SeriesStyle[] => {
@@ -179,7 +70,6 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     return createSeriesStyles(styleIds.map((id) => ({ id })));
   };
 
-  Object.assign(surface.margin, { top: 16, right: 12, bottom: 32, left: 48 });
   surface.svg.classList.add("mtrl-chart__plot--line");
 
   const tooltip = doc.createElement("div");
@@ -192,7 +82,6 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
 
   let rects = new Map<string, PointRect>();
   let pointXs = new Map<string, LineX>();
-  let table: HTMLTableElement | null = null;
 
   const positionTooltip = (detail: PointDetail): void => {
     const rect = rects.get(detail.id);
@@ -219,15 +108,14 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     root,
     points: [],
     marker,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, pointPayload(detail));
+      frame.emit("pointfocus", pointPayload(detail));
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, pointPayload(detail));
+      frame.emit("pointactivate", pointPayload(detail));
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -245,7 +133,7 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
       if (point?.label) return point.label;
     }
     const options = frame.getOptions();
-    return options.formatX ? options.formatX(x) : isDate(x) ? x.toLocaleDateString() : String(x);
+    return options.formatX ? options.formatX(x) : isDate(x) ? new Date(x).toLocaleDateString() : String(x);
   };
 
   const buildXAxis = (width: number): XAxis => {
@@ -294,28 +182,6 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     };
   };
 
-  const drawAxes = (
-    width: number,
-    height: number,
-    valueScale: ReturnType<typeof createLinearScale>,
-    axis: XAxis,
-  ): void => {
-    const options = frame.getOptions();
-    drawValueTicks(
-      surface.plot,
-      width,
-      height,
-      valueScale.ticks(tickCount(height, options.minTickSpacing)),
-      valueScale,
-      (tick) => (options.formatValue ? options.formatValue(tick) : String(tick)),
-    );
-    drawAxisLine(surface.plot, 0, height, width, height);
-    drawAxisTicks(surface.plot, axis.ticks, height + 18);
-    const margin = surface.margin;
-    if (options.valueAxisLabel) drawAxisTitle(surface.plot, options.valueAxisLabel, -(margin.left - 14), height / 2, true);
-    if (options.xAxisLabel) drawAxisTitle(surface.plot, options.xAxisLabel, width / 2, height + margin.bottom - 6);
-  };
-
   const segmentsOf = (
     series: LineSeries,
     values: LineX[],
@@ -340,12 +206,14 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     return segments;
   };
 
-  const draw = (): void => {
+  const draw = (styles: SeriesStyle[]): void => {
     const data = frame.getData();
     const options = frame.getOptions();
     const width = surface.plotWidth;
     const height = surface.plotHeight;
-    surface.plot.replaceChildren();
+    const plot = surface.plot;
+    const margin = surface.margin;
+    plot.replaceChildren();
     surface.svg.querySelectorAll("defs").forEach((node) => node.remove());
     rects = new Map();
     pointXs = new Map();
@@ -357,31 +225,39 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     const values = xValues(data, options.xScale ?? inferXScale(data));
     const series = seriesList();
     const maps = pointMaps(series);
-    const ids = new Set(series.map((entry) => entry.id));
-    const styles = stylesFor(series).filter((style) => ids.has(style.id));
     const styleOf = (id: string): SeriesStyle | undefined => styles.find((style) => style.id === id);
     const axis = buildXAxis(width);
 
-    let min = Number.POSITIVE_INFINITY;
-    let max = Number.NEGATIVE_INFINITY;
+    let min = Infinity;
+    let max = -Infinity;
     for (const entry of series) {
       for (const point of entry.points) {
         if (point.y === null) continue;
-        min = Math.min(min, point.y);
-        max = Math.max(max, point.y);
+        if (point.y < min) min = point.y;
+        if (point.y > max) max = point.y;
       }
     }
-    if (!Number.isFinite(min) || !Number.isFinite(max)) {
+    if (!Number.isFinite(min)) {
       min = 0;
       max = 1;
     }
-    const domain = options.domain ?? [min, max];
-    const valueScale = createLinearScale(domain, [height, 0], {
+    const valueScale = createLinearScale(options.domain ?? [min, max], [height, 0], {
       includeZero: options.domain ? false : options.includeZero,
       nice: !options.domain,
     });
 
-    drawAxes(width, height, valueScale, axis);
+    drawValueTicks(
+      plot,
+      width,
+      height,
+      valueScale.ticks(tickCount(height, options.minTickSpacing)),
+      valueScale,
+      (tick) => (options.formatValue ? options.formatValue(tick) : String(tick)),
+    );
+    drawAxisLine(plot, 0, height, width, height);
+    drawAxisTicks(plot, axis.ticks, height + 18);
+    if (options.valueAxisLabel) drawAxisTitle(plot, options.valueAxisLabel, -(margin.left - 14), height / 2, true);
+    if (options.xAxisLabel) drawAxisTitle(plot, options.xAxisLabel, width / 2, height + margin.bottom - 6);
     const hatches = options.area ? createHatches(surface.svg, styles) : new Map<string, string | null>();
     const fillOf = (id: string): string => hatches.get(id) ?? styleOf(id)?.color ?? "currentColor";
 
@@ -493,59 +369,28 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     }
   };
 
-  const renderLegend = (styles: SeriesStyle[]): void => {
-    legendHost.replaceChildren();
-    const options = frame.getOptions();
-    if (!options.legend) {
-      legendHost.hidden = true;
-      return;
-    }
-    legendHost.hidden = false;
-    const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    const legend = createLegend(styles, {
-      kind: () => (options.area ? "area" : "line"),
-      label: (style) => labels.get(style.id) ?? style.id,
-    });
-    legendHost.append(legend.element);
-  };
-
   const renderTable = (): void => {
     const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
-      return;
-    }
-    tableHost.hidden = false;
+    if (!options.table) { setTable(null); return; }
     const data = frame.getData();
-    const series = seriesList().map((entry) => ({ id: entry.id, label: labelOf(entry) }));
+    const series = seriesList();
     const scale = options.xScale ?? inferXScale(data);
-    const values = xValues(data, scale);
-    const maps = pointMaps(seriesList());
-    const rows = values.map((x) => {
-      const key = xKey(x);
-      return {
-        id: key,
-        label: labelForX(x),
-        cells: Object.fromEntries(seriesList().map((entry) => [entry.id, maps.get(entry.id)?.get(key)?.y ?? null])),
-      };
-    });
-    const rowHeader = options.xAxisLabel
-      ?? (scale === "time" ? "Date" : scale === "linear" ? "X" : "Category");
-    const model = {
+    const maps = pointMaps(series);
+    setTable({
       caption: options.title ?? options.ariaLabel,
-      rowHeader,
-      series,
-      rows,
+      rowHeader: options.xAxisLabel ?? (scale === "time" ? "Date" : scale === "linear" ? "X" : "Category"),
+      series: series.map((entry) => ({ id: entry.id, label: labelOf(entry) })),
+      rows: xValues(data, scale).map((x) => {
+        const key = xKey(x);
+        return {
+          id: key,
+          label: labelForX(x),
+          cells: Object.fromEntries(series.map((entry) => [entry.id, maps.get(entry.id)?.get(key)?.y ?? null])),
+        };
+      }),
       unit: options.unit,
       format: options.formatValue,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
+    });
   };
 
   return {
@@ -553,23 +398,29 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
       const options = frame.getOptions();
       root.classList.toggle("mtrl-line-chart--area", options.area);
 
-      const margin = surface.margin;
-      margin.top = 16;
-      margin.right = 12;
-      margin.left = 48 + (options.valueAxisLabel ? 18 : 0);
-      margin.bottom = 32 + (options.xAxisLabel ? 18 : 0);
+      Object.assign(surface.margin, {
+        top: 16,
+        right: 12,
+        left: 48 + (options.valueAxisLabel ? 18 : 0),
+        bottom: 32 + (options.xAxisLabel ? 18 : 0),
+      });
 
-      const styles = stylesFor(seriesList()).filter((style) =>
-        seriesList().some((entry) => entry.id === style.id));
-      renderLegend(styles);
+      const series = seriesList();
+      const styles = stylesFor(series).filter((style) => series.some((entry) => entry.id === style.id));
+      setLegend(styles, {
+        kind: () => (options.area ? "area" : "line"),
+        label: (style) => {
+          const entry = series.find((s) => s.id === style.id);
+          return entry ? labelOf(entry) : style.id;
+        },
+      }, options.legend);
       renderTable();
 
       frame.sizeSurface(280);
-      draw();
+      draw(styles);
     },
     destroy() {
       explorer.destroy();
-      status.destroy();
     },
   };
 };
@@ -577,7 +428,6 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
 export const chartLine: LineChartType = {
   name: "line",
   className: "mtrl-chart--line",
-  defaults: DEFAULT_OPTIONS,
   attributes: "area:?,x-scale,x-axis-label,value-axis-label,min-tick-spacing:#,include-zero:?",
   normalizeData: normalizeLineData,
   resolveOptions: resolveLineOptions,

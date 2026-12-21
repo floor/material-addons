@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { installDom } from "../utils/dom";
 import {
   chartBar,
-  chartGauge,
   chartLine,
   chartPie,
   chartRadar,
@@ -25,13 +24,13 @@ describe("<m-chart> custom element", () => {
 
   test("renders registered types, reflects shared and type attributes, and dispatches events", () => {
     const tag = defineChart({
-      types: [chartBar, chartLine, chartScatter, chartPie, chartRadar, chartGauge, chartSparkline],
+      types: [chartBar, chartLine, chartScatter, chartPie, chartRadar, chartSparkline],
     });
     expect(tag).toBe("m-chart");
 
     // Calling again with the exact same type set is idempotent.
     expect(defineChart({
-      types: [chartSparkline, chartGauge, chartRadar, chartPie, chartScatter, chartLine, chartBar],
+      types: [chartSparkline, chartRadar, chartPie, chartScatter, chartLine, chartBar],
     })).toBe("m-chart");
 
     // Calling again on the same tag with a different type set throws.
@@ -62,18 +61,16 @@ describe("<m-chart> custom element", () => {
   });
 
   test("supports a second tag with a different prefix and throws on an unregistered type", () => {
-    const tag = defineChart({ types: [chartGauge], prefix: "x" });
+    const tag = defineChart({ types: [chartPie], prefix: "x" });
     expect(tag).toBe("x-chart");
 
     const ok = document.createElement("x-chart") as ChartElement;
-    ok.setAttribute("type", "gauge");
-    ok.setAttribute("min", "0");
-    ok.setAttribute("max", "100");
-    ok.setAttribute("thresholds", "50, 80");
-    ok.data = { value: 65 };
+    ok.setAttribute("type", "pie");
+    ok.setAttribute("doughnut", "");
+    ok.data = { slices: [{ id: "a", label: "Alpha", value: 30 }, { id: "b", label: "Beta", value: 70 }] };
     document.body.appendChild(ok);
-    expect(ok.shadowRoot?.querySelector(".mtrl-chart--gauge")).toBeTruthy();
-    expect(ok.shadowRoot?.querySelectorAll(".mtrl-gauge__threshold").length).toBe(2);
+    expect(ok.shadowRoot?.querySelector(".mtrl-chart--pie")).toBeTruthy();
+    expect(ok.shadowRoot?.querySelectorAll(".mtrl-chart__mark--slice").length).toBe(2);
 
     expect(() => { ok.type = "bar"; }).toThrow(/Unknown chart type "bar".*defineChart/);
   });

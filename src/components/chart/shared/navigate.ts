@@ -7,7 +7,7 @@
 // the active point by id across updates, so a programmatic redraw preserves
 // focus, and it announces only real moves — never routine hover or resize.
 
-import { describePoint, type LiveStatus } from "./a11y";
+import { createLiveStatus, describePoint, type LiveStatus } from "./a11y";
 import type { PointDetail } from "./types";
 
 export interface ExplorerPoint {
@@ -70,7 +70,9 @@ const KEY_DIRECTIONS: Record<string, Direction> = {
 };
 
 export function createPointExplorer(options: PointExplorerOptions): PointExplorer {
-  const { root, marker, status } = options;
+  const { root, marker } = options;
+  const status = options.status === undefined ? createLiveStatus() : options.status;
+  if (options.status === undefined && status) root.append(status.element);
   let points: ExplorerPoint[] = [];
   let activeId: string | null = null;
   let destroyed = false;
@@ -272,6 +274,7 @@ export function createPointExplorer(options: PointExplorerOptions): PointExplore
       if (previousLabel === null) root.removeAttribute("aria-label");
       else root.setAttribute("aria-label", previousLabel);
       placeMarker(null);
+      if (options.status === undefined) status?.destroy();
     },
   };
 

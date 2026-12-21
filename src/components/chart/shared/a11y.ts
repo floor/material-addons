@@ -119,6 +119,32 @@ export function updateDataTable(table: HTMLTableElement, model: TableModel): voi
   }
 }
 
+/**
+ * Creates the native table host after `figure` and owns the SVG aria switch:
+ * hides the SVG when a table describes the same data, and exposes it otherwise.
+ */
+export function createTableHost(figure: HTMLElement, svg: SVGSVGElement): (model: TableModel | null) => void {
+  const host = figure.ownerDocument.createElement("div");
+  host.hidden = true;
+  figure.after(host);
+  let table: HTMLTableElement | null = null;
+  return (model) => {
+    if (!model) {
+      host.replaceChildren();
+      host.hidden = true;
+      table = null;
+      svg.removeAttribute("aria-hidden");
+      return;
+    }
+    host.hidden = false;
+    if (table) updateDataTable(table, model);
+    else host.append((table = createDataTable(model)));
+    svg.setAttribute("aria-hidden", "true");
+    svg.removeAttribute("role");
+    svg.removeAttribute("aria-label");
+  };
+}
+
 /** The visible, concise summary a figure may show above the plot. */
 export function createSummary(text: string): HTMLParagraphElement {
   const summary = document.createElement("p");

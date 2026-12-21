@@ -3,10 +3,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { JSDOM } from "jsdom";
 import { registerStyles } from "material/elements";
-import { defineChart } from "../../src/elements/chart";
-import { chartGauge } from "../../src/components/chart";
-import type { ChartComponent, GaugeChartType, GaugeData, GaugeOptions } from "../../src/components/chart";
-type GaugeComponent = ChartComponent<GaugeChartType>;
+import { defineGauge } from "../../src/elements/gauge";
+import type { GaugeComponent, GaugeData, GaugeOptions } from "../../src/components/gauge/types";
 
 let dom: JSDOM;
 const originalGlobals = new Map<string, PropertyDescriptor | undefined>();
@@ -34,8 +32,8 @@ beforeAll(() => {
     originalGlobals.set(name, Object.getOwnPropertyDescriptor(globalThis, name));
     Object.defineProperty(globalThis, name, { value, writable: true, configurable: true });
   }
-  registerStyles({ ripple: "", chart: "" });
-  defineChart({ types: [chartGauge] });
+  registerStyles({ ripple: "", gauge: "" });
+  defineGauge();
 });
 
 afterAll(() => {
@@ -57,12 +55,12 @@ type GaugeHost = HTMLElement & {
 };
 
 const mount = (): GaugeHost => {
-  document.body.innerHTML = '<m-chart type="gauge"></m-chart>';
-  return document.querySelector("m-chart") as GaugeHost;
+  document.body.innerHTML = "<m-gauge></m-gauge>";
+  return document.querySelector("m-gauge") as GaugeHost;
 };
 
 const root = (host: GaugeHost): HTMLElement =>
-  host.shadowRoot!.querySelector(".mtrl-chart--gauge") as HTMLElement;
+  host.shadowRoot!.querySelector(".mtrl-gauge") as HTMLElement;
 
 describe("<m-gauge>", () => {
   test("forwards data, options and the display attributes to one component", async () => {

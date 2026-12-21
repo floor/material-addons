@@ -5,23 +5,21 @@
 // the lifetime of the chart; every figure carries a native data table and one
 // keyboard-navigable point explorer.
 
-import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
-import { createLegend } from "./shared/legend";
+import { createLegendHost } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
 import { createBandScale, createLinearScale, tickCount } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { finiteValue, positive } from "./config";
-import { CHART_EVENTS } from "./constants";
+import { normalizeData as normalizeBarData, orderedCategories, resolveOptions as resolveBarOptions } from "./configs/bar";
 import type {
   BarChartType,
   BarData,
   BarDetail,
   BarEvents,
-  BarOptions,
   BarPoint,
   BarResolvedOptions,
   BarSeries,
@@ -34,100 +32,11 @@ interface PointRect {
   y: number;
 }
 
-const DEFAULT_OPTIONS: BarResolvedOptions = {
-  orientation: "vertical",
-  stacked: false,
-  includeZero: true,
-  height: 280,
-  minTickSpacing: 44,
-  legend: true,
-  table: true,
-  ariaLabel: "Bar chart",
-};
-
-const resolveDomain = (domain?: readonly [number, number]): readonly [number, number] | undefined =>
-  Array.isArray(domain) && domain.length === 2 && domain.every((value) => Number.isFinite(value))
-    ? [domain[0], domain[1]] as const
-    : undefined;
-
-const normalizeBarData = (data?: BarData): BarData => {
-  const input: readonly BarSeries[] = Array.isArray(data?.series) ? data.series : [];
-  const series = input
-    .filter((entry) => entry && typeof entry.id === "string" && entry.id !== "" && Array.isArray(entry.points))
-    .map((entry) => ({
-      id: entry.id,
-      label: entry.label,
-      points: entry.points
-        .filter((point) => point && typeof point.category === "string")
-        .map((point) => ({
-          id: typeof point.id === "string" && point.id !== "" ? point.id : `${point.category}:${entry.id}`,
-          category: point.category,
-          value: finiteValue(point.value),
-          label: point.label,
-          unit: typeof point.unit === "string" && point.unit !== "" ? point.unit : undefined,
-        })),
-    }));
-  const categories = Array.isArray(data?.categories)
-    ? data.categories.filter((category): category is string => typeof category === "string")
-    : undefined;
-  return { categories, series };
-};
-
-const resolveBarOptions = (
-  options: BarOptions = {},
-  previous?: BarResolvedOptions,
-): BarResolvedOptions => {
-  const base: BarResolvedOptions = previous ?? DEFAULT_OPTIONS;
-  const orientation = options.orientation === undefined
-    ? base.orientation
-    : (options.orientation === "horizontal" ? "horizontal" : "vertical");
-  return {
-    ...base,
-    ...options,
-    orientation,
-    stacked: options.stacked === undefined ? base.stacked : options.stacked === true,
-    title: options.title === undefined ? base.title : options.title || undefined,
-    summary: options.summary === undefined ? base.summary : options.summary || undefined,
-    ariaLabel: options.ariaLabel === undefined ? base.ariaLabel : String(options.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
-    unit: options.unit === undefined ? base.unit : options.unit || undefined,
-    categoryAxisLabel: options.categoryAxisLabel === undefined ? base.categoryAxisLabel : options.categoryAxisLabel || undefined,
-    valueAxisLabel: options.valueAxisLabel === undefined ? base.valueAxisLabel : options.valueAxisLabel || undefined,
-    includeZero: options.includeZero === undefined ? base.includeZero : options.includeZero !== false,
-    domain: options.domain === undefined ? base.domain : resolveDomain(options.domain),
-    height: options.height === undefined ? base.height : positive(options.height, base.height),
-    minTickSpacing: options.minTickSpacing === undefined
-      ? base.minTickSpacing
-      : positive(options.minTickSpacing, base.minTickSpacing),
-    legend: options.legend === undefined ? base.legend : options.legend !== false,
-    table: options.table === undefined ? base.table : options.table !== false,
-  };
-};
-
-const orderedCategories = (data: BarData): string[] => {
-  const seen = new Set<string>();
-  const order: string[] = [];
-  for (const key of data.categories ?? []) {
-    if (!seen.has(key)) {
-      seen.add(key);
-      order.push(key);
-    }
-  }
-  for (const series of data.series) {
-    for (const point of series.points) {
-      if (!seen.has(point.category)) {
-        seen.add(point.category);
-        order.push(point.category);
-      }
-    }
-  }
-  return order;
-};
-
 const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const status = createLiveStatus();
-  root.append(status.element);
+  const setLegend = createLegendHost(figure);
+  const setTable = createTableHost(figure, surface.svg);
 
   // The series id order is fixed at first sight, so every cue stays with its
   // series when an update adds or removes one.
@@ -139,7 +48,6 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
     return createSeriesStyles(styleIds.map((id) => ({ id })));
   };
 
-  Object.assign(surface.margin, { top: 16, right: 12, bottom: 32, left: 48 });
   surface.svg.classList.add("mtrl-chart__plot--bar");
 
   const tooltip = doc.createElement("div");
@@ -152,7 +60,6 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
 
   let rects = new Map<string, PointRect>();
   let pointCategories = new Map<string, string>();
-  let table: HTMLTableElement | null = null;
 
   const positionTooltip = (detail: PointDetail): void => {
     const rect = rects.get(detail.id);
@@ -179,15 +86,14 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
     root,
     points: [],
     marker,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, pointPayload(detail));
+      frame.emit("pointfocus", pointPayload(detail));
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, pointPayload(detail));
+      frame.emit("pointactivate", pointPayload(detail));
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -257,7 +163,7 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
     if (bottomTitle) drawAxisTitle(surface.plot, bottomTitle, width / 2, height + margin.bottom - 6);
   };
 
-  const draw = (): void => {
+  const draw = (styles: SeriesStyle[]): void => {
     const options = frame.getOptions();
     const width = surface.plotWidth;
     const height = surface.plotHeight;
@@ -272,8 +178,6 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
 
     const keys = categories();
     const series = seriesList();
-    const ids = new Set(series.map((entry) => entry.id));
-    const styles = stylesFor(series).filter((style) => ids.has(style.id));
     const horizontal = options.orientation === "horizontal";
     const stacked = options.stacked;
     const band = createBandScale(
@@ -444,46 +348,20 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
     }
   };
 
-  const renderLegend = (styles: SeriesStyle[]): void => {
-    legendHost.replaceChildren();
-    if (!frame.getOptions().legend) {
-      legendHost.hidden = true;
-      return;
-    }
-    legendHost.hidden = false;
-    const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    const legend = createLegend(styles, { label: (style) => labels.get(style.id) ?? style.id });
-    legendHost.append(legend.element);
-  };
-
   const renderTable = (): void => {
     const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
-      return;
-    }
-    tableHost.hidden = false;
-    const series = seriesList().map((entry) => ({ id: entry.id, label: labelOf(entry) }));
-    const rows = categories().map((category) => ({
-      id: category,
-      label: labelFor(category),
-      cells: Object.fromEntries(seriesList().map((entry) => [entry.id, pointAt(entry, category)?.value ?? null])),
-    }));
-    const model = {
+    setTable(options.table ? {
       caption: options.title ?? options.ariaLabel,
       rowHeader: options.categoryAxisLabel ?? "Category",
-      series,
-      rows,
+      series: seriesList().map((entry) => ({ id: entry.id, label: labelOf(entry) })),
+      rows: categories().map((category) => ({
+        id: category,
+        label: labelFor(category),
+        cells: Object.fromEntries(seriesList().map((entry) => [entry.id, pointAt(entry, category)?.value ?? null])),
+      })),
       unit: options.unit,
       format: options.formatValue,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
+    } : null);
   };
 
   return {
@@ -501,17 +379,17 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
       margin.left = (horizontalLayout ? 96 : 48) + (leftLabel ? 18 : 0);
       margin.bottom = 32 + (bottomLabel ? 18 : 0);
 
-      const styles = stylesFor(seriesList()).filter((style) =>
-        seriesList().some((entry) => entry.id === style.id));
-      renderLegend(styles);
+      const series = seriesList();
+      const styles = stylesFor(series).filter((style) => series.some((entry) => entry.id === style.id));
+      const labels = new Map(series.map((s) => [s.id, labelOf(s)]));
+      setLegend(styles, { label: (style) => labels.get(style.id) ?? style.id }, options.legend);
       renderTable();
 
       frame.sizeSurface(280);
-      draw();
+      draw(styles);
     },
     destroy() {
       explorer.destroy();
-      status.destroy();
     },
   };
 };
@@ -519,7 +397,6 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
 export const chartBar: BarChartType = {
   name: "bar",
   className: "mtrl-chart--bar",
-  defaults: DEFAULT_OPTIONS,
   attributes: "orientation,stacked:?,category-axis-label,value-axis-label,min-tick-spacing:#,include-zero:?",
   normalizeData: normalizeBarData,
   resolveOptions: resolveBarOptions,

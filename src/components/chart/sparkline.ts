@@ -5,22 +5,20 @@
 // and the native table, tooltip and keyboard point explorer match the larger
 // charts.
 
-import { createDataTable, createLiveStatus, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { guardSeriesPaints } from "./shared/contrast";
 import { createPointExplorer } from "./shared/navigate";
 import { createLinearScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { finiteValue, positive } from "./config";
-import { CHART_EVENTS } from "./constants";
+import { normalizeData as normalizeSparklineData, resolveOptions as resolveSparklineOptions } from "./configs/sparkline";
 import type {
   ChartFrame,
   ChartRenderer,
   SparklineChartType,
   SparklineData,
   SparklineEvents,
-  SparklineOptions,
   SparklinePoint,
   SparklineResolvedOptions,
 } from "./types";
@@ -30,56 +28,12 @@ interface PointRect {
   y: number;
 }
 
-const DEFAULT_OPTIONS: SparklineResolvedOptions = {
-  area: false,
-  ariaLabel: "Sparkline",
-  table: true,
-  height: 48,
-  includeZero: false,
-};
-
-const normalizeSparklineData = (data?: SparklineData): SparklineData => {
-  const input: readonly SparklinePoint[] = Array.isArray(data?.points) ? data.points : [];
-  return {
-    points: input
-      .filter((point) => point && typeof point === "object")
-      .map((point, index) => ({
-        id: point.id || `point:${index}`,
-        value: finiteValue(point.value),
-        label: point.label || undefined,
-      })),
-  };
-};
-
-const resolveSparklineOptions = (
-  patched: SparklineOptions = {},
-  base?: SparklineResolvedOptions,
-): SparklineResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  const domain = patched.domain === undefined
-    ? prev.domain
-    : (Array.isArray(patched.domain) && patched.domain.length === 2 && patched.domain.every(Number.isFinite)
-      ? [patched.domain[0], patched.domain[1]] as const
-      : undefined);
-  return {
-    ...prev,
-    ...patched,
-    area: patched.area !== undefined ? patched.area === true : prev.area,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
-    height: positive(patched.height, prev.height),
-    includeZero: patched.includeZero !== undefined ? patched.includeZero !== false : prev.includeZero,
-    domain,
-  };
-};
-
 const sparklineFeature = (
   frame: ChartFrame<SparklineData, SparklineResolvedOptions, SparklineEvents>,
 ): ChartRenderer => {
-  const { element: root, figure, tableHost, surface } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
-  const status = createLiveStatus();
-  root.append(status.element);
+  const setTable = createTableHost(figure, surface.svg);
 
   const styles = createSeriesStyles([{ id: "sparkline" }]);
   const style = styles[0];
@@ -96,7 +50,6 @@ const sparklineFeature = (
   const marker = createSvg("circle", { class: "mtrl-chart__focus", hidden: "", r: 4 }, surface.svg);
 
   let rects = new Map<string, PointRect>();
-  let table: HTMLTableElement | null = null;
 
   const positionTooltip = (detail: PointDetail): void => {
     const rect = rects.get(detail.id);
@@ -118,15 +71,14 @@ const sparklineFeature = (
     root,
     points: [],
     marker,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, detail);
+      frame.emit("pointfocus", detail);
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, detail);
+      frame.emit("pointactivate", detail);
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -259,43 +211,26 @@ const sparklineFeature = (
     }
   };
 
-  const renderTable = (): void => {
-    const options = frame.getOptions();
-    if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
-      return;
-    }
-    tableHost.hidden = false;
-    const model = {
-      caption: options.title ?? options.ariaLabel,
-      rowHeader: "Point",
-      series: [{ id: "value", label: "Value" }],
-      rows: frame.getData().points.map((point, index) => ({
-        id: point.id ?? `point:${index}`,
-        label: labelOf(point, index),
-        cells: { value: point.value },
-      })),
-      unit: options.unit,
-      format: options.formatValue,
-    };
-    if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
-  };
-
   return {
     render() {
-      renderTable();
+      const options = frame.getOptions();
+      setTable(options.table ? {
+        caption: options.title ?? options.ariaLabel,
+        rowHeader: "Point",
+        series: [{ id: "value", label: "Value" }],
+        rows: frame.getData().points.map((point, index) => ({
+          id: point.id ?? `point:${index}`,
+          label: labelOf(point, index),
+          cells: { value: point.value },
+        })),
+        unit: options.unit,
+        format: options.formatValue,
+      } : null);
       frame.sizeSurface(120);
       draw();
     },
     destroy() {
       explorer.destroy();
-      status.destroy();
     },
   };
 };
@@ -303,7 +238,6 @@ const sparklineFeature = (
 export const chartSparkline: SparklineChartType = {
   name: "sparkline",
   className: "mtrl-chart--sparkline",
-  defaults: DEFAULT_OPTIONS,
   attributes: "area:?,include-zero:?",
   normalizeData: normalizeSparklineData,
   resolveOptions: resolveSparklineOptions,

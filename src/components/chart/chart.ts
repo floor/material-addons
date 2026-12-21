@@ -9,7 +9,6 @@
 
 import { createBase, pipe, withElement, withEvents, withLifecycle } from "material/core/compose";
 import { createPlotSurface } from "./shared/svg";
-import { getChartElementConfig } from "./config";
 import type {
   AnyChartType,
   ChartBaseOptions,
@@ -17,7 +16,6 @@ import type {
   ChartConfig,
   ChartDataOf,
   ChartEventsOf,
-  ChartFrame,
   ChartResolvedOptionsOf,
 } from "./types";
 
@@ -39,11 +37,23 @@ const el = <K extends keyof HTMLElementTagNameMap>(
   return node;
 };
 
-const buildChart = <T extends AnyChartType>(
-  config: ChartConfig<T>,
-  built: ChartHost,
-): ChartComponent<T> => {
+export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): ChartComponent<T> => {
+  if (!config?.type?.feature) {
+    throw new TypeError("createChart requires a chart type");
+  }
   const type = config.type;
+  const built = pipe(
+    createBase,
+    withEvents(),
+    withElement({
+      tag: "div",
+      componentName: "chart",
+      className: [type.className, type.legacyClassName, config.className ?? config.class]
+        .flat()
+        .filter((name): name is string => typeof name === "string" && name.length > 0),
+    }),
+    withLifecycle(),
+  )(config as never) as ChartHost;
   const root = built.element;
   const doc = root.ownerDocument;
   let data: ChartDataOf<T> = type.normalizeData(config.data);
@@ -52,71 +62,49 @@ const buildChart = <T extends AnyChartType>(
 
   const title = el(doc, "h3", "mtrl-chart__title");
   const summary = el(doc, "p", "mtrl-chart__summary");
-  const legendHost = el(doc, "div");
-  legendHost.hidden = true;
   const figure = el(doc, "div", "mtrl-chart__figure");
-  const tableHost = el(doc, "div");
-  tableHost.hidden = true;
-  root.append(title, summary, legendHost, figure, tableHost);
+  root.append(title, summary, figure);
 
-  const surface = createPlotSurface(figure, {
-    decorative: (options as ChartBaseOptions).table !== false,
-  });
+  const surface = createPlotSurface(figure, { decorative: false });
 
   const emit = <K extends keyof ChartEventsOf<T> & string>(
     event: K,
     detail: ChartEventsOf<T>[K],
   ): void => {
     built.emit(event, detail);
-    const cb = event === "pointfocus"
-      ? config.onPointFocus
-      : event === "pointactivate"
-        ? config.onPointActivate
-        : undefined;
-    (cb as ((d: unknown) => void) | undefined)?.(detail);
+    ((event === "pointfocus" ? config.onPointFocus : config.onPointActivate) as ((d: unknown) => void) | undefined)?.(detail);
     (config.on?.[event] as ((d: unknown) => void) | undefined)?.(detail);
   };
 
   const sizeSurface = (minWidth = 280): void => {
-    const height = (options as ChartBaseOptions).height ?? 280;
-    const box = figure.getBoundingClientRect();
-    surface.setSize(Math.max(minWidth, Math.round(box.width || figure.clientWidth || 0)), height);
+    surface.setSize(
+      Math.max(minWidth, Math.round(figure.getBoundingClientRect().width || figure.clientWidth || 0)),
+      (options as ChartBaseOptions).height ?? 280,
+    );
   };
 
-  const frame: ChartFrame<ChartDataOf<T>, ChartResolvedOptionsOf<T>, ChartEventsOf<T>> = {
+  const renderer = type.feature({
     element: root,
-    legendHost,
     figure,
-    tableHost,
     surface,
     getData: () => data,
     getOptions: () => options,
     emit,
     sizeSurface,
-  };
-
-  const renderer = type.feature(frame);
+  });
 
   const render = (): void => {
     if (destroyed) return;
     const base = options as ChartBaseOptions;
-    const ariaLabel = base.ariaLabel ?? type.defaults.ariaLabel ?? "Chart";
+    const ariaLabel = base.ariaLabel ?? "Chart";
     root.setAttribute("aria-label", ariaLabel);
     title.hidden = !base.title;
     if (base.title) title.textContent = base.title;
     summary.hidden = !base.summary;
     if (base.summary) summary.textContent = base.summary;
-    if (base.height !== undefined) figure.style.height = `${base.height}px`;
-
-    if (base.table !== false) {
-      surface.svg.setAttribute("aria-hidden", "true");
-      surface.svg.removeAttribute("role");
-      surface.svg.removeAttribute("aria-label");
-    } else {
-      surface.svg.removeAttribute("aria-hidden");
-      surface.svg.setAttribute("role", "img");
-      surface.svg.setAttribute("aria-label", ariaLabel);
-    }
+    if (base.height) figure.style.height = `${base.height}px`;
+    surface.svg.setAttribute("role", "img");
+    surface.svg.setAttribute("aria-label", ariaLabel);
 
     renderer.render();
   };
@@ -124,23 +112,22 @@ const buildChart = <T extends AnyChartType>(
   const observer = surface.observe(render);
   render();
 
+  const refresh = (): ChartComponent<T> => (render(), api);
+
   const api: ChartComponent<T> = {
     element: root,
     update(next) {
       if (next.data !== undefined) data = type.normalizeData(next.data);
       if (next.options !== undefined) options = type.resolveOptions(next.options, options);
-      render();
-      return api;
+      return refresh();
     },
     setData(nextData) {
       data = type.normalizeData(nextData);
-      render();
-      return api;
+      return refresh();
     },
     setOptions(nextOptions) {
       options = type.resolveOptions(nextOptions, options);
-      render();
-      return api;
+      return refresh();
     },
     getData: () => data,
     getOptions: () => options,
@@ -164,19 +151,6 @@ const buildChart = <T extends AnyChartType>(
   };
 
   return api;
-};
-
-export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): ChartComponent<T> => {
-  if (!config?.type?.feature) {
-    throw new TypeError("createChart requires a chart type");
-  }
-  const built = pipe(
-    createBase,
-    withEvents(),
-    withElement(getChartElementConfig(config.type, config.className ?? config.class)),
-    withLifecycle(),
-  )(config as never) as ChartHost;
-  return buildChart(config, built);
 };
 
 export default createChart;
