@@ -18,9 +18,7 @@
     "  StepperEvents,",
     "  StepperLabelPlacement,",
     "  StepperOrientation,",
-    "  StepperOrientationChangeEvent,",
     "  StepperResetEvent,",
-    "  StepperResolvedOrientation,",
     "} from \"./stepper/types\";"
   ],
   "public": true,

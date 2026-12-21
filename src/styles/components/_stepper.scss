@@ -40,6 +40,7 @@
   --mtrl-stepper-disabled-opacity: 0.38;
 
   display: block;
+  container-type: inline-size;
   color: var(--mtrl-stepper-label-inactive-color);
   font-family: var(--mtrl-ref-typeface-plain, Roboto, sans-serif);
   font-size: var(--mtrl-sys-typescale-body-medium-size, 0.875rem);
@@ -58,24 +59,27 @@
 }
 
 .mtrl-stepper__list {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(var(--_stepper-gaps, 1), auto 1fr) auto;
+  align-items: center;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.mtrl-stepper__list[data-steps="0"],
+.mtrl-stepper__list[data-steps="1"] {
+  grid-template-columns: auto;
+}
+
 .mtrl-stepper__item {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  min-width: 0;
+  display: contents;
 }
 
 .mtrl-stepper__header {
+  grid-row: 1;
   position: relative;
   display: flex;
-  flex: 1;
   align-items: center;
   gap: var(--mtrl-stepper-header-gap);
   min-width: 0;
@@ -213,11 +217,12 @@
 }
 
 .mtrl-stepper__panel {
+  grid-row: 2;
+  grid-column: 1 / -1;
   padding: var(--mtrl-stepper-panel-padding);
 }
 
-.mtrl-stepper__panel[hidden],
-.mtrl-stepper__panel-wrapper[hidden] {
+.mtrl-stepper__panel[hidden] {
   display: none !important;
 }
 
@@ -248,54 +253,56 @@
   align-items: center;
 }
 
-// Keep each full header at its natural width. Only the items with rails
-// grow, so the rails share spare space while their minimum length still counts
-// toward the row's footprint.
-.mtrl-stepper--horizontal.mtrl-stepper--display-labels {
+// Horizontal grid: headers and connectors sit on row 1; the active panel spans
+// row 2 across the full width.
+.mtrl-stepper--horizontal .mtrl-stepper__connector {
+  grid-row: 1;
+}
+
+@mixin stepper-vertical {
+  .mtrl-stepper__list,
   .mtrl-stepper__item {
-    flex: 1 0 max-content;
-  }
-
-  .mtrl-stepper__item:last-child {
-    flex-grow: 0;
-  }
-
-  .mtrl-stepper__header {
-    flex: none;
-    inline-size: max-content;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .mtrl-stepper__connector {
-    flex: 1 0 auto;
+    width: var(--mtrl-stepper-connector-thickness);
+    min-width: 0;
+    min-height: 16px;
+    margin-block: 4px;
+    margin-inline: calc(var(--mtrl-stepper-header-padding) + var(--mtrl-stepper-indicator-size) / 2) 0;
+    align-self: flex-start;
   }
 }
 
 // Vertical: each header over its own panel, with the rail down the items
-.mtrl-stepper--vertical .mtrl-stepper__list,
-.mtrl-stepper--vertical .mtrl-stepper__item {
-  flex-direction: column;
-  align-items: stretch;
+.mtrl-stepper--vertical {
+  @include stepper-vertical;
 }
 
-.mtrl-stepper--vertical .mtrl-stepper__item {
-  flex: none;
+// Auto: horizontal above 600px, vertical below 600px by container query
+.mtrl-stepper--auto {
+  @container (max-width: 599px) {
+    @include stepper-vertical;
+
+    &.mtrl-stepper--label-bottom .mtrl-stepper__header {
+      flex-direction: row;
+      gap: var(--mtrl-stepper-header-gap);
+      padding: var(--mtrl-stepper-header-padding);
+      text-align: start;
+    }
+
+    &.mtrl-stepper--label-bottom .mtrl-stepper__label-group {
+      align-items: flex-start;
+    }
+  }
 }
 
-.mtrl-stepper--vertical .mtrl-stepper__header {
-  flex: none;
-}
-
-.mtrl-stepper--vertical .mtrl-stepper__connector {
-  width: var(--mtrl-stepper-connector-thickness);
-  min-width: 0;
-  min-height: 16px;
-  margin-block: 4px;
-  margin-inline: 0;
-  align-self: flex-start;
-  margin-inline-start: calc(var(--mtrl-stepper-header-padding) + var(--mtrl-stepper-indicator-size) / 2);
-}
-
-.mtrl-stepper--vertical .mtrl-stepper__panel-wrapper {
+// Compact progress display: the headers and connectors are hidden by attribute,
+// leaving only the active panel visible inside the list.
+.mtrl-stepper--display-progress .mtrl-stepper__list {
   display: block;
 }
 

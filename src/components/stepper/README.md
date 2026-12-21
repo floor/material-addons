@@ -42,7 +42,6 @@ Each callback named after an event takes its payload; the table lists them all.
 | `complete` | The last step is reached | No |
 | `error` | A validation stage failed | No |
 | `reset` | `reset()` ran | No |
-| `orientationchange` | An auto layout switched | No |
 
 ## Progress display
 
@@ -86,7 +85,6 @@ The element takes the factory's options as attributes:
 |-----------|--------|
 | `value` | A step's value; the live model |
 | `orientation` | `horizontal`, `vertical` or `auto` |
-| `auto-breakpoint` | A width in pixels, `600` by default |
 | `linear` | Present for linear progression |
 | `label-placement` | `end` or `bottom` |
 | `no-report-validity` | Present to skip `reportValidity()` |

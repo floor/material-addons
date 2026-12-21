@@ -105,7 +105,6 @@ const stepperSpec = {
         if (value !== null) c.setOrientation(value as StepperOrientation);
       },
     },
-    "auto-breakpoint": { type: "number", config: "autoBreakpoint" },
     linear: { type: "boolean", config: "linear", update: (c: StepperComponent, value: StepperAttributeValue) => void c.setLinear(!!value) },
     "label-placement": { type: "string", config: "labelPlacement" },
     // The opt-out reaches the factory through `config(host)`; a change rebuilds
@@ -144,7 +143,6 @@ const stepperSpec = {
     "setStepState",
     "setOrientation",
     "setDisplay",
-    "getResolvedOrientation",
     "setLinear",
     "enable",
     "disable",
@@ -154,8 +152,6 @@ const stepperSpec = {
     change: {},
     complete: {},
     reset: {},
-    // A layout change is a state of the element, not of its value
-    orientationchange: { state: true },
     // `error` is bridged in setup as `validationerror`: any DOM event named
     // `error`, bubbling or not, reaches every window capture listener (a page's
     // monitoring, a dev overlay) as if the page had thrown.
@@ -205,7 +201,7 @@ export type StepperElementEventMap = {
 };
 
 export const stepperElementEventNames = [
-  "beforechange", "change", "complete", "reset", "orientationchange", "validationerror",
+  "beforechange", "change", "complete", "reset", "validationerror",
 ] as const satisfies readonly (keyof StepperElementEventMap)[];
 
 export interface StepperElement extends HTMLElement {
@@ -219,7 +215,6 @@ export interface StepperElement extends HTMLElement {
   readonly dirty: boolean;
   value: string | null;
   orientation: string | null;
-  autoBreakpoint: number | null;
   linear: boolean;
   labelPlacement: string | null;
   noReportValidity: boolean;
@@ -242,7 +237,6 @@ export interface StepperElement extends HTMLElement {
   ) => StepperComponent;
   setOrientation: (orientation: StepperOrientation) => StepperComponent;
   setDisplay: (display: NonNullable<StepperConfig["display"]> | null) => StepperComponent;
-  getResolvedOrientation: () => "horizontal" | "vertical";
   setLinear: (linear: boolean) => StepperComponent;
   enable: () => StepperComponent;
   disable: () => StepperComponent;
