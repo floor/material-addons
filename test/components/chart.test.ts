@@ -5,7 +5,16 @@ import { createLineChart } from "../../src/components/line-chart";
 import { createScatterChart } from "../../src/components/scatter-chart";
 import { createPieChart } from "../../src/components/pie-chart";
 import { createRadarChart } from "../../src/components/radar-chart";
-import { createChart, chartBar, chartLine, chartScatter, chartPie, chartRadar } from "../../src/components/chart";
+import { createSparkline } from "../../src/components/sparkline";
+import {
+  createChart,
+  chartBar,
+  chartLine,
+  chartScatter,
+  chartPie,
+  chartRadar,
+  chartSparkline,
+} from "../../src/components/chart";
 import type {
   BarChartType,
   BarData,
@@ -22,6 +31,7 @@ import type {
   ScatterData,
   ScatterDetail,
   ScatterOptions,
+  SparklineOptions,
 } from "../../src/components/chart";
 import { installDom } from "../utils/dom";
 
@@ -1157,6 +1167,46 @@ describe("seeded config parity (old vs new)", () => {
       );
     }
   });
+
+  test("sparkline: 200 seeded configs match createSparkline", () => {
+    const rng = createRng(0x59a20007);
+    for (let i = 0; i < 200; i++) {
+      const points = Array.from({ length: Math.floor(rng() * 5) }, (_, pi) => obj([
+        ["id", dirty(rng, () => `pt${pi}`)],
+        ["value", dirty(rng, () => Math.round(rng() * 30) - 5)],
+        ["label", dirty(rng, () => `P${pi}`)],
+      ]));
+      const cfg = obj([
+        ["data", obj([["points", dirty(rng, () => points)]])],
+        ["options", genOptions<SparklineOptions>(rng, {
+          area: () => rng() < 0.5,
+          title: () => "Trend",
+          summary: () => "Summary",
+          ariaLabel: () => "Custom sparkline",
+          unit: () => "ms",
+          formatValue: () => fmtVal(rng),
+          table: () => rng() < 0.5,
+          height: () => 56,
+          includeZero: () => rng() < 0.5,
+          domain: () => pick(rng, [[0, 50], [5, 5], [-10, 20]]),
+        })],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      runPair(
+        () => createSparkline(cfg as never),
+        () => createChart({ type: chartSparkline, ...(cfg as never) }),
+        (el) => ({
+          ...snapCommon(el, "mtrl-chart--sparkline"),
+          dots: [...el.querySelectorAll(".mtrl-chart__dot")].map((d) => ({
+            point: d.getAttribute("data-point"),
+            cx: d.getAttribute("cx"),
+            cy: d.getAttribute("cy"),
+          })),
+        }),
+      );
+    }
+  });
 });
 
 describe("chartPie", () => {
@@ -1307,6 +1357,91 @@ describe("chartPie and chartRadar parity", () => {
     for (const c of cases) {
       const legacy = createRadarChart(c as never);
       const unified = createChart({ type: chartRadar, ...(c as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
+  });
+});
+
+describe("chartSparkline", () => {
+  test("draws line and area segments with null gaps, table and point navigation", () => {
+    const chart = createChart({
+      type: chartSparkline,
+      data: {
+        points: [
+          { id: "p1", value: 10, label: "Mon" },
+          { id: "p2", value: null, label: "Tue" },
+          { id: "p3", value: 25, label: "Wed" },
+        ],
+      },
+      options: { area: true, unit: "ms" },
+    });
+    document.body.appendChild(chart.element);
+    expect(chart.element.classList.contains("mtrl-chart--sparkline")).toBe(true);
+    expect(chart.element.classList.contains("mtrl-sparkline")).toBe(true);
+    expect(chart.element.querySelector(".mtrl-chart__mark--line")?.getAttribute("data-segments")).toBe("2");
+    expect(chart.element.querySelectorAll(".mtrl-chart__mark--area").length).toBe(2);
+    expect(chart.element.querySelectorAll(".mtrl-chart__dot").length).toBe(2);
+    const table = chart.element.querySelector("table");
+    expect(table?.tBodies[0].rows.length).toBe(3);
+    expect(table?.tBodies[0].rows[1].cells[1].textContent).toBe("—");
+    const focused: string[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail.id));
+    chart.element.focus();
+    expect(focused[0]).toBe("p1");
+    chart.destroy();
+  });
+
+  test("draws the same data, options, attributes and markup as createSparkline across clean and dirty configs", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--sparkline").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      line: el.querySelector(".mtrl-chart__mark--line")?.getAttribute("d"),
+      areas: [...el.querySelectorAll(".mtrl-chart__mark--area")].map((m) => m.getAttribute("d")),
+      dots: [...el.querySelectorAll(".mtrl-chart__dot")].map((d) => ({
+        point: d.getAttribute("data-point"),
+        cx: d.getAttribute("cx"),
+        cy: d.getAttribute("cy"),
+      })),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const base = {
+      points: [
+        { id: "p1", value: 10, label: "Mon" },
+        { id: "p2", value: null, label: "Tue" },
+        { id: "p3", value: 25, label: "Wed" },
+      ],
+    };
+    const cases: Record<string, unknown>[] = [
+      { data: base, options: { title: "Trend", unit: "ms" } },
+      { data: base, options: { area: true, includeZero: true, domain: [0, 30] } },
+      {
+        data: {
+          points: [
+            { id: "", value: "12", label: "" },
+            { value: null },
+            { id: 99, value: Number.NaN, label: 123 },
+            { id: "ok", value: 20, label: "Thu" },
+          ],
+        },
+      },
+      { data: base, options: { title: "Trend", domain: [5, 5], table: false } },
+      { data: base, options: { area: "true", table: 0, includeZero: undefined, height: "64" } },
+      { data: base, options: { area: 0, table: "true", includeZero: 0 } },
+      { data: base, class: ["a-class", "b-class"] },
+      { data: base, className: "cn-single" },
+      { data: { points: [] } },
+    ];
+    for (const c of cases) {
+      const legacy = createSparkline(c as never);
+      const unified = createChart({ type: chartSparkline, ...(c as never) });
       document.body.append(legacy.element, unified.element);
       expect(unified.getData()).toEqual(legacy.getData());
       expect(unified.getOptions()).toEqual(legacy.getOptions());

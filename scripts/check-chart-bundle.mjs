@@ -67,6 +67,13 @@ const CASES = [
     baselineBytes: 8599,
     sampleData: "{ series: [] }",
   },
+  {
+    name: "sparkline",
+    exportName: "chartSparkline",
+    marker: "mtrl-chart--sparkline",
+    baselineBytes: 7237,
+    sampleData: "{ points: [] }",
+  },
 ];
 
 const work = mkdtempSync(join(tmpdir(), "mtrl-chart-bundle-"));

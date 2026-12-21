@@ -415,3 +415,47 @@ export interface RadarEvents extends Record<string, unknown> {
 
 export type RadarChartType = ChartType<RadarData, RadarOptions, RadarDetail, RadarEvents, RadarResolvedOptions>;
 
+// ---------------------------------------------------------------------------
+// Sparkline chart types
+// ---------------------------------------------------------------------------
+
+export interface SparklinePoint {
+  id?: string;
+  value: number | null;
+  label?: string;
+}
+
+export interface SparklineData {
+  points: readonly SparklinePoint[];
+}
+
+export interface SparklineOptions extends ChartBaseOptions {
+  area?: boolean;
+  unit?: string;
+  formatValue?: (value: number) => string;
+  includeZero?: boolean;
+  domain?: readonly [number, number];
+}
+
+export interface SparklineResolvedOptions extends SparklineOptions {
+  area: boolean;
+  ariaLabel: string;
+  table: boolean;
+  height: number;
+  includeZero: boolean;
+}
+
+export type SparklineDetail = PointDetail;
+
+export interface SparklineEvents extends Record<string, unknown> {
+  pointfocus: SparklineDetail;
+  pointactivate: SparklineDetail;
+}
+
+export type SparklineChartType = ChartType<
+  SparklineData,
+  SparklineOptions,
+  SparklineDetail,
+  SparklineEvents,
+  SparklineResolvedOptions
+>;

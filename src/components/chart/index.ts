@@ -6,6 +6,7 @@ export { chartLine } from "./line";
 export { chartScatter } from "./scatter";
 export { chartPie } from "./pie";
 export { chartRadar } from "./radar";
+export { chartSparkline } from "./sparkline";
 export type {
   AnyChartType,
   BarChartType,
@@ -61,4 +62,11 @@ export type {
   ScatterPoint,
   ScatterResolvedOptions,
   ScatterSeries,
+  SparklineChartType,
+  SparklineData,
+  SparklineDetail,
+  SparklineEvents,
+  SparklineOptions,
+  SparklinePoint,
+  SparklineResolvedOptions,
 } from "./types";

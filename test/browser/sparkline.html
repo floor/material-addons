@@ -16,7 +16,7 @@
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
-  import { createSparkline } from "material-addons/components/sparkline";
+  import { createChart, chartSparkline } from "material-addons/components/chart";
   import { defineSparkline } from "material-addons/elements/sparkline";
   import "material-addons/elements/css/sparkline";
 
@@ -36,7 +36,8 @@
   const events = [];
   const mount = (hostId, chartData, options) => {
     const host = document.getElementById(hostId);
-    const chart = createSparkline({
+    const chart = createChart({
+      type: chartSparkline,
       data: chartData,
       options: { unit: "M", summary: "Revenue trend.", ...options },
     });
