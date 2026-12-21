@@ -1,6 +1,5 @@
 // src/components/chart/config.ts
 
-import { CHART_COMPONENT, CHART_PREFIX } from "./constants";
 import type { AnyChartType } from "./types";
 
 export const positive = (value: unknown, fallback: number): number => {
@@ -16,11 +15,8 @@ export const finiteValue = (value: unknown): number | null => {
 
 export const getChartElementConfig = (type: AnyChartType, extraClass?: string) => ({
   tag: "section",
-  prefix: CHART_PREFIX,
-  componentName: CHART_COMPONENT,
+  prefix: "mtrl",
+  componentName: "chart",
   className: [type.className, type.legacyClassName, extraClass].filter(Boolean).join(" ") || undefined,
-  attributes: {
-    role: "region",
-    "aria-label": type.defaults.ariaLabel ?? "Chart",
-  },
+  attributes: { role: "region" },
 });
