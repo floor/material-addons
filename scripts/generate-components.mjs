@@ -106,25 +106,6 @@ export function publishedExports(exports, rootDir = root) {
   return Object.fromEntries(published);
 }
 
-export function renderReadme(rootDir = root) {
-  const components = readComponents(rootDir);
-  const source = read(rootDir, "README.md");
-  const [beforeEntries, entries] = source.split("## Entry points\n");
-  const overview = "`material-addons` |\n";
-  const overviewStart = entries?.indexOf(overview);
-  assert.ok(overviewStart >= 0, "Missing README entry points overview");
-  const afterOverview = overviewStart + overview.length;
-  const rows = components.flatMap(({ docs = [] }) => docs).join("\n");
-  const withRows = beforeEntries + "## Entry points\n" +
-    entries.slice(0, afterOverview) + (rows ? rows + "\n" : "") + entries.slice(afterOverview);
-
-  const sections = components.flatMap(({ slug }) => {
-    const path = `src/components/${slug}/README.md`;
-    return existsSync(join(rootDir, path)) ? [read(rootDir, path).trim()] : [];
-  });
-  return sections.length ? withRows.replace("## Layout\n", sections.join("\n\n") + "\n\n## Layout\n") : withRows;
-}
-
 export function componentChecks(rootDir = root) {
   const checks = readComponents(rootDir).flatMap(({ slug, checks = [] }) => checks.map(entry => {
     if (entry.run) return { ...entry, script: `check:${slug}`, command: entry.run };
@@ -163,9 +144,6 @@ function checkSource(rootDir) {
     if (script === "check:charts" || script === "readme:check") continue;
     assert.ok(!Object.hasOwn(pkg.scripts, script), `Remove generated check from package.json: ${script}`);
   }
-  const readme = read(rootDir, "README.md").split("## Entry points\n")[1]?.split("## Upgrading\n")[0];
-  const rows = readComponents(rootDir).flatMap(({ docs = [] }) => docs);
-  assert.ok(rows.every(row => !readme?.includes(row)), "Remove generated component entry rows from README.md");
   const workflow = read(rootDir, ".github/workflows/ci.yml");
   assert.ok(!workflow.includes("BEGIN GENERATED COMPONENT CHECKS"), "Remove generated component checks from CI");
 }

@@ -34,10 +34,6 @@
       "@forward \"./components/event-calendar\";"
     ]
   ],
-  "docs": [
-    "| The event calendar factory and types | `material-addons/components/event-calendar` |",
-    "| The event calendar element and its shadow styles | `material-addons/elements/event-calendar`, `material-addons/elements/css/event-calendar` |"
-  ],
   "checks": [
     {
       "order": 23.98,

@@ -1,4 +1,5 @@
-// Run the README's examples the way a reader does, against the packed package.
+// Run the examples of the README, of each component's README and of the guides in
+// docs/ the way a reader does, against the packed package.
 //
 // A fence under one of these marks, on the line above it, is checked:
 //
@@ -20,8 +21,9 @@
 // the check: an example added without its mark would otherwise ship unchecked. A
 // `bash` fence needs no mark. Also checked, without a browser: every `material-addons` and `material` specifier in a fence or in
 // inline code resolves from the packed package; every `createX` named in inline
-// code is an export of one of this package's entries; relative links name a file
-// of the repository and anchors a heading of the README; the install line names
+// code is an export of one of this package's entries; relative links, and links to
+// this repository's main branch, name a file of it; anchors name a heading of their
+// own page; every component has a page the README links to; the install line names
 // the tags npm has the versions under.
 //
 // Readability, as material's README: no paragraph or list item over 440
@@ -33,97 +35,127 @@
 //   node scripts/check-readme.mjs            (after `bun run build --production`)
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { build, preview } from "vite";
 import { chromium } from "playwright";
 import { releasePack } from "./release-pack.mjs";
-import { renderReadme } from "./generate-components.mjs";
 
-const FILE = "README.md";
+const README = "README.md";
+const REPOSITORY = "https://github.com/floor/material-addons/blob/main/";
 const MAX_PARAGRAPH = 440;
 const MAX_SPANS = 2;
 const root = process.cwd();
-const text = renderReadme(root);
 const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const failures = [];
 const fail = (message) => { failures.push(message); };
 /** The languages of code a reader can copy and run; a shell command is not one. */
 const CODE = ["javascript", "js", "typescript", "ts", "tsx", "jsx", "html"];
 
-// ── The fences and the prose ──────────────────────────────────────
-const lines = text.split("\n");
+// ── The pages ─────────────────────────────────────────────────────
+const components = readdirSync(join(root, "src/components"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+const componentPages = components.map((name) => `src/components/${name}/README.md`);
+for (const page of componentPages) if (!existsSync(join(root, page))) fail(`${page} is missing: every component has its own page`);
+const pages = [README, ...componentPages.filter((page) => existsSync(join(root, page))),
+  ...readdirSync(join(root, "docs")).filter((name) => name.endsWith(".md") && !name.endsWith("-contract.md")).sort().map((name) => `docs/${name}`)];
+
 const blocks = [];
-const proseLines = [];
-for (let index = 0; index < lines.length; index++) {
-  const open = /^```(\w+)\s*$/.exec(lines[index]);
-  if (!open) { proseLines.push(lines[index]); continue; }
-  const start = index;
-  const code = [];
-  for (index++; index < lines.length && lines[index] !== "```"; index++) code.push(lines[index]);
-  assert(index < lines.length, `${FILE}:${start + 1}: the code block is not closed`);
-  const mark = /^<!-- example: (.+) -->$/.exec(lines[start - 1] ?? "")?.[1];
-  const shows = mark === undefined ? undefined : /^run, shows "([^"]+)"$/.exec(mark)?.[1];
-  assert(mark === undefined || mark === "continues" || mark === "fragment" || shows !== undefined,
-    `${FILE}:${start}: the mark is \`example: run, shows "<visible text>"\`, \`example: continues\` or \`example: fragment\`, not "${mark}"`);
-  // Code a reader can copy is never skipped in silence: it runs, or it says it is a fragment.
-  if (mark === undefined && CODE.includes(open[1])) {
-    fail(`${FILE}:${start + 1}: a \`${open[1]}\` fence with no mark. Put \`<!-- example: run, shows "…" -->\`, \`<!-- example: continues -->\` or \`<!-- example: fragment -->\` on the line above it`);
-  }
-  blocks.push({ line: start + 1, lang: open[1], code: code.join("\n"), shows, continues: mark === "continues" });
-}
-const prose = proseLines.join("\n");
-const spans = [...prose.matchAll(/`([^`\n]+)`/g)].map((match) => match[1]);
-const links = [...prose.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]);
-const slug = (heading) => heading.trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, "").replace(/ /g, "-");
-const slugs = new Set([...prose.matchAll(/^#{1,6} (.+)$/gm)].map((match) => slug(match[1])));
-
-// A whole example with the fences that continue it.
+const spans = [];
 const examples = [];
-for (const block of blocks) {
-  if (block.continues) {
-    const previous = examples.at(-1);
-    assert(previous && previous.last === blocks[blocks.indexOf(block) - 1], `${FILE}:${block.line}: nothing for this fence to continue`);
-    previous.code += `\n${block.code}`;
-    previous.last = block;
-  } else if (block.shows !== undefined) {
-    examples.push({ line: block.line, shows: block.shows, code: block.code, last: block });
-  }
-}
-assert(examples.length, `${FILE} has no example marked to run`);
+let linkCount = 0;
+let unitCount = 0;
+for (const FILE of pages) readPage(FILE, readFileSync(join(root, FILE), "utf8"));
+assert(examples.length, "no example is marked to run");
 
-// ── Readability ───────────────────────────────────────────────────
-const units = prose.split(/\n{2,}/).flatMap((paragraph) => /^- /m.test(paragraph) ? paragraph.split(/\n(?=- )/) : [paragraph])
-  .map((unit) => unit.trim()).filter((unit) => unit && !/^(?:#|\||<!--)/.test(unit));
-for (const unit of units) {
-  const rendered = unit.replace(/\]\([^)]*\)/g, "]").replace(/[`*[\]]/g, "").replace(/\s+/g, " ");
-  const start = `"${rendered.slice(0, 50)}…"`;
-  if (rendered.length > MAX_PARAGRAPH) fail(`${start} is ${rendered.length} characters as rendered: over ${MAX_PARAGRAPH}, about four lines`);
-  for (const sentence of unit.split(/(?<=[.:;?!])\s+/)) {
-    const count = sentence.match(/`[^`\n]+`/g)?.length ?? 0;
-    if (count > MAX_SPANS) fail(`${start} has a sentence with ${count} code spans, more than ${MAX_SPANS}`);
+/** Read one page: its fences, its examples, its prose and its links. */
+function readPage(FILE, text) {
+  // ── The fences and the prose ──────────────────────────────────────
+  const lines = text.split("\n");
+  const pageBlocks = [];
+  const proseLines = [];
+  for (let index = 0; index < lines.length; index++) {
+    const open = /^```(\w+)\s*$/.exec(lines[index]);
+    if (!open) { proseLines.push(lines[index]); continue; }
+    const start = index;
+    const code = [];
+    for (index++; index < lines.length && lines[index] !== "```"; index++) code.push(lines[index]);
+    assert(index < lines.length, `${FILE}:${start + 1}: the code block is not closed`);
+    const mark = /^<!-- example: (.+) -->$/.exec(lines[start - 1] ?? "")?.[1];
+    const shows = mark === undefined ? undefined : /^run, shows "([^"]+)"$/.exec(mark)?.[1];
+    assert(mark === undefined || mark === "continues" || mark === "fragment" || shows !== undefined,
+      `${FILE}:${start}: the mark is \`example: run, shows "<visible text>"\`, \`example: continues\` or \`example: fragment\`, not "${mark}"`);
+    // Code a reader can copy is never skipped in silence: it runs, or it says it is a fragment.
+    if (mark === undefined && CODE.includes(open[1])) {
+      fail(`${FILE}:${start + 1}: a \`${open[1]}\` fence with no mark. Put \`<!-- example: run, shows "…" -->\`, \`<!-- example: continues -->\` or \`<!-- example: fragment -->\` on the line above it`);
+    }
+    pageBlocks.push({ line: start + 1, lang: open[1], code: code.join("\n"), shows, continues: mark === "continues" });
   }
-}
+  const prose = proseLines.join("\n");
+  spans.push(...[...prose.matchAll(/`([^`\n]+)`/g)].map((match) => match[1]));
+  const links = [...prose.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]);
+  const slug = (heading) => heading.trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, "").replace(/ /g, "-");
+  const slugs = new Set([...prose.matchAll(/^#{1,6} (.+)$/gm)].map((match) => slug(match[1])));
 
-// ── Links ─────────────────────────────────────────────────────────
-for (const link of links) {
-  if (link.startsWith("#")) {
-    if (!slugs.has(link.slice(1))) fail(`${link} names no heading of ${FILE}`);
-  } else if (!/^https?:\/\//.test(link) && !existsSync(join(root, link.split("#")[0]))) {
-    fail(`${link} names no file of the repository`);
+  // A whole example with the fences that continue it.
+  for (const block of pageBlocks) {
+    if (block.continues) {
+      const previous = examples.at(-1);
+      assert(previous && previous.last === pageBlocks[pageBlocks.indexOf(block) - 1], `${FILE}:${block.line}: nothing for this fence to continue`);
+      previous.code += `\n${block.code}`;
+      previous.last = block;
+    } else if (block.shows !== undefined) {
+      examples.push({ file: FILE, line: block.line, shows: block.shows, code: block.code, last: block });
+    }
   }
-}
+  blocks.push(...pageBlocks);
 
-// ── The install line ──────────────────────────────────────────────
-// While material 3 is a pre-release it installs from the `next` tag; once
-// package.json's peer range no longer names a pre-release, the tag goes.
-const peer = manifest.peerDependencies.material;
-const tag = /^\d+\.\d+\.\d+$/.test(peer) ? `@${peer}` : /-/.test(peer) ? "@next" : "";
-const install = `npm install material-addons material${tag}`;
-const installed = text.split("<!-- install -->")[1]?.split("<!-- /install -->")[0]?.split("\n").filter((line) => line.startsWith("npm install"));
-if (!installed || installed.length !== 1 || installed[0] !== install) {
-  fail(`the install line is ${JSON.stringify(installed)}; the peer range is ${peer}, so it is "${install}"`);
+  // ── Readability ───────────────────────────────────────────────────
+  const units = prose.split(/\n{2,}/).flatMap((paragraph) => /^- /m.test(paragraph) ? paragraph.split(/\n(?=- )/) : [paragraph])
+    .map((unit) => unit.trim()).filter((unit) => unit && !/^(?:#|\||<!--)/.test(unit));
+  for (const unit of units) {
+    const rendered = unit.replace(/\]\([^)]*\)/g, "]").replace(/[`*[\]]/g, "").replace(/\s+/g, " ");
+    const start = `${FILE}: "${rendered.slice(0, 50)}…"`;
+    if (rendered.length > MAX_PARAGRAPH) fail(`${start} is ${rendered.length} characters as rendered: over ${MAX_PARAGRAPH}, about four lines`);
+    for (const sentence of unit.split(/(?<=[.:;?!])\s+/)) {
+      const count = sentence.match(/`[^`\n]+`/g)?.length ?? 0;
+      if (count > MAX_SPANS) fail(`${start} has a sentence with ${count} code spans, more than ${MAX_SPANS}`);
+    }
+  }
+
+  // ── Links ─────────────────────────────────────────────────────────
+  for (const link of links) {
+    if (link.startsWith("#")) {
+      if (!slugs.has(link.slice(1))) fail(`${FILE}: ${link} names no heading of the page`);
+      continue;
+    }
+    const inRepository = link.startsWith(REPOSITORY);
+    if (/^https?:\/\//.test(link) && !inRepository) continue;
+    // npm shows the README outside the repository, so its links are whole.
+    if (FILE === README && !inRepository) fail(`${FILE}: ${link} is relative; npm needs the whole address`);
+    const target = inRepository ? join(root, link.slice(REPOSITORY.length)) : join(root, dirname(FILE), link);
+    if (!existsSync(target.split("#")[0])) fail(`${FILE}: ${link} names no file of the repository`);
+  }
+  linkCount += links.length;
+  unitCount += units.length;
+
+  if (FILE !== README) return;
+  const guides = readFileSync(join(root, "docs/charts.md"), "utf8");
+  for (const page of componentPages) {
+    if (!text.includes(page) && !guides.includes(page.replace("src/", "../src/"))) fail(`${page}: the README does not link to it`);
+  }
+
+  // ── The install line ──────────────────────────────────────────────
+  // While material 3 is a pre-release it installs from the `next` tag; once
+  // package.json's peer range no longer names a pre-release, the tag goes.
+  const peer = manifest.peerDependencies.material;
+  const tag = /^\d+\.\d+\.\d+$/.test(peer) ? `@${peer}` : /-/.test(peer) ? "@next" : "";
+  const install = `npm install material-addons material${tag}`;
+  const installed = text.split("<!-- install -->")[1]?.split("<!-- /install -->")[0]?.split("\n").filter((line) => line.startsWith("npm install"));
+  if (!installed || installed.length !== 1 || installed[0] !== install) {
+    fail(`the install line is ${JSON.stringify(installed)}; the peer range is ${peer}, so it is "${install}"`);
+  }
 }
 
 // ── The packed package ────────────────────────────────────────────
@@ -158,7 +190,8 @@ try {
       catch (error) { resolved[specifier] = error.code ?? String(error); }
     }
     const names = new Set();
-    for (const entry of ['${manifest.name}', '${manifest.name}/layout', '${manifest.name}/gestures']) {
+    const own = Object.keys(resolved).filter((specifier) => resolved[specifier] === 'ok' && specifier.startsWith('${manifest.name}/components/'));
+    for (const entry of ['${manifest.name}', '${manifest.name}/layout', '${manifest.name}/gestures', ...own]) {
       for (const name of Object.keys(await import(entry))) names.add(name);
     }
     console.log(JSON.stringify({ resolved, names: [...names] }));
@@ -188,7 +221,7 @@ try {
   const { port } = server.httpServer.address();
   browser = await chromium.launch();
   for (const [index, example] of examples.entries()) {
-    const where = `${FILE}:${example.line}`;
+    const where = `${example.file}:${example.line}`;
     const page = await browser.newPage();
     const reported = [];
     page.on("pageerror", (error) => reported.push(String(error)));
@@ -229,4 +262,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
-console.log(`${FILE}: ${examples.length} examples run as written in Chromium, ${links.length} links, ${units.length} paragraphs and list items within the readability rule`);
+console.log(`${pages.length} pages: ${examples.length} examples run as written in Chromium, ${linkCount} links, ${unitCount} paragraphs and list items within the readability rule`);
