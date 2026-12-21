@@ -303,7 +303,6 @@ const sparklineFeature = (
 export const chartSparkline: SparklineChartType = {
   name: "sparkline",
   className: "mtrl-chart--sparkline",
-  legacyClassName: "mtrl-sparkline",
   defaults: DEFAULT_OPTIONS,
   attributes: "area:?,include-zero:?",
   normalizeData: normalizeSparklineData,

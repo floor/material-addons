@@ -17,6 +17,6 @@ export const getChartElementConfig = (type: AnyChartType, extraClass?: string) =
   tag: "section",
   prefix: "mtrl",
   componentName: "chart",
-  className: [type.className, type.legacyClassName, extraClass].filter(Boolean).join(" ") || undefined,
+  className: extraClass ? `${type.className} ${extraClass}` : type.className,
   attributes: { role: "region" },
 });

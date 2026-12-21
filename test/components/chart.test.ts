@@ -75,7 +75,6 @@ describe("chart frame contract", () => {
     expect(chart.element.getAttribute("role")).toBe("group");
     expect(chart.element.classList.contains("mtrl-chart")).toBe(true);
     expect(chart.element.classList.contains("mtrl-chart--bar")).toBe(true);
-    expect(chart.element.classList.contains("mtrl-bar-chart")).toBe(true);
     expect(chart.element.classList.contains("custom-chart")).toBe(true);
     chart.destroy();
   });
@@ -392,7 +391,6 @@ describe("chartLine", () => {
     const chart = createChart({ type: chartLine, data: lineData });
     document.body.appendChild(chart.element);
     expect(chart.element.classList.contains("mtrl-chart--line")).toBe(true);
-    expect(chart.element.classList.contains("mtrl-line-chart")).toBe(true);
     const lines = [...chart.element.querySelectorAll<SVGPathElement>(".mtrl-chart__mark--line")];
     expect(lines.length).toBe(2);
     const north = lines.find((p) => p.getAttribute("data-series") === "north");
@@ -463,7 +461,6 @@ describe("chartScatter", () => {
     const chart = createChart({ type: chartScatter, data: scatterData });
     document.body.appendChild(chart.element);
     expect(chart.element.classList.contains("mtrl-chart--scatter")).toBe(true);
-    expect(chart.element.classList.contains("mtrl-scatter-chart")).toBe(true);
     const pts = [...chart.element.querySelectorAll<SVGElement>(".mtrl-scatter-chart__point")];
     expect(pts.map((p) => p.getAttribute("data-point"))).toEqual(["n1", "n2", "s1", "s2"]);
     expect(chart.element.querySelector(".mtrl-chart__sample [data-marker]")).toBeTruthy();
@@ -584,7 +581,6 @@ describe("chartSparkline", () => {
     });
     document.body.appendChild(chart.element);
     expect(chart.element.classList.contains("mtrl-chart--sparkline")).toBe(true);
-    expect(chart.element.classList.contains("mtrl-sparkline")).toBe(true);
     expect(chart.element.querySelector(".mtrl-chart__mark--line")?.getAttribute("data-segments")).toBe("2");
     expect(chart.element.querySelectorAll(".mtrl-chart__mark--area").length).toBe(2);
     expect(chart.element.querySelectorAll(".mtrl-chart__dot").length).toBe(2);

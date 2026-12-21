@@ -389,7 +389,6 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
 export const chartRadar: RadarChartType = {
   name: "radar",
   className: "mtrl-chart--radar",
-  legacyClassName: "mtrl-radar-chart",
   defaults: DEFAULT_OPTIONS,
   attributes: "min-tick-spacing:#,min:#,max:#",
   normalizeData: normalizeRadarData,

@@ -387,7 +387,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
 export const chartScatter: ScatterChartType = {
   name: "scatter",
   className: "mtrl-chart--scatter",
-  legacyClassName: "mtrl-scatter-chart",
   defaults: DEFAULT_OPTIONS,
   attributes: "x-axis-label,value-axis-label,min-tick-spacing:#,include-zero:?",
   normalizeData: normalizeScatterData,

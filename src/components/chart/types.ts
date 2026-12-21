@@ -56,8 +56,6 @@ export interface ChartType<
 > {
   readonly name: string;
   readonly className: string;
-  /** Legacy class kept while the seven old stylesheets migrate to _chart.scss. */
-  readonly legacyClassName?: string;
   readonly defaults: Readonly<TResolvedOptions>;
   /** Compact attribute spec parsed by defineChart (e.g. "stacked:?,height:#"). */
   readonly attributes?: string;

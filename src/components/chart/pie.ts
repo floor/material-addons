@@ -305,7 +305,6 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
 export const chartPie: PieChartType = {
   name: "pie",
   className: "mtrl-chart--pie",
-  legacyClassName: "mtrl-pie-chart",
   defaults: DEFAULT_OPTIONS,
   attributes: "doughnut:?,inner-radius:#",
   normalizeData: normalizePieData,
