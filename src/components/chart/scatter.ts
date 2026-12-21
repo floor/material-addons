@@ -195,8 +195,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
         }, surface.plot);
         marker.classList.add("mtrl-scatter-chart__point");
         marker.addEventListener("pointerenter", (event) => {
-          const pointerType = (event as PointerEvent).pointerType;
-          explorer.point(pointId, pointerType === "touch" ? "touch" : "pointer");
+          explorer.point(pointId, (event as PointerEvent).pointerType === "touch" ? "touch" : "pointer");
         });
         marker.addEventListener("click", () => explorer.activate(pointId));
         rects.set(pointId, { x: at, y: py });
@@ -235,12 +234,14 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
       return;
     }
     legendHost.hidden = false;
-    const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    const legend = createLegend(styles, {
+    const series = seriesList();
+    legendHost.append(createLegend(styles, {
       kind: () => "scatter",
-      label: (style) => labels.get(style.id) ?? style.id,
-    });
-    legendHost.append(legend.element);
+      label: (style) => {
+        const entry = series.find((s) => s.id === style.id);
+        return entry ? labelOf(entry) : style.id;
+      },
+    }).element);
   };
 
   const renderTable = (): void => {

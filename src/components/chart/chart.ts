@@ -63,10 +63,9 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
   const title = el(doc, "h3", "mtrl-chart__title");
   const summary = el(doc, "p", "mtrl-chart__summary");
   const legendHost = el(doc, "div");
-  legendHost.hidden = true;
   const figure = el(doc, "div", "mtrl-chart__figure");
   const tableHost = el(doc, "div");
-  tableHost.hidden = true;
+  legendHost.hidden = tableHost.hidden = true;
   root.append(title, summary, legendHost, figure, tableHost);
 
   const surface = createPlotSurface(figure, {
@@ -83,9 +82,10 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
   };
 
   const sizeSurface = (minWidth = 280): void => {
-    const height = (options as ChartBaseOptions).height ?? 280;
-    const box = figure.getBoundingClientRect();
-    surface.setSize(Math.max(minWidth, Math.round(box.width || figure.clientWidth || 0)), height);
+    surface.setSize(
+      Math.max(minWidth, Math.round(figure.getBoundingClientRect().width || figure.clientWidth || 0)),
+      (options as ChartBaseOptions).height ?? 280,
+    );
   };
 
   const renderer = type.feature({
@@ -127,23 +127,22 @@ export const createChart = <T extends AnyChartType>(config: ChartConfig<T>): Cha
   const observer = surface.observe(render);
   render();
 
+  const refresh = (): ChartComponent<T> => (render(), api);
+
   const api: ChartComponent<T> = {
     element: root,
     update(next) {
       if (next.data !== undefined) data = type.normalizeData(next.data);
       if (next.options !== undefined) options = type.resolveOptions(next.options, options);
-      render();
-      return api;
+      return refresh();
     },
     setData(nextData) {
       data = type.normalizeData(nextData);
-      render();
-      return api;
+      return refresh();
     },
     setOptions(nextOptions) {
       options = type.resolveOptions(nextOptions, options);
-      render();
-      return api;
+      return refresh();
     },
     getData: () => data,
     getOptions: () => options,
