@@ -23,14 +23,18 @@ import type {
   BarDetail,
   BarOptions,
   ChartConfig,
+  GaugeOptions,
   LineData,
   LineDetail,
   LineOptions,
   PieDetail,
+  PieOptions,
   RadarDetail,
+  RadarOptions,
   ScatterData,
   ScatterDetail,
   ScatterOptions,
+  SparklineOptions,
 } from "../../src/components/chart";
 import { installDom } from "../utils/dom";
 
@@ -854,6 +858,13 @@ describe("seeded config parity (old vs new)", () => {
     for (const [k, v] of entries) if (v !== MISSING) out[k] = v;
     return out;
   };
+  const genOptions = <T extends object>(
+    rng: () => number,
+    spec: Record<keyof T, () => unknown>,
+  ): Record<string, unknown> => obj(
+    (Object.keys(spec) as (keyof T & string)[]).map((key) => [key, dirty(rng, spec[key])]),
+  );
+  const fmtVal = (rng: () => number) => pick(rng, [(v: number) => `${v}!`, () => ""]);
   const maybeClass = (rng: () => number) => dirty(rng, () => pick(rng, ["cls-a", ["cls-a", "cls-b"]]));
   const maybeDomain = (rng: () => number) => dirty(rng, () => pick(rng, [[0, 50], [5, 5], [-10, 20]]));
   const runPair = (
@@ -1063,18 +1074,18 @@ describe("seeded config parity (old vs new)", () => {
       ]));
       const cfg = obj([
         ["data", obj([["slices", dirty(rng, () => slices)]])],
-        ["options", obj([
-          ["doughnut", dirty(rng, () => rng() < 0.5)],
-          ["innerRadius", dirty(rng, () => pick(rng, [0, 0.4, 0.7, 1.2]))],
-          ["title", dirty(rng, () => "Title")],
-          ["summary", dirty(rng, () => "Summary")],
-          ["ariaLabel", dirty(rng, () => "Custom pie")],
-          ["unit", dirty(rng, () => "%")],
-          ["formatValue", dirty(rng, () => (v: number) => `${v}!`)],
-          ["legend", dirty(rng, () => rng() < 0.5)],
-          ["table", dirty(rng, () => rng() < 0.5)],
-          ["height", dirty(rng, () => 220)],
-        ])],
+        ["options", genOptions<PieOptions>(rng, {
+          doughnut: () => rng() < 0.5,
+          innerRadius: () => pick(rng, [0, 0.4, 0.7, 1.2]),
+          title: () => "Title",
+          summary: () => "Summary",
+          ariaLabel: () => "Custom pie",
+          unit: () => "%",
+          formatValue: () => fmtVal(rng),
+          legend: () => rng() < 0.5,
+          table: () => rng() < 0.5,
+          height: () => 220,
+        })],
         ["class", maybeClass(rng)],
         ["className", maybeClass(rng)],
       ]);
@@ -1103,19 +1114,19 @@ describe("seeded config parity (old vs new)", () => {
           ["dimensions", dirty(rng, () => dims.slice(0, 3))],
           ["series", dirty(rng, () => series)],
         ])],
-        ["options", obj([
-          ["title", dirty(rng, () => "Title")],
-          ["summary", dirty(rng, () => "Summary")],
-          ["ariaLabel", dirty(rng, () => "Custom radar")],
-          ["unit", dirty(rng, () => "pts")],
-          ["formatValue", dirty(rng, () => (v: number) => `${v}!`)],
-          ["legend", dirty(rng, () => rng() < 0.5)],
-          ["table", dirty(rng, () => rng() < 0.5)],
-          ["height", dirty(rng, () => 260)],
-          ["minTickSpacing", dirty(rng, () => 40)],
-          ["min", dirty(rng, () => 0)],
-          ["max", dirty(rng, () => 100)],
-        ])],
+        ["options", genOptions<RadarOptions>(rng, {
+          title: () => "Title",
+          summary: () => "Summary",
+          ariaLabel: () => "Custom radar",
+          unit: () => "pts",
+          formatValue: () => fmtVal(rng),
+          legend: () => rng() < 0.5,
+          table: () => rng() < 0.5,
+          height: () => 260,
+          minTickSpacing: () => 40,
+          min: () => 0,
+          max: () => 100,
+        })],
         ["class", maybeClass(rng)],
         ["className", maybeClass(rng)],
       ]);
@@ -1135,17 +1146,18 @@ describe("seeded config parity (old vs new)", () => {
     for (let i = 0; i < 200; i++) {
       const cfg = obj([
         ["data", obj([["value", dirty(rng, () => Math.round(rng() * 120) - 10)]])],
-        ["options", obj([
-          ["min", dirty(rng, () => pick(rng, [0, 10, 50]))],
-          ["max", dirty(rng, () => pick(rng, [100, 10, 200]))],
-          ["unit", dirty(rng, () => "%")],
-          ["formatValue", dirty(rng, () => (v: number) => `${v}!`)],
-          ["title", dirty(rng, () => "Title")],
-          ["summary", dirty(rng, () => "Summary")],
-          ["ariaLabel", dirty(rng, () => "Custom gauge")],
-          ["thresholds", dirty(rng, () => pick(rng, [[50, 80], [10, 50, 50, 150], []]))],
-          ["height", dirty(rng, () => 180)],
-        ])],
+        ["options", genOptions<GaugeOptions>(rng, {
+          min: () => pick(rng, [0, 10, 50]),
+          max: () => pick(rng, [100, 10, 200]),
+          unit: () => "%",
+          formatValue: () => fmtVal(rng),
+          title: () => "Title",
+          summary: () => "Summary",
+          ariaLabel: () => "Custom gauge",
+          thresholds: () => pick(rng, [[50, 80], [10, 50, 50, 150], []]),
+          height: () => 180,
+          table: () => false,
+        })],
         ["class", maybeClass(rng)],
         ["className", maybeClass(rng)],
       ]);
@@ -1175,18 +1187,18 @@ describe("seeded config parity (old vs new)", () => {
       ]));
       const cfg = obj([
         ["data", obj([["points", dirty(rng, () => points)]])],
-        ["options", obj([
-          ["area", dirty(rng, () => rng() < 0.5)],
-          ["title", dirty(rng, () => "Trend")],
-          ["summary", dirty(rng, () => "Summary")],
-          ["ariaLabel", dirty(rng, () => "Custom sparkline")],
-          ["unit", dirty(rng, () => "ms")],
-          ["formatValue", dirty(rng, () => (v: number) => `${v}!`)],
-          ["table", dirty(rng, () => rng() < 0.5)],
-          ["height", dirty(rng, () => 56)],
-          ["includeZero", dirty(rng, () => rng() < 0.5)],
-          ["domain", maybeDomain(rng)],
-        ])],
+        ["options", genOptions<SparklineOptions>(rng, {
+          area: () => rng() < 0.5,
+          title: () => "Trend",
+          summary: () => "Summary",
+          ariaLabel: () => "Custom sparkline",
+          unit: () => "ms",
+          formatValue: () => fmtVal(rng),
+          table: () => rng() < 0.5,
+          height: () => 56,
+          includeZero: () => rng() < 0.5,
+          domain: () => pick(rng, [[0, 50], [5, 5], [-10, 20]]),
+        })],
         ["class", maybeClass(rng)],
         ["className", maybeClass(rng)],
       ]);
