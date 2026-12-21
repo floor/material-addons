@@ -74,6 +74,15 @@ const CASES = [
     baselineBytes: 7237,
     sampleData: "{ points: [] }",
   },
+  {
+    name: "gauge",
+    exportName: "chartGauge",
+    marker: "mtrl-chart--gauge",
+    // Measured post-Step-5 size (standalone 3.3.0 gauge was 3245 B; delta is
+    // the shared createChart frame's on/off/emit and surface wiring).
+    baselineBytes: 4000,
+    sampleData: "{ value: 42 }",
+  },
 ];
 
 const work = mkdtempSync(join(tmpdir(), "mtrl-chart-bundle-"));

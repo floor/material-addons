@@ -13,6 +13,7 @@ import { pathToFileURL } from "node:url";
 import { JSDOM } from "jsdom";
 import {
   chartBar,
+  chartGauge,
   chartLine,
   chartPie,
   chartRadar,
@@ -43,6 +44,7 @@ try {
     createPieChart,
     createRadarChart,
     createSparkline,
+    createGauge,
   } = oldPkg;
 
   const MISSING = Symbol("missing");
@@ -92,12 +94,14 @@ try {
     "mtrl-pie-chart",
     "mtrl-radar-chart",
     "mtrl-sparkline",
+    "mtrl-gauge",
     "mtrl-chart--bar",
     "mtrl-chart--line",
     "mtrl-chart--scatter",
     "mtrl-chart--pie",
     "mtrl-chart--radar",
     "mtrl-chart--sparkline",
+    "mtrl-chart--gauge",
   ]);
 
   const snapCommon = (el) => ({
@@ -385,7 +389,41 @@ try {
     }
   }
 
-  console.log(`check-chart-parity-330: PASS (bar, line, scatter, pie, radar, sparkline: ${N} seeded configs each, ${N * 6} total vs material-addons@3.3.0)`);
+  // Gauge
+  {
+    const rng = createRng(0x6a060006);
+    for (let i = 0; i < N; i++) {
+      const cfg = obj([
+        ["data", obj([["value", dirty(rng, () => Math.round(rng() * 140) - 20)]])],
+        ["options", genOptions(rng, {
+          min: () => pick(rng, [0, -10, 50, 100]),
+          max: () => pick(rng, [50, 100, 200]),
+          unit: () => "kg",
+          formatValue: () => fmtVal(rng),
+          title: () => "Storage",
+          summary: () => "Summary",
+          ariaLabel: () => "Custom gauge",
+          thresholds: () => pick(rng, [[], [25, 75], [-5, 50, 120]]),
+          height: () => 200,
+        })],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      runPair("gauge", i, () => createGauge(cfg), () => createChart({ type: chartGauge, ...cfg }), (el) => ({
+        track: el.querySelector(".mtrl-gauge__track")?.getAttribute("d") ?? null,
+        valueArc: el.querySelector(".mtrl-gauge__value")?.getAttribute("d") ?? null,
+        thresholds: [...el.querySelectorAll(".mtrl-gauge__threshold")].map((l) => [
+          l.getAttribute("x1"),
+          l.getAttribute("y1"),
+          l.getAttribute("x2"),
+          l.getAttribute("y2"),
+        ]),
+        texts: [...el.querySelectorAll("text")].map((t) => [t.getAttribute("class"), t.textContent]),
+      }));
+    }
+  }
+
+  console.log(`check-chart-parity-330: PASS (bar, line, scatter, pie, radar, sparkline, gauge: ${N} seeded configs each, ${N * 7} total vs material-addons@3.3.0)`);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

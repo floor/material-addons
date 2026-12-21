@@ -1,27 +1,21 @@
-// src/components/gauge/config.ts
+// src/components/chart/configs/gauge.ts
+//
+// Unchanged data and option normalisers for the gauge chart type.
 
-import type { withElement } from "material/core/compose";
-import { GAUGE_DEFAULTS, GAUGE_PREFIX } from "./constants";
-import type { GaugeConfig, GaugeData, GaugeOptions } from "./types";
+import type { GaugeData, GaugeOptions, GaugeResolvedOptions } from "../types";
 
-export interface GaugeSettings {
-  data: GaugeData;
-  options: ResolvedGaugeOptions;
-  componentName: string;
-  className?: string | string[];
-}
-
-export interface ResolvedGaugeOptions {
-  min: number;
-  max: number;
-  unit?: string;
-  formatValue?: (value: number) => string;
-  title?: string;
-  summary?: string;
-  ariaLabel: string;
-  thresholds: readonly number[];
-  height: number;
-}
+export const GAUGE_DEFAULTS = {
+  MIN: 0,
+  MAX: 100,
+  HEIGHT: 200,
+  MARGIN: { top: 8, right: 8, bottom: 8, left: 8 },
+  ARIA_LABEL: "Gauge",
+  // Numeric literals for 0.75 * Math.PI and 2.25 * Math.PI so esbuild can
+  // tree-shake GAUGE_DEFAULTS out of non-gauge chart bundles.
+  START_ANGLE: 2.356194490192345,
+  END_ANGLE: 7.0685834705770345,
+  COMPONENT_NAME: "gauge",
+} as const;
 
 const finite = (value: unknown): number | null => {
   if (value === null || value === undefined) return null;
@@ -34,7 +28,7 @@ export function normalizeData(data: GaugeData | undefined): GaugeData {
   return { value: finite(data?.value) };
 }
 
-export function resolveOptions(patched: GaugeOptions = {}, base?: ResolvedGaugeOptions): ResolvedGaugeOptions {
+export function resolveOptions(patched: GaugeOptions = {}, base?: GaugeResolvedOptions): GaugeResolvedOptions {
   const previous = base ?? {
     min: GAUGE_DEFAULTS.MIN,
     max: GAUGE_DEFAULTS.MAX,
@@ -73,22 +67,3 @@ export function resolveOptions(patched: GaugeOptions = {}, base?: ResolvedGaugeO
       : (Number.isFinite(Number(patched.height)) && Number(patched.height) > 0 ? Number(patched.height) : previous.height),
   };
 }
-
-export function createSettings(config: GaugeConfig = {}): GaugeSettings {
-  return {
-    data: normalizeData(config.data),
-    options: resolveOptions(config.options),
-    componentName: GAUGE_DEFAULTS.COMPONENT_NAME,
-    className: config.className ?? config.class,
-  };
-}
-
-export const getElementConfig = (settings: GaugeSettings): Parameters<typeof withElement>[0] => ({
-  tag: "div",
-  componentName: settings.componentName,
-  className: [
-    `${GAUGE_PREFIX}-chart`,
-    `${GAUGE_PREFIX}-${GAUGE_DEFAULTS.COMPONENT_NAME}`,
-    settings.className,
-  ].flat().filter((name): name is string => typeof name === "string" && name.length > 0),
-});
