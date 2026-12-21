@@ -10,14 +10,14 @@ $row-start: 16px;
 $pad: 12px 16px;
 
 .#{$_prefix}-accordion-list {
-  font: 400 14px/20px var(--mtrl-ref-typeface-plain, sans-serif);
+  font: 400 14px/20px var(--#{$_prefix}-ref-typeface-plain, sans-serif);
   letter-spacing: 0.25px;
   position: relative;
   color: t.color("on-surface");
   background-color: t.color("surface");
-  --mtrl-drawer-section-motion-duration: var(--mtrl-accordion-motion-duration, #{v.motion("duration-medium1")});
-  --mtrl-drawer-section-motion-easing: var(--mtrl-accordion-motion-easing, #{v.motion("easing-emphasized")});
-  --mtrl-drawer-section-reveal-scale: var(--mtrl-accordion-reveal-scale, 0);
+  --#{$_prefix}-drawer-section-motion-duration: var(--#{$_prefix}-accordion-motion-duration, #{v.motion("duration-medium1")});
+  --#{$_prefix}-drawer-section-motion-easing: var(--#{$_prefix}-accordion-motion-easing, #{v.motion("easing-emphasized")});
+  --#{$_prefix}-drawer-section-reveal-scale: var(--#{$_prefix}-accordion-reveal-scale, 0);
   --_divider-color: #{t.color("outline-variant")};
   --_divider-start: 0px;
 
@@ -151,7 +151,7 @@ $pad: 12px 16px;
   .#{$_prefix}-accordion__tr,
   .#{$_prefix}-accordion__subrow {
     display: grid;
-    grid-template-columns: var(--mtrl-accordion-columns, minmax(0, 1fr));
+    grid-template-columns: var(--#{$_prefix}-accordion-columns, minmax(0, 1fr));
     min-block-size: f.density(64px, 44px);
     box-sizing: border-box;
   }

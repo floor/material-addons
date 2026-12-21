@@ -122,16 +122,16 @@ $_prefix: base.$prefix;
     .#{$_prefix}-virtual-list-engine-item--focused,
     .#{$_prefix}-list__item--selected
   )) {
-    border-radius: var(--mtrl-list-item-shape, #{v.shape("extra-small")});
+    border-radius: var(--#{$_prefix}-list-item-shape, #{v.shape("extra-small")});
 
     &:is([data-segment="first"], [data-segment="only"]) {
-      border-start-start-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
-      border-start-end-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
+      border-start-start-radius: var(--#{$_prefix}-list-item-shape-outer, #{v.shape("large")});
+      border-start-end-radius: var(--#{$_prefix}-list-item-shape-outer, #{v.shape("large")});
     }
 
     &:is([data-segment="last"], [data-segment="only"]) {
-      border-end-start-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
-      border-end-end-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
+      border-end-start-radius: var(--#{$_prefix}-list-item-shape-outer, #{v.shape("large")});
+      border-end-end-radius: var(--#{$_prefix}-list-item-shape-outer, #{v.shape("large")});
     }
   }
 

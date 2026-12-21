@@ -21,6 +21,11 @@ describe("accordion stylesheet", () => {
     expect(source).toContain("CanvasText");
     expect(source).toContain("Highlight");
     expect(source).toContain(".#{$_prefix}-accordion-list");
+    expect(source).not.toContain("--mtrl-");
+    expect(source).toContain("--#{$_prefix}-accordion-columns");
+    expect(source).toContain("--#{$_prefix}-drawer-section-motion-duration");
+    expect(source).toContain("--#{$_prefix}-drawer-section-motion-easing");
+    expect(source).toContain("--#{$_prefix}-ref-typeface-plain");
     const css = sass.compile("src/styles/components/_accordion.scss", {
       loadPaths: ["node_modules"],
       style: "compressed",

@@ -17,11 +17,13 @@ const expectMaterialTokens = (source: string) => {
   expect(source).not.toMatch(/border(?:-[a-z]+)*-radius\s*:\s*(?!\s*(?:var\(|v\.shape\(|inherit))/);
   expect(source).toContain("t.color(");
   expect(source).toContain("m.focus-ring(");
+  expect(source).not.toContain("--mtrl-");
 };
 
 test("virtual list base styles use Material tokens and springs with no literal colour, duration or radius", () => {
   expectMaterialTokens(base);
-  expect(base).toMatch(/border-radius:\s*var\(--mtrl-list-item-shape/);
+  expect(base).toMatch(/border-radius:\s*var\(--#\{\$_prefix\}-list-item-shape/);
+  expect(base).toContain("--#{$_prefix}-list-item-shape-outer");
   expect(base).toContain('v.shape("full")');
   expect(base).toContain("m.spring(opacity, fast-effects)");
   expect(base).not.toContain("150ms");
@@ -58,7 +60,8 @@ test("optional virtual list recipe styles use Material tokens and springs", () =
     "#{$_prefix}-virtual-list__sort-ghost",
     "#{$_prefix}-virtual-list--carousel",
     "#{$_prefix}-virtual-list--carousel-full",
-    "mtrl-carousel-corner",
+    "--#{$_prefix}-carousel-corner",
+    "--#{$_prefix}-list-item-shape-hover",
     "var(--vlist-carousel-role-weight",
     "#{$_prefix}-virtual-list-engine-sort-ghost--touch",
   ]) expect(recipes).toContain(marker);

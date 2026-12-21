@@ -100,7 +100,7 @@ $_prefix: base.$prefix;
       block-size: calc(100% - 16px);
       padding: 0;
       overflow: hidden;
-      border-radius: var(--mtrl-carousel-corner, #{v.shape("extra-large")});
+      border-radius: var(--#{$_prefix}-carousel-corner, #{v.shape("extra-large")});
       background-color: t.color("surface-container");
       color: t.color("inverse-on-surface");
       user-select: none;
@@ -182,7 +182,7 @@ $_prefix: base.$prefix;
   @include m.elevation(3);
   z-index: 10000;
   opacity: 1;
-  border-radius: var(--mtrl-list-item-shape-hover, #{v.shape("medium")});
+  border-radius: var(--#{$_prefix}-list-item-shape-hover, #{v.shape("medium")});
   background-color: t.color("surface-container-high");
   cursor: grabbing;
 
