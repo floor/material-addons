@@ -3,7 +3,7 @@
 //
 //   bun run build --production && node scripts/check-stepper.mjs
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 import { createServer } from "vite";
 import { MATERIAL_DEPS } from "./vite-deps.mjs";
 
@@ -156,7 +156,7 @@ try {
       max: progress.getAttribute("aria-valuemax"),
       label: progress.querySelector(".mtrl-stepper__progress-label").textContent,
       fill: fill.getBoundingClientRect().width,
-      listHidden: getComputedStyle(progressStepper.element.querySelector(".mtrl-stepper__list")).display === "none",
+      listHidden: getComputedStyle(progressStepper.element.querySelector(".mtrl-stepper__header")).display === "none",
       visible: progress.getBoundingClientRect().height > 0,
     };
     progressStepper.element.remove();
@@ -234,7 +234,7 @@ try {
     const button = stepper.element.querySelector("[data-stepper-next]");
     const row = {
       display: "progress",
-      listHidden: list.hidden,
+      listHidden: list.getAttribute("role") === "presentation" && stepper.element.querySelectorAll(".mtrl-stepper__header")[0].hidden,
       panelVisible: panel.getBoundingClientRect().height > 0,
       buttonVisible: button.getBoundingClientRect().height > 0,
       headerTabStop: stepper.element.querySelectorAll(".mtrl-stepper__header")[0].closest("[hidden]") === null,
@@ -307,8 +307,58 @@ try {
   assert.deepEqual(announce.switched, { same: true, completed: true, prev: false });
   assert.deepEqual(announce.cleared, { same: true, labels: true, listVisible: true, completed: true });
 
+  // Three-engine accessibility-tree check: display: contents on horizontal
+  // items and flex on vertical items must both expose role="list" with N
+  // listitems in Chromium, Firefox and WebKit.
+  for (const [engineName, engine] of [["chromium", chromium], ["firefox", firefox], ["webkit", webkit]]) {
+    const engineBrowser = engine === chromium ? browser : await engine.launch();
+    try {
+      const enginePage = await engineBrowser.newPage({ viewport: { width: 900, height: 700 } });
+      await enginePage.goto(`http://127.0.0.1:${port}/test/browser/stepper.html`);
+      await enginePage.waitForLoadState("networkidle");
+      await enginePage.waitForFunction(() => !!window.stepper, {}, { timeout: 60000 });
+      for (const orientation of ["horizontal", "vertical"]) {
+        const meta = await enginePage.evaluate((orient) => {
+          document.body.innerHTML = "";
+          const stepper = window.stepper.createStepper({
+            orientation: orient,
+            steps: [
+              { value: "a", label: "Account", content: "Account panel" },
+              { value: "b", label: "Shipping", content: "Shipping panel" },
+              { value: "c", label: "Review", content: "Review panel" },
+            ],
+          });
+          document.body.append(stepper.element);
+          const items = [...stepper.element.querySelectorAll(".mtrl-stepper__item")];
+          const indicators = [...stepper.element.querySelectorAll(".mtrl-stepper__indicator")];
+          return {
+            itemDisplay: getComputedStyle(items[0]).display,
+            indicatorLefts: indicators.map((el) => Math.round(el.getBoundingClientRect().left)),
+          };
+        }, orientation);
+        if (orientation === "horizontal") {
+          assert.equal(meta.itemDisplay, "contents", `${engineName} horizontal item should use display: contents`);
+        } else {
+          const spread = Math.max(...meta.indicatorLefts) - Math.min(...meta.indicatorLefts);
+          assert.ok(spread <= 1, `${engineName} vertical indicators misaligned: ${meta.indicatorLefts.join(", ")}`);
+        }
+        const snap = await enginePage.locator(".mtrl-stepper__list").ariaSnapshot();
+        assert.match(snap, /^- list\b/m, `${engineName} ${orientation} missing role=list in ariaSnapshot:\n${snap}`);
+        const listitems = snap.match(/^\s*- listitem\b/gm) ?? [];
+        assert.equal(
+          listitems.length,
+          3,
+          `${engineName} ${orientation} expected 3 listitems in ariaSnapshot, got ${listitems.length}:\n${snap}`,
+        );
+      }
+      await enginePage.close();
+    } finally {
+      if (engine !== chromium) await engineBrowser.close();
+    }
+  }
+
   assert.deepEqual(errors, []);
-  console.log("Stepper passes browser focus eligibility, panel and heading fallbacks, header focus, validationerror, slotted content, progress display, and vertical bottom label as an end label.");
+  console.log("Stepper passes browser focus eligibility, panel and heading fallbacks, header focus, validationerror, slotted content, progress display, vertical bottom label, and three-engine accessibility tree.");
 } finally {
   await browser?.close();
   await server.close();

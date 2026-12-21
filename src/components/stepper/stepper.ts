@@ -4,7 +4,7 @@
 import { createBase, pipe, withDisabled, withElement, withEvents, withLifecycle } from "material/core/compose";
 import { createBaseConfig, createInitialState, getElementConfig, type StepperSettings } from "./config";
 import { withAPI, getApiConfig, type StepperCore } from "./api";
-import { withAutoOrientation } from "./features/orientation";
+import { STEPPER_MODIFIERS } from "./constants";
 import { withKeyboard } from "./features/keyboard";
 import { withNavigation, type Navigation } from "./features/navigation";
 import { withRenderer } from "./features/renderer";
@@ -23,7 +23,6 @@ const withStepperCore =
     const declarations = (settings.steps ?? []).map((step) => ({ ...step }));
 
     const renderer = withRenderer(settings)(component);
-    const orientation = withAutoOrientation(component, settings);
 
     const context = {
       settings,
@@ -31,32 +30,34 @@ const withStepperCore =
       declarations,
       steps,
       validating: false,
-      resolved: () => orientation.resolved(),
       component,
     };
 
     const navigation: Navigation = withNavigation(context, component) as Navigation;
 
     const sync = (): void => {
-      renderer.sync(steps, orientation.resolved());
+      renderer.sync(steps);
     };
 
     renderer.render(steps, declarations.map((declaration) => declaration.content));
     sync();
-    orientation.onChange(sync);
+
+    const verticalClass = component.getClass(STEPPER_MODIFIERS.VERTICAL);
+    const isVertical = (): boolean =>
+      component.element.classList.contains(verticalClass)
+      || (typeof getComputedStyle === "function" && getComputedStyle(renderer.list).flexDirection === "column");
 
     const cleanupKeyboard = withKeyboard(
       component,
       renderer,
       navigation,
-      () => orientation.resolved() === "vertical",
+      isVertical,
       (index: number) => navigation.goTo(index),
     );
 
     const originalDestroy = component.lifecycle.destroy;
     component.lifecycle.destroy = () => {
       cleanupKeyboard();
-      orientation.destroy();
       navigation.destroy();
       renderer.destroy();
       originalDestroy.call(component.lifecycle);
@@ -71,8 +72,6 @@ const withStepperCore =
 
     const setOrientation = (next: StepperOrientation): void => {
       settings.orientation = next;
-      // The new axis is resolved and the classes follow it, not the old one
-      orientation.refresh();
       sync();
     };
 
@@ -83,7 +82,6 @@ const withStepperCore =
       navigation,
       setOrientation,
       setDisplay,
-      resolved: () => orientation.resolved(),
       sync,
     };
 

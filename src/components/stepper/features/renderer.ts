@@ -8,18 +8,15 @@ import type { StepState, StepperComponent } from "../types";
 /** What every feature after the renderer reads */
 export interface Renderer {
   list: HTMLOListElement;
-  panels: HTMLElement;
   live: HTMLElement;
   /** The panel body of each step, by index */
   bodies: HTMLElement[];
   /** The header button of each step, by index */
   headers: HTMLButtonElement[];
-  /** The wrapper holding each step's panel, by index */
-  wrappers: HTMLElement[];
   /** The `.mtrl-stepper__panel` of each step, by index */
   panelElements: HTMLElement[];
   render: (steps: StepState[], contents?: Array<unknown>) => void;
-  sync: (steps: StepState[], resolved: "horizontal" | "vertical") => void;
+  sync: (steps: StepState[]) => void;
   destroy: () => void;
 }
 
@@ -104,26 +101,24 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
 
   const list = document.createElement("ol");
   list.className = cls(STEPPER_CLASSES.LIST);
+  list.setAttribute("role", "list");
   element.appendChild(list);
-
-  const panels = document.createElement("div");
-  panels.className = cls(STEPPER_CLASSES.PANELS);
-  element.appendChild(panels);
 
   const bodies: HTMLElement[] = [];
   const headers: HTMLButtonElement[] = [];
-  const wrappers: HTMLElement[] = [];
+  const connectors: HTMLElement[] = [];
   const panelElements: HTMLElement[] = [];
+  let pendingContents: Array<unknown> = [];
+  let filled: boolean[] = [];
 
-  const stepContent = (step: StepState): HTMLElement => {
+  const stepContent = (): HTMLElement => {
     const body = document.createElement("div");
     body.className = cls(STEPPER_CLASSES.PANEL_BODY);
     bodies.push(body);
     return body;
   };
 
-  const fillContent = (step: StepState, body: HTMLElement, declaration: unknown): void => {
-    const content = (declaration as { content?: unknown })?.content;
+  const fillContent = (step: StepState, body: HTMLElement, content: unknown): void => {
     if (!content) return;
     if (typeof content === "string") setHTML(body, content);
     else if (typeof content === "function") (content as (panel: HTMLElement, step: StepState) => void)(body, step);
@@ -134,15 +129,19 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
 
   const render = (steps: StepState[], contents: Array<unknown> = []): void => {
     list.replaceChildren();
-    panels.replaceChildren();
+    list.dataset.steps = String(steps.length);
+    list.style.setProperty("--_stepper-gaps", String(Math.max(1, steps.length - 1)));
     bodies.length = 0;
     headers.length = 0;
-    wrappers.length = 0;
+    connectors.length = 0;
     panelElements.length = 0;
+    pendingContents = contents.slice();
+    filled = steps.map(() => false);
 
     steps.forEach((step, index) => {
       const item = document.createElement("li");
       item.className = cls(STEPPER_CLASSES.ITEM);
+      item.setAttribute("role", "listitem");
       item.dataset.stepIndex = String(index);
       item.dataset.stepValue = step.value;
 
@@ -184,38 +183,36 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
       connector.className = cls(STEPPER_CLASSES.CONNECTOR);
       connector.setAttribute("aria-hidden", "true");
       item.appendChild(connector);
-
-      const wrapper = document.createElement("div");
-      wrapper.className = cls(STEPPER_CLASSES.PANEL_WRAPPER);
-      wrapper.dataset.stepIndex = String(index);
-      wrappers.push(wrapper);
+      connectors.push(connector);
 
       const panel = document.createElement("section");
       panel.className = cls(STEPPER_CLASSES.PANEL);
       panel.id = `${element.id || cls(STEPPER_CLASSES.ROOT)}-panel-${index}`;
       panel.setAttribute("aria-labelledby", header.id);
       panel.setAttribute("role", "region");
+      panel.hidden = true;
+      panel.inert = true;
 
       panelElements.push(panel);
       const inner = document.createElement("div");
       inner.className = cls(STEPPER_CLASSES.PANEL_INNER);
-      const body = stepContent(step);
-      fillContent(step, body, { content: contents[index] });
+      const body = stepContent();
       inner.appendChild(body);
       panel.appendChild(inner);
-      wrapper.appendChild(panel);
+      item.appendChild(panel);
 
       header.setAttribute("aria-controls", panel.id);
       headers.push(header);
       list.appendChild(item);
-      panels.appendChild(wrapper);
     });
   };
 
-  const sync = (steps: StepState[], resolved: "horizontal" | "vertical"): void => {
-    const vertical = resolved === "vertical";
+  const sync = (steps: StepState[]): void => {
+    const vertical = settings.orientation === "vertical";
+    const auto = settings.orientation === "auto";
     element.classList.toggle(cls(STEPPER_MODIFIERS.VERTICAL), vertical);
     element.classList.toggle(cls(STEPPER_MODIFIERS.HORIZONTAL), !vertical);
+    element.classList.toggle(cls(STEPPER_MODIFIERS.AUTO), auto);
     element.classList.toggle(cls(STEPPER_MODIFIERS.VALIDATING), steps.some((step) => step.validating));
     const active = steps.find((step) => step.active);
     const readout = active ? `Step ${active.index + 1} of ${steps.length}: ${active.label}` : "";
@@ -224,11 +221,8 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
     progress.setAttribute("aria-valuetext", readout);
     progressLabel.textContent = readout;
     progressFill.style.width = active ? `${((active.index + 1) / Math.max(steps.length, 1)) * 100}%` : "0%";
-    // The layout options travel with the state, not only the creation classes.
-    // A bottom label is a horizontal arrangement — the number over the words,
-    // the rail through the headers — so a vertical stepper reads it as the end
-    // label instead: the number stays beside the label and the connector under
-    // the number, whatever the container did to resolve `orientation: "auto"`.
+    // A bottom label is a horizontal arrangement; vertical reads it as end.
+    // Under orientation: "auto", the @container query switches bottom to end below 600px.
     const labelPlacement = vertical && settings.labelPlacement === "bottom" ? "end" : settings.labelPlacement;
     element.classList.toggle(
       cls(STEPPER_MODIFIERS.LABEL_BOTTOM),
@@ -238,20 +232,24 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
       cls(STEPPER_MODIFIERS.LABEL_END),
       labelPlacement !== "bottom",
     );
-    element.classList.toggle(cls(STEPPER_MODIFIERS.AUTO), settings.orientation === "auto");
     element.classList.toggle(cls(STEPPER_MODIFIERS.DISPLAY_LABELS), settings.display === "labels");
     element.classList.toggle(cls(STEPPER_MODIFIERS.DISPLAY_PROGRESS), settings.display === "progress");
     const compactDisplay = settings.display === "progress";
-    list.hidden = compactDisplay;
+    list.setAttribute("role", compactDisplay ? "presentation" : "list");
     progress.hidden = !compactDisplay;
     const off = element.getAttribute("aria-disabled") === "true";
 
     steps.forEach((step, index) => {
       const item = list.children[index] as HTMLElement | undefined;
       const header = headers[index];
-      const wrapper = wrappers[index];
-      const panel = wrapper?.firstElementChild as HTMLElement | undefined;
-      if (!item || !header || !panel) return;
+      const connector = connectors[index];
+      const panel = panelElements[index];
+      const body = bodies[index];
+      if (!item || !header || !panel || !body) return;
+
+      item.setAttribute("role", compactDisplay ? "presentation" : "listitem");
+      header.hidden = compactDisplay;
+      if (connector) connector.hidden = compactDisplay;
 
       const indicator = header.querySelector(`.${cls(STEPPER_CLASSES.INDICATOR)}`) as HTMLElement;
       const supporting = header.querySelector(`.${cls(STEPPER_CLASSES.SUPPORTING_TEXT)}`) as HTMLElement;
@@ -301,25 +299,21 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
       supporting.textContent = supportingTextOf(step, settings);
       sr.textContent = statusText(step, settings);
 
-      panel.hidden = !step.active;
-      if (wrapper) {
-        wrapper.hidden = !step.active;
-        // Vertical: the panel sits under its own header; horizontal: the panels
-        // share one region below the list. In a compact display the list is
-        // hidden, so its panels stay in the shared region too.
-        const parent = vertical && !compactDisplay ? item : panels;
-        if (wrapper.parentElement !== parent) parent.appendChild(wrapper);
+      if (step.active && !filled[index]) {
+        filled[index] = true;
+        fillContent(step, body, pendingContents[index]);
       }
+
+      panel.hidden = !step.active;
+      panel.inert = !step.active;
     });
   };
 
   return {
     list,
-    panels,
     live,
     bodies,
     headers,
-    wrappers,
     panelElements,
     render,
     sync,

@@ -29,7 +29,5 @@ export type {
   StepperEvents,
   StepperLabelPlacement,
   StepperOrientation,
-  StepperOrientationChangeEvent,
   StepperResetEvent,
-  StepperResolvedOrientation,
 } from "./types";

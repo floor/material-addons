@@ -9,7 +9,6 @@ export const defaultConfig: StepperConfig = {
   steps: [],
   value: null,
   orientation: STEPPER_DEFAULTS.ORIENTATION,
-  autoBreakpoint: STEPPER_DEFAULTS.AUTO_BREAKPOINT,
   linear: STEPPER_DEFAULTS.LINEAR,
   labelPlacement: STEPPER_DEFAULTS.LABEL_PLACEMENT,
   reportValidity: STEPPER_DEFAULTS.REPORT_VALIDITY,
@@ -25,7 +24,6 @@ export const defaultConfig: StepperConfig = {
 /** The settings every feature reads: the caller's, with the defaults filled in */
 export interface StepperSettings extends StepperConfig {
   orientation: NonNullable<StepperConfig["orientation"]>;
-  autoBreakpoint: number;
   linear: boolean;
   labelPlacement: NonNullable<StepperConfig["labelPlacement"]>;
   reportValidity: boolean;

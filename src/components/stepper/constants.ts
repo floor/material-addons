@@ -17,8 +17,6 @@ export const STEPPER_EVENTS = {
   ERROR: "error",
   /** Fired after reset() */
   RESET: "reset",
-  /** Fired when orientation: "auto" resolves to the other axis */
-  ORIENTATION_CHANGE: "orientationchange",
 } as const;
 
 /** Orientation options: the layout axis, or "auto" to follow the container width */
@@ -58,8 +56,6 @@ export const STEPPER_CLASSES = {
   SUPPORTING_TEXT: "stepper__supporting-text",
   SR_STATUS: "stepper__sr-status",
   CONNECTOR: "stepper__connector",
-  PANELS: "stepper__panels",
-  PANEL_WRAPPER: "stepper__panel-wrapper",
   PANEL: "stepper__panel",
   PANEL_INNER: "stepper__panel-inner",
   PANEL_BODY: "stepper__panel-body",
@@ -100,7 +96,6 @@ export type StepperDisplay = (typeof STEPPER_DISPLAYS)[keyof typeof STEPPER_DISP
 /** Defaults every option falls back to */
 export const STEPPER_DEFAULTS = {
   ORIENTATION: STEPPER_ORIENTATIONS.HORIZONTAL,
-  AUTO_BREAKPOINT: 600,
   LINEAR: false,
   LABEL_PLACEMENT: STEPPER_LABEL_PLACEMENTS.END,
   REPORT_VALIDITY: true,

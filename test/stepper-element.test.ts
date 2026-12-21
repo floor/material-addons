@@ -112,7 +112,6 @@ describe("<m-stepper> and <m-step>", () => {
     const observed = (stepperElement.element as unknown as { observedAttributes: string[] }).observedAttributes;
     expect([...observed].sort()).toEqual([
       "aria-label",
-      "auto-breakpoint",
       "disabled",
       "display",
       "label-placement",
@@ -125,7 +124,7 @@ describe("<m-stepper> and <m-step>", () => {
     // The value property is the live one; the attribute is only its default
     expect(stepperSpec.properties.value.config).toBe("value");
     // The events re-dispatched from the host
-    expect(Object.keys(stepperSpec.events).sort()).toEqual(["change", "complete", "orientationchange", "reset"]);
+    expect(Object.keys(stepperSpec.events).sort()).toEqual(["change", "complete", "reset"]);
     // Registration is a no-op the second time
     expect(defineStepper()).toBe("m-stepper");
     expect(customElements.get("m-stepper")).toBe(stepperElement.element);
@@ -150,7 +149,11 @@ describe("<m-stepper> and <m-step>", () => {
     const items = root.querySelectorAll(".mtrl-stepper__item");
     expect(items).toHaveLength(3);
     const slots = root.querySelectorAll<HTMLSlotElement>("slot[name^='step-']");
-    expect(Array.from(slots).map((slot) => slot.name)).toEqual(["step-0", "step-1", "step-2"]);
+    // Content fills lazily when a step is first shown
+    expect(Array.from(slots).map((slot) => slot.name)).toEqual(["step-0"]);
+    host.value = "address";
+    expect(Array.from(root.querySelectorAll<HTMLSlotElement>("slot[name^='step-']")).map((slot) => slot.name)).toEqual(["step-0", "step-1"]);
+    host.value = "account";
     // The consumer's elements keep their content and gained only a slot name
     const [first, second] = steps(host);
     expect(first!.getAttribute("slot")).toBe("step-0");
@@ -164,7 +167,6 @@ describe("<m-stepper> and <m-step>", () => {
   test("attributes feed the component and the live property follows it", async () => {
     const host = mount('orientation="vertical" value="address"');
     expect(host.value).toBe("address");
-    expect(host.getResolvedOrientation()).toBe("vertical");
     expect(shadow(host).querySelector(".mtrl-stepper")!.classList.contains("mtrl-stepper--vertical")).toBe(true);
     host.value = "review";
     await flush();
