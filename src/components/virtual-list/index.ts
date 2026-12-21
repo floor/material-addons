@@ -49,7 +49,7 @@ export function createVirtualList<T extends VirtualListItem>(
 ): VList<T> {
   return createVirtualListAdapter((row, item) => {
     const classes = new Set(row.classList);
-    const placeholder = row.classList.contains("mtrl-virtual-list-engine-item--placeholder");
+    const placeholder = row.classList.contains(`${config.prefix || "mtrl"}-virtual-list-engine-item--placeholder`);
     renderListRow(placeholder ? placeholderItem(item) : item, row);
 
     const rowClasses = Array.from(row.classList).filter((name) => !classes.has(name));

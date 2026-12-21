@@ -52,9 +52,10 @@ export function createVirtualListAdapter<
   const P extends readonly VListPlugin<T, unknown>[],
 >(
   paint: PaintListRow<T>,
-  { variant = "standard", item, status, prefix = "mtrl", ...config }: VirtualListConfig<T>,
+  { variant = "standard", item, status, ...config }: VirtualListConfig<T>,
   plugins: P,
 ): VList<T> & PluginMethods<P> {
+  const prefix = config.prefix || "mtrl";
   const horizontal = config.orientation === "horizontal";
   const main = horizontal ? "width" : "height";
   const estimateKey = horizontal ? "estimatedWidth" : "estimatedHeight";

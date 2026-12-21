@@ -24,11 +24,11 @@ interface MountedRow<T> {
   dispose?: () => void;
 }
 
-const itemClass = "mtrl-list__item";
-const selectedClass = "mtrl-list__item--selected";
-const disabledClass = "mtrl-list__item--disabled";
-const placeholderClass = "mtrl-list__item--placeholder";
-const topAlignedClass = "mtrl-list__item--top-aligned";
+/** Class prefix for Material List classes; read from the vlist config so a custom prefix applies. */
+export const prefixOf = (config: unknown): string =>
+  (typeof config === "object" && config !== null && typeof (config as { prefix?: unknown }).prefix === "string"
+    ? (config as { prefix: string }).prefix
+    : "") || "mtrl";
 
 const segmentAt = (index: number, first: number, count: number): Segment => {
   if (count === 1) return "only";
@@ -42,12 +42,18 @@ export function materialRows<T extends VirtualListItem>(
   paint: PaintListRow<T>,
 ): VListPlugin<T> {
   let context: PluginContext<T>;
+  let prefix = "mtrl";
+  const itemClass = () => `${prefix}-list__item`;
+  const selectedClass = () => `${prefix}-list__item--selected`;
+  const disabledClass = () => `${prefix}-list__item--disabled`;
+  const placeholderClass = () => `${prefix}-list__item--placeholder`;
+  const topAlignedClass = () => `${prefix}-list__item--top-aligned`;
   let previous = new Map<HTMLElement, MountedRow<T>>();
   let current = new Map<HTMLElement, MountedRow<T>>();
 
   function release(row: HTMLElement, entry: MountedRow<T>) {
     entry.dispose?.();
-    row.classList.remove(itemClass, selectedClass, disabledClass, placeholderClass, topAlignedClass);
+    row.classList.remove(itemClass(), selectedClass(), disabledClass(), placeholderClass(), topAlignedClass());
     row.removeAttribute("aria-disabled");
     row.removeAttribute("aria-hidden");
     row.removeAttribute("inert");
@@ -59,11 +65,12 @@ export function materialRows<T extends VirtualListItem>(
     priority: 1,
     setup(ctx) {
       context = ctx;
+      prefix = prefixOf(ctx.config);
       const { root, viewport, content } = ctx.dom;
-      root.classList.add("mtrl-virtual-list");
-      viewport.classList.add("mtrl-list");
-      if (variant === "segmented") viewport.classList.add("mtrl-list--segmented");
-      content.classList.add("mtrl-list__content");
+      root.classList.add(`${prefix}-virtual-list`);
+      viewport.classList.add(`${prefix}-list`);
+      if (variant === "segmented") viewport.classList.add(`${prefix}-list--segmented`);
+      content.classList.add(`${prefix}-list__content`);
     },
     hooks: {
       onCommit(state) {
@@ -81,29 +88,29 @@ export function materialRows<T extends VirtualListItem>(
           const isDivider = item.kind === "divider";
           const isHeader = item.kind === "subheader";
           const isItem = !isDivider && !isHeader;
-          const placeholder = isItem && row.classList.contains("mtrl-virtual-list-engine-item--placeholder");
-          const rowClass = isDivider ? "mtrl-list__divider" : isHeader ? "mtrl-list__subheader" : itemClass;
+          const placeholder = isItem && row.classList.contains(`${context.config.classPrefix}-item--placeholder`);
+          const rowClass = isDivider ? `${prefix}-list__divider` : isHeader ? `${prefix}-list__subheader` : itemClass();
           let entry = previous.get(row);
           const sameItem = placeholder ? entry?.placeholder === true : entry?.placeholder !== true && entry?.item === item;
           if (!entry || !sameItem || entry.index !== index
             || (!isDivider && !row.firstChild) || !row.classList.contains(rowClass)) {
             if (entry) release(row, entry);
-            if (isItem) row.classList.add(itemClass);
+            if (isItem) row.classList.add(itemClass());
             const dispose = paint(row, item, index);
             entry = { item, index, ...(placeholder && { placeholder }), ...(dispose && { dispose }) };
           }
           if (placeholder) {
-            row.classList.add(placeholderClass);
-            row.classList.remove(selectedClass, disabledClass);
+            row.classList.add(placeholderClass());
+            row.classList.remove(selectedClass(), disabledClass());
             row.setAttribute("inert", "");
             row.setAttribute("aria-hidden", "true");
             row.setAttribute("aria-disabled", "true");
           } else {
-            row.classList.remove(placeholderClass);
+            row.classList.remove(placeholderClass());
             row.removeAttribute("inert");
             row.removeAttribute("aria-hidden");
-            row.classList.toggle(selectedClass, isItem && row.classList.contains(`${config.classPrefix}-item--selected`));
-            row.classList.toggle(disabledClass, isItem && item.disabled === true);
+            row.classList.toggle(selectedClass(), isItem && row.classList.contains(`${config.classPrefix}-item--selected`));
+            row.classList.toggle(disabledClass(), isItem && item.disabled === true);
             if (isItem && item.disabled) row.setAttribute("aria-disabled", "true");
             else row.removeAttribute("aria-disabled");
           }
@@ -121,9 +128,9 @@ export function materialRows<T extends VirtualListItem>(
           }
           if (variant === "segmented" && !horizontal && isItem) {
             const height = parseFloat(row.style.height);
-            row.classList.toggle(topAlignedClass, Number.isFinite(height) && height >= 80);
+            row.classList.toggle(topAlignedClass(), Number.isFinite(height) && height >= 80);
           } else {
-            row.classList.remove(topAlignedClass);
+            row.classList.remove(topAlignedClass());
           }
           current.set(row, entry);
         }
