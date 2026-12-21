@@ -8,8 +8,8 @@ import {
   parseColor,
   relativeLuminance,
   resolveColorIn,
-} from "../../../src/core/charts/contrast";
-import { createSeriesStyles, seriesCue, seriesStyleAt } from "../../../src/core/charts/theme";
+} from "../../../src/components/chart/shared/contrast";
+import { createSeriesStyles, seriesCue, seriesStyleAt } from "../../../src/components/chart/shared/theme";
 import { installDom } from "../../utils/dom";
 
 installDom();

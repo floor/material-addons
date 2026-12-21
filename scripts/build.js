@@ -54,66 +54,6 @@ const MODULES = [
     ],
   },
   {
-    name: "line chart", entry: "src/components/line-chart/index.ts", outDir: "dist/components/line-chart",
-    // A chart imports the shared core from its own entry, so the first chart
-    // pays the core once and the line bundle carries only its increment.
-    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
-  },
-  {
-    name: "line chart element", entry: "src/elements/line-chart.ts", outDir: "dist/elements", basename: "line-chart",
-    plugins: [externalEntry(/^\.\.\/components\/line-chart$/, "../components/line-chart/index.mjs")],
-  },
-  {
-    name: "pie chart", entry: "src/components/pie-chart/index.ts", outDir: "dist/components/pie-chart",
-    // A chart imports the shared core from its own entry, so the first chart
-    // pays the core once and the pie bundle carries only its increment.
-    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
-  },
-  {
-    name: "pie chart element", entry: "src/elements/pie-chart.ts", outDir: "dist/elements", basename: "pie-chart",
-    plugins: [externalEntry(/^\.\.\/components\/pie-chart$/, "../components/pie-chart/index.mjs")],
-  },
-  {
-    name: "sparkline", entry: "src/components/sparkline/index.ts", outDir: "dist/components/sparkline",
-    // A chart imports the shared core from its own entry, so the first chart
-    // pays the core once and the sparkline bundle carries only its increment.
-    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
-  },
-  {
-    name: "sparkline element", entry: "src/elements/sparkline.ts", outDir: "dist/elements", basename: "sparkline",
-    plugins: [externalEntry(/^\.\.\/components\/sparkline$/, "../components/sparkline/index.mjs")],
-  },
-  {
-    name: "gauge", entry: "src/components/gauge/index.ts", outDir: "dist/components/gauge",
-    // A chart imports the shared core from its own entry, so the first chart
-    // pays the core once and the gauge bundle carries only its increment.
-    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
-  },
-  {
-    name: "gauge element", entry: "src/elements/gauge.ts", outDir: "dist/elements", basename: "gauge",
-    plugins: [externalEntry(/^\.\.\/components\/gauge$/, "../components/gauge/index.mjs")],
-  },
-  {
-    name: "scatter chart", entry: "src/components/scatter-chart/index.ts", outDir: "dist/components/scatter-chart",
-    // A chart imports the shared core from its own entry, so the first chart
-    // pays the core once and the scatter bundle carries only its increment.
-    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
-  },
-  {
-    name: "scatter chart element", entry: "src/elements/scatter-chart.ts", outDir: "dist/elements", basename: "scatter-chart",
-    plugins: [externalEntry(/^\.\.\/components\/scatter-chart$/, "../components/scatter-chart/index.mjs")],
-  },
-  {
-    name: "radar chart", entry: "src/components/radar-chart/index.ts", outDir: "dist/components/radar-chart",
-    // A chart imports the shared core from its own entry, so the first chart
-    // pays the core once and the radar bundle carries only its increment.
-    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
-  },
-  {
-    name: "radar chart element", entry: "src/elements/radar-chart.ts", outDir: "dist/elements", basename: "radar-chart",
-    plugins: [externalEntry(/^\.\.\/components\/radar-chart$/, "../components/radar-chart/index.mjs")],
-  },
-  {
     name: "svelte navigation tabs runtime", entry: "src/adapters/navigation-tabs/svelte.ts", outDir: "dist/svelte", basename: "navigation-tabs-runtime", adapter: true,
   },
   ...["react", "vue", "solid"].map(framework => ({
@@ -151,16 +91,6 @@ const MODULES = [
     plugins: [externalEntry(/^\.\.\/components\/rating$/, "../components/rating/index.mjs")],
   },
   {
-    name: "bar chart", entry: "src/components/bar-chart/index.ts", outDir: "dist/components/bar-chart",
-    // A chart imports the shared core from its own entry, so the first chart
-    // pays the core once and the bar bundle carries only its increment.
-    plugins: [externalEntry(/^\.\.\/\.\.\/core\/charts$/, "material-addons/charts")],
-  },
-  {
-    name: "bar chart element", entry: "src/elements/bar-chart.ts", outDir: "dist/elements", basename: "bar-chart",
-    plugins: [externalEntry(/^\.\.\/components\/bar-chart$/, "../components/bar-chart/index.mjs")],
-  },
-  {
     name: "layout",
     entry: "src/core/layout/index.ts",
     outDir: "dist/core/layout",
@@ -182,14 +112,21 @@ const MODULES = [
     outDir: "dist/core/gestures",
   },
   {
-    name: "charts",
-    entry: "src/core/charts/index.ts",
-    outDir: "dist/core/charts",
-  },
-  {
     name: "components",
     entry: "src/components/index.ts",
     outDir: "dist/components",
+  },
+  {
+    name: "gauge",
+    entry: "src/components/gauge/index.ts",
+    outDir: "dist/components/gauge",
+  },
+  {
+    name: "gauge element",
+    entry: "src/elements/gauge.ts",
+    outDir: "dist/elements",
+    basename: "gauge",
+    plugins: [externalEntry(/^\.\.\/components\/gauge$/, "../components/gauge/index.mjs")],
   },
   {
     name: "skeleton element",
@@ -336,11 +273,9 @@ const buildElementStyles = async () => {
   const dir = join(DIST_DIR, "elements/css");
   await mkdir(dir, { recursive: true });
   const componentSheets = ["stepper", "avatar", "skeleton", "paginator", "breadcrumb", "alert", "rating", "navigation-tabs"];
-  const chartSheets = ["bar-chart", "line-chart", "pie-chart", "sparkline", "gauge", "scatter-chart", "radar-chart"];
   const sheets = [
     ...componentSheets.map(slug => ({ slug, source: `src/styles/components/_${slug}.scss` })),
-    // Charts compose their component styles with shared chart styles.
-    ...chartSheets.map(slug => ({ slug, source: `src/styles/elements/_${slug}.scss` })),
+    { slug: "gauge", source: "src/styles/elements/_gauge.scss" },
     ...componentElements().filter(element => element.shadow).map(({ slug, shadow }) => ({ slug, source: shadow })),
   ];
   for (const { slug: name, source } of sheets) {

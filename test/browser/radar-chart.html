@@ -11,14 +11,14 @@
   <div id="chart-bounds"></div>
   <div id="chart-empty"></div>
   <div id="chart-sparse"></div>
-  <m-radar-chart id="chart-element" title="Element radar" unit="points"></m-radar-chart>
+  <m-chart id="chart-element" type="radar" title="Element radar" unit="points"></m-chart>
 </div>
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
   import { createChart, chartRadar } from "material-addons/components/chart";
-  import { defineRadarChart } from "material-addons/elements/radar-chart";
-  import "material-addons/elements/css/radar-chart";
+  import { defineChart } from "material-addons/elements/chart";
+  import "material-addons/elements/css/chart";
 
   // Four series cross into the hatched cycle. East has a missing value, so
   // its outline is drawn open instead of filled.
@@ -58,7 +58,7 @@
   const empty = mount("chart-empty", EMPTY, { title: "Empty" });
   const sparse = mount("chart-sparse", SPARSE, { title: "Sparse" });
 
-  defineRadarChart();
+  defineChart({ types: [chartRadar] });
   const element = document.getElementById("chart-element");
   element.data = DATA;
   element.options = { unit: "points", min: 0, max: 5 };

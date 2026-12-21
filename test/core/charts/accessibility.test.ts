@@ -2,8 +2,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   createDataTable, createLiveStatus, describePoint, formatValue, updateDataTable,
-} from "../../../src/core/charts/a11y";
-import { createPointExplorer } from "../../../src/core/charts/navigate";
+} from "../../../src/components/chart/shared/a11y";
+import { createPointExplorer } from "../../../src/components/chart/shared/navigate";
 import { installDom } from "../../utils/dom";
 
 installDom();

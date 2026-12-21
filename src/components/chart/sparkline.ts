@@ -12,7 +12,7 @@ import { createLinearScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { normalizeData as normalizeSparklineData, resolveOptions as resolveSparklineOptions } from "../sparkline/config";
+import { normalizeData as normalizeSparklineData, resolveOptions as resolveSparklineOptions } from "./configs/sparkline";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -238,7 +238,7 @@ const sparklineFeature = (
 export const chartSparkline: SparklineChartType = {
   name: "sparkline",
   className: "mtrl-chart--sparkline",
-  legacyClassName: "mtrl-sparkline",
+  attributes: "area:?,include-zero:?",
   normalizeData: normalizeSparklineData,
   resolveOptions: resolveSparklineOptions,
   feature: sparklineFeature,

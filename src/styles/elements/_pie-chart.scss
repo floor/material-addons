@@ -1,8 +1,0 @@
-// src/styles/elements/_pie-chart.scss
-//
-// The pie and doughnut chart element's shadow sheet: a shadow root does not
-// inherit the page stylesheet, so its own sheet carries the shared chart core
-// and the pie chart's rules.
-
-@use "../core/charts";
-@use "../components/pie-chart";

@@ -24,10 +24,6 @@
       "types": "./dist/core/gestures/index.d.ts",
       "import": "./dist/core/gestures/index.mjs"
     },
-    "./charts": {
-      "types": "./dist/core/charts/index.d.ts",
-      "import": "./dist/core/charts/index.mjs"
-    },
     "./components": {
       "types": "./dist/components/index.d.ts",
       "import": "./dist/components/index.mjs"
@@ -93,14 +89,6 @@
       "types": "./dist/elements/css/avatar.d.ts",
       "import": "./dist/elements/css/avatar.js"
     },
-    "./elements/bar-chart": {
-      "types": "./dist/elements/bar-chart.d.ts",
-      "import": "./dist/elements/bar-chart.mjs"
-    },
-    "./elements/css/bar-chart": {
-      "types": "./dist/elements/css/bar-chart.d.ts",
-      "import": "./dist/elements/css/bar-chart.js"
-    },
     "./elements/navigation-tabs": {
       "types": "./dist/elements/navigation-tabs.d.ts",
       "import": "./dist/elements/navigation-tabs.mjs"
@@ -143,30 +131,6 @@
       "types": "./dist/elements/css/alert.d.ts",
       "import": "./dist/elements/css/alert.js"
     },
-    "./elements/line-chart": {
-      "types": "./dist/elements/line-chart.d.ts",
-      "import": "./dist/elements/line-chart.mjs"
-    },
-    "./elements/css/line-chart": {
-      "types": "./dist/elements/css/line-chart.d.ts",
-      "import": "./dist/elements/css/line-chart.js"
-    },
-    "./elements/pie-chart": {
-      "types": "./dist/elements/pie-chart.d.ts",
-      "import": "./dist/elements/pie-chart.mjs"
-    },
-    "./elements/css/pie-chart": {
-      "types": "./dist/elements/css/pie-chart.d.ts",
-      "import": "./dist/elements/css/pie-chart.js"
-    },
-    "./elements/sparkline": {
-      "types": "./dist/elements/sparkline.d.ts",
-      "import": "./dist/elements/sparkline.mjs"
-    },
-    "./elements/css/sparkline": {
-      "types": "./dist/elements/css/sparkline.d.ts",
-      "import": "./dist/elements/css/sparkline.js"
-    },
     "./elements/gauge": {
       "types": "./dist/elements/gauge.d.ts",
       "import": "./dist/elements/gauge.mjs"
@@ -174,22 +138,6 @@
     "./elements/css/gauge": {
       "types": "./dist/elements/css/gauge.d.ts",
       "import": "./dist/elements/css/gauge.js"
-    },
-    "./elements/scatter-chart": {
-      "types": "./dist/elements/scatter-chart.d.ts",
-      "import": "./dist/elements/scatter-chart.mjs"
-    },
-    "./elements/css/scatter-chart": {
-      "types": "./dist/elements/css/scatter-chart.d.ts",
-      "import": "./dist/elements/css/scatter-chart.js"
-    },
-    "./elements/radar-chart": {
-      "types": "./dist/elements/radar-chart.d.ts",
-      "import": "./dist/elements/radar-chart.mjs"
-    },
-    "./elements/css/radar-chart": {
-      "types": "./dist/elements/css/radar-chart.d.ts",
-      "import": "./dist/elements/css/radar-chart.js"
     },
     "./virtual-list": {
       "types": "./dist/components/virtual-list/index.d.ts",
@@ -231,14 +179,6 @@
     "adapters:generate": "bun scripts/generate-adapters.mjs",
     "adapters:check": "bun scripts/generate-adapters.mjs --check",
     "check:charts": "node scripts/check-charts.mjs",
-    "size:charts": "bun scripts/chart-core-size.mjs",
-    "size:bar-chart": "bun scripts/bar-chart-size.mjs",
-    "size:line-chart": "bun scripts/line-chart-size.mjs",
-    "size:pie-chart": "bun scripts/pie-chart-size.mjs",
-    "size:sparkline": "bun scripts/sparkline-size.mjs",
-    "size:gauge": "bun scripts/gauge-size.mjs",
-    "size:scatter-chart": "bun scripts/scatter-chart-size.mjs",
-    "size:radar-chart": "bun scripts/radar-chart-size.mjs",
     "size:timeline": "bun scripts/timeline-size.mjs",
     "size:event-calendar": "bun scripts/event-calendar-size.mjs",
     "size:accordion": "bun scripts/accordion-size.mjs",
@@ -269,23 +209,24 @@
   "devDependencies": {
     "@types/jsdom": "^21.1.7",
     "@types/node": "^20.0.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "axe-core": "^4.14.1",
     "bun-types": "^1.0.0",
     "jsdom": "^26.1.0",
     "madge": "^8.0.0",
     "material": "3.20.1",
+    "material-addons-330": "npm:material-addons@3.3.0",
     "playwright": "^1.63.0",
-    "sass": "^1.94.2",
-    "standard": "^17.0.0",
-    "typescript": "^5.8.0",
-    "vite": "^8.2.2",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
     "react": "^19",
     "react-dom": "^19",
+    "sass": "^1.94.2",
     "solid-js": "^1.9",
+    "standard": "^17.0.0",
     "svelte": "^5",
-    "vue": "^3.5",
-    "axe-core": "^4.14.1"
+    "typescript": "^5.8.0",
+    "vite": "^8.2.2",
+    "vue": "^3.5"
   },
   "bugs": {
     "url": "https://github.com/floor/material-addons/issues"

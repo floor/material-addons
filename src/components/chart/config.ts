@@ -17,7 +17,7 @@ export const getChartElementConfig = (type: AnyChartType, extraClass?: string | 
   tag: "div",
   prefix: "mtrl",
   componentName: "chart",
-  className: [type.className, type.legacyClassName, extraClass]
+  className: [type.className, extraClass]
     .flat()
     .filter((name): name is string => typeof name === "string" && name.length > 0),
 });

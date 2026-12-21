@@ -12,14 +12,14 @@
   <div id="chart-full"></div>
   <div id="chart-full-doughnut"></div>
   <div id="chart-empty"></div>
-  <m-pie-chart id="chart-element" title="Element chart" unit="M" doughnut></m-pie-chart>
+  <m-chart id="chart-element" type="pie" title="Element chart" unit="M" doughnut></m-chart>
 </div>
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
   import { createChart, chartPie } from "material-addons/components/chart";
-  import { definePieChart } from "material-addons/elements/pie-chart";
-  import "material-addons/elements/css/pie-chart";
+  import { defineChart } from "material-addons/elements/chart";
+  import "material-addons/elements/css/chart";
 
   // Six slices cross the three-role cycle, so the palette repeats and the
   // hatch fallback carries the distinction. One slice has no share and draws
@@ -74,7 +74,7 @@
   const fullDoughnut = mount("chart-full-doughnut", FULL, { title: "Full circle, doughnut", doughnut: true });
   const empty = mount("chart-empty", EMPTY, { title: "Nothing to show" });
 
-  definePieChart();
+  defineChart({ types: [chartPie] });
   const element = document.getElementById("chart-element");
   element.data = DATA;
   element.addEventListener("pointfocus", (event) => events.push(["element-focus", event.detail.id, event.detail.share]));

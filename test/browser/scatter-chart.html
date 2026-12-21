@@ -12,14 +12,14 @@
   <div id="chart-format"></div>
   <div id="chart-empty"></div>
   <div id="chart-flat"></div>
-  <m-scatter-chart id="chart-element" title="Element scatter" unit="M"></m-scatter-chart>
+  <m-chart id="chart-element" type="scatter" title="Element scatter" unit="M"></m-chart>
 </div>
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
   import { createChart, chartScatter } from "material-addons/components/chart";
-  import { defineScatterChart } from "material-addons/elements/scatter-chart";
-  import "material-addons/elements/css/scatter-chart";
+  import { defineChart } from "material-addons/elements/chart";
+  import "material-addons/elements/css/chart";
 
   // Four series cross into the square-marker cycle, so the shape fallback
   // carries the distinction. One point has a missing y.
@@ -70,7 +70,7 @@
   const empty = mount("chart-empty", EMPTY, { title: "Empty" });
   const flat = mount("chart-flat", FLAT, { title: "Flat" });
 
-  defineScatterChart();
+  defineChart({ types: [chartScatter] });
   const element = document.getElementById("chart-element");
   element.data = DATA;
   element.addEventListener("pointfocus", (event) => events.push(["element-focus", event.detail.id]));

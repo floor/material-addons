@@ -13,7 +13,7 @@ import { createLinearScale, tickCount } from "./shared/scale";
 import { createMarker, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { normalizeData as normalizeScatterData, resolveOptions as resolveScatterOptions } from "../scatter-chart/config";
+import { normalizeData as normalizeScatterData, resolveOptions as resolveScatterOptions } from "./configs/scatter";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -266,7 +266,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
 export const chartScatter: ScatterChartType = {
   name: "scatter",
   className: "mtrl-chart--scatter",
-  legacyClassName: "mtrl-scatter-chart",
+  attributes: "x-axis-label,value-axis-label,min-tick-spacing:#,include-zero:?",
   normalizeData: normalizeScatterData,
   resolveOptions: resolveScatterOptions,
   feature: scatterFeature,

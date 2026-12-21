@@ -1,8 +1,0 @@
-// src/styles/elements/_scatter-chart.scss
-//
-// The scatter chart element's shadow sheet: a shadow root does not inherit the
-// page stylesheet, so its own sheet carries the shared chart core and the
-// scatter chart's rules.
-
-@use "../core/charts";
-@use "../components/scatter-chart";

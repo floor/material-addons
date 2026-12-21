@@ -19,7 +19,7 @@ import { existsSync } from "node:fs";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 
-const DIST = "dist/components/scatter-chart/index.mjs";
+const DIST = "dist/components/chart/index.mjs";
 if (!existsSync(DIST)) {
   console.error(`check-scatter-chart: ${DIST} is missing; run \`bun run build --production\` first.`);
   process.exit(2);

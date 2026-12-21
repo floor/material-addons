@@ -17,6 +17,7 @@
         "jsdom": "^26.1.0",
         "madge": "^8.0.0",
         "material": "3.20.1",
+        "material-addons-330": "npm:material-addons@3.3.0",
         "playwright": "^1.63.0",
         "react": "^19",
         "react-dom": "^19",
@@ -675,6 +676,8 @@
     "magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
 
     "material": ["material@3.20.1", "", { "peerDependencies": { "react": ">=18", "solid-js": ">=1.8 <2", "svelte": ">=5", "vue": ">=3.4.20" }, "optionalPeers": ["react", "solid-js", "svelte", "vue"] }, "sha512-QK0mNWIGqnN8KEpuO2Exjx5O+xPXHB700YzcZX/niQk5UrIzUSywJwg8X0nYLA9N+yC0F0YYHySJVzse9cg43A=="],
+
+    "material-addons-330": ["material-addons@3.3.0", "", { "dependencies": { "vlist": "^3.12.0" }, "peerDependencies": { "material": "^3.20.1", "react": ">=18", "solid-js": ">=1.8 <2", "svelte": ">=5", "vue": ">=3.4.20" }, "optionalPeers": ["react", "solid-js", "svelte", "vue"] }, "sha512-wa7GrzzlB0jbozhR5f4BF+lXG5pY+uNZ4A/qY6Imp70wpnoelSS21kLK/MvDJ4pptybw8IvF/TM0bKim+rXwnA=="],
 
     "math-intrinsics": ["math-intrinsics@1.1.0", "", {}, "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g=="],
 

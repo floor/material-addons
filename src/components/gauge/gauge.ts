@@ -9,7 +9,8 @@
  */
 
 import { createBase, pipe, withElement, withLifecycle } from "material/core/compose";
-import { createPlotSurface, createRadialScale, createSvg } from "../../core/charts";
+import { createRadialScale } from "../chart/shared/scale";
+import { createPlotSurface, createSvg } from "../chart/shared/svg";
 import { GAUGE_DEFAULTS } from "./constants";
 import { createSettings, getElementConfig, normalizeData, resolveOptions, type GaugeSettings } from "./config";
 import type { GaugeComponent, GaugeConfig, GaugeData, GaugeOptions } from "./types";

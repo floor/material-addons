@@ -14,7 +14,7 @@ import { createBandScale, createLinearScale, tickCount } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { normalizeData as normalizeBarData, orderedCategories, resolveOptions as resolveBarOptions } from "../bar-chart/config";
+import { normalizeData as normalizeBarData, orderedCategories, resolveOptions as resolveBarOptions } from "./configs/bar";
 import type {
   BarChartType,
   BarData,
@@ -397,7 +397,7 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
 export const chartBar: BarChartType = {
   name: "bar",
   className: "mtrl-chart--bar",
-  legacyClassName: "mtrl-bar-chart",
+  attributes: "orientation,stacked:?,category-axis-label,value-axis-label,min-tick-spacing:#,include-zero:?",
   normalizeData: normalizeBarData,
   resolveOptions: resolveBarOptions,
   feature: barFeature,

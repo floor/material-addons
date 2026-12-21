@@ -13,7 +13,7 @@ import { createRadialScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { normalizeData as normalizeRadarData, resolveOptions as resolveRadarOptions } from "../radar-chart/config";
+import { normalizeData as normalizeRadarData, resolveOptions as resolveRadarOptions } from "./configs/radar";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -310,7 +310,7 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
 export const chartRadar: RadarChartType = {
   name: "radar",
   className: "mtrl-chart--radar",
-  legacyClassName: "mtrl-radar-chart",
+  attributes: "min-tick-spacing:#,min:#,max:#",
   normalizeData: normalizeRadarData,
   resolveOptions: resolveRadarOptions,
   feature: radarFeature,

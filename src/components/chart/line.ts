@@ -21,7 +21,7 @@ import {
   xKey,
   xNumber,
   xValues,
-} from "../line-chart/config";
+} from "./configs/line";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -428,7 +428,7 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
 export const chartLine: LineChartType = {
   name: "line",
   className: "mtrl-chart--line",
-  legacyClassName: "mtrl-line-chart",
+  attributes: "area:?,x-scale,x-axis-label,value-axis-label,min-tick-spacing:#,include-zero:?",
   normalizeData: normalizeLineData,
   resolveOptions: resolveLineOptions,
   feature: lineFeature,

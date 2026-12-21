@@ -141,9 +141,8 @@ function readPage(FILE, text) {
   unitCount += units.length;
 
   if (FILE !== README) return;
-  const guides = readFileSync(join(root, "docs/charts.md"), "utf8");
   for (const page of componentPages) {
-    if (!text.includes(page) && !guides.includes(page.replace("src/", "../src/"))) fail(`${page}: the README does not link to it`);
+    if (!text.includes(page)) fail(`${page}: the README does not link to it`);
   }
 
   // ── The install line ──────────────────────────────────────────────

@@ -13,7 +13,7 @@ import { createRadialScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { normalizeData as normalizePieData, resolveOptions as resolvePieOptions } from "../pie-chart/config";
+import { normalizeData as normalizePieData, resolveOptions as resolvePieOptions } from "./configs/pie";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -226,7 +226,7 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
 export const chartPie: PieChartType = {
   name: "pie",
   className: "mtrl-chart--pie",
-  legacyClassName: "mtrl-pie-chart",
+  attributes: "doughnut:?,inner-radius:#",
   normalizeData: normalizePieData,
   resolveOptions: resolvePieOptions,
   feature: pieFeature,

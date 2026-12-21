@@ -4,5 +4,5 @@
 // stylesheet, so its own sheet carries the shared chart core and the gauge's
 // rules.
 
-@use "../core/charts";
+@use "../components/chart";
 @use "../components/gauge";
