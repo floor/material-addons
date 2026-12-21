@@ -15,7 +15,6 @@ import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
 import { normalizeData as normalizeBarData, orderedCategories, resolveOptions as resolveBarOptions } from "../bar-chart/config";
-import { CHART_EVENTS } from "./constants";
 import type {
   BarChartType,
   BarData,
@@ -33,17 +32,6 @@ interface PointRect {
   y: number;
 }
 
-const DEFAULT_OPTIONS: BarResolvedOptions = {
-  orientation: "vertical",
-  stacked: false,
-  includeZero: true,
-  height: 280,
-  minTickSpacing: 44,
-  legend: true,
-  table: true,
-  ariaLabel: "Bar chart",
-};
-
 const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): ChartRenderer => {
   const { element: root, legendHost, figure, tableHost, surface } = frame;
   const doc = root.ownerDocument;
@@ -60,7 +48,6 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
     return createSeriesStyles(styleIds.map((id) => ({ id })));
   };
 
-  Object.assign(surface.margin, { top: 16, right: 12, bottom: 32, left: 48 });
   surface.svg.classList.add("mtrl-chart__plot--bar");
 
   const tooltip = doc.createElement("div");
@@ -105,10 +92,10 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, pointPayload(detail));
+      frame.emit("pointfocus", pointPayload(detail));
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, pointPayload(detail));
+      frame.emit("pointactivate", pointPayload(detail));
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -178,7 +165,7 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
     if (bottomTitle) drawAxisTitle(surface.plot, bottomTitle, width / 2, height + margin.bottom - 6);
   };
 
-  const draw = (): void => {
+  const draw = (styles: SeriesStyle[]): void => {
     const options = frame.getOptions();
     const width = surface.plotWidth;
     const height = surface.plotHeight;
@@ -193,8 +180,6 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
 
     const keys = categories();
     const series = seriesList();
-    const ids = new Set(series.map((entry) => entry.id));
-    const styles = stylesFor(series).filter((style) => ids.has(style.id));
     const horizontal = options.orientation === "horizontal";
     const stacked = options.stacked;
     const band = createBandScale(
@@ -428,7 +413,7 @@ const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): 
       renderTable();
 
       frame.sizeSurface(280);
-      draw();
+      draw(styles);
     },
     destroy() {
       explorer.destroy();
@@ -441,7 +426,6 @@ export const chartBar: BarChartType = {
   name: "bar",
   className: "mtrl-chart--bar",
   legacyClassName: "mtrl-bar-chart",
-  defaults: DEFAULT_OPTIONS,
   normalizeData: normalizeBarData,
   resolveOptions: resolveBarOptions,
   feature: barFeature,

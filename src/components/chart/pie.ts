@@ -14,7 +14,6 @@ import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
 import { normalizeData as normalizePieData, resolveOptions as resolvePieOptions } from "../pie-chart/config";
-import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -30,15 +29,6 @@ interface PointRect {
   x: number;
   y: number;
 }
-
-const DEFAULT_OPTIONS: PieResolvedOptions = {
-  doughnut: false,
-  innerRadius: 0.55,
-  ariaLabel: "Pie chart",
-  legend: true,
-  table: true,
-  height: 280,
-};
 
 const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): ChartRenderer => {
   const { element: root, legendHost, figure, tableHost, surface } = frame;
@@ -104,10 +94,10 @@ const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): 
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, pointPayload(detail));
+      frame.emit("pointfocus", pointPayload(detail));
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, pointPayload(detail));
+      frame.emit("pointactivate", pointPayload(detail));
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -268,7 +258,6 @@ export const chartPie: PieChartType = {
   name: "pie",
   className: "mtrl-chart--pie",
   legacyClassName: "mtrl-pie-chart",
-  defaults: DEFAULT_OPTIONS,
   normalizeData: normalizePieData,
   resolveOptions: resolvePieOptions,
   feature: pieFeature,
