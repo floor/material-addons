@@ -8,9 +8,19 @@ Published as `mtrl-addons` up to 0.9.x. This file has written notes from 0.8.0, 
 
 - `createPaginator` / `<m-paginator>`: the `numbered`, `siblingCount`,
   `boundaryCount`, `ends`, `firstLabel` and `lastLabel` options, the
-  `setNumbered` method and the `no-ends` element attribute are removed; `select`
-  and `range` can now be undefined. Use `look` (`"range"` or `"dots"`) and
-  `maxDots` instead.
+  `setNumbered` method and the `numbered`, `sibling-count`, `boundary-count`,
+  `first-label`, `last-label` and `no-ends` element attributes are removed. Use
+  `look` (`"range"` or `"dots"`) and `maxDots` instead.
+- The default paginator no longer draws first and last buttons; the old
+  default `ends: true` is gone — add your own first/last buttons if you want
+  them.
+- The default `pageSizeLabel` is now `Items per page` (was `Rows per page`); set
+  `pageSizeLabel: "Rows per page"` to keep the old text.
+- `paginator.select` was an `HTMLSelectElement` (`select.value`,
+  `select.options`, `dispatchEvent`) and is now the library's select component
+  in the `range` look — use `getValue()` / `getOptions()` — and is `undefined`
+  in the `dots` look; `paginator.range` is likewise `undefined` in the `dots`
+  look.
 
 ### Added
 

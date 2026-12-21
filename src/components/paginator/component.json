@@ -9,6 +9,7 @@
     "  PaginatorConfig,",
     "  PaginatorEvents,",
     "  PaginatorLook,",
+    "  PaginatorRange,",
     "} from \"./paginator/types\";"
   ],
   "public": true,

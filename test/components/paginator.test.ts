@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { createPaginator } from "../../src/components/paginator";
 import { installDom } from "../utils/dom";
 
@@ -257,5 +258,13 @@ describe("createPaginator", () => {
     paginator.destroy();
     next.click();
     expect(seen).toEqual(["beforechange"]);
+  });
+
+  test("the package barrel exports both PaginatorLook and PaginatorRange", () => {
+    const barrel = readFileSync(new URL("../../src/components/paginator/component.json", import.meta.url), "utf8");
+    const parsed = JSON.parse(barrel);
+    const exported = parsed.barrel.join("\n");
+    expect(exported).toContain("PaginatorLook,");
+    expect(exported).toContain("PaginatorRange,");
   });
 });
