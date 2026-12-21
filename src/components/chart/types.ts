@@ -444,3 +444,48 @@ export interface GaugeResolvedOptions extends GaugeOptions {
 export type GaugeEvents = Record<string, never>;
 
 export type GaugeChartType = ChartType<GaugeData, GaugeOptions, never, GaugeEvents, GaugeResolvedOptions>;
+
+// ---------------------------------------------------------------------------
+// Sparkline chart types
+// ---------------------------------------------------------------------------
+
+export interface SparklinePoint {
+  id?: string;
+  value: number | null;
+  label?: string;
+}
+
+export interface SparklineData {
+  points: readonly SparklinePoint[];
+}
+
+export interface SparklineOptions extends ChartBaseOptions {
+  area?: boolean;
+  unit?: string;
+  formatValue?: (value: number) => string;
+  includeZero?: boolean;
+  domain?: readonly [number, number];
+}
+
+export interface SparklineResolvedOptions extends SparklineOptions {
+  area: boolean;
+  ariaLabel: string;
+  table: boolean;
+  height: number;
+  includeZero: boolean;
+}
+
+export type SparklineDetail = PointDetail;
+
+export interface SparklineEvents extends Record<string, unknown> {
+  pointfocus: SparklineDetail;
+  pointactivate: SparklineDetail;
+}
+
+export type SparklineChartType = ChartType<
+  SparklineData,
+  SparklineOptions,
+  SparklineDetail,
+  SparklineEvents,
+  SparklineResolvedOptions
+>;

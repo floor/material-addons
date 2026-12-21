@@ -1,6 +1,15 @@
 // test/components/chart.test.ts - the unified chart frame and chartBar renderer
 import { beforeEach, describe, expect, test } from "bun:test";
-import { createChart, chartBar, chartLine, chartScatter, chartPie, chartRadar, chartGauge } from "../../src/components/chart";
+import {
+  createChart,
+  chartBar,
+  chartLine,
+  chartScatter,
+  chartPie,
+  chartRadar,
+  chartGauge,
+  chartSparkline,
+} from "../../src/components/chart";
 import type {
   BarChartType,
   BarData,
@@ -556,6 +565,36 @@ describe("chartGauge", () => {
     expect(svg?.getAttribute("aria-label")).toContain("72 %");
     expect(svg?.getAttribute("aria-label")).toContain("range 0 – 100 %");
     expect(svg?.getAttribute("aria-label")).toContain("thresholds 50, 85 %");
+    chart.destroy();
+  });
+});
+
+describe("chartSparkline", () => {
+  test("draws line and area segments with null gaps, table and point navigation", () => {
+    const chart = createChart({
+      type: chartSparkline,
+      data: {
+        points: [
+          { id: "p1", value: 10, label: "Mon" },
+          { id: "p2", value: null, label: "Tue" },
+          { id: "p3", value: 25, label: "Wed" },
+        ],
+      },
+      options: { area: true, unit: "ms" },
+    });
+    document.body.appendChild(chart.element);
+    expect(chart.element.classList.contains("mtrl-chart--sparkline")).toBe(true);
+    expect(chart.element.classList.contains("mtrl-sparkline")).toBe(true);
+    expect(chart.element.querySelector(".mtrl-chart__mark--line")?.getAttribute("data-segments")).toBe("2");
+    expect(chart.element.querySelectorAll(".mtrl-chart__mark--area").length).toBe(2);
+    expect(chart.element.querySelectorAll(".mtrl-chart__dot").length).toBe(2);
+    const table = chart.element.querySelector("table");
+    expect(table?.tBodies[0].rows.length).toBe(3);
+    expect(table?.tBodies[0].rows[1].cells[1].textContent).toBe("—");
+    const focused: string[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail.id));
+    chart.element.focus();
+    expect(focused[0]).toBe("p1");
     chart.destroy();
   });
 });
