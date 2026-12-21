@@ -2,8 +2,5 @@
   "barrel": [
     "export * from \"./chart\";"
   ],
-  "public": true,
-  "docs": [
-    "| The chart factory, types and renderers | `material-addons/components/chart` |"
-  ]
+  "public": true
 }

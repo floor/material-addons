@@ -2,6 +2,7 @@
 
 | Chart | Factory |
 | --- | --- |
+| [Chart](../src/components/chart/README.md) | `createChart` |
 | [Bar chart](../src/components/bar-chart/README.md) | `createBarChart` |
 | [Line and area chart](../src/components/line-chart/README.md) | `createLineChart` |
 | [Pie and doughnut chart](../src/components/pie-chart/README.md) | `createPieChart` |
