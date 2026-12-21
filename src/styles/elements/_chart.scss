@@ -1,0 +1,6 @@
+// src/styles/elements/_chart.scss
+//
+// Shadow stylesheet for <m-chart>: a shadow root does not inherit the page
+// stylesheet, so this sheet carries the unified chart rules.
+
+@use "../components/chart";

@@ -579,6 +579,7 @@ export const chartLine: LineChartType = {
   className: "mtrl-chart--line",
   legacyClassName: "mtrl-line-chart",
   defaults: DEFAULT_OPTIONS,
+  attributes: "area:?,x-scale,x-axis-label,value-axis-label,min-tick-spacing:#,include-zero:?",
   normalizeData: normalizeLineData,
   resolveOptions: resolveLineOptions,
   feature: lineFeature,

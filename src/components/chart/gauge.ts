@@ -139,8 +139,8 @@ const gaugeFeature = (frame: ChartFrame<GaugeData, GaugeResolvedOptions, GaugeEv
 export const chartGauge: GaugeChartType = {
   name: "gauge",
   className: "mtrl-chart--gauge",
-  legacyClassName: "mtrl-gauge",
   defaults: DEFAULT_OPTIONS,
+  attributes: "min:#,max:#,thresholds:[]",
   normalizeData: normalizeGaugeData,
   resolveOptions: resolveGaugeOptions,
   feature: gaugeFeature,

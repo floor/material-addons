@@ -1,10 +1,22 @@
 {
   "barrel": [
-    "export { createChart, chartBar, chartLine, chartScatter, chartPie, chartRadar, chartGauge, chartSparkline } from \"./chart\";",
-    "export type { AnyChartType, BarChartType, BarData, BarDetail, BarEvents, BarOptions, BarOrientation, BarPoint, BarResolvedOptions, BarSeries, ChartAttributeSpec, ChartBaseOptions, ChartComponent, ChartConfig, ChartDataOf, ChartDetailOf, ChartEventsOf, ChartFrame, ChartOptionsOf, ChartRenderer, ChartResolvedOptionsOf, ChartType, GaugeChartType, GaugeEvents, GaugeResolvedOptions, LineChartType, LineData, LineDetail, LineEvents, LineOptions, LinePoint, LineResolvedOptions, LineSeries, LineX, LineXScale, PieChartType, PieData, PieDetail, PieEvents, PieOptions, PieResolvedOptions, PieSlice, RadarChartType, RadarDetail, RadarOptions, RadarResolvedOptions, ScatterChartType, ScatterDetail, ScatterOptions, ScatterResolvedOptions, SparklineChartType, SparklineDetail, SparklineResolvedOptions } from \"./chart\";"
+    "export * from \"./chart\";"
   ],
   "public": true,
+  "styles": [
+    [
+      31,
+      "@forward \"./components/chart\";"
+    ]
+  ],
+  "element": {
+    "barrel": [
+      "export { defineChart, chartElementEventNames } from \"./chart\";",
+      "export type { ChartElement, ChartElementEventMap, DefineChartOptions } from \"./chart\";"
+    ]
+  },
   "docs": [
-    "| The chart factory, types and renderers | `material-addons/components/chart` |"
+    "| The chart factory, types and renderers | `material-addons/components/chart` |",
+    "| The chart element and its shadow styles | `material-addons/elements/chart`, `material-addons/elements/css/chart` |"
   ]
 }

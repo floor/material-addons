@@ -506,6 +506,7 @@ export const chartBar: BarChartType = {
   className: "mtrl-chart--bar",
   legacyClassName: "mtrl-bar-chart",
   defaults: DEFAULT_OPTIONS,
+  attributes: "orientation,stacked:?,category-axis-label,value-axis-label,min-tick-spacing:#,include-zero:?",
   normalizeData: normalizeBarData,
   resolveOptions: resolveBarOptions,
   feature: barFeature,

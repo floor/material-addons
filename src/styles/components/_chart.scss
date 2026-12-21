@@ -1,0 +1,383 @@
+// src/styles/components/_chart.scss
+//
+// Unified stylesheet for the chart component and all seven chart types (bar,
+// line, scatter, pie, radar, sparkline, gauge). Every value is a
+// `--mtrl-chart-*` token mapped to a material system role, so light, dark,
+// explicit theme contrast and forced-colors apply automatically.
+
+.mtrl-chart {
+  --mtrl-chart-series-1: var(--mtrl-sys-color-primary);
+  --mtrl-chart-series-2: var(--mtrl-sys-color-secondary);
+  --mtrl-chart-series-3: var(--mtrl-sys-color-tertiary);
+  --mtrl-chart-surface: var(--mtrl-sys-color-surface, Canvas);
+  --mtrl-chart-text: var(--mtrl-sys-color-on-surface, CanvasText);
+  --mtrl-chart-text-muted: var(--mtrl-sys-color-on-surface-variant, GrayText);
+  --mtrl-chart-line: var(--mtrl-sys-color-outline, CanvasText);
+  --mtrl-chart-grid: var(--mtrl-sys-color-outline-variant, GrayText);
+  --mtrl-chart-definition: var(--mtrl-chart-text);
+  --mtrl-chart-radius: var(--mtrl-sys-shape-corner-extra-small, 4px);
+  --mtrl-chart-gap: 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mtrl-chart-gap);
+  color: var(--mtrl-chart-text);
+  background: var(--mtrl-chart-surface);
+  font-family: var(--mtrl-sys-typescale-body-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-body-small-font-size, 0.75rem);
+  line-height: var(--mtrl-sys-typescale-body-small-line-height, 1rem);
+  letter-spacing: var(--mtrl-sys-typescale-body-small-letter-spacing, 0.4px);
+}
+
+.mtrl-chart:focus-visible {
+  outline: 2px solid var(--mtrl-sys-color-secondary, CanvasText);
+  outline-offset: 2px;
+}
+
+.mtrl-chart__title {
+  margin: 0;
+  font-family: var(--mtrl-sys-typescale-title-small-font, system-ui, sans-serif);
+  font-size: var(--mtrl-sys-typescale-title-small-font-size, 0.875rem);
+  font-weight: var(--mtrl-sys-typescale-title-small-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-title-small-line-height, 1.25rem);
+  letter-spacing: var(--mtrl-sys-typescale-title-small-letter-spacing, 0.1px);
+}
+
+.mtrl-chart__summary,
+.mtrl-chart__caption {
+  margin: 0;
+  color: var(--mtrl-chart-text-muted);
+}
+
+.mtrl-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mtrl-chart-text);
+  font-size: var(--mtrl-sys-typescale-label-medium-font-size, 0.75rem);
+  font-weight: var(--mtrl-sys-typescale-label-medium-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-label-medium-line-height, 1rem);
+}
+
+.mtrl-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mtrl-chart__sample {
+  flex: none;
+  overflow: visible;
+}
+
+.mtrl-chart__figure {
+  position: relative;
+  min-height: 0;
+}
+
+.mtrl-chart__plot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mtrl-chart__axis-line {
+  stroke: var(--mtrl-chart-line);
+  stroke-width: 1;
+  fill: none;
+}
+
+.mtrl-chart__grid-line {
+  stroke: var(--mtrl-chart-grid);
+  stroke-width: 1;
+  fill: none;
+}
+
+.mtrl-chart__tick-label {
+  fill: var(--mtrl-chart-text);
+  font-size: var(--mtrl-sys-typescale-label-small-font-size, 0.6875rem);
+  font-weight: var(--mtrl-sys-typescale-label-small-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-label-small-line-height, 1rem);
+}
+
+.mtrl-chart__axis-title {
+  fill: var(--mtrl-chart-text);
+  font-size: var(--mtrl-sys-typescale-label-medium-font-size, 0.75rem);
+  font-weight: var(--mtrl-sys-typescale-label-medium-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-label-medium-line-height, 1rem);
+}
+
+.mtrl-chart__mark {
+  stroke: none;
+}
+
+.mtrl-chart__mark--line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.mtrl-chart__mark--separated {
+  stroke: var(--mtrl-chart-surface);
+  stroke-width: 1;
+}
+
+.mtrl-chart__mark--definition {
+  stroke: var(--mtrl-chart-definition);
+  stroke-width: 1;
+}
+
+.mtrl-chart__focus {
+  fill: none;
+  stroke: var(--mtrl-chart-definition);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.mtrl-chart__focus[hidden] {
+  display: none;
+}
+
+.mtrl-chart__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mtrl-chart__table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--mtrl-sys-typescale-body-small-font-size, 0.75rem);
+}
+
+.mtrl-chart__table caption {
+  text-align: start;
+  padding-bottom: 4px;
+}
+
+.mtrl-chart__table th,
+.mtrl-chart__table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--mtrl-chart-grid);
+  text-align: start;
+}
+
+.mtrl-chart__table thead th {
+  font-weight: var(--mtrl-sys-typescale-label-medium-font-weight, 500);
+}
+
+/* Tooltips shared across interactive chart types. */
+.mtrl-bar-chart__tooltip,
+.mtrl-line-chart__tooltip,
+.mtrl-pie-chart__tooltip,
+.mtrl-radar-chart__tooltip,
+.mtrl-scatter-chart__tooltip,
+.mtrl-sparkline__tooltip {
+  position: absolute;
+  z-index: 1;
+  max-width: 240px;
+  padding: 4px 8px;
+  border-radius: var(--mtrl-chart-radius, 4px);
+  background: var(--mtrl-sys-color-inverse-surface, CanvasText);
+  color: var(--mtrl-sys-color-inverse-on-surface, Canvas);
+  font-size: var(--mtrl-sys-typescale-body-small-font-size, 0.75rem);
+  font-weight: var(--mtrl-sys-typescale-body-small-font-weight, 400);
+  line-height: var(--mtrl-sys-typescale-body-small-line-height, 1rem);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+}
+
+.mtrl-bar-chart__tooltip[hidden],
+.mtrl-line-chart__tooltip[hidden],
+.mtrl-pie-chart__tooltip[hidden],
+.mtrl-radar-chart__tooltip[hidden],
+.mtrl-scatter-chart__tooltip[hidden],
+.mtrl-sparkline__tooltip[hidden] {
+  display: none;
+}
+
+/* Line & area */
+.mtrl-chart--line .mtrl-chart__mark--line,
+.mtrl-chart--line .mtrl-chart__mark--area {
+  stroke: var(--mtrl-line-stroke, currentColor);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.mtrl-chart--line .mtrl-chart__mark--line {
+  fill: none;
+}
+
+.mtrl-chart--line .mtrl-chart__mark--definition {
+  stroke: var(--mtrl-chart-definition);
+}
+
+/* Pie & doughnut */
+.mtrl-chart--pie .mtrl-chart__mark--slice {
+  stroke: var(--mtrl-chart-surface);
+  stroke-width: 1;
+}
+
+.mtrl-chart--pie .mtrl-chart__mark--slice.mtrl-chart__mark--definition {
+  stroke: var(--mtrl-chart-definition);
+}
+
+.mtrl-pie-chart__empty {
+  margin: 0;
+  color: var(--mtrl-chart-text-muted);
+  text-align: center;
+}
+
+/* Radar */
+.mtrl-radar-chart__grid {
+  fill: none;
+  stroke: var(--mtrl-chart-grid);
+  stroke-width: 1;
+}
+
+.mtrl-radar-chart__spoke {
+  stroke: var(--mtrl-chart-grid);
+  stroke-width: 1;
+}
+
+.mtrl-chart--radar .mtrl-chart__mark--radar {
+  stroke: var(--mtrl-radar-stroke, currentColor);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.mtrl-chart--radar .mtrl-chart__mark--definition {
+  stroke: var(--mtrl-chart-definition);
+}
+
+/* Scatter */
+.mtrl-scatter-chart__point {
+  stroke: var(--mtrl-chart-surface);
+  stroke-width: 1;
+}
+
+.mtrl-scatter-chart__point.mtrl-chart__mark--definition {
+  stroke: var(--mtrl-chart-definition);
+  stroke-width: 2;
+}
+
+/* Sparkline */
+.mtrl-chart--sparkline .mtrl-chart__mark--line,
+.mtrl-chart--sparkline .mtrl-chart__mark--area {
+  stroke: var(--mtrl-sparkline-stroke, currentColor);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.mtrl-chart--sparkline .mtrl-chart__mark--line {
+  fill: none;
+}
+
+.mtrl-chart--sparkline .mtrl-chart__mark--definition {
+  stroke: var(--mtrl-chart-definition);
+}
+
+/* Gauge */
+.mtrl-gauge__track {
+  fill: var(--mtrl-sys-color-surface-container, var(--mtrl-chart-grid));
+}
+
+.mtrl-gauge__value {
+  fill: var(--mtrl-chart-series-1, var(--mtrl-sys-color-primary));
+}
+
+.mtrl-gauge__threshold {
+  stroke: var(--mtrl-chart-text);
+  stroke-width: 2;
+}
+
+.mtrl-gauge__value-text {
+  fill: var(--mtrl-chart-text);
+  font-size: var(--mtrl-sys-typescale-title-large-font-size, 1.375rem);
+  font-weight: var(--mtrl-sys-typescale-title-large-font-weight, 400);
+  line-height: var(--mtrl-sys-typescale-title-large-line-height, 1.75rem);
+}
+
+.mtrl-gauge__range-text,
+.mtrl-gauge__threshold-text {
+  fill: var(--mtrl-chart-text-muted);
+  font-size: var(--mtrl-sys-typescale-label-medium-font-size, 0.75rem);
+  font-weight: var(--mtrl-sys-typescale-label-medium-font-weight, 500);
+  line-height: var(--mtrl-sys-typescale-label-medium-line-height, 1rem);
+}
+
+@media (forced-colors: active) {
+  .mtrl-chart {
+    --mtrl-chart-series-1: CanvasText;
+    --mtrl-chart-series-2: CanvasText;
+    --mtrl-chart-series-3: CanvasText;
+    --mtrl-chart-definition: CanvasText;
+    --mtrl-chart-surface: Canvas;
+    --mtrl-chart-text: CanvasText;
+    --mtrl-chart-text-muted: CanvasText;
+    --mtrl-chart-line: CanvasText;
+    --mtrl-chart-grid: GrayText;
+    forced-color-adjust: none;
+  }
+  .mtrl-chart__mark,
+  .mtrl-chart__axis-line,
+  .mtrl-chart__grid-line,
+  .mtrl-scatter-chart__point,
+  .mtrl-chart--radar .mtrl-chart__mark--radar {
+    stroke: CanvasText;
+  }
+  .mtrl-chart__focus {
+    stroke: Highlight;
+    stroke-width: 3;
+  }
+  .mtrl-chart:focus-visible {
+    outline-color: Highlight;
+  }
+  .mtrl-bar-chart__tooltip,
+  .mtrl-line-chart__tooltip,
+  .mtrl-pie-chart__tooltip,
+  .mtrl-radar-chart__tooltip,
+  .mtrl-scatter-chart__tooltip,
+  .mtrl-sparkline__tooltip {
+    border: 1px solid CanvasText;
+  }
+  .mtrl-gauge__track {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .mtrl-gauge__value {
+    fill: Highlight;
+    stroke: CanvasText;
+  }
+  .mtrl-gauge__threshold {
+    stroke: CanvasText;
+  }
+  .mtrl-gauge__value-text,
+  .mtrl-gauge__range-text,
+  .mtrl-gauge__threshold-text {
+    fill: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mtrl-chart,
+  .mtrl-chart * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

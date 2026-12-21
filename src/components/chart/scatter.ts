@@ -389,6 +389,7 @@ export const chartScatter: ScatterChartType = {
   className: "mtrl-chart--scatter",
   legacyClassName: "mtrl-scatter-chart",
   defaults: DEFAULT_OPTIONS,
+  attributes: "x-axis-label,value-axis-label,min-tick-spacing:#,include-zero:?",
   normalizeData: normalizeScatterData,
   resolveOptions: resolveScatterOptions,
   feature: scatterFeature,

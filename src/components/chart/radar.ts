@@ -391,6 +391,7 @@ export const chartRadar: RadarChartType = {
   className: "mtrl-chart--radar",
   legacyClassName: "mtrl-radar-chart",
   defaults: DEFAULT_OPTIONS,
+  attributes: "min-tick-spacing:#,min:#,max:#",
   normalizeData: normalizeRadarData,
   resolveOptions: resolveRadarOptions,
   feature: radarFeature,
