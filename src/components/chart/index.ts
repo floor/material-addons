@@ -4,6 +4,9 @@ export { createChart, default } from "./chart";
 export { chartBar } from "./bar";
 export { chartLine } from "./line";
 export { chartScatter } from "./scatter";
+export { chartPie } from "./pie";
+export { chartRadar } from "./radar";
+export { chartGauge } from "./gauge";
 export type {
   AnyChartType,
   BarChartType,
@@ -27,6 +30,11 @@ export type {
   ChartRenderer,
   ChartResolvedOptionsOf,
   ChartType,
+  GaugeChartType,
+  GaugeData,
+  GaugeEvents,
+  GaugeOptions,
+  GaugeResolvedOptions,
   LineChartType,
   LineData,
   LineDetail,
@@ -37,6 +45,20 @@ export type {
   LineSeries,
   LineX,
   LineXScale,
+  PieChartType,
+  PieData,
+  PieDetail,
+  PieEvents,
+  PieOptions,
+  PieResolvedOptions,
+  PieSlice,
+  RadarChartType,
+  RadarData,
+  RadarDetail,
+  RadarEvents,
+  RadarOptions,
+  RadarResolvedOptions,
+  RadarSeries,
   ScatterChartType,
   ScatterData,
   ScatterDetail,

@@ -53,6 +53,27 @@ const CASES = [
     baselineBytes: 8454,
     sampleData: "{ series: [] }",
   },
+  {
+    name: "pie",
+    exportName: "chartPie",
+    marker: "mtrl-chart--pie",
+    baselineBytes: 7904,
+    sampleData: "{ slices: [] }",
+  },
+  {
+    name: "radar",
+    exportName: "chartRadar",
+    marker: "mtrl-chart--radar",
+    baselineBytes: 8599,
+    sampleData: "{ series: [] }",
+  },
+  {
+    name: "gauge",
+    exportName: "chartGauge",
+    marker: "mtrl-chart--gauge",
+    baselineBytes: 3245,
+    sampleData: "{ value: 50 }",
+  },
 ];
 
 const work = mkdtempSync(join(tmpdir(), "mtrl-chart-bundle-"));

@@ -1,6 +1,6 @@
 // test/components/chart.test.ts - the unified chart frame and chartBar renderer
 import { beforeEach, describe, expect, test } from "bun:test";
-import { createChart, chartBar, chartLine, chartScatter } from "../../src/components/chart";
+import { createChart, chartBar, chartLine, chartScatter, chartPie, chartRadar, chartGauge } from "../../src/components/chart";
 import type {
   BarChartType,
   BarData,
@@ -9,6 +9,8 @@ import type {
   ChartConfig,
   LineData,
   LineDetail,
+  PieDetail,
+  RadarDetail,
   ScatterData,
   ScatterDetail,
 } from "../../src/components/chart";
@@ -481,6 +483,79 @@ describe("chartScatter", () => {
     chart.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     expect(focused[0]).toEqual(expect.objectContaining({ id: "n1", x: 1, y: 4, value: 4 }));
     expect(activated[0]).toEqual(expect.objectContaining({ id: "n1", x: 1, y: 4, value: 4 }));
+    chart.destroy();
+  });
+});
+
+describe("chartPie", () => {
+  test("draws slices, supports doughnut mode, empty state, and share detail", () => {
+    const chart = createChart({
+      type: chartPie,
+      data: {
+        slices: [
+          { id: "a", label: "Alpha", value: 30 },
+          { id: "b", label: "Beta", value: 70 },
+        ],
+      },
+      options: { doughnut: true, unit: "%" },
+    });
+    document.body.appendChild(chart.element);
+    expect(chart.element.classList.contains("mtrl-chart--pie")).toBe(true);
+    expect(chart.element.classList.contains("mtrl-pie-chart--doughnut")).toBe(true);
+    expect(chart.element.querySelectorAll(".mtrl-chart__mark--slice").length).toBe(2);
+    const focused: PieDetail[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail));
+    chart.element.focus();
+    expect(focused[0]?.share).toBeCloseTo(0.3, 5);
+
+    chart.setData({ slices: [] });
+    expect(chart.element.querySelector<HTMLElement>(".mtrl-pie-chart__empty")?.hidden).toBe(false);
+    chart.destroy();
+  });
+});
+
+describe("chartRadar", () => {
+  test("draws radial grid, spokes, filled star, table, and dimension detail", () => {
+    const chart = createChart({
+      type: chartRadar,
+      data: {
+        dimensions: ["Speed", "Quality", "Cost"],
+        series: [
+          { id: "v1", label: "V1", values: { Speed: 80, Quality: 90, Cost: 60 } },
+          { id: "v2", label: "V2", values: { Speed: 70, Quality: null, Cost: 85 } },
+        ],
+      },
+    });
+    document.body.appendChild(chart.element);
+    expect(chart.element.classList.contains("mtrl-chart--radar")).toBe(true);
+    expect(chart.element.querySelectorAll(".mtrl-radar-chart__spoke").length).toBe(3);
+    expect(chart.element.querySelectorAll(".mtrl-chart__mark--radar").length).toBe(3);
+    const focused: RadarDetail[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail));
+    chart.element.focus();
+    expect(focused[0]?.dimension).toBe("Speed");
+    expect(chart.element.querySelector("table")?.tBodies[0].rows.length).toBe(3);
+    chart.destroy();
+  });
+});
+
+describe("chartGauge", () => {
+  test("draws track, value arc, thresholds, and full accessible svg label", () => {
+    const chart = createChart({
+      type: chartGauge,
+      data: { value: 72 },
+      options: { min: 0, max: 100, unit: "%", thresholds: [50, 85], title: "CPU" },
+    });
+    document.body.appendChild(chart.element);
+    expect(chart.element.classList.contains("mtrl-chart--gauge")).toBe(true);
+    expect(chart.element.querySelector(".mtrl-gauge__track")).toBeTruthy();
+    expect(chart.element.querySelector(".mtrl-gauge__value")).toBeTruthy();
+    expect(chart.element.querySelectorAll(".mtrl-gauge__threshold").length).toBe(2);
+    const svg = chart.element.querySelector("svg.mtrl-chart__plot--gauge");
+    expect(svg?.getAttribute("role")).toBe("img");
+    expect(svg?.getAttribute("aria-label")).toContain("72 %");
+    expect(svg?.getAttribute("aria-label")).toContain("range 0 – 100 %");
+    expect(svg?.getAttribute("aria-label")).toContain("thresholds 50, 85 %");
     chart.destroy();
   });
 });
