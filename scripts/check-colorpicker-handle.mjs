@@ -355,6 +355,96 @@ for (const engine of [chromium, firefox, webkit]) {
       document.getElementById("bordered-host")?.remove();
     });
 
+    // Accessible names, value text, and pointer drag event timing across all 3 engines
+    const timingTargets = await page.evaluate(() => {
+      const host = document.createElement("div");
+      host.id = "timing-host";
+      document.body.appendChild(host);
+      window.timingEvents = [];
+      const picker = window.createColorPicker({
+        value: "#33cccc",
+        opacity: 0.5,
+        showOpacity: true,
+        showInput: false,
+        showSwatches: false,
+        onInput: (hex) => window.timingEvents.push(["onInput", hex]),
+        onChange: (hex) => window.timingEvents.push(["onChange", hex]),
+      });
+      picker.on("input", (hex) => window.timingEvents.push(["input", hex]));
+      picker.on("change", (hex) => window.timingEvents.push(["change", hex]));
+      host.appendChild(picker.element);
+      window.timingPicker = picker;
+
+      const hueTrack = picker.element.querySelector(".mtrl-colorpicker__hue-slider").getBoundingClientRect();
+      const opTrack = picker.element.querySelector(".mtrl-colorpicker__opacity-track").getBoundingClientRect();
+      const hueAria = picker.element.querySelector('[role="slider"][aria-label="Hue"]');
+      const opAria = picker.element.querySelector('[role="slider"][aria-label="Opacity"]');
+      return {
+        hue: {
+          x1: hueTrack.left + hueTrack.width * 0.25,
+          x2: hueTrack.left + hueTrack.width * 0.75,
+          y: hueTrack.top + hueTrack.height / 2,
+          valueNow: hueAria?.getAttribute("aria-valuenow"),
+          valueText: hueAria?.getAttribute("aria-valuetext"),
+        },
+        opacity: {
+          x1: opTrack.left + opTrack.width * 0.25,
+          x2: opTrack.left + opTrack.width * 0.75,
+          y: opTrack.top + opTrack.height / 2,
+          valueNow: opAria?.getAttribute("aria-valuenow"),
+          valueText: opAria?.getAttribute("aria-valuetext"),
+        },
+      };
+    });
+
+    const ariaSnap = await page.locator("#timing-host .mtrl-colorpicker").ariaSnapshot();
+    if (!/- slider "Hue"/.test(ariaSnap) || !/- slider "Opacity"/.test(ariaSnap)) {
+      failures.push(`${engine.name()} ariaSnapshot missing Hue or Opacity slider:\n${ariaSnap}`);
+    }
+    if (timingTargets.hue.valueNow !== "180" || timingTargets.hue.valueText !== "180°") {
+      failures.push(`${engine.name()} Hue aria values mismatch: ${JSON.stringify(timingTargets.hue)}`);
+    }
+    if (timingTargets.opacity.valueNow !== "50" || timingTargets.opacity.valueText !== "50%") {
+      failures.push(`${engine.name()} Opacity aria values mismatch: ${JSON.stringify(timingTargets.opacity)}`);
+    }
+
+    for (const [label, t] of [["hue", timingTargets.hue], ["opacity", timingTargets.opacity]]) {
+      await page.evaluate(() => { window.timingEvents.length = 0; });
+      await page.mouse.move(t.x1, t.y);
+      await page.mouse.down();
+      await page.mouse.move(t.x2, t.y);
+      const duringDrag = await page.evaluate(() => [...window.timingEvents]);
+      await page.mouse.up();
+      const afterUp = await page.evaluate(() => ({
+        events: [...window.timingEvents],
+        value: window.timingPicker.getValue(),
+      }));
+
+      const inputsDuring = duringDrag.filter(([e]) => e === "input");
+      const onInputsDuring = duringDrag.filter(([e]) => e === "onInput");
+      const changesDuring = duringDrag.filter(([e]) => e === "change" || e === "onChange");
+      const changesAfter = afterUp.events.filter(([e]) => e === "change");
+      const onChangesAfter = afterUp.events.filter(([e]) => e === "onChange");
+      if (
+        inputsDuring.length === 0 ||
+        onInputsDuring.length !== inputsDuring.length ||
+        changesDuring.length !== 0 ||
+        changesAfter.length !== 1 ||
+        onChangesAfter.length !== 1 ||
+        changesAfter[0][1] !== afterUp.value ||
+        onChangesAfter[0][1] !== afterUp.value
+      ) {
+        failures.push(
+          `${engine.name()} ${label} pointer event timing mismatch: during=${JSON.stringify(duringDrag)} after=${JSON.stringify(afterUp)}`,
+        );
+      }
+    }
+
+    await page.evaluate(() => {
+      window.timingPicker.destroy();
+      document.getElementById("timing-host")?.remove();
+    });
+
     for (const c of results) {
       const okArea = Math.abs(c.area.pctX - 75) <= 0.5 && Math.abs(c.area.pctY - 20) <= 0.5;
       const okHue = Math.abs(c.hue.pctX - 50) <= 0.5;
