@@ -69,13 +69,52 @@ describe("chart frame contract", () => {
     expect(() => createChart({} as ChartConfig<BarChartType>)).toThrow(TypeError);
   });
 
-  test("applies shared and type-specific classes on the root element", () => {
-    const chart = mount({ class: "custom-chart" });
-    expect(chart.element.tagName).toBe("SECTION");
+  test("applies shared and type-specific classes on a div root and accepts class/className lists", () => {
+    const chart = mount({ className: ["custom-chart", "extra-chart"] });
+    expect(chart.element.tagName).toBe("DIV");
     expect(chart.element.getAttribute("role")).toBe("group");
     expect(chart.element.classList.contains("mtrl-chart")).toBe(true);
     expect(chart.element.classList.contains("mtrl-chart--bar")).toBe(true);
     expect(chart.element.classList.contains("custom-chart")).toBe(true);
+    expect(chart.element.classList.contains("extra-chart")).toBe(true);
+    chart.destroy();
+  });
+
+  test("matches bar-chart normalization, defaults and option semantics", () => {
+    const chart = createChart({
+      type: chartBar,
+      data: {
+        categories: ["q1", 123 as unknown as string],
+        series: [
+          { id: "", points: [{ category: "q1", value: 1 }] },
+          {
+            id: "north",
+            points: [
+              { category: "q1", value: "12" as unknown as number },
+              { category: 42 as unknown as string, value: 5 },
+            ],
+          },
+        ],
+      },
+      options: {
+        title: "Revenue",
+        stacked: "yes" as unknown as boolean,
+        domain: [5, 5],
+        height: "280" as unknown as number,
+        table: false,
+      },
+    });
+    document.body.appendChild(chart.element);
+    expect(chart.getData().categories).toEqual(["q1"]);
+    expect(chart.getData().series.length).toBe(1);
+    expect(chart.getData().series[0]?.points).toEqual([
+      { id: "q1:north", category: "q1", value: 12, label: undefined, unit: undefined },
+    ]);
+    expect(chart.getOptions().minTickSpacing).toBe(44);
+    expect(chart.getOptions().stacked).toBe(false);
+    expect(chart.getOptions().domain).toEqual([5, 5]);
+    expect(chart.getOptions().ariaLabel).toBe("Bar chart");
+    expect(chart.element.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label")).toBe("Bar chart");
     chart.destroy();
   });
 });

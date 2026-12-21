@@ -14,5 +14,13 @@
       "export { defineChart, chartElementEventNames } from \"./chart\";",
       "export type { ChartElement, ChartElementEventMap, DefineChartOptions } from \"./chart\";"
     ]
-  }
+  },
+  "checks": [
+    {
+      "order": 18,
+      "script": "check:chart-bundle",
+      "title": "Chart bundle tree-shaking and gzipped JS size",
+      "command": "bun scripts/check-chart-bundle.mjs"
+    }
+  ]
 }

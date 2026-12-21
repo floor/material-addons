@@ -171,7 +171,6 @@
     "adapters:generate": "bun scripts/generate-adapters.mjs",
     "adapters:check": "bun scripts/generate-adapters.mjs --check",
     "check:charts": "node scripts/check-charts.mjs",
-    "check:chart-bundle": "bun scripts/check-chart-bundle.mjs",
     "size:timeline": "bun scripts/timeline-size.mjs",
     "size:event-calendar": "bun scripts/event-calendar-size.mjs",
     "size:accordion": "bun scripts/accordion-size.mjs",
