@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createAvatar } from "../../src/components/avatar";
+import { createAvatar, createAvatarGroup } from "../../src/components/avatar";
 import { installDom } from "../utils/dom";
 
 describe("createAvatar", () => {
@@ -87,5 +87,53 @@ describe("createAvatar", () => {
     expect(link.element.getAttribute("rel")).toBe("noopener");
     link.destroy();
     avatar.destroy();
+  });
+
+  test("mounts material ripple only on enabled clickable avatars and removes it on disable or destroy", () => {
+    const plain = createAvatar({ variant: "text", text: "AL", ariaLabel: "Ada" });
+    document.body.append(plain.element);
+    expect(plain.element.localName).toBe("div");
+    expect(plain.element.querySelector(".mtrl-ripple")).toBeNull();
+    plain.destroy();
+
+    const button = createAvatar({ variant: "text", text: "AL", ariaLabel: "Ada", onClick: () => {} });
+    document.body.append(button.element);
+    expect(button.element.querySelector(".mtrl-ripple")).not.toBeNull();
+    button.element.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
+    expect(button.element.querySelector(".mtrl-ripple-wave")).not.toBeNull();
+    button.setDisabled(true);
+    expect(button.element.querySelector(".mtrl-ripple")).toBeNull();
+    button.setDisabled(false);
+    expect(button.element.querySelector(".mtrl-ripple")).not.toBeNull();
+    button.destroy();
+
+    const link = createAvatar({ variant: "text", text: "GH", ariaLabel: "Grace", href: "#grace", disabled: true });
+    document.body.append(link.element);
+    expect(link.element.querySelector(".mtrl-ripple")).toBeNull();
+    link.setDisabled(false);
+    expect(link.element.querySelector(".mtrl-ripple")).not.toBeNull();
+    link.destroy();
+  });
+
+  test("exports createAvatarGroup from components/avatar with overflow and teardown", () => {
+    const group = createAvatarGroup({
+      label: "Release team",
+      maxVisible: 2,
+      items: [
+        { name: "Ada Lovelace" },
+        { name: "Grace Hopper", initials: "GH" },
+        { name: "Katherine Johnson" },
+      ],
+    });
+    document.body.append(group.element);
+    expect(group.element.localName).toBe("ul");
+    expect(group.element.getAttribute("aria-label")).toBe("Release team");
+    expect(group.element.querySelectorAll("li").length).toBe(3);
+    expect(group.element.querySelector(".mtrl-avatar-group__overflow")?.textContent).toBe("+1");
+    expect(group.element.querySelector(".mtrl-avatar-group__description")?.textContent).toBe("1 more person");
+    // Plain avatars inside the group do not mount ripples.
+    expect(group.element.querySelector(".mtrl-ripple")).toBeNull();
+    group.destroy();
+    expect(group.element.isConnected).toBe(false);
   });
 });

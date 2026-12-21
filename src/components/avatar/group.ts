@@ -1,4 +1,5 @@
-import { createAvatar, type AvatarComponent } from "../avatar";
+import { createAvatar } from "./avatar";
+import type { AvatarComponent } from "./types";
 
 export interface AvatarGroupItem {
   name: string;

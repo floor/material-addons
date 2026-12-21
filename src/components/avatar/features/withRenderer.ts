@@ -1,5 +1,5 @@
 import { setHTML } from "material/core/dom";
-import { withDisabled, type ElementComponent } from "material/core/compose";
+import { withDisabled, withRipple, type ElementComponent } from "material/core/compose";
 import { AVATAR_CLASSES } from "../constants";
 import type { AvatarSettings } from "../config";
 import { withBadge } from "./withBadge";
@@ -33,6 +33,24 @@ export function withRenderer(settings: AvatarSettings) {
 
     const badge = withBadge(shape);
     const disabled = withDisabled(settings)({ ...component, get element() { return root; } }).disabled;
+    let unmountRipple: (() => void) | null = null;
+
+    function syncRipple() {
+      const want = (root.localName === "button" || root.localName === "a") && !settings.disabled;
+      if (want && !unmountRipple) {
+        const target = root;
+        const { ripple } = withRipple({ ripple: true })({
+          ...component,
+          element: target,
+          addClass(...names: string[]) { target.classList.add(...names); return this; },
+          destroy() {},
+        });
+        unmountRipple = () => ripple.unmount(target);
+      } else if (!want && unmountRipple) {
+        unmountRipple();
+        unmountRipple = null;
+      }
+    }
     const hiddenImages = new Map<HTMLImageElement, string | null>();
     let slot: HTMLSlotElement | undefined;
 
@@ -257,6 +275,8 @@ export function withRenderer(settings: AvatarSettings) {
     function setInteractive(value: boolean) {
       const tag = settings.href != null ? "a" : settings.onClick || value ? "button" : "div";
       if (root.localName !== tag) {
+        unmountRipple?.();
+        unmountRipple = null;
         const replacement = document.createElement(tag);
         for (const attr of Array.from(root.attributes)) replacement.setAttribute(attr.name, attr.value);
         replacement.append(...Array.from(root.childNodes));
@@ -279,6 +299,7 @@ export function withRenderer(settings: AvatarSettings) {
       if (settings.disabled) disabled.disable();
       else disabled.enable();
       root.classList.toggle(`${AVATAR_CLASSES.ROOT}--disabled`, settings.disabled);
+      syncRipple();
       updateName();
     }
 
@@ -365,6 +386,8 @@ export function withRenderer(settings: AvatarSettings) {
           unhideImage(img);
         }
         for (const [img, original] of hiddenImages) restoreImage(img, original);
+        unmountRipple?.();
+        unmountRipple = null;
         root.removeEventListener("click", click);
         badge.destroy();
         root.remove();
