@@ -331,3 +331,91 @@ export type ScatterChartType = ChartType<
   ScatterEvents,
   ScatterResolvedOptions
 >;
+
+// ---------------------------------------------------------------------------
+// Pie & doughnut chart types
+// ---------------------------------------------------------------------------
+
+export interface PieSlice {
+  id: string;
+  label?: string;
+  value: number;
+  unit?: string;
+}
+
+export interface PieData {
+  slices: readonly PieSlice[];
+}
+
+export interface PieOptions extends ChartBaseOptions {
+  doughnut?: boolean;
+  innerRadius?: number;
+  unit?: string;
+  formatValue?: (value: number) => string;
+  legend?: boolean;
+}
+
+export interface PieResolvedOptions extends PieOptions {
+  doughnut: boolean;
+  innerRadius: number;
+  ariaLabel: string;
+  legend: boolean;
+  table: boolean;
+  height: number;
+}
+
+export interface PieDetail extends PointDetail {
+  share: number;
+}
+
+export interface PieEvents extends Record<string, unknown> {
+  pointfocus: PieDetail;
+  pointactivate: PieDetail;
+}
+
+export type PieChartType = ChartType<PieData, PieOptions, PieDetail, PieEvents, PieResolvedOptions>;
+
+// ---------------------------------------------------------------------------
+// Radar chart types
+// ---------------------------------------------------------------------------
+
+export interface RadarSeries {
+  id: string;
+  label?: string;
+  values: Readonly<Record<string, number | null>>;
+}
+
+export interface RadarData {
+  dimensions?: readonly string[];
+  series: readonly RadarSeries[];
+}
+
+export interface RadarOptions extends ChartBaseOptions {
+  unit?: string;
+  formatValue?: (value: number) => string;
+  legend?: boolean;
+  minTickSpacing?: number;
+  min?: number;
+  max?: number;
+}
+
+export interface RadarResolvedOptions extends RadarOptions {
+  ariaLabel: string;
+  legend: boolean;
+  table: boolean;
+  height: number;
+  minTickSpacing: number;
+  min: number;
+}
+
+export interface RadarDetail extends PointDetail {
+  dimension: string;
+}
+
+export interface RadarEvents extends Record<string, unknown> {
+  pointfocus: RadarDetail;
+  pointactivate: RadarDetail;
+}
+
+export type RadarChartType = ChartType<RadarData, RadarOptions, RadarDetail, RadarEvents, RadarResolvedOptions>;
+

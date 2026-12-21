@@ -16,7 +16,7 @@
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
-  import { createRadarChart } from "material-addons/components/radar-chart";
+  import { createChart, chartRadar } from "material-addons/components/chart";
   import { defineRadarChart } from "material-addons/elements/radar-chart";
   import "material-addons/elements/css/radar-chart";
 
@@ -41,7 +41,8 @@
   const events = [];
   const mount = (hostId, chartData, options) => {
     const host = document.getElementById(hostId);
-    const chart = createRadarChart({
+    const chart = createChart({
+      type: chartRadar,
       data: chartData,
       options: { unit: "points", min: 0, max: 5, summary: "Service comparison.", ...options },
     });

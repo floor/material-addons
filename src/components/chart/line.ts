@@ -377,12 +377,14 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
       return;
     }
     legendHost.hidden = false;
-    const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    const legend = createLegend(styles, {
+    const series = seriesList();
+    legendHost.append(createLegend(styles, {
       kind: () => (options.area ? "area" : "line"),
-      label: (style) => labels.get(style.id) ?? style.id,
-    });
-    legendHost.append(legend.element);
+      label: (style) => {
+        const entry = series.find((s) => s.id === style.id);
+        return entry ? labelOf(entry) : style.id;
+      },
+    }).element);
   };
 
   const renderTable = (): void => {

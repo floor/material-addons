@@ -1,7 +1,7 @@
 {
   "barrel": [
-    "export { createChart, chartBar, chartLine, chartScatter } from \"./chart\";",
-    "export type { AnyChartType, BarChartType, BarData, BarDetail, BarEvents, BarOptions, BarOrientation, BarPoint, BarResolvedOptions, BarSeries, ChartAttributeSpec, ChartBaseOptions, ChartComponent, ChartConfig, ChartDataOf, ChartDetailOf, ChartEventsOf, ChartFrame, ChartOptionsOf, ChartRenderer, ChartResolvedOptionsOf, ChartType, LineChartType, LineData, LineDetail, LineEvents, LineOptions, LinePoint, LineResolvedOptions, LineSeries, LineX, LineXScale, ScatterChartType, ScatterDetail, ScatterOptions, ScatterResolvedOptions } from \"./chart\";"
+    "export { createChart, chartBar, chartLine, chartScatter, chartPie, chartRadar } from \"./chart\";",
+    "export type { AnyChartType, BarChartType, BarData, BarDetail, BarEvents, BarOptions, BarOrientation, BarPoint, BarResolvedOptions, BarSeries, ChartAttributeSpec, ChartBaseOptions, ChartComponent, ChartConfig, ChartDataOf, ChartDetailOf, ChartEventsOf, ChartFrame, ChartOptionsOf, ChartRenderer, ChartResolvedOptionsOf, ChartType, LineChartType, LineData, LineDetail, LineEvents, LineOptions, LinePoint, LineResolvedOptions, LineSeries, LineX, LineXScale, PieChartType, PieData, PieDetail, PieEvents, PieOptions, PieResolvedOptions, PieSlice, RadarChartType, RadarDetail, RadarOptions, RadarResolvedOptions, ScatterChartType, ScatterDetail, ScatterOptions, ScatterResolvedOptions } from \"./chart\";"
   ],
   "public": true,
   "checks": [

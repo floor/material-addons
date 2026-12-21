@@ -57,13 +57,12 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
   let table: HTMLTableElement | null = null;
 
   const xText = (value: number): string => {
-    const options = frame.getOptions();
-    return options.formatX ? options.formatX(value) : String(value);
+    const fn = frame.getOptions().formatX;
+    return fn ? fn(value) : String(value);
   };
   const yText = (value: number): string => {
-    const options = frame.getOptions();
-    if (options.formatValue) return options.formatValue(value);
-    return options.unit ? `${value} ${options.unit}` : String(value);
+    const { formatValue, unit } = frame.getOptions();
+    return formatValue ? formatValue(value) : unit ? `${value} ${unit}` : String(value);
   };
 
   const positionTooltip = (detail: PointDetail): void => {
@@ -84,8 +83,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
 
   const pointPayload = (detail: PointDetail): ScatterDetail => ({
     ...detail,
-    x: pointData.get(detail.id)?.x ?? 0,
-    y: pointData.get(detail.id)?.y ?? null,
+    ...(pointData.get(detail.id) ?? { x: 0, y: null }),
   });
 
   const explorer = createPointExplorer({
@@ -179,7 +177,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
         const py = yScale(point.y);
         if (!Number.isFinite(at) || !Number.isFinite(py)) continue;
         const pointId = point.id ?? `${entry.id}:${points.length}`;
-        const label = point.label ?? xText(point.x);
         const marker = createMarker(style.marker, {
           cx: at,
           cy: py,
@@ -190,11 +187,10 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
           "data-series": entry.id,
           "data-point": pointId,
           "data-marker": style.marker,
-        }, surface.plot);
+        }, plot);
         marker.classList.add("mtrl-scatter-chart__point");
         marker.addEventListener("pointerenter", (event) => {
-          const pointerType = (event as PointerEvent).pointerType;
-          explorer.point(pointId, pointerType === "touch" ? "touch" : "pointer");
+          explorer.point(pointId, (event as PointerEvent).pointerType === "touch" ? "touch" : "pointer");
         });
         marker.addEventListener("click", () => explorer.activate(pointId));
         rects.set(pointId, { x: at, y: py });
@@ -203,11 +199,11 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
           id: pointId,
           seriesId: entry.id,
           seriesLabel: labelOf(entry),
-          label,
+          label: point.label ?? xText(point.x),
           value: point.y,
           unit: point.unit ?? options.unit,
-          x: surface.margin.left + at,
-          y: surface.margin.top + py,
+          x: margin.left + at,
+          y: margin.top + py,
         });
       }
     }
@@ -221,7 +217,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
         .filter((e) => e.definition)
         .map((e) => e.id),
     );
-    for (const marker of surface.plot.querySelectorAll<SVGElement>(".mtrl-scatter-chart__point")) {
+    for (const marker of plot.querySelectorAll<SVGElement>(".mtrl-scatter-chart__point")) {
       marker.classList.toggle("mtrl-chart__mark--definition", flagged.has(marker.getAttribute("data-series") ?? ""));
     }
   };
@@ -233,12 +229,14 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
       return;
     }
     legendHost.hidden = false;
-    const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
-    const legend = createLegend(styles, {
+    const series = seriesList();
+    legendHost.append(createLegend(styles, {
       kind: () => "scatter",
-      label: (style) => labels.get(style.id) ?? style.id,
-    });
-    legendHost.append(legend.element);
+      label: (style) => {
+        const entry = series.find((s) => s.id === style.id);
+        return entry ? labelOf(entry) : style.id;
+      },
+    }).element);
   };
 
   const renderTable = (): void => {
@@ -263,10 +261,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
       formats: { x: xText, y: yText } as Record<string, (value: number) => string>,
     };
     if (table) updateDataTable(table, model);
-    else {
-      table = createDataTable(model);
-      tableHost.append(table);
-    }
+    else tableHost.append((table = createDataTable(model)));
   };
 
   return {
@@ -279,8 +274,8 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
         bottom: 32 + (options.xAxisLabel ? 18 : 0),
       });
 
-      const styles = stylesFor(seriesList()).filter((style) =>
-        seriesList().some((entry) => entry.id === style.id));
+      const series = seriesList();
+      const styles = stylesFor(series).filter((style) => series.some((entry) => entry.id === style.id));
       renderLegend(styles);
       renderTable();
 

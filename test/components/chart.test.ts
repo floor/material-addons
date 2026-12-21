@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { createBarChart } from "../../src/components/bar-chart";
 import { createLineChart } from "../../src/components/line-chart";
 import { createScatterChart } from "../../src/components/scatter-chart";
-import { createChart, chartBar, chartLine, chartScatter } from "../../src/components/chart";
+import { createPieChart } from "../../src/components/pie-chart";
+import { createRadarChart } from "../../src/components/radar-chart";
+import { createChart, chartBar, chartLine, chartScatter, chartPie, chartRadar } from "../../src/components/chart";
 import type {
   BarChartType,
   BarData,
@@ -13,6 +15,10 @@ import type {
   LineData,
   LineDetail,
   LineOptions,
+  PieDetail,
+  PieOptions,
+  RadarDetail,
+  RadarOptions,
   ScatterData,
   ScatterDetail,
   ScatterOptions,
@@ -839,6 +845,13 @@ describe("seeded config parity (old vs new)", () => {
     for (const [k, v] of entries) if (v !== MISSING) out[k] = v;
     return out;
   };
+  const genOptions = <T extends object>(
+    rng: () => number,
+    spec: Record<keyof T, () => unknown>,
+  ): Record<string, unknown> => obj(
+    (Object.keys(spec) as (keyof T & string)[]).map((key) => [key, dirty(rng, spec[key])]),
+  );
+  const fmtVal = (rng: () => number) => pick(rng, [(v: number) => `${v}!`, () => ""]);
   const maybeClass = (rng: () => number) => dirty(rng, () => pick(rng, ["cls-a", ["cls-a", "cls-b"]]));
   const maybeDomain = (rng: () => number) => dirty(rng, () => pick(rng, [[0, 50], [5, 5], [-10, 20]]));
   const runPair = (
@@ -1034,6 +1047,242 @@ describe("seeded config parity (old vs new)", () => {
         () => createChart({ type: chartScatter, ...(cfg as never) }),
         (el) => snapCommon(el, "mtrl-chart--scatter"),
       );
+    }
+  });
+
+  test("pie: 200 seeded configs match createPieChart", () => {
+    const rng = createRng(0x91e00004);
+    for (let i = 0; i < 200; i++) {
+      const slices = Array.from({ length: Math.floor(rng() * 5) }, (_, si) => obj([
+        ["id", dirty(rng, () => `sl${si}`)],
+        ["label", dirty(rng, () => `Slice ${si}`)],
+        ["value", dirty(rng, () => Math.round(rng() * 40) - 5)],
+        ["unit", dirty(rng, () => "%")],
+      ]));
+      const cfg = obj([
+        ["data", obj([["slices", dirty(rng, () => slices)]])],
+        ["options", genOptions<PieOptions>(rng, {
+          doughnut: () => rng() < 0.5,
+          innerRadius: () => pick(rng, [0, 0.4, 0.7, 1.2]),
+          title: () => "Title",
+          summary: () => "Summary",
+          ariaLabel: () => "Custom pie",
+          unit: () => "%",
+          formatValue: () => fmtVal(rng),
+          legend: () => rng() < 0.5,
+          table: () => rng() < 0.5,
+          height: () => 220,
+        })],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      runPair(
+        () => createPieChart(cfg as never),
+        () => createChart({ type: chartPie, ...(cfg as never) }),
+        (el) => ({
+          ...snapCommon(el, "mtrl-chart--pie"),
+          emptyHidden: el.querySelector<HTMLElement>(".mtrl-pie-chart__empty")?.hidden,
+        }),
+      );
+    }
+  });
+
+  test("radar: 200 seeded configs match createRadarChart", () => {
+    const rng = createRng(0x2ada0005);
+    const dims = ["Speed", "Quality", "Cost", "Safety"];
+    for (let i = 0; i < 200; i++) {
+      const series = Array.from({ length: Math.floor(rng() * 3) }, (_, si) => obj([
+        ["id", dirty(rng, () => `s${si}`)],
+        ["label", dirty(rng, () => `Series ${si}`)],
+        ["values", dirty(rng, () => obj(dims.map((d) => [d, dirty(rng, () => Math.round(rng() * 100))])))],
+      ]));
+      const cfg = obj([
+        ["data", obj([
+          ["dimensions", dirty(rng, () => dims.slice(0, 3))],
+          ["series", dirty(rng, () => series)],
+        ])],
+        ["options", genOptions<RadarOptions>(rng, {
+          title: () => "Title",
+          summary: () => "Summary",
+          ariaLabel: () => "Custom radar",
+          unit: () => "pts",
+          formatValue: () => fmtVal(rng),
+          legend: () => rng() < 0.5,
+          table: () => rng() < 0.5,
+          height: () => 260,
+          minTickSpacing: () => 40,
+          min: () => 0,
+          max: () => 100,
+        })],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      runPair(
+        () => createRadarChart(cfg as never),
+        () => createChart({ type: chartRadar, ...(cfg as never) }),
+        (el) => ({
+          ...snapCommon(el, "mtrl-chart--radar"),
+          spokes: el.querySelectorAll(".mtrl-radar-chart__spoke").length,
+        }),
+      );
+    }
+  });
+});
+
+describe("chartPie", () => {
+  test("draws slices, supports doughnut mode, empty state, and share detail", () => {
+    const chart = createChart({
+      type: chartPie,
+      data: {
+        slices: [
+          { id: "a", label: "Alpha", value: 30 },
+          { id: "b", label: "Beta", value: 70 },
+        ],
+      },
+      options: { doughnut: true, unit: "%" },
+    });
+    document.body.appendChild(chart.element);
+    expect(chart.element.classList.contains("mtrl-chart--pie")).toBe(true);
+    expect(chart.element.classList.contains("mtrl-pie-chart--doughnut")).toBe(true);
+    expect(chart.element.querySelectorAll(".mtrl-chart__mark--slice").length).toBe(2);
+    const focused: PieDetail[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail));
+    chart.element.focus();
+    expect(focused[0]?.share).toBeCloseTo(0.3, 5);
+
+    chart.setData({ slices: [] });
+    expect(chart.element.querySelector<HTMLElement>(".mtrl-pie-chart__empty")?.hidden).toBe(false);
+    chart.destroy();
+  });
+});
+
+describe("chartRadar", () => {
+  test("draws radial grid, spokes, filled star, table, and dimension detail", () => {
+    const chart = createChart({
+      type: chartRadar,
+      data: {
+        dimensions: ["Speed", "Quality", "Cost"],
+        series: [
+          { id: "v1", label: "V1", values: { Speed: 80, Quality: 90, Cost: 60 } },
+          { id: "v2", label: "V2", values: { Speed: 70, Quality: null, Cost: 85 } },
+        ],
+      },
+    });
+    document.body.appendChild(chart.element);
+    expect(chart.element.classList.contains("mtrl-chart--radar")).toBe(true);
+    expect(chart.element.querySelectorAll(".mtrl-radar-chart__spoke").length).toBe(3);
+    expect(chart.element.querySelectorAll(".mtrl-chart__mark--radar").length).toBe(3);
+    const focused: RadarDetail[] = [];
+    chart.on("pointfocus", (detail) => focused.push(detail));
+    chart.element.focus();
+    expect(focused[0]?.dimension).toBe("Speed");
+    expect(chart.element.querySelector("table")?.tBodies[0].rows.length).toBe(3);
+    chart.destroy();
+  });
+});
+
+describe("chartPie and chartRadar parity", () => {
+  test("draws the same data, options, attributes and markup as createPieChart across clean and dirty configs", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--pie").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      slices: [...el.querySelectorAll(".mtrl-chart__mark--slice")].map((m) => ({
+        slice: m.getAttribute("data-slice"),
+        value: m.getAttribute("data-value"),
+        d: m.getAttribute("d"),
+      })),
+      emptyHidden: el.querySelector<HTMLElement>(".mtrl-pie-chart__empty")?.hidden,
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const base = { slices: [{ id: "a", label: "Alpha", value: 30 }, { id: "b", label: "Beta", value: 70 }] };
+    const cases: Record<string, unknown>[] = [
+      { data: base, options: { title: "Share", unit: "%" } },
+      { data: base, options: { doughnut: true, innerRadius: 0.6, table: false } },
+      {
+        data: {
+          slices: [
+            { id: "", value: 10 },
+            { id: 99, value: 10 },
+            { value: 10 },
+            { id: "a", value: "25", label: 7, unit: 5 },
+            { id: "b", value: -5 },
+            { id: "c", value: Number.NaN },
+          ],
+        },
+        options: { title: "", summary: "", unit: "", ariaLabel: "" },
+      },
+      { data: base, options: { legend: 0, table: "true", doughnut: "true", height: "240" } },
+      { data: base, options: { legend: "true", table: 0, doughnut: 0 } },
+      { data: base, class: ["a-class", "b-class"] },
+      { data: base, className: ["cn-one", "cn-two"] },
+      { data: { slices: [] } },
+    ];
+    for (const c of cases) {
+      const legacy = createPieChart(c as never);
+      const unified = createChart({ type: chartPie, ...(c as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
+  });
+
+  test("draws the same data, options, attributes and markup as createRadarChart across clean and dirty configs", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--radar").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      marks: [...el.querySelectorAll(".mtrl-chart__mark--radar")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        d: m.getAttribute("d"),
+      })),
+      spokes: el.querySelectorAll(".mtrl-radar-chart__spoke").length,
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const base = {
+      dimensions: ["Speed", "Quality", "Cost"],
+      series: [
+        { id: "v1", label: "V1", values: { Speed: 80, Quality: 90, Cost: 60 } },
+        { id: "v2", label: "V2", values: { Speed: 70, Quality: null, Cost: 85 } },
+      ],
+    };
+    const cases: Record<string, unknown>[] = [
+      { data: base, options: { title: "Compare", unit: "pts", min: 0, max: 100 } },
+      {
+        data: {
+          dimensions: ["Speed", "", 42, "Quality", "Cost"],
+          series: [
+            { id: "", values: { Speed: 10 } },
+            { id: 99, values: { Speed: 10 } },
+            { id: "v1", values: { Speed: "40", Quality: null, Cost: Number.NaN } },
+          ],
+        },
+        options: { title: "", summary: "", unit: "", ariaLabel: "" },
+      },
+      { data: base, options: { title: "Compare", table: false } },
+      { data: base, options: { legend: 0, table: "true", height: "260" } },
+      { data: base, class: ["a-class", "b-class"] },
+      { data: base, className: "cn-single" },
+      { data: { series: [] } },
+    ];
+    for (const c of cases) {
+      const legacy = createRadarChart(c as never);
+      const unified = createChart({ type: chartRadar, ...(c as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
     }
   });
 });

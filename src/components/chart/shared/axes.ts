@@ -22,13 +22,12 @@ export function drawValueTicks(
 ): void {
   for (const tick of ticks) {
     const at = position(tick);
-    const text = createSvg("text", {
+    createSvg("text", {
       class: "mtrl-chart__tick-label",
       x: horizontal ? at : -8,
       y: horizontal ? height + 16 : at + 3,
       "text-anchor": horizontal ? "middle" : "end",
-    }, plot);
-    text.textContent = format(tick);
+    }, plot).textContent = format(tick);
     createSvg("line", {
       class: "mtrl-chart__grid-line",
       x1: horizontal ? at : 0,
@@ -53,13 +52,12 @@ export function drawAxisTicks(
 ): void {
   for (const tick of ticks) {
     if (!Number.isFinite(tick.at)) continue;
-    const text = createSvg("text", {
+    createSvg("text", {
       class: "mtrl-chart__tick-label",
       x: verticalAxis ? fixedCoord : tick.at,
       y: verticalAxis ? tick.at : fixedCoord,
       "text-anchor": verticalAxis ? "end" : "middle",
-    }, plot);
-    text.textContent = tick.label;
+    }, plot).textContent = tick.label;
   }
 }
 
@@ -71,12 +69,11 @@ export function drawAxisTitle(
   y: number,
   vertical = false,
 ): void {
-  const node = createSvg("text", {
+  createSvg("text", {
     class: "mtrl-chart__axis-title",
     x,
     y,
     "text-anchor": "middle",
     transform: vertical ? `rotate(-90 ${x} ${y})` : undefined,
-  }, plot);
-  node.textContent = text;
+  }, plot).textContent = text;
 }
