@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Scrim fixture</title>
+<style>
+  #preview { position: relative; width: 240px; height: 80px; --mtrl-sys-color-scrim: rgb(25, 30, 40); }
+  #fixture { min-height: 120vh; }
+</style>
+<body id="fixture">
+<button type="button" id="toggle">Toggle dimming</button>
+<section id="preview" aria-label="Workshop preview"><button type="button">Preview action</button></section>
+<button type="button" id="outside">Outside</button>
+<script type="module">
+  import "material/styles";
+  import "/dist/styles.css";
+  import { createScrim } from "/dist/components/scrim/index.mjs";
+
+  const scrim = createScrim({ visible: false });
+  document.querySelector("#preview").append(scrim);
+  document.querySelector("#toggle").addEventListener("click", () => { scrim.hidden = !scrim.hidden; });
+  let actions = 0;
+  document.querySelector("#preview button").addEventListener("click", () => { actions += 1; });
+  window.fixture = {
+    dismissOnClick: () => scrim.addEventListener("click", () => { scrim.hidden = true; }),
+    actions: () => actions,
+  };
+</script>
+</body>
+</html>

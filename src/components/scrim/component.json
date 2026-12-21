@@ -1,0 +1,14 @@
+{
+  "public": true,
+  "barrel": [
+    "export { createScrim } from \"./scrim\";",
+    "export type { ScrimConfig } from \"./scrim\";"
+  ],
+  "styles": [[50, "@forward \"./components/scrim\";"]],
+  "docs": [
+    "| The scrim factory and types | `material-addons/components/scrim` |"
+  ],
+  "checks": [
+    { "title": "Scrim positioning, pointer dismissal and native focus" }
+  ]
+}
