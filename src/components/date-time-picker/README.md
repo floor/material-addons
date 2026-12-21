@@ -1,4 +1,4 @@
-## Date-time picker
+# Date-time picker
 
 `createDateTimePicker` combines an editable date and two Material picker dialogs
 for a local calendar date and time. Include both stylesheets for the dialogs

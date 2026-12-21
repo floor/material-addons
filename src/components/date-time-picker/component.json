@@ -10,9 +10,6 @@
       "@forward \"./components/date-time-picker\";"
     ]
   ],
-  "docs": [
-    "| The date-time picker factory and types | `material-addons/components/date-time-picker` |"
-  ],
   "checks": [
     {
       "order": 24.2,
