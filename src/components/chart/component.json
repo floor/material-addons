@@ -3,5 +3,13 @@
     "export { createChart, chartBar, chartLine, chartScatter } from \"./chart\";",
     "export type { AnyChartType, BarChartType, BarData, BarDetail, BarEvents, BarOptions, BarOrientation, BarPoint, BarResolvedOptions, BarSeries, ChartAttributeSpec, ChartBaseOptions, ChartComponent, ChartConfig, ChartDataOf, ChartDetailOf, ChartEventsOf, ChartFrame, ChartOptionsOf, ChartRenderer, ChartResolvedOptionsOf, ChartType, LineChartType, LineData, LineDetail, LineEvents, LineOptions, LinePoint, LineResolvedOptions, LineSeries, LineX, LineXScale, ScatterChartType, ScatterDetail, ScatterOptions, ScatterResolvedOptions } from \"./chart\";"
   ],
-  "public": true
+  "public": true,
+  "checks": [
+    {
+      "order": 18,
+      "script": "check:chart-bundle",
+      "title": "Chart bundle tree-shaking and gzipped JS size",
+      "command": "bun scripts/check-chart-bundle.mjs"
+    }
+  ]
 }

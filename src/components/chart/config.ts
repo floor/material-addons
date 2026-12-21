@@ -14,13 +14,11 @@ export const finiteValue = (value: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-export const getChartElementConfig = (type: AnyChartType, extraClass?: string) => ({
-  tag: "section",
+export const getChartElementConfig = (type: AnyChartType, extraClass?: string | string[]) => ({
+  tag: "div",
   prefix: CHART_PREFIX,
   componentName: CHART_COMPONENT,
-  className: [type.className, type.legacyClassName, extraClass].filter(Boolean).join(" ") || undefined,
-  attributes: {
-    role: "region",
-    "aria-label": type.defaults.ariaLabel ?? "Chart",
-  },
+  className: [type.className, type.legacyClassName, extraClass]
+    .flat()
+    .filter((name): name is string => typeof name === "string" && name.length > 0),
 });
