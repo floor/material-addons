@@ -10,9 +10,6 @@
       "@forward \"./components/popover\";"
     ]
   ],
-  "docs": [
-    "| The popover factory and types | `material-addons/components/popover` |"
-  ],
   "checks": [
     {
       "order": 9,

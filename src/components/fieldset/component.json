@@ -10,9 +10,6 @@
       "@forward \"./components/fieldset\";"
     ]
   ],
-  "docs": [
-    "| The fieldset factory and types | `material-addons/components/fieldset` |"
-  ],
   "checks": [
     {
       "order": 4,

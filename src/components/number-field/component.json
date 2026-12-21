@@ -10,9 +10,6 @@
       "@forward \"./components/number-field\";"
     ]
   ],
-  "docs": [
-    "| The number field factory and types | `material-addons/components/number-field` |"
-  ],
   "checks": [
     {
       "order": 7,

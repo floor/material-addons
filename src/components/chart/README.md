@@ -1,57 +1,86 @@
-## Chart
+# Chart
 
-One chart component with seven tree-shakeable chart types: `chartBar`, `chartLine`, `chartScatter`, `chartPie`, `chartRadar`, `chartSparkline` and `chartGauge`.
+One accessible SVG chart component in the theme's colours, driven by a tree-shakeable chart type value. Pass the type you need to `createChart`, and unused chart types stay out of your bundle.
 
-### Factory
+## Chart types
 
-```ts
-import { createChart, chartBar } from "material-addons/components/chart";
+| Type | Import | What it draws |
+| --- | --- | --- |
+| Bar | `chartBar` | Grouped, stacked or horizontal bars over a category axis |
+| Line and area | `chartLine` | Multi-series lines or filled areas over category, linear or time axes |
+| Scatter | `chartScatter` | Numeric x/y points on shared linear scales with marker shapes |
+| Pie and doughnut | `chartPie` | Labelled nonnegative slices in a full circle or ring |
+| Radar | `chartRadar` | Multi-series values keyed by dimension on a radial grid |
+| Sparkline | `chartSparkline` | Compact single-series line or area with no axes |
+| Gauge | `chartGauge` | One reading on an explicit bounds arc with optional thresholds |
+
+## Factory
+
+<!-- example: run, shows "Revenue" -->
+```javascript
+import 'material/styles';
+import 'material-addons/styles';
+import { createChart, chartBar } from 'material-addons/components/chart';
 
 const chart = createChart({
   type: chartBar,
   data: {
-    categories: ["q1", "q2", "q3"],
-    series: [{ id: "north", label: "North", points: [{ category: "q1", value: 12 }, { category: "q2", value: 18 }, { category: "q3", value: 24 }] }],
+    categories: ['q1', 'q2', 'q3'],
+    series: [{
+      id: 'north',
+      label: 'North',
+      points: [
+        { category: 'q1', value: 12, label: 'Q1' },
+        { category: 'q2', value: 18, label: 'Q2' },
+        { category: 'q3', value: 24, label: 'Q3' },
+      ],
+    }],
   },
-  options: { title: "Revenue", unit: "M" },
-  on: {
-    pointactivate: (detail) => console.log(detail.id, detail.value),
-  },
+  options: { title: 'Revenue', unit: 'M' },
 });
 
 document.body.append(chart.element);
-chart.update({ options: { stacked: true } });
 ```
 
-Pass the chart type by value (`chartBar`, `chartLine`, `chartScatter`, `chartPie`, `chartRadar`, `chartSparkline` or `chartGauge`). Unused types stay out of your bundle.
+Series ids keep their colour slot and pattern fallback across updates. Every multi-point chart renders a native data table and a single-tab-stop keyboard explorer that emits `pointfocus` and `pointactivate`.
 
-### Custom element
+Update data or options in place with `chart.update({ data, options })`, or switch chart types by creating a new chart with another type value.
 
-```ts
-import "material-addons/elements/css/chart";
-import { defineChart } from "material-addons/elements/chart";
-import { chartBar, chartLine } from "material-addons/components/chart";
+## Custom element
+
+Pass only the chart types your page uses to `defineChart`, and import `material-addons/elements/css/chart` for the shadow stylesheet.
+
+<!-- example: run, shows "Element revenue" -->
+```javascript
+import 'material/styles';
+import 'material-addons/elements/css/chart';
+import { chartBar, chartLine } from 'material-addons/components/chart';
+import { defineChart } from 'material-addons/elements/chart';
 
 defineChart({ types: [chartBar, chartLine] });
+
+const el = document.createElement('m-chart');
+el.setAttribute('type', 'bar');
+el.setAttribute('title', 'Element revenue');
+el.setAttribute('unit', 'M');
+el.data = {
+  categories: ['q1', 'q2'],
+  series: [{ id: 'north', label: 'North', points: [{ category: 'q1', value: 12 }, { category: 'q2', value: 18 }] }],
+};
+document.body.append(el);
 ```
 
-```html
-<m-chart type="bar" title="Revenue" unit="M"></m-chart>
-```
+Changing the `type` attribute rebuilds the inner chart from the current data and options. Using an unregistered type throws an error naming the fix.
 
-Pass only the chart types your page uses to `defineChart({ types })`. Changing the `type` attribute rebuilds the inner chart from the element's current `data` and `options`. Passing an unregistered `type` throws an error naming the fix; calling `defineChart` a second time on the same tag with a different type list also throws (use `prefix` to define a second tag).
-
-### Migrating from the seven separate chart add-ons
+## Migrating from the seven chart add-ons
 
 | Before | After |
-|---|---|
-| `createBarChart(config)` from `material-addons/components/bar-chart` | `createChart({ type: chartBar, ...config })` from `material-addons/components/chart` |
-| `defineBarChart()` and `<m-bar-chart>` from `material-addons/elements/bar-chart` | `defineChart({ types: [chartBar] })` and `<m-chart type="bar">` from `material-addons/elements/chart` |
-| `material-addons/elements/css/bar-chart` | `material-addons/elements/css/chart` |
-| `createLineChart(config)` / `defineLineChart()` / `elements/css/line-chart` | `createChart({ type: chartLine, ...config })` / `defineChart({ types: [chartLine] })` (`type="line"`) / `elements/css/chart` |
-| `createScatterChart(config)` / `defineScatterChart()` / `elements/css/scatter-chart` | `createChart({ type: chartScatter, ...config })` / `defineChart({ types: [chartScatter] })` (`type="scatter"`) / `elements/css/chart` |
-| `createPieChart(config)` / `definePieChart()` / `elements/css/pie-chart` | `createChart({ type: chartPie, ...config })` / `defineChart({ types: [chartPie] })` (`type="pie"`) / `elements/css/chart` |
-| `createRadarChart(config)` / `defineRadarChart()` / `elements/css/radar-chart` | `createChart({ type: chartRadar, ...config })` / `defineChart({ types: [chartRadar] })` (`type="radar"`) / `elements/css/chart` |
-| `createSparkline(config)` / `defineSparkline()` / `elements/css/sparkline` | `createChart({ type: chartSparkline, ...config })` / `defineChart({ types: [chartSparkline] })` (`type="sparkline"`) / `elements/css/chart` |
-| `createGauge(config)` / `defineGauge()` / `elements/css/gauge` | `createChart({ type: chartGauge, ...config })` / `defineChart({ types: [chartGauge] })` (`type="gauge"`) / `elements/css/chart` |
-| `material-addons/charts` | Internal to `material-addons/components/chart` |
+| --- | --- |
+| Bar chart factory, element and shadow CSS | `createChart` with `chartBar`, `defineChart` (`type="bar"`), `material-addons/elements/css/chart` |
+| Line chart factory, element and shadow CSS | `createChart` with `chartLine`, `defineChart` (`type="line"`), `material-addons/elements/css/chart` |
+| Scatter chart factory, element and shadow CSS | `createChart` with `chartScatter`, `defineChart` (`type="scatter"`), `material-addons/elements/css/chart` |
+| Pie chart factory, element and shadow CSS | `createChart` with `chartPie`, `defineChart` (`type="pie"`), `material-addons/elements/css/chart` |
+| Radar chart factory, element and shadow CSS | `createChart` with `chartRadar`, `defineChart` (`type="radar"`), `material-addons/elements/css/chart` |
+| Sparkline factory, element and shadow CSS | `createChart` with `chartSparkline`, `defineChart` (`type="sparkline"`), `material-addons/elements/css/chart` |
+| Gauge factory, element and shadow CSS | `createChart` with `chartGauge`, `defineChart` (`type="gauge"`), `material-addons/elements/css/chart` |
+| Shared chart toolkit subpath | Internal to `material-addons/components/chart` |

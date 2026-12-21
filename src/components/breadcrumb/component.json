@@ -27,10 +27,6 @@
       "@forward \"./elements/breadcrumb\";"
     ]
   ],
-  "docs": [
-    "| The breadcrumb factory | `material-addons/components/breadcrumb` |",
-    "| The breadcrumb elements and their shadow styles | `material-addons/elements/breadcrumb`, `material-addons/elements/css/breadcrumb` |"
-  ],
   "checks": [
     {
       "order": 30,

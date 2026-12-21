@@ -14,9 +14,5 @@
       "export { defineChart, chartElementEventNames } from \"./chart\";",
       "export type { ChartElement, ChartElementEventMap, DefineChartOptions } from \"./chart\";"
     ]
-  },
-  "docs": [
-    "| The chart factory, types and renderers | `material-addons/components/chart` |",
-    "| The chart element and its shadow styles | `material-addons/elements/chart`, `material-addons/elements/css/chart` |"
-  ]
+  }
 }
