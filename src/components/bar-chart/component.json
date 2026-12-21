@@ -9,10 +9,6 @@
       "@forward \"./components/bar-chart\";"
     ]
   ],
-  "docs": [
-    "| The bar chart factory and types | `material-addons/components/bar-chart` |",
-    "| The bar chart element and its shadow styles | `material-addons/elements/bar-chart`, `material-addons/elements/css/bar-chart` |"
-  ],
   "checks": [
     {
       "order": 17,

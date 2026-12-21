@@ -39,11 +39,6 @@
       "@forward \"./elements/stepper\";"
     ]
   ],
-  "docs": [
-    "| The stepper factory | `material-addons/components/stepper` |",
-    "| The stepper element | `material-addons/elements`, `material-addons/elements/stepper` |",
-    "| The stepper's shadow styles | `material-addons/elements/css/stepper` |"
-  ],
   "checks": [
     {
       "order": 11,

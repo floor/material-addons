@@ -17,10 +17,6 @@
       "@forward \"./elements/rating\";"
     ]
   ],
-  "docs": [
-    "| The rating factory and types | `material-addons/components/rating` |",
-    "| The rating element and its shadow styles | `material-addons/elements/rating`, `material-addons/elements/css/rating` |"
-  ],
   "checks": [
     {
       "order": 32,

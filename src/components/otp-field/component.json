@@ -10,9 +10,6 @@
       "@forward \"./components/otp-field\";"
     ]
   ],
-  "docs": [
-    "| The OTP field factory and types | `material-addons/components/otp-field` |"
-  ],
   "checks": [
     {
       "order": 3,
