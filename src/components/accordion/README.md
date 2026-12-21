@@ -1,4 +1,4 @@
-## Accordion
+# Accordion
 
 Group related sections in a table-shaped disclosure list with the Material Drawer reveal motion. The look follows the static table reference (`test/browser/accordion-table-reference.html`) and the md3.io conformance summary: body-medium rows, outline-variant dividers and surface tones. The panel reveal keeps the Drawer grid track, scaleY, opacity and chevron timing.
 
@@ -36,7 +36,7 @@ document.body.append(title, details.element);
 
 The default layout is a one-column table: each section header is a table row and its panel opens below it between the same dividers. The factory is imported from `material-addons/components/accordion`; the peer range is Material `^3.20.1`, and the Accordion adds no runtime dependency.
 
-## Options
+# Options
 
 | Option | Default | Behaviour |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ Row fields:
 | `renderContent` | none | Creates content or a component on first expansion, takes precedence over content, and renders in a spanning row below any sub-rows. |
 | `onAction` | none | Adds a separate action button beside the disclosure toggle in the sections layout. |
 
-## Events and API
+# Events and API
 
 Listen with `on` and `off` for the open, close, toggle and sort events. Open, close and toggle detail carries id and expanded; sort detail carries key and direction. The matching callbacks receive the same details.
 
@@ -91,7 +91,7 @@ The element form is `<m-accordion-list>` from `material-addons/elements/accordio
 
 Its scalar options are attributes for layout, multiple, density, variant, dividers, chevron, motion, expandable and sort. Its rows, columns, total and sort properties mirror the factory options, and it emits open, close, toggle and sort events.
 
-## Accessibility and keyboard
+# Accessibility and keyboard
 
 In the sections layout each disclosure is a native button inside an h3 heading, with `aria-expanded` and `aria-controls` for its panel. Action and split toggle buttons sit in the same h3 heading as separate siblings, so interactive content is never nested. In the table layout the disclosure button sits in the first cell of its row.
 
@@ -101,7 +101,7 @@ Closed panels are `inert` and visibility-hidden after the reveal; focus inside a
 
 The Accordion adds no live region. Write state changes into your own status element when application announcements are needed.
 
-## Styling and lifecycle
+# Styling and lifecycle
 
 The default surface uses the table look from the static table reference (`test/browser/accordion-table-reference.html`) and the md3.io conformance summary. The table layout adds a label-large header row on surface-container, end-aligned tabular numbers, indented sub-rows and a title-small total row.
 

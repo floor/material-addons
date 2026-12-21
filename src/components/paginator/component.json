@@ -26,10 +26,6 @@
       "@forward \"./elements/paginator\";"
     ]
   ],
-  "docs": [
-    "| The paginator factory | `material-addons/components/paginator` |",
-    "| The paginator element and its shadow styles | `material-addons/elements/paginator`, `material-addons/elements/css/paginator` |"
-  ],
   "checks": [
     {
       "order": 29,

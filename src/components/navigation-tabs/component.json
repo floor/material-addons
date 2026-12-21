@@ -13,10 +13,6 @@
       "@forward \"./elements/navigation-tabs\";"
     ]
   ],
-  "docs": [
-    "| The navigation-tabs factory, server renderer and types | `material-addons/components/navigation-tabs` |",
-    "| The navigation-tabs element and its shadow styles | `material-addons/elements/navigation-tabs`, `material-addons/elements/css/navigation-tabs` |"
-  ],
   "checks": [
     {
       "order": 33,

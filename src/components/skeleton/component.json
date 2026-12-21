@@ -21,10 +21,6 @@
       "@forward \"./components/skeleton\" as skeleton-*;"
     ]
   ],
-  "docs": [
-    "| The skeleton factory and types | `material-addons/components/skeleton` |",
-    "| The skeleton element and its shadow styles | `material-addons/elements/skeleton`, `material-addons/elements/css/skeleton` |"
-  ],
   "checks": [
     {
       "order": 25,
