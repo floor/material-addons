@@ -2,7 +2,7 @@
 
 Published as `mtrl-addons` up to 0.9.x. This file has written notes from 0.8.0, and the commit history below for everything earlier.
 
-## [3.4.0] - 2026-12-21
+## [3.4.0] - 2026-12-22
 
 ### Breaking changes
 
@@ -14,7 +14,7 @@ Published as `mtrl-addons` up to 0.9.x. This file has written notes from 0.8.0, 
 
 ### Added
 
-- The paginator gets two looks. `look="range"` shows a rows-per-page select,
+- The paginator gets two looks. `look="range"` shows an items-per-page select,
   the live `1–10 of 100` range and previous/next icon buttons. `look="dots"`
   shows previous, one dot per page capped by `maxDots` (default 7, with a sliding
   window and smaller edge dots when more pages lie beyond them) and next; each
