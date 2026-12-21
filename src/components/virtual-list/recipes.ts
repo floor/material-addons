@@ -44,7 +44,7 @@ export interface MaterialActionsConfig<T extends VirtualListItem = VirtualListIt
 }
 
 const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
-const actionClass = (prefix: string) => `${prefix}-list__action`;
+const actionClass = (prefix: string) => `.${prefix}-list__action`;
 
 const controlsIn = (row: HTMLElement): HTMLElement[] =>
   Array.from(row.querySelectorAll<HTMLElement>(FOCUSABLE));
