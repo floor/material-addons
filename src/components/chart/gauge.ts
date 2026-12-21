@@ -78,15 +78,11 @@ const gaugeFeature = (frame: ChartFrame<GaugeData, GaugeResolvedOptions, GaugeEv
     const clamped = value === null ? null : Math.min(max, Math.max(min, value));
 
     const fmt = (input: number): string => (options.formatValue ? options.formatValue(input) : String(input));
-    const unitSuffix = options.unit ? ` ${options.unit}` : "";
-    const valueText = clamped === null
-      ? "—"
-      : (options.formatValue ? options.formatValue(clamped) : `${clamped}${unitSuffix}`);
-    const rangeText = options.formatValue
-      ? `${fmt(min)} – ${fmt(max)}`
-      : `${min} – ${max}${unitSuffix}`;
+    const suffix = options.formatValue ? "" : (options.unit ? ` ${options.unit}` : "");
+    const valueText = clamped === null ? "—" : `${fmt(clamped)}${suffix}`;
+    const rangeText = `${fmt(min)} – ${fmt(max)}${suffix}`;
     const thresholdText = options.thresholds.length
-      ? `${options.thresholds.map(fmt).join(", ")}${options.formatValue ? "" : unitSuffix}`
+      ? `${options.thresholds.map(fmt).join(", ")}${suffix}`
       : "";
     surface.svg.setAttribute("aria-label", [
       options.ariaLabel,
