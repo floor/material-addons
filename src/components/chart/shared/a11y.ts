@@ -121,7 +121,7 @@ export function updateDataTable(table: HTMLTableElement, model: TableModel): voi
 
 export interface TableHost {
   readonly element: HTMLDivElement;
-  render: (model: DataTableModel | null, ariaLabel: string) => void;
+  render: (model: TableModel | null, ariaLabel: string) => void;
 }
 
 /**
