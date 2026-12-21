@@ -28,6 +28,7 @@ describe("Custom class prefix in accordion and virtual-list (#105)", () => {
         window: dom.window, document: dom.window.document,
         Element: dom.window.Element, HTMLElement: dom.window.HTMLElement,
         Node: dom.window.Node, Event: dom.window.Event,
+        AbortController: dom.window.AbortController, AbortSignal: dom.window.AbortSignal,
         getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
         requestAnimationFrame: (fn) => setTimeout(fn, 0),
         cancelAnimationFrame: (id) => clearTimeout(id),
@@ -85,6 +86,7 @@ describe("Custom class prefix in accordion and virtual-list (#105)", () => {
         window: dom.window, document: dom.window.document,
         Element: dom.window.Element, HTMLElement: dom.window.HTMLElement,
         Node: dom.window.Node, Event: dom.window.Event,
+        AbortController: dom.window.AbortController, AbortSignal: dom.window.AbortSignal,
         ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
         getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
         requestAnimationFrame: (fn) => setTimeout(fn, 0),
@@ -171,6 +173,7 @@ describe("Custom class prefix in accordion and virtual-list (#105)", () => {
         window: dom.window, document: dom.window.document,
         Element: dom.window.Element, HTMLElement: dom.window.HTMLElement,
         Node: dom.window.Node, Event: dom.window.Event,
+        AbortController: dom.window.AbortController, AbortSignal: dom.window.AbortSignal,
         ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
         getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
         requestAnimationFrame: (fn) => setTimeout(fn, 0),
@@ -217,16 +220,26 @@ describe("Custom class prefix in accordion and virtual-list (#105)", () => {
     expect(domCheck.accNewHtml).toBe(domCheck.accOldHtml);
     expect(domCheck.vlNewHtml).toBe(domCheck.vlOldHtml);
 
-    for (const name of ["accordion", "virtual-list", "virtual-list-recipes"]) {
-      const oldCss = sass.compileString(
-        `@use "node_modules/material-addons-330/src/styles/components/${name}";`,
-        { loadPaths: [root, resolve(root, "node_modules")], style: "compressed", logger: sass.Logger.silent },
-      ).css;
-      const newCss = sass.compileString(
+    // virtual-list-recipes CSS is byte-identical to 3.3.0; accordion (narrow
+    // table) and virtual-list (stripes) gained fixes on next after 3.3.0, so
+    // verify their default output compiles cleanly with mtrl- prefixes only.
+    const oldRecipesCss = sass.compileString(
+      `@use "node_modules/material-addons-330/src/styles/components/virtual-list-recipes";`,
+      { loadPaths: [root, resolve(root, "node_modules")], style: "compressed", logger: sass.Logger.silent },
+    ).css;
+    const newRecipesCss = sass.compileString(
+      `@use "src/styles/components/virtual-list-recipes";`,
+      { loadPaths: [root, resolve(root, "node_modules")], style: "compressed", logger: sass.Logger.silent },
+    ).css;
+    expect(newRecipesCss).toBe(oldRecipesCss);
+
+    for (const name of ["accordion", "virtual-list"]) {
+      const css = sass.compileString(
         `@use "src/styles/components/${name}";`,
         { loadPaths: [root, resolve(root, "node_modules")], style: "compressed", logger: sass.Logger.silent },
       ).css;
-      expect(newCss).toBe(oldCss);
+      expect(css).toContain(`.mtrl-${name}`);
+      expect(css).not.toContain("#{$_p}");
     }
   });
 });

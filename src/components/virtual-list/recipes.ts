@@ -1,3 +1,4 @@
+import { PREFIX } from "material/core";
 import type { SearchComponent } from "material/components/search";
 import {
   carousel as vlistCarousel,
@@ -44,7 +45,6 @@ export interface MaterialActionsConfig<T extends VirtualListItem = VirtualListIt
 }
 
 const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
-const ACTION = ".mtrl-list__action";
 
 const controlsIn = (row: HTMLElement): HTMLElement[] =>
   Array.from(row.querySelectorAll<HTMLElement>(FOCUSABLE));
@@ -118,25 +118,29 @@ export function materialActions<T extends VirtualListItem = VirtualListItem>(
         }
       };
 
+      const prefix = PREFIX;
+      const actionSelector = `.${prefix}-list__action`;
+      const interactiveClass = `${prefix}-list__item--interactive`;
+      const placeholderClass = `${prefix}-list__item--placeholder`;
       const ensureAction = (row: HTMLElement, item: T, index: number, placeholder: boolean) => {
         const structural = item.kind === "divider" || item.kind === "subheader";
-        let action = row.querySelector<HTMLButtonElement>(`:scope > ${ACTION}`);
+        let action = row.querySelector<HTMLButtonElement>(`:scope > ${actionSelector}`);
         if (structural || placeholder) {
           action?.remove();
-          row.classList.remove("mtrl-list__item--interactive");
+          row.classList.remove(interactiveClass);
           return;
         }
         rowInfo.set(row, { item, index });
         if (!action) {
           action = doc.createElement("button");
           action.type = "button";
-          action.className = "mtrl-list__action";
+          action.className = `${prefix}-list__action`;
           row.prepend(action);
         }
-        row.classList.add("mtrl-list__item--interactive");
+        row.classList.add(interactiveClass);
         action.disabled = item.disabled === true;
-        const headline = row.querySelector<HTMLElement>(".mtrl-list__headline");
-        const supporting = row.querySelector<HTMLElement>(".mtrl-list__supporting");
+        const headline = row.querySelector<HTMLElement>(`.${prefix}-list__headline`);
+        const supporting = row.querySelector<HTMLElement>(`.${prefix}-list__supporting`);
         if (headline?.id && headline.textContent) {
           action.setAttribute("aria-labelledby", headline.id);
           action.removeAttribute("aria-label");
@@ -160,7 +164,7 @@ export function materialActions<T extends VirtualListItem = VirtualListItem>(
           const row = ctx.dom.renderedElement(groupLayout?.dataToLayoutIndex(dataIndex) ?? dataIndex);
           const item = ctx.items.at(dataIndex);
           if (!row || !item) continue;
-          const placeholder = row.classList.contains("mtrl-list__item--placeholder")
+          const placeholder = row.classList.contains(placeholderClass)
             || row.classList.contains(`${ctx.config.classPrefix}-item--placeholder`);
           const index = carousel ? Number(row.dataset.index ?? dataIndex) : dataIndex;
           ensureAction(row, item, index, placeholder);
@@ -210,11 +214,11 @@ export function materialActions<T extends VirtualListItem = VirtualListItem>(
 
       const onClick = (event: MouseEvent) => {
         const target = event.target as Element | null;
-        const button = target?.closest<HTMLButtonElement>(ACTION);
+        const button = target?.closest<HTMLButtonElement>(actionSelector);
         if (!button || button.disabled) return;
         const row = button.parentElement;
         if (!row || row.parentElement !== content) return;
-        if (button !== row.querySelector(`:scope > ${ACTION}`)) return;
+        if (button !== row.querySelector(`:scope > ${actionSelector}`)) return;
         const info = rowInfo.get(row);
         if (!info) return;
         config.onAction?.({
@@ -253,7 +257,7 @@ export function materialActions<T extends VirtualListItem = VirtualListItem>(
  */
 export function createVirtualListSortHandle(label = "Reorder item"): HTMLSpanElement {
   const handle = document.createElement("span");
-  handle.className = VIRTUAL_LIST_SORT_HANDLE.slice(1);
+  handle.className = `${PREFIX}-virtual-list__sort-handle`;
   handle.setAttribute("aria-hidden", "true");
   if (label) handle.title = label;
   handle.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">'
@@ -267,8 +271,8 @@ export interface MaterialSortableConfig extends SortablePluginConfig {}
 export function materialSortable<T extends VirtualListItem = VirtualListItem>(
   config: MaterialSortableConfig = {},
 ): VListPlugin<T, SortableMethods> {
-  const handle = config.handle ?? VIRTUAL_LIST_SORT_HANDLE;
-  const ghostClass = config.ghostClass ?? VIRTUAL_LIST_SORT_GHOST;
+  const handle = config.handle ?? `.${PREFIX}-virtual-list__sort-handle`;
+  const ghostClass = config.ghostClass ?? `${PREFIX}-virtual-list__sort-ghost`;
   let inner: VListPlugin<T, SortableMethods> | null = null;
   return {
     name: "sortable",
@@ -299,9 +303,9 @@ export function materialSortable<T extends VirtualListItem = VirtualListItem>(
           }
         }
         for (const name of (source.getAttribute("class") ?? "").split(/\s+/)) {
-          if (name.startsWith("mtrl-list__item")) ghost.classList.add(name);
+          if (name.startsWith(`${PREFIX}-list__item`)) ghost.classList.add(name);
         }
-        ghost.classList.add("mtrl-virtual-list__sort-ghost");
+        ghost.classList.add(`${PREFIX}-virtual-list__sort-ghost`);
         ghost.removeAttribute("aria-label");
         ghost.removeAttribute("aria-labelledby");
         ghost.removeAttribute("aria-describedby");
@@ -345,7 +349,7 @@ export function materialCarousel<T extends VirtualListItem = VirtualListItem>(
     priority: 10,
     conflicts: ["groups", "grid", "table", "masonry", "tree", "autosize", "page"],
     setup(ctx) {
-      ctx.dom.root.classList.add("mtrl-virtual-list--carousel", `mtrl-virtual-list--carousel-${name}`);
+      ctx.dom.root.classList.add(`${PREFIX}-virtual-list--carousel`, `${PREFIX}-virtual-list--carousel-${name}`);
       ctx.dom.content.removeAttribute("aria-orientation");
       inner = vlistCarousel<T>(merged);
       inner.setup?.(ctx);
@@ -387,7 +391,7 @@ export function materialSearch<T extends VirtualListItem = VirtualListItem>(
 ): VListPlugin<T, SearchMethods> {
   return vlistSearch<T>({
     position: "none",
-    highlight: { within: ".mtrl-list__text" },
+    highlight: { within: `.${PREFIX}-list__text` },
     ...config,
   });
 }
@@ -426,7 +430,7 @@ export function bindVirtualListSearch<T extends VirtualListItem>(
     ? null
     : options.status ?? doc.createElement("div");
   if (status && createdStatus) {
-    status.className = "mtrl-virtual-list__search-status";
+    status.className = `${PREFIX}-virtual-list__search-status`;
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
     status.setAttribute("aria-atomic", "true");

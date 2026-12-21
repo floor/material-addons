@@ -1,6 +1,7 @@
 // src/components/accordion/accordion.ts
 
 import { DRAWER_CLASSES as drawer } from "material/components/drawer/constants";
+import { PREFIX } from "material/core";
 import { withRipple } from "material/core/compose";
 import { activeElementOf, setHTML } from "material/core/dom";
 import { EXPAND_MORE_ICON, getIcon } from "material/core/icons";
@@ -167,8 +168,7 @@ interface Section {
   o: boolean;
 }
 
-const cls = (name: string) => `mtrl-${name}`;
-const groupExpanded = cls(`${drawer.GROUP}--expanded`);
+const cls = (name: string) => `${PREFIX}-${name}`;
 let instance = 0;
 
 function normalizeRows(
@@ -228,10 +228,10 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
   let rows = normalizeRows(config.rows ?? [], expandableOption, layout);
   let destroyed = false;
   const element = document.createElement("div");
-  element.className = `mtrl-accordion mtrl-accordion-list mtrl-accordion--${layout} mtrl-accordion--${variant} mtrl-accordion--dividers-${dividers} mtrl-accordion--chevron-${chevronPosition}${motion ? "" : " mtrl-accordion--no-motion"}`;
-  element.style.setProperty("--mtrl-density", String(density));
+  element.className = `${PREFIX}-accordion ${PREFIX}-accordion-list ${PREFIX}-accordion--${layout} ${PREFIX}-accordion--${variant} ${PREFIX}-accordion--dividers-${dividers} ${PREFIX}-accordion--chevron-${chevronPosition}${motion ? "" : ` ${PREFIX}-accordion--no-motion`}`;
+  element.style.setProperty(`--${PREFIX}-density`, String(density));
 
-  const namespace = `mtrl-accordion-${++instance}`;
+  const namespace = `${PREFIX}-accordion-${++instance}`;
   let sequence = 0;
   let sections: Section[] = [];
   let cleanups: Array<() => void> = [];
@@ -284,25 +284,25 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
 
   const iconHTML = (node: Node | string): string =>
     typeof node === "string" ? node : "outerHTML" in node ? String((node as Element).outerHTML) : "";
-  const chevronMarkup = `<span class="mtrl-accordion__chevron ${cls(drawer.ITEM_CHEVRON)}" aria-hidden="true">${chevronIcon === undefined ? getIcon("expand-more", EXPAND_MORE_ICON) : iconHTML(chevronIcon)}</span>`;
-  const indicatorMarkup = `<span class="mtrl-accordion__indicator ${cls(drawer.ACTIVE_INDICATOR)}" aria-hidden="true"></span>`;
+  const chevronMarkup = `<span class="${PREFIX}-accordion__chevron ${cls(drawer.ITEM_CHEVRON)}" aria-hidden="true">${chevronIcon === undefined ? getIcon("expand-more", EXPAND_MORE_ICON) : iconHTML(chevronIcon)}</span>`;
+  const indicatorMarkup = `<span class="${PREFIX}-accordion__indicator ${cls(drawer.ACTIVE_INDICATOR)}" aria-hidden="true"></span>`;
 
   const buildSection = (row: RowData): Section => {
     const uid = `${namespace}-${++sequence}`;
     const isDisabled = Boolean(row.D);
-    const item = createElement("div", `mtrl-accordion__item ${cls(drawer.GROUP)}`) as HTMLDivElement;
+    const item = createElement("div", `${PREFIX}-accordion__item ${cls(drawer.GROUP)}`) as HTMLDivElement;
     item.dataset.id = row.I;
-    if (isDisabled) item.classList.add("mtrl-accordion__item--disabled");
+    if (isDisabled) item.classList.add(`${PREFIX}-accordion__item--disabled`);
 
     const description = row.S
-      ? `<span class="mtrl-accordion__description" id="${uid}-description">${esc(row.S)}</span>`
+      ? `<span class="${PREFIX}-accordion__description" id="${uid}-description">${esc(row.S)}</span>`
       : "";
     const badge = row.B
-      ? `<span class="mtrl-accordion__badge" id="${uid}-badge">${esc(row.B)}</span>`
+      ? `<span class="${PREFIX}-accordion__badge" id="${uid}-badge">${esc(row.B)}</span>`
       : "";
-    const text = `<span class="mtrl-accordion__text ${cls(drawer.ITEM_LABEL)}"><span class="mtrl-accordion__title" id="${uid}-title">${esc(row.T)}</span>${description}</span>`;
+    const text = `<span class="${PREFIX}-accordion__text ${cls(drawer.ITEM_LABEL)}"><span class="${PREFIX}-accordion__title" id="${uid}-title">${esc(row.T)}</span>${description}</span>`;
     const icon = row.L
-      ? `<span class="mtrl-accordion__icon ${cls(drawer.ITEM_ICON)}" aria-hidden="true">${iconHTML(row.L)}</span>`
+      ? `<span class="${PREFIX}-accordion__icon ${cls(drawer.ITEM_ICON)}" aria-hidden="true">${iconHTML(row.L)}</span>`
       : "";
     const body = (start = false, end = false): string =>
       `${indicatorMarkup}${start ? chevronMarkup : ""}${icon}${text}${badge}${end ? chevronMarkup : ""}`;
@@ -310,13 +310,13 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     let panel: HTMLDivElement | null = null;
     let content: HTMLDivElement | null = null;
     if (row.X) {
-      panel = createElement("div", `mtrl-accordion__panel ${cls(drawer.GROUP_ITEMS)}`) as HTMLDivElement;
+      panel = createElement("div", `${PREFIX}-accordion__panel ${cls(drawer.GROUP_ITEMS)}`) as HTMLDivElement;
       panel.id = `${uid}-panel`;
       panel.inert = true;
       panel.setAttribute("role", "region");
       panel.setAttribute("aria-labelledby", `${uid}-title`);
-      const inner = createElement("div", `mtrl-accordion__panel-inner ${cls(drawer.GROUP_ITEMS_INNER)}`);
-      content = createElement("div", "mtrl-accordion__content mtrl-accordion__line") as HTMLDivElement;
+      const inner = createElement("div", `${PREFIX}-accordion__panel-inner ${cls(drawer.GROUP_ITEMS_INNER)}`);
+      content = createElement("div", `${PREFIX}-accordion__content ${PREFIX}-accordion__line`) as HTMLDivElement;
       inner.append(content);
       panel.append(inner);
     }
@@ -326,15 +326,15 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     let navTarget: HTMLElement | null = null;
 
     if (row.A) {
-      const line = createElement("h3", "mtrl-accordion__row mtrl-accordion__heading mtrl-accordion__line");
+      const line = createElement("h3", `${PREFIX}-accordion__row ${PREFIX}-accordion__heading ${PREFIX}-accordion__line`);
       header = control(
-        `mtrl-accordion__header ${cls(drawer.ITEM)}${row.X ? ` ${cls(drawer.ITEM_EXPANDABLE)}` : ""}`,
+        `${PREFIX}-accordion__header ${cls(drawer.ITEM)}${row.X ? ` ${cls(drawer.ITEM_EXPANDABLE)}` : ""}`,
         isDisabled,
         body(),
       );
       if (row.X) {
         toggle = control(
-          `mtrl-accordion__toggle ${cls(drawer.ITEM_TOGGLE)}`,
+          `${PREFIX}-accordion__toggle ${cls(drawer.ITEM_TOGGLE)}`,
           isDisabled,
           chevronMarkup,
         );
@@ -348,10 +348,10 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
       item.append(line);
       navTarget = toggle ?? header;
     } else {
-      const heading = createElement("h3", "mtrl-accordion__heading mtrl-accordion__line");
+      const heading = createElement("h3", `${PREFIX}-accordion__heading ${PREFIX}-accordion__line`);
       if (row.X) {
         header = control(
-          `mtrl-accordion__header ${cls(drawer.ITEM)} ${cls(drawer.ITEM_EXPANDABLE)}`,
+          `${PREFIX}-accordion__header ${cls(drawer.ITEM)} ${cls(drawer.ITEM_EXPANDABLE)}`,
           isDisabled,
           body(chevronPosition === "start", chevronPosition === "end"),
         );
@@ -360,7 +360,7 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
         toggle = header as HTMLButtonElement;
         navTarget = toggle;
       } else {
-        header = createElement("span", "mtrl-accordion__header mtrl-accordion__header--static");
+        header = createElement("span", `${PREFIX}-accordion__header ${PREFIX}-accordion__header--static`);
         setHTML(header, `${icon}${text}${badge}`);
       }
       heading.append(header);
@@ -394,23 +394,23 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
 
   const pushCell = (
     host: HTMLElement, column: AccordionColumn, value: unknown,
-    row?: AccordionRowConfig, className = "mtrl-accordion__td",
+    row?: AccordionRowConfig, className = `${PREFIX}-accordion__td`,
   ): void => {
     const cell = createElement("div", className);
     cell.setAttribute("role", "cell");
-    if (column.align === "end") cell.classList.add("mtrl-accordion__cell--end");
+    if (column.align === "end") cell.classList.add(`${PREFIX}-accordion__cell--end`);
     put(cell, formatCell(value, column, row));
     host.append(cell);
   };
 
   const renderTableSubrows = (host: HTMLElement, children: RowData[]): void => {
     for (const child of children) {
-      const row = createElement("div", "mtrl-accordion__subrow mtrl-accordion__line");
+      const row = createElement("div", `${PREFIX}-accordion__subrow ${PREFIX}-accordion__line`);
       row.setAttribute("role", "row");
       row.dataset.id = child.I;
       currentColumns.forEach((column, index) => pushCell(
         row, column, cellValue(child, column, index), child.P,
-        `mtrl-accordion__td${index === 0 ? " mtrl-accordion__subrow-indent" : ""}`,
+        `${PREFIX}-accordion__td${index === 0 ? ` ${PREFIX}-accordion__subrow-indent` : ""}`,
       ));
       host.append(row);
     }
@@ -419,19 +419,19 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
   const buildTableSection = (row: RowData): Section => {
     const uid = `${namespace}-${++sequence}`;
     const isDisabled = Boolean(row.D);
-    const item = createElement("div", `mtrl-accordion__item mtrl-accordion__group ${cls(drawer.GROUP)}`) as HTMLDivElement;
+    const item = createElement("div", `${PREFIX}-accordion__item ${PREFIX}-accordion__group ${cls(drawer.GROUP)}`) as HTMLDivElement;
     item.dataset.id = row.I;
     item.setAttribute("role", "rowgroup");
-    if (isDisabled) item.classList.add("mtrl-accordion__item--disabled");
+    if (isDisabled) item.classList.add(`${PREFIX}-accordion__item--disabled`);
 
     let panel: HTMLDivElement | null = null;
     let content: HTMLDivElement | null = null;
     if (row.X) {
-      panel = createElement("div", `mtrl-accordion__panel ${cls(drawer.GROUP_ITEMS)}`) as HTMLDivElement;
+      panel = createElement("div", `${PREFIX}-accordion__panel ${cls(drawer.GROUP_ITEMS)}`) as HTMLDivElement;
       panel.id = `${uid}-panel`;
       panel.inert = true;
-      const inner = createElement("div", `mtrl-accordion__panel-inner ${cls(drawer.GROUP_ITEMS_INNER)}`);
-      content = createElement("div", "mtrl-accordion__content mtrl-accordion__line") as HTMLDivElement;
+      const inner = createElement("div", `${PREFIX}-accordion__panel-inner ${cls(drawer.GROUP_ITEMS_INNER)}`);
+      content = createElement("div", `${PREFIX}-accordion__content ${PREFIX}-accordion__line`) as HTMLDivElement;
       const hasRows = row.K?.length;
       const hasRich = row.C != null || row.R != null;
       panel.setAttribute("role", hasRows ? "presentation" : "row");
@@ -448,29 +448,29 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
       panel.append(inner);
     }
 
-    const tr = createElement("div", "mtrl-accordion__tr mtrl-accordion__tr--group mtrl-accordion__line");
+    const tr = createElement("div", `${PREFIX}-accordion__tr ${PREFIX}-accordion__tr--group ${PREFIX}-accordion__line`);
     tr.setAttribute("role", "row");
     const firstColumn = currentColumns[0]!;
-    const firstCell = createElement("div", `mtrl-accordion__td${row.X ? " mtrl-accordion__td--disclosure" : ""}`);
+    const firstCell = createElement("div", `${PREFIX}-accordion__td${row.X ? ` ${PREFIX}-accordion__td--disclosure` : ""}`);
     firstCell.setAttribute("role", "cell");
-    if (firstColumn.align === "end") firstCell.classList.add("mtrl-accordion__cell--end");
+    if (firstColumn.align === "end") firstCell.classList.add(`${PREFIX}-accordion__cell--end`);
     const firstFormatted = formatCell(cellValue(row, firstColumn, 0), firstColumn, row.P);
     let header: HTMLElement;
     let toggle: HTMLButtonElement | null = null;
     let navTarget: HTMLElement | null = null;
     if (row.X) {
       header = control(
-        `mtrl-accordion__header mtrl-accordion__cell-button ${cls(drawer.ITEM)} ${cls(drawer.ITEM_EXPANDABLE)}`,
+        `${PREFIX}-accordion__header ${PREFIX}-accordion__cell-button ${cls(drawer.ITEM)} ${cls(drawer.ITEM_EXPANDABLE)}`,
         isDisabled,
-        `${indicatorMarkup}${chevronPosition === "start" ? chevronMarkup : ""}<span class="mtrl-accordion__cell-text"></span>${chevronPosition === "end" ? chevronMarkup : ""}`,
+        `${indicatorMarkup}${chevronPosition === "start" ? chevronMarkup : ""}<span class="${PREFIX}-accordion__cell-text"></span>${chevronPosition === "end" ? chevronMarkup : ""}`,
       );
-      put(header.querySelector(".mtrl-accordion__cell-text")!, firstFormatted);
+      put(header.querySelector(`.${PREFIX}-accordion__cell-text`)!, firstFormatted);
       header.setAttribute("aria-expanded", "false");
       header.setAttribute("aria-controls", panel!.id);
       toggle = header as HTMLButtonElement;
       navTarget = toggle;
     } else {
-      header = createElement("span", "mtrl-accordion__td-text");
+      header = createElement("span", `${PREFIX}-accordion__td-text`);
       put(header, firstFormatted);
     }
     firstCell.append(header);
@@ -489,8 +489,8 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     if (panel && content && !row.R) {
       if (row.C != null) appendValue(content, row.C);
       else if (row.K?.length) {
-        content.classList.add("mtrl-accordion__content--rows");
-        content.classList.remove("mtrl-accordion__line");
+        content.classList.add(`${PREFIX}-accordion__content--rows`);
+        content.classList.remove(`${PREFIX}-accordion__line`);
         renderTableSubrows(content, row.K);
       }
     }
@@ -525,7 +525,7 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
       render();
       element.querySelector<HTMLButtonElement>(`[data-sort="${key}"]`)?.focus({ preventScroll: true });
     } else {
-      element.querySelectorAll<HTMLElement>(".mtrl-accordion__th[data-key]").forEach((cell) => {
+      element.querySelectorAll<HTMLElement>(`.${PREFIX}-accordion__th[data-key]`).forEach((cell) => {
         cell.setAttribute("aria-sort", sortState?.key === cell.dataset.key ? sortState!.direction : "none");
       });
     }
@@ -534,21 +534,21 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
   const renderTable = (signal: AbortSignal): void => {
     element.setAttribute("role", "table");
     currentColumns = columns.length ? [...columns] : [{ key: "title", title: "Section" }];
-    element.style.setProperty("--mtrl-accordion-columns", currentColumns.map((column) =>
+    element.style.setProperty(`--${PREFIX}-accordion-columns`, currentColumns.map((column) =>
       column.width != null ? (typeof column.width === "number" ? `${column.width}px` : column.width as string)
         : column.align === "end" ? "minmax(88px,max-content)" : "minmax(160px,1fr)").join(" "));
-    const thead = createElement("div", "mtrl-accordion__thead");
+    const thead = createElement("div", `${PREFIX}-accordion__thead`);
     thead.setAttribute("role", "rowgroup");
-    const headRow = createElement("div", "mtrl-accordion__tr mtrl-accordion__tr--header mtrl-accordion__line");
+    const headRow = createElement("div", `${PREFIX}-accordion__tr ${PREFIX}-accordion__tr--header ${PREFIX}-accordion__line`);
     headRow.setAttribute("role", "row");
     for (const column of currentColumns) {
-      const cell = createElement("div", "mtrl-accordion__th");
+      const cell = createElement("div", `${PREFIX}-accordion__th`);
       cell.setAttribute("role", "columnheader");
-      if (column.align === "end") cell.classList.add("mtrl-accordion__cell--end");
+      if (column.align === "end") cell.classList.add(`${PREFIX}-accordion__cell--end`);
       if (column.sortable) {
         cell.dataset.key = column.key;
         cell.setAttribute("aria-sort", sortState?.key === column.key ? sortState.direction : "none");
-        const button = createElement("button", "mtrl-accordion__sort");
+        const button = createElement("button", `${PREFIX}-accordion__sort`);
         (button as HTMLButtonElement).type = "button";
         button.dataset.sort = column.key;
         button.textContent = column.title;
@@ -569,9 +569,9 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
       bind(section, signal);
     }
     if (total && typeof total === "object") {
-      const totalGroup = createElement("div", "mtrl-accordion__total");
+      const totalGroup = createElement("div", `${PREFIX}-accordion__total`);
       totalGroup.setAttribute("role", "rowgroup");
-      const row = createElement("div", "mtrl-accordion__tr mtrl-accordion__tr--total");
+      const row = createElement("div", `${PREFIX}-accordion__tr ${PREFIX}-accordion__tr--total`);
       row.setAttribute("role", "row");
       currentColumns.forEach((column) => {
         pushCell(row, column, (total as Record<string, unknown>)[column.key]);
@@ -592,8 +592,8 @@ export function createAccordion(config: AccordionConfig = {}): AccordionComponen
     }
     section.o = open;
     section.p.inert = !open;
-    section.e.classList.toggle("mtrl-accordion__item--expanded", open);
-    section.e.classList.toggle(groupExpanded, open);
+    section.e.classList.toggle(`${PREFIX}-accordion__item--expanded`, open);
+    section.e.classList.toggle(cls(`${drawer.GROUP}--expanded`), open);
     section.t?.setAttribute("aria-expanded", String(open));
   };
 

@@ -21,27 +21,27 @@ const expectMaterialTokens = (source: string) => {
 
 test("virtual list base styles use Material tokens and springs with no literal colour, duration or radius", () => {
   expectMaterialTokens(base);
-  expect(base).toMatch(/border-radius:\s*var\(--mtrl-list-item-shape/);
+  expect(base).toMatch(/border-radius:\s*var\(--(?:#\{\$_p\}|mtrl)-list-item-shape/);
   expect(base).toContain('v.shape("full")');
   expect(base).toContain("m.spring(opacity, fast-effects)");
   expect(base).not.toContain("150ms");
 
   for (const marker of [
-    "mtrl-virtual-list-engine--page",
+    "-virtual-list-engine--page",
     "overflow: visible",
-    "mtrl-virtual-list__status",
-    "mtrl-list__item--placeholder",
-    "mtrl-virtual-list--restoring",
+    "-virtual-list__status",
+    "-list__item--placeholder",
+    "-virtual-list--restoring",
     "transition: none !important",
   ]) expect(base).toContain(marker);
-  expect(base).toContain("mtrl-virtual-list-engine-item--odd");
+  expect(base).toContain("-virtual-list-engine-item--odd");
   expect(base).toContain('t.color("surface-container-low")');
   for (const marker of [
-    "mtrl-virtual-list-engine-search-match",
-    "mtrl-virtual-list__search-status",
-    "mtrl-virtual-list__sort-handle",
-    "mtrl-virtual-list__sort-ghost",
-    "mtrl-virtual-list--carousel",
+    "-virtual-list-engine-search-match",
+    "-virtual-list__search-status",
+    "-virtual-list__sort-handle",
+    "-virtual-list__sort-ghost",
+    "-virtual-list--carousel",
   ]) expect(base).not.toContain(marker);
 });
 
@@ -52,14 +52,14 @@ test("optional virtual list recipe styles use Material tokens and springs", () =
   expect(recipes).toContain("m.elevation(3)");
 
   for (const marker of [
-    "mtrl-virtual-list-engine-search-match",
-    "mtrl-virtual-list__search-status",
-    "mtrl-virtual-list__sort-handle",
-    "mtrl-virtual-list__sort-ghost",
-    "mtrl-virtual-list--carousel",
-    "mtrl-virtual-list--carousel-full",
-    "mtrl-carousel-corner",
+    "-virtual-list-engine-search-match",
+    "-virtual-list__search-status",
+    "-virtual-list__sort-handle",
+    "-virtual-list__sort-ghost",
+    "-virtual-list--carousel",
+    "-virtual-list--carousel-full",
+    "-carousel-corner",
     "var(--vlist-carousel-role-weight",
-    "mtrl-virtual-list-engine-sort-ghost--touch",
+    "-virtual-list-engine-sort-ghost--touch",
   ]) expect(recipes).toContain(marker);
 });

@@ -1,3 +1,4 @@
+import { PREFIX } from "material/core";
 import type { ListItem, ListVariant } from "material/components/list";
 import type { PluginContext, VListPlugin } from "vlist";
 
@@ -24,12 +25,6 @@ interface MountedRow<T> {
   dispose?: () => void;
 }
 
-const itemClass = "mtrl-list__item";
-const selectedClass = "mtrl-list__item--selected";
-const disabledClass = "mtrl-list__item--disabled";
-const placeholderClass = "mtrl-list__item--placeholder";
-const topAlignedClass = "mtrl-list__item--top-aligned";
-
 const segmentAt = (index: number, first: number, count: number): Segment => {
   if (count === 1) return "only";
   if (index === first) return "first";
@@ -41,6 +36,13 @@ export function materialRows<T extends VirtualListItem>(
   variant: ListVariant,
   paint: PaintListRow<T>,
 ): VListPlugin<T> {
+  const prefix = PREFIX;
+  const itemClass = `${prefix}-list__item`;
+  const selectedClass = `${prefix}-list__item--selected`;
+  const disabledClass = `${prefix}-list__item--disabled`;
+  const placeholderClass = `${prefix}-list__item--placeholder`;
+  const topAlignedClass = `${prefix}-list__item--top-aligned`;
+  const enginePlaceholderClass = `${prefix}-virtual-list-engine-item--placeholder`;
   let context: PluginContext<T>;
   let previous = new Map<HTMLElement, MountedRow<T>>();
   let current = new Map<HTMLElement, MountedRow<T>>();
@@ -60,10 +62,10 @@ export function materialRows<T extends VirtualListItem>(
     setup(ctx) {
       context = ctx;
       const { root, viewport, content } = ctx.dom;
-      root.classList.add("mtrl-virtual-list");
-      viewport.classList.add("mtrl-list");
-      if (variant === "segmented") viewport.classList.add("mtrl-list--segmented");
-      content.classList.add("mtrl-list__content");
+      root.classList.add(`${prefix}-virtual-list`);
+      viewport.classList.add(`${prefix}-list`);
+      if (variant === "segmented") viewport.classList.add(`${prefix}-list--segmented`);
+      content.classList.add(`${prefix}-list__content`);
     },
     hooks: {
       onCommit(state) {
@@ -81,8 +83,8 @@ export function materialRows<T extends VirtualListItem>(
           const isDivider = item.kind === "divider";
           const isHeader = item.kind === "subheader";
           const isItem = !isDivider && !isHeader;
-          const placeholder = isItem && row.classList.contains("mtrl-virtual-list-engine-item--placeholder");
-          const rowClass = isDivider ? "mtrl-list__divider" : isHeader ? "mtrl-list__subheader" : itemClass;
+          const placeholder = isItem && row.classList.contains(enginePlaceholderClass);
+          const rowClass = isDivider ? `${prefix}-list__divider` : isHeader ? `${prefix}-list__subheader` : itemClass;
           let entry = previous.get(row);
           const sameItem = placeholder ? entry?.placeholder === true : entry?.placeholder !== true && entry?.item === item;
           if (!entry || !sameItem || entry.index !== index
