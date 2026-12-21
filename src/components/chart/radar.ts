@@ -14,7 +14,6 @@ import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
 import { normalizeData as normalizeRadarData, resolveOptions as resolveRadarOptions } from "../radar-chart/config";
-import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -30,15 +29,6 @@ interface PointRect {
   x: number;
   y: number;
 }
-
-const DEFAULT_OPTIONS: RadarResolvedOptions = {
-  ariaLabel: "Radar chart",
-  legend: true,
-  table: true,
-  height: 320,
-  minTickSpacing: 44,
-  min: 0,
-};
 
 const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEvents>): ChartRenderer => {
   const { element: root, legendHost, figure, tableHost, surface } = frame;
@@ -99,10 +89,10 @@ const radarFeature = (frame: ChartFrame<RadarData, RadarResolvedOptions, RadarEv
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, pointPayload(detail));
+      frame.emit("pointfocus", pointPayload(detail));
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, pointPayload(detail));
+      frame.emit("pointactivate", pointPayload(detail));
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -352,7 +342,6 @@ export const chartRadar: RadarChartType = {
   name: "radar",
   className: "mtrl-chart--radar",
   legacyClassName: "mtrl-radar-chart",
-  defaults: DEFAULT_OPTIONS,
   normalizeData: normalizeRadarData,
   resolveOptions: resolveRadarOptions,
   feature: radarFeature,

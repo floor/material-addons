@@ -15,19 +15,10 @@ import type {
   GaugeResolvedOptions,
 } from "./types";
 
-const START_ANGLE = Math.PI * 0.75;
-const END_ANGLE = Math.PI * 2.25;
-
-const DEFAULT_OPTIONS: GaugeResolvedOptions = {
-  min: 0,
-  max: 100,
-  ariaLabel: "Gauge",
-  thresholds: [],
-  height: 200,
-};
-
 const gaugeFeature = (frame: ChartFrame<GaugeData, GaugeResolvedOptions, GaugeEvents>): ChartRenderer => {
   const { surface } = frame;
+  const START_ANGLE = Math.PI * 0.75;
+  const END_ANGLE = Math.PI * 2.25;
   surface.svg.classList.add("mtrl-chart__plot--gauge");
 
   const draw = (): void => {
@@ -102,7 +93,6 @@ export const chartGauge: GaugeChartType = {
   name: "gauge",
   className: "mtrl-chart--gauge",
   legacyClassName: "mtrl-gauge",
-  defaults: DEFAULT_OPTIONS,
   normalizeData: normalizeGaugeData,
   resolveOptions: resolveGaugeOptions,
   feature: gaugeFeature,

@@ -13,7 +13,6 @@ import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
 import { normalizeData as normalizeSparklineData, resolveOptions as resolveSparklineOptions } from "../sparkline/config";
-import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -28,14 +27,6 @@ interface PointRect {
   x: number;
   y: number;
 }
-
-const DEFAULT_OPTIONS: SparklineResolvedOptions = {
-  area: false,
-  ariaLabel: "Sparkline",
-  table: true,
-  height: 48,
-  includeZero: false,
-};
 
 const sparklineFeature = (
   frame: ChartFrame<SparklineData, SparklineResolvedOptions, SparklineEvents>,
@@ -87,10 +78,10 @@ const sparklineFeature = (
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, detail);
+      frame.emit("pointfocus", detail);
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, detail);
+      frame.emit("pointactivate", detail);
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -268,7 +259,6 @@ export const chartSparkline: SparklineChartType = {
   name: "sparkline",
   className: "mtrl-chart--sparkline",
   legacyClassName: "mtrl-sparkline",
-  defaults: DEFAULT_OPTIONS,
   normalizeData: normalizeSparklineData,
   resolveOptions: resolveSparklineOptions,
   feature: sparklineFeature,
