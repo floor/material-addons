@@ -364,6 +364,21 @@ try {
 
       // Hover and pressed state layers.
       const hoverRow = page.locator("#selection [data-id='row-2']");
+      await hoverRow.scrollIntoViewIfNeeded();
+      await page.evaluate(() => new Promise((resolve) => {
+        let last = window.scrollY;
+        let stable = 0;
+        let frames = 0;
+        const step = () => {
+          frames++;
+          const y = window.scrollY;
+          if (y === last) stable++;
+          else { last = y; stable = 0; }
+          if (stable >= 5 || frames >= 60) resolve();
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }));
       await page.mouse.move(0, 0);
       await hoverRow.hover();
       const hover = await page.evaluate(() => {

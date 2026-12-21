@@ -61,10 +61,12 @@ async function checkAutosize(page, name, check) {
     return image && anchor;
   }, undefined, { timeout: 5000 });
   const before = await page.evaluate(() => {
-    const row = document.querySelector("#autosize [data-id='auto-image']");
-    const anchor = document.querySelector("#autosize [data-id='auto-6']");
+    const list = document.getElementById("autosize");
+    const viewport = list.querySelector(".mtrl-virtual-list-engine-viewport");
+    const row = list.querySelector("[data-id='auto-image']");
+    const anchor = list.querySelector("[data-id='auto-6']");
     return {
-      anchorTop: anchor.getBoundingClientRect().top,
+      anchorTop: anchor.getBoundingClientRect().top - viewport.getBoundingClientRect().top,
       imageHeight: row.getBoundingClientRect().height,
     };
   });
@@ -79,6 +81,7 @@ async function checkAutosize(page, name, check) {
   }, before.imageHeight, { timeout: 5000 });
   const after = await page.evaluate(() => {
     const list = document.getElementById("autosize");
+    const viewport = list.querySelector(".mtrl-virtual-list-engine-viewport");
     const row = list.querySelector("[data-id='auto-image']");
     const anchor = list.querySelector("[data-id='auto-6']");
     const rows = [...list.querySelectorAll(".mtrl-virtual-list-engine-item")]
@@ -89,7 +92,7 @@ async function checkAutosize(page, name, check) {
       .sort((a, b) => a.top - b.top);
     const gaps = rows.slice(1).map((item, index) => item.top - (rows[index].top + rows[index].height));
     return {
-      anchorTop: anchor.getBoundingClientRect().top,
+      anchorTop: anchor.getBoundingClientRect().top - viewport.getBoundingClientRect().top,
       imageHeight: row.getBoundingClientRect().height,
       topAligned: row.classList.contains("mtrl-list__item--top-aligned"),
       gaps,
