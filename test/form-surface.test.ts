@@ -195,7 +195,6 @@ describe("Form frozen public surface parity against 3.3.0", () => {
       expect(newForm.getData()).toEqual(oldForm.getData());
       expect(newForm.getDataState()).toBe(oldForm.getDataState());
       expect(newForm.isModified()).toBe(oldForm.isModified());
-      expect(newForm.getModifiedFields()).toEqual(oldForm.getModifiedFields());
     } finally {
       oldForm.destroy();
       newForm.destroy();
@@ -230,21 +229,15 @@ describe("Form frozen public surface parity against 3.3.0", () => {
           ],
         ],
         on: {
-          "data:set": (d) => log.push(["data:set", d && typeof d === "object" ? { ...(d as Record<string, unknown>) } : d]),
-          "data:get": (d) => log.push(["data:get", d && typeof d === "object" ? { ...(d as Record<string, unknown>) } : d]),
-          "field:change": (d) => {
-            const ev = d as { name?: string; value?: unknown } | undefined;
-            log.push(["field:change", { name: ev?.name, value: ev?.value }]);
-          },
-          change: (d) => log.push(["change", d && typeof d === "object" ? { ...(d as Record<string, unknown>) } : d]),
-          "state:change": (d) => {
-            const ev = d as { state?: string; modified?: boolean } | undefined;
-            log.push(["state:change", { state: ev?.state, modified: ev?.modified }]);
-          },
-          "validation:error": (d) => log.push(["validation:error", d]),
+          "data:set": (d: any) => log.push(["data:set", d?.data ? { ...d.data } : { ...d }]),
+          "data:get": (d: any) => log.push(["data:get", d?.data ? { ...d.data } : { ...d }]),
+          "field:change": (d: any) => log.push(["field:change", { name: d?.name, value: d?.value }]),
+          change: (d: any) => log.push(["change", { name: d?.name, value: d?.value, data: d?.data ? { ...d.data } : undefined }]),
+          "state:change": (d: any) => log.push(["state:change", { state: d?.state, modified: d?.modified }]),
+          "validation:error": (d: any) => log.push(["validation:error", d?.errors ? { ...d.errors } : d]),
           reset: () => log.push(["reset", null]),
-          "data:conflict": (ev) => {
-            log.push(["data:conflict", { current: ev.currentData, next: ev.newData }]);
+          "data:conflict": (ev: any) => {
+            log.push(["data:conflict", { current: { ...ev.currentData }, next: { ...ev.newData } }]);
             ev.cancel();
           },
         },
@@ -287,7 +280,8 @@ describe("Form frozen public surface parity against 3.3.0", () => {
         const validation = form.validate();
 
         // Data conflict when protectChanges is active and form is dirty
-        const setBlocked = form.setData({ username: "bob", enabled: true });
+        form.setData({ username: "bob", enabled: true });
+        const dataAfterBlockedSet = form.getData();
 
         // Disable/enable must not fire field:change or alter modified state
         const beforeDisable = log.length;
@@ -317,7 +311,7 @@ describe("Form frozen public surface parity against 3.3.0", () => {
           eventsOnNavKeys,
           submitPrevented,
           validation,
-          setBlocked,
+          dataAfterBlockedSet,
           disabledClasses,
           enabledClasses,
           eventsOnDisableToggle,

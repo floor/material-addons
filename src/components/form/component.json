@@ -26,5 +26,12 @@
       0,
       "@forward \"./components/form\";"
     ]
+  ],
+  "checks": [
+    {
+      "order": 0,
+      "title": "Form accessible names, scroll indicator and RTL across three engines",
+      "run": "bun scripts/check-form.mjs"
+    }
   ]
 }
