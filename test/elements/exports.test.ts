@@ -4,11 +4,10 @@ import { describe, expect, test } from "bun:test";
 import * as elements from "../../src/elements";
 
 describe("material-addons/elements exports", () => {
-  test("exports defineChart, defineGauge and their event name lists", () => {
+  test("exports defineChart and its event name list, and removes legacy defineGauge", () => {
     expect(typeof elements.defineChart).toBe("function");
     expect(elements.chartElementEventNames).toEqual(["pointfocus", "pointactivate"]);
-    expect(typeof elements.defineGauge).toBe("function");
-    expect(elements.gaugeElement).toBeDefined();
-    expect(Array.isArray(elements.gaugeElementEventNames)).toBe(true);
+    expect("defineGauge" in elements).toBe(false);
+    expect("gaugeElement" in elements).toBe(false);
   });
 });

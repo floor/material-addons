@@ -13,20 +13,21 @@
   <div id="chart-over"></div>
   <div id="chart-invalid"></div>
   <div id="chart-format"></div>
-  <m-gauge id="chart-element" value="42" min="0" max="100" unit="kg" thresholds="60,80" title="Element gauge"></m-gauge>
+  <m-chart id="chart-element" type="gauge" value="42" min="0" max="100" unit="kg" thresholds="60,80" title="Element gauge"></m-chart>
 </div>
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
-  import { createGauge } from "material-addons/components/gauge";
-  import { defineGauge } from "material-addons/elements/gauge";
-  import "material-addons/elements/css/gauge";
+  import { createChart, chartGauge } from "material-addons/components/chart";
+  import { defineChart } from "material-addons/elements/chart";
+  import "material-addons/elements/css/chart";
 
   const BOUNDS = { min: 0, max: 100, unit: "kg", thresholds: [60, 80] };
   const events = [];
   const mount = (hostId, value, options) => {
     const host = document.getElementById(hostId);
-    const chart = createGauge({
+    const chart = createChart({
+      type: chartGauge,
       data: { value },
       options: { ...BOUNDS, ...options },
     });
@@ -42,7 +43,7 @@
   const invalid = mount("chart-invalid", Number.NaN, {});
   const formatted = mount("chart-format", 42, { formatValue: (value) => `$${value}` });
 
-  defineGauge();
+  defineChart({ types: [chartGauge] });
   const element = document.getElementById("chart-element");
   for (const name of ["pointfocus", "pointactivate", "change", "input"]) {
     element.addEventListener(name, (event) => events.push([name, event.detail ?? null]));
