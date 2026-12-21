@@ -5,14 +5,13 @@
 
 import { createRadialScale } from "./shared/scale";
 import { createSvg } from "./shared/svg";
-import { finiteValue, positive } from "./config";
+import { normalizeData as normalizeGaugeData, resolveOptions as resolveGaugeOptions } from "../gauge/config";
 import type {
   ChartFrame,
   ChartRenderer,
   GaugeChartType,
   GaugeData,
   GaugeEvents,
-  GaugeOptions,
   GaugeResolvedOptions,
 } from "./types";
 
@@ -25,45 +24,6 @@ const DEFAULT_OPTIONS: GaugeResolvedOptions = {
   ariaLabel: "Gauge",
   thresholds: [],
   height: 200,
-  table: false,
-};
-
-const normalizeGaugeData = (data?: GaugeData): GaugeData => ({
-  value: finiteValue(data?.value),
-});
-
-const resolveGaugeOptions = (
-  patched: GaugeOptions = {},
-  base?: GaugeResolvedOptions,
-): GaugeResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  let min = patched.min === undefined ? prev.min : finiteValue(patched.min);
-  let max = patched.max === undefined ? prev.max : finiteValue(patched.max);
-  if (min === null || max === null || max <= min) {
-    min = 0;
-    max = 100;
-  }
-  const low = min;
-  const high = max;
-  const thresholds = patched.thresholds === undefined
-    ? prev.thresholds
-    : (Array.isArray(patched.thresholds)
-      ? [...new Set(patched.thresholds.map(finiteValue))]
-        .filter((v): v is number => v !== null && v >= low && v <= high)
-        .sort((a, b) => a - b)
-      : []);
-  return {
-    min: low,
-    max: high,
-    unit: patched.unit === undefined ? prev.unit : patched.unit || undefined,
-    formatValue: patched.formatValue ?? prev.formatValue,
-    title: patched.title === undefined ? prev.title : patched.title || undefined,
-    summary: patched.summary === undefined ? prev.summary : patched.summary || undefined,
-    ariaLabel: patched.ariaLabel === undefined ? prev.ariaLabel : String(patched.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
-    thresholds,
-    height: positive(patched.height, prev.height),
-    table: false,
-  };
 };
 
 const gaugeFeature = (frame: ChartFrame<GaugeData, GaugeResolvedOptions, GaugeEvents>): ChartRenderer => {

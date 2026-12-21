@@ -14,7 +14,14 @@ import { createBandScale, createLinearScale, createTimeScale, tickCount } from "
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { finiteValue, positive } from "./config";
+import {
+  inferXScale,
+  normalizeData as normalizeLineData,
+  resolveOptions as resolveLineOptions,
+  xKey,
+  xNumber,
+  xValues,
+} from "../line-chart/config";
 import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
@@ -23,7 +30,6 @@ import type {
   LineData,
   LineDetail,
   LineEvents,
-  LineOptions,
   LinePoint,
   LineResolvedOptions,
   LineSeries,
@@ -60,110 +66,6 @@ const DEFAULT_OPTIONS: LineResolvedOptions = {
 
 const isDate = (value: unknown): value is Date =>
   value instanceof Date || Object.prototype.toString.call(value) === "[object Date]";
-
-const validX = (value: unknown): LineX | null => {
-  if (typeof value === "string") return value || null;
-  if (isDate(value)) return Number.isFinite(value.getTime()) ? value : null;
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  return null;
-};
-
-const xKey = (value: LineX): string => (isDate(value) ? value.toISOString() : String(value));
-
-const xNumber = (value: LineX): number =>
-  isDate(value) ? value.getTime() : typeof value === "number" ? value : Number.NaN;
-
-const normalizeLineData = (data?: LineData): LineData => {
-  const input: readonly LineSeries[] = Array.isArray(data?.series) ? data.series : [];
-  const series = input
-    .filter((entry) => entry?.id && Array.isArray(entry.points))
-    .map((entry) => ({
-      id: entry.id,
-      label: entry.label,
-      points: entry.points
-        .map((point): LinePoint | null => {
-          const x = point ? validX(point.x) : null;
-          if (x === null) return null;
-          return {
-            id: point.id || `${xKey(x)}:${entry.id}`,
-            x,
-            y: finiteValue(point.y),
-            label: point.label,
-            unit: point.unit || undefined,
-          };
-        })
-        .filter((point): point is LinePoint => point !== null),
-    }));
-  const categories = Array.isArray(data?.categories)
-    ? data.categories.filter((c): c is string => typeof c === "string")
-    : undefined;
-  return { series, categories };
-};
-
-const inferXScale = (data: LineData): LineXScale => {
-  for (const series of data.series) {
-    for (const point of series.points) {
-      if (isDate(point.x)) return "time";
-      if (typeof point.x === "number") return "linear";
-      return "category";
-    }
-  }
-  return "category";
-};
-
-const xValues = (data: LineData, scale: LineXScale): LineX[] => {
-  if (scale === "category") {
-    const values: string[] = [];
-    const add = (value: string): void => {
-      if (!values.includes(value)) values.push(value);
-    };
-    if (data.categories) data.categories.forEach(add);
-    for (const series of data.series) {
-      for (const point of series.points) {
-        if (typeof point.x === "string") add(point.x);
-      }
-    }
-    return values;
-  }
-  const seen = new Map<string, LineX>();
-  for (const series of data.series) {
-    for (const point of series.points) {
-      const key = xKey(point.x);
-      if (!seen.has(key)) seen.set(key, point.x);
-    }
-  }
-  return [...seen.values()].sort((a, b) => xNumber(a) - xNumber(b));
-};
-
-const resolveLineOptions = (
-  patched: LineOptions = {},
-  base?: LineResolvedOptions,
-): LineResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  const domain = patched.domain === undefined
-    ? prev.domain
-    : (Array.isArray(patched.domain) && patched.domain.length === 2 && patched.domain.every(Number.isFinite)
-      ? [patched.domain[0], patched.domain[1]] as const
-      : undefined);
-  const xScale = patched.xScale === undefined
-    ? prev.xScale
-    : (patched.xScale === "category" || patched.xScale === "linear" || patched.xScale === "time"
-      ? patched.xScale
-      : undefined);
-  return {
-    ...prev,
-    ...patched,
-    area: patched.area !== undefined ? patched.area === true : prev.area,
-    xScale,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    legend: patched.legend !== undefined ? patched.legend !== false : prev.legend,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
-    height: positive(patched.height, prev.height),
-    minTickSpacing: positive(patched.minTickSpacing, prev.minTickSpacing),
-    includeZero: patched.includeZero !== undefined ? patched.includeZero !== false : prev.includeZero,
-    domain,
-  };
-};
 
 const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents>): ChartRenderer => {
   const { element: root, legendHost, figure, tableHost, surface } = frame;
@@ -245,7 +147,7 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
       if (point?.label) return point.label;
     }
     const options = frame.getOptions();
-    return options.formatX ? options.formatX(x) : isDate(x) ? x.toLocaleDateString() : String(x);
+    return options.formatX ? options.formatX(x) : isDate(x) ? new Date(x).toLocaleDateString() : String(x);
   };
 
   const buildXAxis = (width: number): XAxis => {

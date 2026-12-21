@@ -688,19 +688,22 @@ describe("chartScatter", () => {
           categories: ["q1", 99, "q2"],
           series: [
             { id: "", points: [{ x: "q1", y: 5 }] },
+            { id: 42, points: [{ x: "q1", y: 5 }] },
             { points: [{ x: "q1", y: 5 }] },
             {
               id: "north",
               points: [
-                { x: "q1", y: "12" },
+                { id: 101, x: "q1", y: "12", unit: 5 },
                 { x: "q2", y: null },
                 { x: "q3", y: Number.NaN },
                 { y: 8 },
                 { x: "", y: 9 },
+                { x: { [Symbol.toStringTag]: "Date" }, y: 10 },
               ],
             },
           ],
         },
+        options: { title: "", summary: "", unit: "", xAxisLabel: "", valueAxisLabel: "", ariaLabel: "" },
       },
       { data: baseLine, options: { title: "Trend", domain: [5, 5], table: false } },
       { data: baseLine, options: { legend: 0, table: "true", area: "true", includeZero: undefined, height: "240" } },
@@ -721,6 +724,15 @@ describe("chartScatter", () => {
       legacy.destroy();
       unified.destroy();
     }
+    const fmt = (v: number) => `${v}!`;
+    const fmtX = (x: unknown) => `[${String(x)}]`;
+    const legacyPatch = createLineChart({ data: baseLine, options: { ariaLabel: "Custom", formatValue: fmt, formatX: fmtX } });
+    const unifiedPatch = createChart({ type: chartLine, data: baseLine, options: { ariaLabel: "Custom", formatValue: fmt, formatX: fmtX } });
+    legacyPatch.setOptions({ ariaLabel: "", formatValue: undefined, formatX: undefined });
+    unifiedPatch.setOptions({ ariaLabel: "", formatValue: undefined, formatX: undefined });
+    expect(unifiedPatch.getOptions()).toEqual(legacyPatch.getOptions());
+    legacyPatch.destroy();
+    unifiedPatch.destroy();
   });
 
   test("draws the same data, options, attributes and markup as createScatterChart across clean and dirty configs", () => {
@@ -749,11 +761,12 @@ describe("chartScatter", () => {
         data: {
           series: [
             { id: "", points: [{ x: 1, y: 2 }] },
+            { id: 42, points: [{ x: 1, y: 2 }] },
             { points: [{ x: 1, y: 2 }] },
             {
               id: "north",
               points: [
-                { x: "1", y: "12" },
+                { id: 101, x: "1", y: "12", label: 7, unit: 5 },
                 { x: 2, y: null },
                 { x: 3, y: Number.NaN },
                 { y: 8 },
@@ -762,6 +775,7 @@ describe("chartScatter", () => {
             },
           ],
         },
+        options: { title: "", summary: "", unit: "", xAxisLabel: "", valueAxisLabel: "", ariaLabel: "" },
       },
       { data: scatterData, options: { title: "Pairs", domain: [5, 5], xDomain: [2, 2], table: false } },
       { data: scatterData, options: { legend: 0, table: "true", includeZero: undefined, height: "240" } },
@@ -781,6 +795,355 @@ describe("chartScatter", () => {
       expect(snap(unified.element)).toEqual(snap(legacy.element));
       legacy.destroy();
       unified.destroy();
+    }
+    const fmt = (v: number) => `${v}!`;
+    const fmtX = (x: number) => `[${x}]`;
+    const legacyPatch = createScatterChart({ data: scatterData, options: { ariaLabel: "Custom", formatValue: fmt, formatX: fmtX } });
+    const unifiedPatch = createChart({ type: chartScatter, data: scatterData, options: { ariaLabel: "Custom", formatValue: fmt, formatX: fmtX } });
+    legacyPatch.setOptions({ ariaLabel: "", formatValue: undefined, formatX: undefined });
+    unifiedPatch.setOptions({ ariaLabel: "", formatValue: undefined, formatX: undefined });
+    expect(unifiedPatch.getOptions()).toEqual(legacyPatch.getOptions());
+    legacyPatch.destroy();
+    unifiedPatch.destroy();
+  });
+});
+
+describe("seeded config parity (old vs new)", () => {
+  const MISSING = Symbol("missing");
+  const createRng = (seed: number) => {
+    let s = seed >>> 0;
+    return () => {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const pick = <T,>(rng: () => number, list: readonly T[]): T => list[Math.floor(rng() * list.length)];
+  const dirty = (rng: () => number, right: () => unknown): unknown => {
+    const r = rng();
+    if (r < 0.45) return right();
+    return pick(rng, [
+      MISSING,
+      undefined,
+      null,
+      "",
+      0,
+      42,
+      "24",
+      true,
+      false,
+      { bad: 1 },
+      { [Symbol.toStringTag]: "Date" },
+      new Date("2026-01-15T00:00:00Z"),
+      new Date("invalid"),
+    ]);
+  };
+  const obj = (entries: readonly [string, unknown][]): Record<string, unknown> => {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of entries) if (v !== MISSING) out[k] = v;
+    return out;
+  };
+  const maybeClass = (rng: () => number) => dirty(rng, () => pick(rng, ["cls-a", ["cls-a", "cls-b"]]));
+  const maybeDomain = (rng: () => number) => dirty(rng, () => pick(rng, [[0, 50], [5, 5], [-10, 20]]));
+  const runPair = (
+    makeLegacy: () => { element: HTMLElement; getData(): unknown; getOptions(): unknown; destroy(): void },
+    makeUnified: () => { element: HTMLElement; getData(): unknown; getOptions(): unknown; destroy(): void },
+    snap: (el: HTMLElement) => unknown,
+  ) => {
+    let legacyErr: string | null = null;
+    let unifiedErr: string | null = null;
+    let legacy: ReturnType<typeof makeLegacy> | null = null;
+    let unified: ReturnType<typeof makeUnified> | null = null;
+    try { legacy = makeLegacy(); document.body.append(legacy.element); } catch (e) { legacyErr = String(e); }
+    try { unified = makeUnified(); document.body.append(unified.element); } catch (e) { unifiedErr = String(e); }
+    try {
+      expect(unifiedErr).toBe(legacyErr);
+      if (legacy && unified) {
+        expect(unified.getData()).toEqual(legacy.getData());
+        expect(unified.getOptions()).toEqual(legacy.getOptions());
+        expect(snap(unified.element)).toEqual(snap(legacy.element));
+      }
+    } finally {
+      legacy?.destroy();
+      unified?.destroy();
+    }
+  };
+  const snapCommon = (el: HTMLElement, dropClass: string) => ({
+    tag: el.tagName,
+    classes: [...el.classList].filter((c) => c !== dropClass).sort(),
+    ariaLabel: el.getAttribute("aria-label"),
+    svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+    svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+    marks: [...el.querySelectorAll("[class*='__mark'], .mtrl-scatter-chart__point")].map((m) => ({
+      tag: m.tagName,
+      series: m.getAttribute("data-series"),
+      point: m.getAttribute("data-point"),
+      x: m.getAttribute("x"),
+      y: m.getAttribute("y"),
+      w: m.getAttribute("width"),
+      h: m.getAttribute("height"),
+      cx: m.getAttribute("cx"),
+      cy: m.getAttribute("cy"),
+      d: m.getAttribute("d"),
+    })),
+    ticks: [...el.querySelectorAll(".mtrl-chart__tick-label")].map((n) => n.textContent),
+    axisTitles: [...el.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent),
+    legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+    rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+  });
+
+  test("bar: 200 seeded configs match createBarChart", () => {
+    const rng = createRng(0xba120001);
+    const cats = ["q1", "q2", "q3"];
+    for (let i = 0; i < 200; i++) {
+      const sCount = Math.floor(rng() * 3);
+      const series = Array.from({ length: sCount }, (_, si) => obj([
+        ["id", dirty(rng, () => `s${si}`)],
+        ["label", dirty(rng, () => `Series ${si}`)],
+        ["points", dirty(rng, () => Array.from({ length: Math.floor(rng() * 4) }, (_, pi) => obj([
+          ["id", dirty(rng, () => `p${si}_${pi}`)],
+          ["category", dirty(rng, () => pick(rng, cats))],
+          ["value", dirty(rng, () => Math.round(rng() * 30) - 5)],
+          ["label", dirty(rng, () => `P${pi}`)],
+          ["unit", dirty(rng, () => "M")],
+        ])))],
+      ]));
+      const cfg = obj([
+        ["data", obj([
+          ["categories", dirty(rng, () => ["q1", "q2"])],
+          ["series", dirty(rng, () => series)],
+        ])],
+        ["options", obj([
+          ["orientation", dirty(rng, () => pick(rng, ["vertical", "horizontal"]))],
+          ["stacked", dirty(rng, () => rng() < 0.5)],
+          ["title", dirty(rng, () => "Title")],
+          ["summary", dirty(rng, () => "Summary")],
+          ["ariaLabel", dirty(rng, () => "Custom bar")],
+          ["unit", dirty(rng, () => "%")],
+          ["legend", dirty(rng, () => rng() < 0.5)],
+          ["table", dirty(rng, () => rng() < 0.5)],
+          ["categoryAxisLabel", dirty(rng, () => "Cat")],
+          ["valueAxisLabel", dirty(rng, () => "Val")],
+          ["height", dirty(rng, () => 220)],
+          ["minTickSpacing", dirty(rng, () => 40)],
+          ["includeZero", dirty(rng, () => rng() < 0.5)],
+          ["domain", maybeDomain(rng)],
+        ])],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      runPair(
+        () => createBarChart(cfg as never),
+        () => createChart({ type: chartBar, ...(cfg as never) }),
+        (el) => snapCommon(el, "mtrl-chart--bar"),
+      );
+    }
+  });
+
+  test("line: 200 seeded configs match createLineChart", () => {
+    const rng = createRng(0x114e0002);
+    const xKinds = [
+      () => pick(rng, ["q1", "q2", "q3"]),
+      () => Math.round(rng() * 10),
+      () => pick(rng, [new Date("2026-01-01T00:00:00Z"), new Date("2026-02-01T00:00:00Z")]),
+    ];
+    for (let i = 0; i < 200; i++) {
+      const xGen = pick(rng, xKinds);
+      const sCount = Math.floor(rng() * 3);
+      const series = Array.from({ length: sCount }, (_, si) => obj([
+        ["id", dirty(rng, () => `s${si}`)],
+        ["label", dirty(rng, () => `Series ${si}`)],
+        ["points", dirty(rng, () => Array.from({ length: Math.floor(rng() * 4) }, (_, pi) => obj([
+          ["id", dirty(rng, () => `p${si}_${pi}`)],
+          ["x", dirty(rng, xGen)],
+          ["y", dirty(rng, () => Math.round(rng() * 30) - 5)],
+          ["label", dirty(rng, () => `P${pi}`)],
+          ["unit", dirty(rng, () => "M")],
+        ])))],
+      ]));
+      const cfg = obj([
+        ["data", obj([
+          ["categories", dirty(rng, () => ["q1", "q2"])],
+          ["series", dirty(rng, () => series)],
+        ])],
+        ["options", obj([
+          ["area", dirty(rng, () => rng() < 0.5)],
+          ["xScale", dirty(rng, () => pick(rng, ["category", "linear", "time"]))],
+          ["title", dirty(rng, () => "Title")],
+          ["summary", dirty(rng, () => "Summary")],
+          ["ariaLabel", dirty(rng, () => "Custom line")],
+          ["unit", dirty(rng, () => "%")],
+          ["legend", dirty(rng, () => rng() < 0.5)],
+          ["table", dirty(rng, () => rng() < 0.5)],
+          ["xAxisLabel", dirty(rng, () => "X")],
+          ["valueAxisLabel", dirty(rng, () => "Y")],
+          ["height", dirty(rng, () => 220)],
+          ["minTickSpacing", dirty(rng, () => 40)],
+          ["includeZero", dirty(rng, () => rng() < 0.5)],
+          ["domain", maybeDomain(rng)],
+        ])],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      runPair(
+        () => createLineChart(cfg as never),
+        () => createChart({ type: chartLine, ...(cfg as never) }),
+        (el) => snapCommon(el, "mtrl-chart--line"),
+      );
+    }
+  });
+
+  test("scatter: 200 seeded configs match createScatterChart", () => {
+    const rng = createRng(0x5ca70003);
+    for (let i = 0; i < 200; i++) {
+      const sCount = Math.floor(rng() * 3);
+      const series = Array.from({ length: sCount }, (_, si) => obj([
+        ["id", dirty(rng, () => `s${si}`)],
+        ["label", dirty(rng, () => `Series ${si}`)],
+        ["points", dirty(rng, () => Array.from({ length: Math.floor(rng() * 4) }, (_, pi) => obj([
+          ["id", dirty(rng, () => `p${si}_${pi}`)],
+          ["x", dirty(rng, () => Math.round(rng() * 20))],
+          ["y", dirty(rng, () => Math.round(rng() * 30) - 5)],
+          ["label", dirty(rng, () => `P${pi}`)],
+          ["unit", dirty(rng, () => "M")],
+        ])))],
+      ]));
+      const cfg = obj([
+        ["data", obj([["series", dirty(rng, () => series)]])],
+        ["options", obj([
+          ["title", dirty(rng, () => "Title")],
+          ["summary", dirty(rng, () => "Summary")],
+          ["ariaLabel", dirty(rng, () => "Custom scatter")],
+          ["unit", dirty(rng, () => "%")],
+          ["legend", dirty(rng, () => rng() < 0.5)],
+          ["table", dirty(rng, () => rng() < 0.5)],
+          ["xAxisLabel", dirty(rng, () => "X")],
+          ["valueAxisLabel", dirty(rng, () => "Y")],
+          ["height", dirty(rng, () => 220)],
+          ["minTickSpacing", dirty(rng, () => 40)],
+          ["includeZero", dirty(rng, () => rng() < 0.5)],
+          ["domain", maybeDomain(rng)],
+          ["xDomain", maybeDomain(rng)],
+        ])],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      runPair(
+        () => createScatterChart(cfg as never),
+        () => createChart({ type: chartScatter, ...(cfg as never) }),
+        (el) => snapCommon(el, "mtrl-chart--scatter"),
+      );
+    }
+  });
+
+  test("pie: 200 seeded configs match createPieChart", () => {
+    const rng = createRng(0x91e00004);
+    for (let i = 0; i < 200; i++) {
+      const slices = Array.from({ length: Math.floor(rng() * 5) }, (_, si) => obj([
+        ["id", dirty(rng, () => `sl${si}`)],
+        ["label", dirty(rng, () => `Slice ${si}`)],
+        ["value", dirty(rng, () => Math.round(rng() * 40) - 5)],
+        ["unit", dirty(rng, () => "%")],
+      ]));
+      const cfg = obj([
+        ["data", obj([["slices", dirty(rng, () => slices)]])],
+        ["options", obj([
+          ["doughnut", dirty(rng, () => rng() < 0.5)],
+          ["innerRadius", dirty(rng, () => pick(rng, [0, 0.4, 0.7, 1.2]))],
+          ["title", dirty(rng, () => "Title")],
+          ["summary", dirty(rng, () => "Summary")],
+          ["ariaLabel", dirty(rng, () => "Custom pie")],
+          ["unit", dirty(rng, () => "%")],
+          ["legend", dirty(rng, () => rng() < 0.5)],
+          ["table", dirty(rng, () => rng() < 0.5)],
+          ["height", dirty(rng, () => 220)],
+        ])],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      runPair(
+        () => createPieChart(cfg as never),
+        () => createChart({ type: chartPie, ...(cfg as never) }),
+        (el) => ({
+          ...snapCommon(el, "mtrl-chart--pie"),
+          emptyHidden: el.querySelector<HTMLElement>(".mtrl-pie-chart__empty")?.hidden,
+        }),
+      );
+    }
+  });
+
+  test("radar: 200 seeded configs match createRadarChart", () => {
+    const rng = createRng(0x2ada0005);
+    const dims = ["Speed", "Quality", "Cost", "Safety"];
+    for (let i = 0; i < 200; i++) {
+      const series = Array.from({ length: Math.floor(rng() * 3) }, (_, si) => obj([
+        ["id", dirty(rng, () => `s${si}`)],
+        ["label", dirty(rng, () => `Series ${si}`)],
+        ["values", dirty(rng, () => obj(dims.map((d) => [d, dirty(rng, () => Math.round(rng() * 100))])))],
+      ]));
+      const cfg = obj([
+        ["data", obj([
+          ["dimensions", dirty(rng, () => dims.slice(0, 3))],
+          ["series", dirty(rng, () => series)],
+        ])],
+        ["options", obj([
+          ["title", dirty(rng, () => "Title")],
+          ["summary", dirty(rng, () => "Summary")],
+          ["ariaLabel", dirty(rng, () => "Custom radar")],
+          ["unit", dirty(rng, () => "pts")],
+          ["legend", dirty(rng, () => rng() < 0.5)],
+          ["table", dirty(rng, () => rng() < 0.5)],
+          ["height", dirty(rng, () => 260)],
+          ["minTickSpacing", dirty(rng, () => 40)],
+          ["min", dirty(rng, () => 0)],
+          ["max", dirty(rng, () => 100)],
+        ])],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      runPair(
+        () => createRadarChart(cfg as never),
+        () => createChart({ type: chartRadar, ...(cfg as never) }),
+        (el) => ({
+          ...snapCommon(el, "mtrl-chart--radar"),
+          spokes: el.querySelectorAll(".mtrl-radar-chart__spoke").length,
+        }),
+      );
+    }
+  });
+
+  test("gauge: 200 seeded configs match createGauge", () => {
+    const rng = createRng(0x6a060006);
+    for (let i = 0; i < 200; i++) {
+      const cfg = obj([
+        ["data", obj([["value", dirty(rng, () => Math.round(rng() * 120) - 10)]])],
+        ["options", obj([
+          ["min", dirty(rng, () => pick(rng, [0, 10, 50]))],
+          ["max", dirty(rng, () => pick(rng, [100, 10, 200]))],
+          ["unit", dirty(rng, () => "%")],
+          ["title", dirty(rng, () => "Title")],
+          ["summary", dirty(rng, () => "Summary")],
+          ["ariaLabel", dirty(rng, () => "Custom gauge")],
+          ["thresholds", dirty(rng, () => pick(rng, [[50, 80], [10, 50, 50, 150], []]))],
+          ["height", dirty(rng, () => 180)],
+        ])],
+        ["class", maybeClass(rng)],
+        ["className", maybeClass(rng)],
+      ]);
+      runPair(
+        () => createGauge(cfg as never),
+        () => createChart({ type: chartGauge, ...(cfg as never) }),
+        (el) => ({
+          ...snapCommon(el, "mtrl-chart--gauge"),
+          track: el.querySelector(".mtrl-gauge__track")?.getAttribute("d"),
+          valueArc: el.querySelector(".mtrl-gauge__value")?.getAttribute("d"),
+          thresholds: el.querySelectorAll(".mtrl-gauge__threshold").length,
+          valueText: el.querySelector(".mtrl-gauge__value-text")?.textContent,
+          rangeText: el.querySelector(".mtrl-gauge__range-text")?.textContent,
+          thresholdText: el.querySelector(".mtrl-gauge__threshold-text")?.textContent,
+        }),
+      );
     }
   });
 });
@@ -987,8 +1350,7 @@ describe("chartGauge", () => {
       const unified = createChart({ type: chartGauge, ...(c as never) });
       document.body.append(legacy.element, unified.element);
       expect(unified.getData()).toEqual(legacy.getData());
-      const { table: _ignored, ...unifiedOpts } = unified.getOptions();
-      expect(unifiedOpts).toEqual(legacy.getOptions());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
       expect(snap(unified.element)).toEqual(snap(legacy.element));
       legacy.destroy();
       unified.destroy();

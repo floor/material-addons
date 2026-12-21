@@ -13,7 +13,7 @@ import { createRadialScale } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { positive } from "./config";
+import { normalizeData as normalizePieData, resolveOptions as resolvePieOptions } from "../pie-chart/config";
 import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
@@ -22,7 +22,6 @@ import type {
   PieData,
   PieDetail,
   PieEvents,
-  PieOptions,
   PieResolvedOptions,
   PieSlice,
 } from "./types";
@@ -39,45 +38,6 @@ const DEFAULT_OPTIONS: PieResolvedOptions = {
   legend: true,
   table: true,
   height: 280,
-};
-
-const shareValue = (value: unknown): number => {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
-
-const normalizePieData = (data?: PieData): PieData => {
-  const input: readonly PieSlice[] = Array.isArray(data?.slices) ? data.slices : [];
-  return {
-    slices: input
-      .filter((slice) => slice && typeof slice.id === "string" && slice.id !== "")
-      .map((slice) => ({
-        id: slice.id,
-        label: typeof slice.label === "string" && slice.label !== "" ? slice.label : undefined,
-        value: shareValue(slice.value),
-        unit: typeof slice.unit === "string" && slice.unit !== "" ? slice.unit : undefined,
-      })),
-  };
-};
-
-const resolvePieOptions = (
-  patched: PieOptions = {},
-  base?: PieResolvedOptions,
-): PieResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  const ir = patched.innerRadius !== undefined ? Number(patched.innerRadius) : Number.NaN;
-  return {
-    doughnut: patched.doughnut === undefined ? prev.doughnut : patched.doughnut === true,
-    innerRadius: Number.isFinite(ir) && ir >= 0 ? Math.min(0.95, ir) : prev.innerRadius,
-    title: patched.title === undefined ? prev.title : patched.title || undefined,
-    summary: patched.summary === undefined ? prev.summary : patched.summary || undefined,
-    ariaLabel: patched.ariaLabel === undefined ? prev.ariaLabel : String(patched.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
-    unit: patched.unit === undefined ? prev.unit : patched.unit || undefined,
-    formatValue: patched.formatValue ?? prev.formatValue,
-    legend: patched.legend === undefined ? prev.legend : patched.legend !== false,
-    table: patched.table === undefined ? prev.table : patched.table !== false,
-    height: positive(patched.height, prev.height),
-  };
 };
 
 const pieFeature = (frame: ChartFrame<PieData, PieResolvedOptions, PieEvents>): ChartRenderer => {
