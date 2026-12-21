@@ -1,0 +1,303 @@
+// src/components/chart/scatter.ts
+//
+// The scatter chart type: series of numeric x/y points on shared linear scales.
+// Series ids keep their colour slot and marker shape; every figure carries a
+// native data table and one keyboard-navigable point explorer.
+
+import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
+import { guardSeriesPaints } from "./shared/contrast";
+import { createLegend } from "./shared/legend";
+import { createPointExplorer } from "./shared/navigate";
+import { createLinearScale, tickCount } from "./shared/scale";
+import { createMarker, createSvg } from "./shared/svg";
+import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
+import type { PointDetail } from "./shared/types";
+import { normalizeData as normalizeScatterData, resolveOptions as resolveScatterOptions } from "../scatter-chart/config";
+import type {
+  ChartFrame,
+  ChartRenderer,
+  ScatterChartType,
+  ScatterData,
+  ScatterDetail,
+  ScatterEvents,
+  ScatterResolvedOptions,
+  ScatterSeries,
+} from "./types";
+
+interface PointRect {
+  x: number;
+  y: number;
+}
+
+const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, ScatterEvents>): ChartRenderer => {
+  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
+  const doc = root.ownerDocument;
+
+  const styleIds: string[] = [];
+  const stylesFor = (series: readonly ScatterSeries[]): SeriesStyle[] => {
+    for (const entry of series) {
+      if (!styleIds.includes(entry.id)) styleIds.push(entry.id);
+    }
+    return createSeriesStyles(styleIds.map((id) => ({ id })));
+  };
+
+  surface.svg.classList.add("mtrl-chart__plot--scatter");
+
+  const tooltip = doc.createElement("div");
+  tooltip.className = "mtrl-scatter-chart__tooltip";
+  tooltip.hidden = true;
+  tooltip.setAttribute("role", "tooltip");
+  figure.append(tooltip);
+
+  const focus = createSvg("circle", { class: "mtrl-chart__focus", hidden: "", r: 7 }, surface.svg);
+
+  let rects = new Map<string, PointRect>();
+  let pointData = new Map<string, { x: number; y: number | null }>();
+  let table: HTMLTableElement | null = null;
+
+  const xText = (value: number): string => {
+    const options = frame.getOptions();
+    return options.formatX ? options.formatX(value) : String(value);
+  };
+  const yText = (value: number): string => {
+    const options = frame.getOptions();
+    if (options.formatValue) return options.formatValue(value);
+    return options.unit ? `${value} ${options.unit}` : String(value);
+  };
+
+  const positionTooltip = (detail: PointDetail): void => {
+    const rect = rects.get(detail.id);
+    if (!rect) {
+      tooltip.hidden = true;
+      return;
+    }
+    const options = frame.getOptions();
+    tooltip.hidden = false;
+    tooltip.style.left = `${Math.round(surface.margin.left + rect.x)}px`;
+    tooltip.style.top = `${Math.round(surface.margin.top + rect.y)}px`;
+    tooltip.textContent = describePoint(detail, {
+      unit: detail.unit ?? options.unit,
+      format: options.formatValue,
+    });
+  };
+
+  const pointPayload = (detail: PointDetail): ScatterDetail => ({
+    ...detail,
+    x: pointData.get(detail.id)?.x ?? 0,
+    y: pointData.get(detail.id)?.y ?? null,
+  });
+
+  const explorer = createPointExplorer({
+    root,
+    points: [],
+    marker: focus,
+    status,
+    tooltip,
+    label: frame.getOptions().ariaLabel,
+    onChange: (detail) => {
+      positionTooltip(detail);
+      frame.emit("pointfocus", pointPayload(detail));
+    },
+    onActivate: (detail) => {
+      frame.emit("pointactivate", pointPayload(detail));
+    },
+    onDismiss: () => {
+      tooltip.hidden = true;
+    },
+  });
+
+  const seriesList = (): readonly ScatterSeries[] => frame.getData().series;
+  const labelOf = (series: ScatterSeries): string => series.label ?? series.id;
+
+  const draw = (styles: SeriesStyle[]): void => {
+    const options = frame.getOptions();
+    const width = surface.plotWidth;
+    const height = surface.plotHeight;
+    const plot = surface.plot;
+    const margin = surface.margin;
+    plot.replaceChildren();
+    rects = new Map();
+    pointData = new Map();
+    if (width <= 0 || height <= 0) {
+      explorer.setPoints([]);
+      return;
+    }
+
+    const series = seriesList();
+    let xMin = Infinity;
+    let xMax = -Infinity;
+    let yMin = Infinity;
+    let yMax = -Infinity;
+    for (const entry of series) {
+      for (const point of entry.points) {
+        if (point.x < xMin) xMin = point.x;
+        if (point.x > xMax) xMax = point.x;
+        if (point.y !== null) {
+          if (point.y < yMin) yMin = point.y;
+          if (point.y > yMax) yMax = point.y;
+        }
+      }
+    }
+    if (!Number.isFinite(xMin)) { xMin = 0; xMax = 1; }
+    if (!Number.isFinite(yMin)) { yMin = 0; yMax = 1; }
+    const xScale = createLinearScale(options.xDomain ?? [xMin, xMax], [0, width], {
+      nice: !options.xDomain,
+    });
+    const yScale = createLinearScale(options.domain ?? [yMin, yMax], [height, 0], {
+      includeZero: options.domain ? false : options.includeZero,
+      nice: !options.domain,
+    });
+
+    drawValueTicks(plot, width, height, yScale.ticks(tickCount(height, options.minTickSpacing)), yScale, yText);
+    drawAxisLine(plot, 0, height, width, height);
+    drawAxisLine(plot, 0, 0, 0, height);
+    drawAxisTicks(
+      plot,
+      xScale.ticks(tickCount(width, options.minTickSpacing)).map((tick) => ({ at: xScale(tick), label: xText(tick) })),
+      height + 18,
+    );
+    if (options.valueAxisLabel) drawAxisTitle(plot, options.valueAxisLabel, -(margin.left - 14), height / 2, true);
+    if (options.xAxisLabel) drawAxisTitle(plot, options.xAxisLabel, width / 2, height + margin.bottom - 6);
+
+    const points: {
+      id: string;
+      seriesId: string;
+      seriesLabel: string;
+      label: string;
+      value: number | null;
+      unit?: string;
+      x: number;
+      y: number;
+    }[] = [];
+    for (const entry of series) {
+      const style = styles.find((s) => s.id === entry.id);
+      if (!style) continue;
+      for (const point of entry.points) {
+        if (point.y === null) continue;
+        const at = xScale(point.x);
+        const py = yScale(point.y);
+        if (!Number.isFinite(at) || !Number.isFinite(py)) continue;
+        const pointId = point.id ?? `${entry.id}:${points.length}`;
+        const label = point.label ?? xText(point.x);
+        const marker = createMarker(style.marker, {
+          cx: at,
+          cy: py,
+          size: 9,
+          fill: style.color,
+          stroke: "var(--mtrl-chart-surface)",
+          "stroke-width": 1,
+          "data-series": entry.id,
+          "data-point": pointId,
+          "data-marker": style.marker,
+        }, surface.plot);
+        marker.classList.add("mtrl-scatter-chart__point");
+        marker.addEventListener("pointerenter", (event) => {
+          const pointerType = (event as PointerEvent).pointerType;
+          explorer.point(pointId, pointerType === "touch" ? "touch" : "pointer");
+        });
+        marker.addEventListener("click", () => explorer.activate(pointId));
+        rects.set(pointId, { x: at, y: py });
+        pointData.set(pointId, { x: point.x, y: point.y });
+        points.push({
+          id: pointId,
+          seriesId: entry.id,
+          seriesLabel: labelOf(entry),
+          label,
+          value: point.y,
+          unit: point.unit ?? options.unit,
+          x: surface.margin.left + at,
+          y: surface.margin.top + py,
+        });
+      }
+    }
+
+    explorer.setPoints(points);
+    const active = explorer.getActive();
+    if (active && !tooltip.hidden) positionTooltip({ ...active, source: "keyboard" });
+
+    const flagged = new Set(
+      guardSeriesPaints(root, styles, { surface: getComputedStyle(root).backgroundColor, threshold: 3 })
+        .filter((e) => e.definition)
+        .map((e) => e.id),
+    );
+    for (const marker of surface.plot.querySelectorAll<SVGElement>(".mtrl-scatter-chart__point")) {
+      marker.classList.toggle("mtrl-chart__mark--definition", flagged.has(marker.getAttribute("data-series") ?? ""));
+    }
+  };
+
+  const renderLegend = (styles: SeriesStyle[]): void => {
+    legendHost.replaceChildren();
+    if (!frame.getOptions().legend) {
+      legendHost.hidden = true;
+      return;
+    }
+    legendHost.hidden = false;
+    const labels = new Map(seriesList().map((series) => [series.id, labelOf(series)]));
+    const legend = createLegend(styles, {
+      kind: () => "scatter",
+      label: (style) => labels.get(style.id) ?? style.id,
+    });
+    legendHost.append(legend.element);
+  };
+
+  const renderTable = (): void => {
+    const options = frame.getOptions();
+    if (!options.table) {
+      tableHost.replaceChildren();
+      tableHost.hidden = true;
+      table = null;
+      return;
+    }
+    tableHost.hidden = false;
+    const model = {
+      caption: options.title ?? options.ariaLabel,
+      rowHeader: "Point",
+      series: [{ id: "x", label: "X" }, { id: "y", label: "Y" }],
+      rows: seriesList().flatMap((series) =>
+        series.points.map((point, index) => ({
+          id: point.id ?? `${series.id}:${index}`,
+          label: `${labelOf(series)} ${point.label ?? index + 1}`,
+          cells: { x: point.x, y: point.y },
+        }))),
+      formats: { x: xText, y: yText } as Record<string, (value: number) => string>,
+    };
+    if (table) updateDataTable(table, model);
+    else {
+      table = createDataTable(model);
+      tableHost.append(table);
+    }
+  };
+
+  return {
+    render() {
+      const options = frame.getOptions();
+      Object.assign(surface.margin, {
+        top: 16,
+        right: 12,
+        left: 48 + (options.valueAxisLabel ? 18 : 0),
+        bottom: 32 + (options.xAxisLabel ? 18 : 0),
+      });
+
+      const styles = stylesFor(seriesList()).filter((style) =>
+        seriesList().some((entry) => entry.id === style.id));
+      renderLegend(styles);
+      renderTable();
+
+      frame.sizeSurface(280);
+      draw(styles);
+    },
+    destroy() {
+      explorer.destroy();
+    },
+  };
+};
+
+export const chartScatter: ScatterChartType = {
+  name: "scatter",
+  className: "mtrl-chart--scatter",
+  legacyClassName: "mtrl-scatter-chart",
+  normalizeData: normalizeScatterData,
+  resolveOptions: resolveScatterOptions,
+  feature: scatterFeature,
+};

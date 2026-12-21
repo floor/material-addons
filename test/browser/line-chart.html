@@ -15,7 +15,7 @@
 <script type="module">
   import "material/styles";
   import "material-addons/styles";
-  import { createLineChart } from "material-addons/components/line-chart";
+  import { createChart, chartLine } from "material-addons/components/chart";
   import { defineLineChart } from "material-addons/elements/line-chart";
   import "material-addons/elements/css/line-chart";
 
@@ -87,7 +87,8 @@
   const events = [];
   const mount = (hostId, chartData, options) => {
     const host = document.getElementById(hostId);
-    const chart = createLineChart({
+    const chart = createChart({
+      type: chartLine,
       data: chartData,
       options: { unit: "M", summary: "Revenue grows every quarter.", ...options },
     });
