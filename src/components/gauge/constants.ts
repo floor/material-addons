@@ -8,7 +8,7 @@ export const GAUGE_DEFAULTS = {
   HEIGHT: 200,
   MARGIN: { top: 8, right: 8, bottom: 8, left: 8 },
   ARIA_LABEL: "Gauge",
-  START_ANGLE: Math.PI * 0.75,
-  END_ANGLE: Math.PI * 2.25,
+  START_ANGLE: 2.356194490192345, // 0.75 pi
+  END_ANGLE: 7.0685834705770345, // 2.25 pi
   COMPONENT_NAME: "gauge",
 } as const;

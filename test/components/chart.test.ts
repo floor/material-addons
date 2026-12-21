@@ -6,6 +6,7 @@ import { createScatterChart } from "../../src/components/scatter-chart";
 import { createPieChart } from "../../src/components/pie-chart";
 import { createRadarChart } from "../../src/components/radar-chart";
 import { createGauge } from "../../src/components/gauge";
+import { GAUGE_DEFAULTS } from "../../src/components/gauge/constants";
 import { createChart, chartBar, chartLine, chartScatter, chartPie, chartRadar, chartGauge } from "../../src/components/chart";
 import type {
   BarChartType,
@@ -1220,6 +1221,11 @@ describe("chartRadar", () => {
 });
 
 describe("chartGauge", () => {
+  test("GAUGE_DEFAULTS angle literals match Math.PI * 0.75 and Math.PI * 2.25 exactly", () => {
+    expect(GAUGE_DEFAULTS.START_ANGLE).toBe(Math.PI * 0.75);
+    expect(GAUGE_DEFAULTS.END_ANGLE).toBe(Math.PI * 2.25);
+  });
+
   test("draws track, value arc, thresholds, and full accessible svg label", () => {
     const chart = createChart({
       type: chartGauge,
