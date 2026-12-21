@@ -1,5 +1,8 @@
 // test/components/chart.test.ts - the unified chart frame and chartBar renderer
 import { beforeEach, describe, expect, test } from "bun:test";
+import { createBarChart } from "../../src/components/bar-chart";
+import { createLineChart } from "../../src/components/line-chart";
+import { createScatterChart } from "../../src/components/scatter-chart";
 import { createChart, chartBar, chartLine, chartScatter } from "../../src/components/chart";
 import type {
   BarChartType,
@@ -9,8 +12,10 @@ import type {
   ChartConfig,
   LineData,
   LineDetail,
+  LineOptions,
   ScatterData,
   ScatterDetail,
+  ScatterOptions,
 } from "../../src/components/chart";
 import { installDom } from "../utils/dom";
 
@@ -106,6 +111,38 @@ describe("chart frame contract", () => {
     expect(chart.getOptions().ariaLabel).toBe("Bar chart");
     expect(chart.element.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label")).toBe("Bar chart");
     chart.destroy();
+  });
+
+  test("draws the same marks, ticks, legend and table as createBarChart side by side", () => {
+    const modes: BarOptions[] = [
+      { title: "Revenue", unit: "M", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" },
+      { stacked: true, unit: "M" },
+      { orientation: "horizontal", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" },
+    ];
+    const snapshot = (el: HTMLElement) => ({
+      tag: el.tagName,
+      marks: [...el.querySelectorAll(".mtrl-chart__marks .mtrl-chart__mark")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        point: m.getAttribute("data-point"),
+        hatch: m.getAttribute("data-hatch"),
+        x: m.getAttribute("x"),
+        y: m.getAttribute("y"),
+        width: m.getAttribute("width"),
+        height: m.getAttribute("height"),
+      })),
+      ticks: [...el.querySelectorAll(".mtrl-chart__tick-label")].map((n) => n.textContent),
+      axisTitles: [...el.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent),
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    for (const options of modes) {
+      const legacy = createBarChart({ data, options });
+      const unified = createChart({ type: chartBar, data, options });
+      document.body.append(legacy.element, unified.element);
+      expect(snapshot(unified.element)).toEqual(snapshot(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
   });
 });
 
@@ -521,5 +558,79 @@ describe("chartScatter", () => {
     expect(focused[0]).toEqual(expect.objectContaining({ id: "n1", x: 1, y: 4, value: 4 }));
     expect(activated[0]).toEqual(expect.objectContaining({ id: "n1", x: 1, y: 4, value: 4 }));
     chart.destroy();
+  });
+
+  test("draws the same lines, areas, ticks, legend, table and data as createLineChart side by side", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      lines: [...el.querySelectorAll(".mtrl-chart__mark--line")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        segments: m.getAttribute("data-segments"),
+        d: m.getAttribute("d"),
+      })),
+      areas: [...el.querySelectorAll(".mtrl-chart__mark--area")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        d: m.getAttribute("d"),
+      })),
+      ticks: [...el.querySelectorAll(".mtrl-chart__tick-label")].map((n) => n.textContent),
+      axisTitles: [...el.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent),
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const cases: { data: LineData; options: LineOptions }[] = [
+      {
+        data: {
+          categories: ["q1", "q2", "q3"],
+          series: [
+            { id: "n", label: "North", points: [{ x: "q1", y: 12 }, { x: "q2", y: null }, { x: "q3", y: 18 }] },
+            { id: "s", label: "South", points: [{ x: "q1", y: 9 }, { x: "q2", y: 14 }, { x: "q3", y: 7 }] },
+          ],
+        },
+        options: { title: "Trend", unit: "M", xAxisLabel: "Quarter", valueAxisLabel: "Revenue" },
+      },
+      {
+        data: {
+          series: [{ id: "a", points: [{ x: 1, y: 5 }, { x: 2, y: 15 }, { x: 4, y: 10 }] }],
+        },
+        options: { area: true, includeZero: true, domain: [0, 20] },
+      },
+    ];
+    for (const c of cases) {
+      const legacy = createLineChart(c);
+      const unified = createChart({ type: chartLine, ...c });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
+  });
+
+  test("draws the same markers, ticks, legend, table and data as createScatterChart side by side", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      markers: [...el.querySelectorAll(".mtrl-scatter-chart__point")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        point: m.getAttribute("data-point"),
+        marker: m.getAttribute("data-marker"),
+        cx: m.getAttribute("cx"),
+        cy: m.getAttribute("cy"),
+        d: m.getAttribute("d"),
+      })),
+      ticks: [...el.querySelectorAll(".mtrl-chart__tick-label")].map((n) => n.textContent),
+      axisTitles: [...el.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent),
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const opts: ScatterOptions = { title: "Pairs", unit: "M", xAxisLabel: "X", valueAxisLabel: "Y", xDomain: [0, 5], domain: [0, 20] };
+    const legacy = createScatterChart({ data: scatterData, options: opts });
+    const unified = createChart({ type: chartScatter, data: scatterData, options: opts });
+    document.body.append(legacy.element, unified.element);
+    expect(unified.getData()).toEqual(legacy.getData());
+    expect(unified.getOptions()).toEqual(legacy.getOptions());
+    expect(snap(unified.element)).toEqual(snap(legacy.element));
+    legacy.destroy();
+    unified.destroy();
   });
 });
