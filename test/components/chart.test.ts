@@ -7,7 +7,17 @@ import { createPieChart } from "../../src/components/pie-chart";
 import { createRadarChart } from "../../src/components/radar-chart";
 import { createGauge } from "../../src/components/gauge";
 import { GAUGE_DEFAULTS } from "../../src/components/gauge/constants";
-import { createChart, chartBar, chartLine, chartScatter, chartPie, chartRadar, chartGauge } from "../../src/components/chart";
+import { createSparkline } from "../../src/components/sparkline";
+import {
+  createChart,
+  chartBar,
+  chartLine,
+  chartScatter,
+  chartPie,
+  chartRadar,
+  chartGauge,
+  chartSparkline,
+} from "../../src/components/chart";
 import type {
   BarChartType,
   BarData,
