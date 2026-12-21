@@ -98,9 +98,10 @@ const parseNumbers = (raw: string | null): number[] =>
   raw ? raw.split(",").map((part) => Number(part.trim())).filter(Number.isFinite) : [];
 
 interface ChartController {
-  element: HTMLElement;
+  readonly element: HTMLElement;
   setType: (name: string) => void;
   getType: () => string;
+  defaultOption: (key: string) => unknown;
   update: (next: { data?: unknown; options?: Record<string, unknown> }) => ChartController;
   setData: (data: unknown) => ChartController;
   setOptions: (options: Record<string, unknown>) => ChartController;
@@ -117,8 +118,8 @@ const createController = (
   initialData: unknown,
   initialOptions: Record<string, unknown>,
 ): ChartController => {
-  const wrapper = document.createElement("div");
-  wrapper.className = "mtrl-chart-host";
+  const placeholder = document.createElement("div");
+  placeholder.className = "mtrl-chart";
   let currentTypeName = initialType;
   let currentData = initialData;
   let currentOptions: Record<string, unknown> = { ...initialOptions };
@@ -144,11 +145,13 @@ const createController = (
 
   const mount = (name: string): void => {
     const chartType = resolveType(name);
+    const prev = inner ? inner.element : placeholder;
+    const parent = prev.parentNode;
+    const nextSibling = prev.nextSibling;
     if (inner) {
       inner.destroy();
       inner = null;
     }
-    wrapper.replaceChildren();
     currentTypeName = name;
     inner = createChart({
       type: chartType,
@@ -158,7 +161,10 @@ const createController = (
     for (const event of chartElementEventNames) {
       inner.on(event as never, forward(event) as never);
     }
-    wrapper.append(inner.element);
+    if (parent) {
+      if (prev.parentNode === parent) prev.replaceWith(inner.element);
+      else parent.insertBefore(inner.element, nextSibling);
+    }
   };
 
   if (initialType) {
@@ -166,13 +172,20 @@ const createController = (
   }
 
   const controller: ChartController = {
-    element: wrapper,
+    get element() {
+      return inner ? inner.element : placeholder;
+    },
     setType(name: string) {
       if (!name) return;
       if (name === currentTypeName && inner) return;
       mount(name);
     },
     getType: () => currentTypeName,
+    defaultOption(key: string) {
+      const chartType = typeMap.get(currentTypeName);
+      if (!chartType) return undefined;
+      return (chartType.resolveOptions({}) as Record<string, unknown>)[key];
+    },
     update(next) {
       if (next.data !== undefined) currentData = next.data;
       if (next.options !== undefined) currentOptions = { ...currentOptions, ...next.options };
@@ -206,7 +219,6 @@ const createController = (
       inner?.destroy();
       inner = null;
       listeners.clear();
-      wrapper.replaceChildren();
     },
   };
   return controller;
@@ -274,14 +286,14 @@ export function defineChart(options: DefineChartOptions): string {
     height: {
       type: "number",
       update: (c, value) => {
-        if (typeof value === "number" && Number.isFinite(value)) c.setOptions({ height: value });
+        c.setOptions({
+          height: typeof value === "number" && Number.isFinite(value) ? value : c.defaultOption("height"),
+        });
       },
     },
     "aria-label": {
       type: "string",
-      update: (c, value) => {
-        if (value !== null) c.setOptions({ ariaLabel: String(value) });
-      },
+      update: (c, value) => c.setOptions({ ariaLabel: value === null ? "" : String(value) }),
     },
     "no-legend": {
       type: "boolean",
@@ -294,7 +306,7 @@ export function defineChart(options: DefineChartOptions): string {
     value: {
       type: "number",
       update: (c, value) => {
-        if (typeof value === "number" && Number.isFinite(value)) c.setData({ value });
+        c.setData({ value: typeof value === "number" && Number.isFinite(value) ? value : null });
       },
     },
   };
@@ -307,13 +319,15 @@ export function defineChart(options: DefineChartOptions): string {
         if (entry.kind === "boolean") {
           c.setOptions({ [entry.option]: Boolean(value) });
         } else if (entry.kind === "number") {
-          if (typeof value === "number" && Number.isFinite(value)) {
-            c.setOptions({ [entry.option]: value });
-          }
+          c.setOptions({
+            [entry.option]: typeof value === "number" && Number.isFinite(value) ? value : c.defaultOption(entry.option),
+          });
         } else if (entry.kind === "numbers") {
-          c.setOptions({ [entry.option]: parseNumbers(value === null ? null : String(value)) });
+          c.setOptions({
+            [entry.option]: value === null ? (c.defaultOption(entry.option) ?? []) : parseNumbers(String(value)),
+          });
         } else {
-          c.setOptions({ [entry.option]: value === null ? undefined : String(value) });
+          c.setOptions({ [entry.option]: value === null ? "" : String(value) });
         }
       },
     };

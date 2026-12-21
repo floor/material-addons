@@ -95,5 +95,124 @@ describe("<m-chart> custom element", () => {
     expect(el.shadowRoot?.querySelector(".mtrl-chart--line")).toBeTruthy();
     expect(el.shadowRoot?.querySelector(".mtrl-chart__title")?.textContent).toBe("Quarterly");
     expect(el.shadowRoot?.querySelectorAll(".mtrl-chart__mark--line").length).toBe(1);
+    const comp = (el as ChartElement & { component: { element: HTMLElement } }).component;
+    expect(comp.element).toBe(el.shadowRoot?.querySelector(".mtrl-chart--line"));
+  });
+
+  test("host.component.element is the chart root itself, not a wrapper", () => {
+    defineChart({ types: [chartBar, chartLine, chartScatter, chartPie, chartRadar, chartSparkline] });
+    const el = document.createElement("m-chart") as ChartElement & { component: { element: HTMLElement } };
+    el.setAttribute("type", "bar");
+    document.body.appendChild(el);
+    expect(el.component.element.classList.contains("mtrl-chart")).toBe(true);
+    expect(el.component.element.classList.contains("mtrl-chart--bar")).toBe(true);
+    expect(el.shadowRoot?.querySelector(".mtrl-chart-host")).toBeNull();
+  });
+
+  test("removing an attribute restores the chart type's default for every type and attribute", () => {
+    defineChart({ types: [chartBar, chartLine, chartScatter, chartPie, chartRadar, chartSparkline] });
+    const cases: Array<{
+      type: string;
+      attrs: Array<[attr: string, setVal: string, optionKey: string, expectedSet: unknown, expectedDefault: unknown]>;
+    }> = [
+      {
+        type: "bar",
+        attrs: [
+          ["title", "Revenue", "title", "Revenue", undefined],
+          ["summary", "Quarterly", "summary", "Quarterly", undefined],
+          ["unit", "M", "unit", "M", undefined],
+          ["height", "360", "height", 360, 280],
+          ["aria-label", "Custom bar", "ariaLabel", "Custom bar", "Bar chart"],
+          ["no-legend", "", "legend", false, true],
+          ["no-table", "", "table", false, true],
+          ["orientation", "horizontal", "orientation", "horizontal", "vertical"],
+          ["stacked", "", "stacked", true, false],
+          ["category-axis-label", "Quarter", "categoryAxisLabel", "Quarter", undefined],
+          ["value-axis-label", "Sales", "valueAxisLabel", "Sales", undefined],
+        ],
+      },
+      {
+        type: "line",
+        attrs: [
+          ["title", "Trend", "title", "Trend", undefined],
+          ["summary", "Monthly", "summary", "Monthly", undefined],
+          ["unit", "ms", "unit", "ms", undefined],
+          ["height", "340", "height", 340, 280],
+          ["aria-label", "Custom line", "ariaLabel", "Custom line", "Line chart"],
+          ["no-legend", "", "legend", false, true],
+          ["no-table", "", "table", false, true],
+          ["area", "", "area", true, false],
+          ["x-scale", "linear", "xScale", "linear", undefined],
+          ["x-axis-label", "Time", "xAxisLabel", "Time", undefined],
+          ["value-axis-label", "Latency", "valueAxisLabel", "Latency", undefined],
+        ],
+      },
+      {
+        type: "scatter",
+        attrs: [
+          ["title", "Correlation", "title", "Correlation", undefined],
+          ["summary", "Pairs", "summary", "Pairs", undefined],
+          ["unit", "kg", "unit", "kg", undefined],
+          ["height", "350", "height", 350, 280],
+          ["aria-label", "Custom scatter", "ariaLabel", "Custom scatter", "Scatter chart"],
+          ["no-legend", "", "legend", false, true],
+          ["no-table", "", "table", false, true],
+          ["x-axis-label", "Height", "xAxisLabel", "Height", undefined],
+          ["value-axis-label", "Weight", "valueAxisLabel", "Weight", undefined],
+        ],
+      },
+      {
+        type: "pie",
+        attrs: [
+          ["title", "Share", "title", "Share", undefined],
+          ["summary", "Split", "summary", "Split", undefined],
+          ["unit", "%", "unit", "%", undefined],
+          ["height", "310", "height", 310, 280],
+          ["aria-label", "Custom pie", "ariaLabel", "Custom pie", "Pie chart"],
+          ["no-legend", "", "legend", false, true],
+          ["no-table", "", "table", false, true],
+          ["doughnut", "", "doughnut", true, false],
+          ["inner-radius", "0.7", "innerRadius", 0.7, 0.55],
+        ],
+      },
+      {
+        type: "radar",
+        attrs: [
+          ["title", "Profile", "title", "Profile", undefined],
+          ["summary", "Scores", "summary", "Scores", undefined],
+          ["unit", "pts", "unit", "pts", undefined],
+          ["height", "400", "height", 400, 320],
+          ["aria-label", "Custom radar", "ariaLabel", "Custom radar", "Radar chart"],
+          ["no-legend", "", "legend", false, true],
+          ["no-table", "", "table", false, true],
+        ],
+      },
+      {
+        type: "sparkline",
+        attrs: [
+          ["title", "Pulse", "title", "Pulse", undefined],
+          ["summary", "24h", "summary", "24h", undefined],
+          ["unit", "ms", "unit", "ms", undefined],
+          ["height", "72", "height", 72, 48],
+          ["aria-label", "Custom sparkline", "ariaLabel", "Custom sparkline", "Sparkline"],
+          ["no-table", "", "table", false, true],
+          ["area", "", "area", true, false],
+          ["include-zero", "", "includeZero", true, false],
+        ],
+      },
+    ];
+
+    for (const { type, attrs } of cases) {
+      const el = document.createElement("m-chart") as ChartElement;
+      el.setAttribute("type", type);
+      document.body.appendChild(el);
+      for (const [attr, setVal, optionKey, expectedSet, expectedDefault] of attrs) {
+        el.setAttribute(attr, setVal);
+        expect(el.getOptions()[optionKey], `${type} set ${attr}`).toEqual(expectedSet);
+        el.removeAttribute(attr);
+        expect(el.getOptions()[optionKey], `${type} remove ${attr}`).toEqual(expectedDefault);
+      }
+      el.remove();
+    }
   });
 });
