@@ -60,7 +60,7 @@ export interface ChartType<
   readonly className: string;
   /** Legacy class kept while the seven old stylesheets migrate to _chart.scss. */
   readonly legacyClassName?: string;
-  readonly defaults: Readonly<TResolvedOptions>;
+  readonly defaults?: Readonly<Partial<TResolvedOptions>>;
   readonly attributes?: readonly ChartAttributeSpec[];
   readonly normalizeData: (data?: TData) => TData;
   readonly resolveOptions: (options?: TOptions, previous?: TResolvedOptions) => TResolvedOptions;

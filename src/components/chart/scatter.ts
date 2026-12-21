@@ -14,7 +14,6 @@ import { createMarker, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
 import { normalizeData as normalizeScatterData, resolveOptions as resolveScatterOptions } from "../scatter-chart/config";
-import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -31,15 +30,6 @@ interface PointRect {
   y: number;
 }
 
-const DEFAULT_OPTIONS: ScatterResolvedOptions = {
-  ariaLabel: "Scatter chart",
-  legend: true,
-  table: true,
-  height: 280,
-  minTickSpacing: 44,
-  includeZero: false,
-};
-
 const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, ScatterEvents>): ChartRenderer => {
   const { element: root, legendHost, figure, tableHost, surface, status } = frame;
   const doc = root.ownerDocument;
@@ -52,7 +42,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
     return createSeriesStyles(styleIds.map((id) => ({ id })));
   };
 
-  Object.assign(surface.margin, { top: 16, right: 12, bottom: 32, left: 48 });
   surface.svg.classList.add("mtrl-chart__plot--scatter");
 
   const tooltip = doc.createElement("div");
@@ -108,10 +97,10 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, pointPayload(detail));
+      frame.emit("pointfocus", pointPayload(detail));
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, pointPayload(detail));
+      frame.emit("pointactivate", pointPayload(detail));
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -121,39 +110,13 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
   const seriesList = (): readonly ScatterSeries[] => frame.getData().series;
   const labelOf = (series: ScatterSeries): string => series.label ?? series.id;
 
-  const drawAxes = (
-    width: number,
-    height: number,
-    xScale: ReturnType<typeof createLinearScale>,
-    yScale: ReturnType<typeof createLinearScale>,
-  ): void => {
-    const options = frame.getOptions();
-    drawValueTicks(
-      surface.plot,
-      width,
-      height,
-      yScale.ticks(tickCount(height, options.minTickSpacing)),
-      yScale,
-      yText,
-    );
-    drawAxisLine(surface.plot, 0, height, width, height);
-    drawAxisLine(surface.plot, 0, 0, 0, height);
-    drawAxisTicks(
-      surface.plot,
-      xScale.ticks(tickCount(width, options.minTickSpacing)).map((tick) => ({ at: xScale(tick), label: xText(tick) })),
-      height + 18,
-    );
-    const margin = surface.margin;
-    if (options.valueAxisLabel) drawAxisTitle(surface.plot, options.valueAxisLabel, -(margin.left - 14), height / 2, true);
-    if (options.xAxisLabel) drawAxisTitle(surface.plot, options.xAxisLabel, width / 2, height + margin.bottom - 6);
-  };
-
-  const draw = (): void => {
+  const draw = (styles: SeriesStyle[]): void => {
     const options = frame.getOptions();
     const width = surface.plotWidth;
     const height = surface.plotHeight;
-    surface.plot.replaceChildren();
-    surface.svg.querySelectorAll("defs").forEach((node) => node.remove());
+    const plot = surface.plot;
+    const margin = surface.margin;
+    plot.replaceChildren();
     rects = new Map();
     pointData = new Map();
     if (width <= 0 || height <= 0) {
@@ -162,10 +125,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
     }
 
     const series = seriesList();
-    const ids = new Set(series.map((entry) => entry.id));
-    const styles = stylesFor(series).filter((style) => ids.has(style.id));
-    const styleOf = (id: string): SeriesStyle | undefined => styles.find((style) => style.id === id);
-
     let xMin = Infinity;
     let xMax = -Infinity;
     let yMin = Infinity;
@@ -190,7 +149,16 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
       nice: !options.domain,
     });
 
-    drawAxes(width, height, xScale, yScale);
+    drawValueTicks(plot, width, height, yScale.ticks(tickCount(height, options.minTickSpacing)), yScale, yText);
+    drawAxisLine(plot, 0, height, width, height);
+    drawAxisLine(plot, 0, 0, 0, height);
+    drawAxisTicks(
+      plot,
+      xScale.ticks(tickCount(width, options.minTickSpacing)).map((tick) => ({ at: xScale(tick), label: xText(tick) })),
+      height + 18,
+    );
+    if (options.valueAxisLabel) drawAxisTitle(plot, options.valueAxisLabel, -(margin.left - 14), height / 2, true);
+    if (options.xAxisLabel) drawAxisTitle(plot, options.xAxisLabel, width / 2, height + margin.bottom - 6);
 
     const points: {
       id: string;
@@ -203,7 +171,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
       y: number;
     }[] = [];
     for (const entry of series) {
-      const style = styleOf(entry.id);
+      const style = styles.find((s) => s.id === entry.id);
       if (!style) continue;
       for (const point of entry.points) {
         if (point.y === null) continue;
@@ -282,21 +250,16 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
       return;
     }
     tableHost.hidden = false;
-    const rows: { id: string; label: string; cells: Record<string, number | null> }[] = [];
-    for (const series of seriesList()) {
-      series.points.forEach((point, index) => {
-        rows.push({
-          id: point.id ?? `${series.id}:${index}`,
-          label: `${labelOf(series)} ${point.label ?? index + 1}`,
-          cells: { x: point.x, y: point.y },
-        });
-      });
-    }
     const model = {
       caption: options.title ?? options.ariaLabel,
       rowHeader: "Point",
       series: [{ id: "x", label: "X" }, { id: "y", label: "Y" }],
-      rows,
+      rows: seriesList().flatMap((series) =>
+        series.points.map((point, index) => ({
+          id: point.id ?? `${series.id}:${index}`,
+          label: `${labelOf(series)} ${point.label ?? index + 1}`,
+          cells: { x: point.x, y: point.y },
+        }))),
       formats: { x: xText, y: yText } as Record<string, (value: number) => string>,
     };
     if (table) updateDataTable(table, model);
@@ -309,11 +272,12 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
   return {
     render() {
       const options = frame.getOptions();
-      const margin = surface.margin;
-      margin.top = 16;
-      margin.right = 12;
-      margin.left = 48 + (options.valueAxisLabel ? 18 : 0);
-      margin.bottom = 32 + (options.xAxisLabel ? 18 : 0);
+      Object.assign(surface.margin, {
+        top: 16,
+        right: 12,
+        left: 48 + (options.valueAxisLabel ? 18 : 0),
+        bottom: 32 + (options.xAxisLabel ? 18 : 0),
+      });
 
       const styles = stylesFor(seriesList()).filter((style) =>
         seriesList().some((entry) => entry.id === style.id));
@@ -321,7 +285,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
       renderTable();
 
       frame.sizeSurface(280);
-      draw();
+      draw(styles);
     },
     destroy() {
       explorer.destroy();
@@ -333,7 +297,6 @@ export const chartScatter: ScatterChartType = {
   name: "scatter",
   className: "mtrl-chart--scatter",
   legacyClassName: "mtrl-scatter-chart",
-  defaults: DEFAULT_OPTIONS,
   normalizeData: normalizeScatterData,
   resolveOptions: resolveScatterOptions,
   feature: scatterFeature,

@@ -22,7 +22,6 @@ import {
   xNumber,
   xValues,
 } from "../line-chart/config";
-import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
   ChartRenderer,
@@ -54,16 +53,6 @@ interface Segment {
   y: number;
 }
 
-const DEFAULT_OPTIONS: LineResolvedOptions = {
-  area: false,
-  ariaLabel: "Line chart",
-  legend: true,
-  table: true,
-  height: 280,
-  minTickSpacing: 44,
-  includeZero: false,
-};
-
 const isDate = (value: unknown): value is Date =>
   value instanceof Date || Object.prototype.toString.call(value) === "[object Date]";
 
@@ -79,7 +68,6 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     return createSeriesStyles(styleIds.map((id) => ({ id })));
   };
 
-  Object.assign(surface.margin, { top: 16, right: 12, bottom: 32, left: 48 });
   surface.svg.classList.add("mtrl-chart__plot--line");
 
   const tooltip = doc.createElement("div");
@@ -124,10 +112,10 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
       positionTooltip(detail);
-      frame.emit(CHART_EVENTS.POINT_FOCUS, pointPayload(detail));
+      frame.emit("pointfocus", pointPayload(detail));
     },
     onActivate: (detail) => {
-      frame.emit(CHART_EVENTS.POINT_ACTIVATE, pointPayload(detail));
+      frame.emit("pointactivate", pointPayload(detail));
     },
     onDismiss: () => {
       tooltip.hidden = true;
@@ -194,28 +182,6 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     };
   };
 
-  const drawAxes = (
-    width: number,
-    height: number,
-    valueScale: ReturnType<typeof createLinearScale>,
-    axis: XAxis,
-  ): void => {
-    const options = frame.getOptions();
-    drawValueTicks(
-      surface.plot,
-      width,
-      height,
-      valueScale.ticks(tickCount(height, options.minTickSpacing)),
-      valueScale,
-      (tick) => (options.formatValue ? options.formatValue(tick) : String(tick)),
-    );
-    drawAxisLine(surface.plot, 0, height, width, height);
-    drawAxisTicks(surface.plot, axis.ticks, height + 18);
-    const margin = surface.margin;
-    if (options.valueAxisLabel) drawAxisTitle(surface.plot, options.valueAxisLabel, -(margin.left - 14), height / 2, true);
-    if (options.xAxisLabel) drawAxisTitle(surface.plot, options.xAxisLabel, width / 2, height + margin.bottom - 6);
-  };
-
   const segmentsOf = (
     series: LineSeries,
     values: LineX[],
@@ -240,12 +206,14 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     return segments;
   };
 
-  const draw = (): void => {
+  const draw = (styles: SeriesStyle[]): void => {
     const data = frame.getData();
     const options = frame.getOptions();
     const width = surface.plotWidth;
     const height = surface.plotHeight;
-    surface.plot.replaceChildren();
+    const plot = surface.plot;
+    const margin = surface.margin;
+    plot.replaceChildren();
     surface.svg.querySelectorAll("defs").forEach((node) => node.remove());
     rects = new Map();
     pointXs = new Map();
@@ -257,31 +225,39 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
     const values = xValues(data, options.xScale ?? inferXScale(data));
     const series = seriesList();
     const maps = pointMaps(series);
-    const ids = new Set(series.map((entry) => entry.id));
-    const styles = stylesFor(series).filter((style) => ids.has(style.id));
     const styleOf = (id: string): SeriesStyle | undefined => styles.find((style) => style.id === id);
     const axis = buildXAxis(width);
 
-    let min = Number.POSITIVE_INFINITY;
-    let max = Number.NEGATIVE_INFINITY;
+    let min = Infinity;
+    let max = -Infinity;
     for (const entry of series) {
       for (const point of entry.points) {
         if (point.y === null) continue;
-        min = Math.min(min, point.y);
-        max = Math.max(max, point.y);
+        if (point.y < min) min = point.y;
+        if (point.y > max) max = point.y;
       }
     }
-    if (!Number.isFinite(min) || !Number.isFinite(max)) {
+    if (!Number.isFinite(min)) {
       min = 0;
       max = 1;
     }
-    const domain = options.domain ?? [min, max];
-    const valueScale = createLinearScale(domain, [height, 0], {
+    const valueScale = createLinearScale(options.domain ?? [min, max], [height, 0], {
       includeZero: options.domain ? false : options.includeZero,
       nice: !options.domain,
     });
 
-    drawAxes(width, height, valueScale, axis);
+    drawValueTicks(
+      plot,
+      width,
+      height,
+      valueScale.ticks(tickCount(height, options.minTickSpacing)),
+      valueScale,
+      (tick) => (options.formatValue ? options.formatValue(tick) : String(tick)),
+    );
+    drawAxisLine(plot, 0, height, width, height);
+    drawAxisTicks(plot, axis.ticks, height + 18);
+    if (options.valueAxisLabel) drawAxisTitle(plot, options.valueAxisLabel, -(margin.left - 14), height / 2, true);
+    if (options.xAxisLabel) drawAxisTitle(plot, options.xAxisLabel, width / 2, height + margin.bottom - 6);
     const hatches = options.area ? createHatches(surface.svg, styles) : new Map<string, string | null>();
     const fillOf = (id: string): string => hatches.get(id) ?? styleOf(id)?.color ?? "currentColor";
 
@@ -465,7 +441,7 @@ const lineFeature = (frame: ChartFrame<LineData, LineResolvedOptions, LineEvents
       renderTable();
 
       frame.sizeSurface(280);
-      draw();
+      draw(styles);
     },
     destroy() {
       explorer.destroy();
@@ -477,7 +453,6 @@ export const chartLine: LineChartType = {
   name: "line",
   className: "mtrl-chart--line",
   legacyClassName: "mtrl-line-chart",
-  defaults: DEFAULT_OPTIONS,
   normalizeData: normalizeLineData,
   resolveOptions: resolveLineOptions,
   feature: lineFeature,
