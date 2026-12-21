@@ -4,10 +4,10 @@
 // Series ids keep their colour slot and marker shape; every figure carries a
 // native data table and one keyboard-navigable point explorer.
 
-import { createDataTable, describePoint, updateDataTable } from "./shared/a11y";
+import { createTableHost, describePoint } from "./shared/a11y";
 import { drawAxisLine, drawAxisTicks, drawAxisTitle, drawValueTicks } from "./shared/axes";
 import { guardSeriesPaints } from "./shared/contrast";
-import { createLegend } from "./shared/legend";
+import { createLegendHost } from "./shared/legend";
 import { createPointExplorer } from "./shared/navigate";
 import { createLinearScale, tickCount } from "./shared/scale";
 import { createMarker, createSvg } from "./shared/svg";
@@ -31,8 +31,10 @@ interface PointRect {
 }
 
 const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, ScatterEvents>): ChartRenderer => {
-  const { element: root, legendHost, figure, tableHost, surface, status } = frame;
+  const { element: root, figure, surface } = frame;
   const doc = root.ownerDocument;
+  const legendHost = createLegendHost(figure);
+  const tableHost = createTableHost(figure, surface.svg);
 
   const styleIds: string[] = [];
   const stylesFor = (series: readonly ScatterSeries[]): SeriesStyle[] => {
@@ -54,7 +56,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
 
   let rects = new Map<string, PointRect>();
   let pointData = new Map<string, { x: number; y: number | null }>();
-  let table: HTMLTableElement | null = null;
 
   const xText = (value: number): string => {
     const fn = frame.getOptions().formatX;
@@ -90,7 +91,6 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
     root,
     points: [],
     marker: focus,
-    status,
     tooltip,
     label: frame.getOptions().ariaLabel,
     onChange: (detail) => {
@@ -223,32 +223,23 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
   };
 
   const renderLegend = (styles: SeriesStyle[]): void => {
-    legendHost.replaceChildren();
-    if (!frame.getOptions().legend) {
-      legendHost.hidden = true;
-      return;
-    }
-    legendHost.hidden = false;
     const series = seriesList();
-    legendHost.append(createLegend(styles, {
+    legendHost.render(styles, {
       kind: () => "scatter",
       label: (style) => {
         const entry = series.find((s) => s.id === style.id);
         return entry ? labelOf(entry) : style.id;
       },
-    }).element);
+    }, frame.getOptions().legend);
   };
 
   const renderTable = (): void => {
     const options = frame.getOptions();
     if (!options.table) {
-      tableHost.replaceChildren();
-      tableHost.hidden = true;
-      table = null;
+      tableHost.render(null, options.ariaLabel);
       return;
     }
-    tableHost.hidden = false;
-    const model = {
+    tableHost.render({
       caption: options.title ?? options.ariaLabel,
       rowHeader: "Point",
       series: [{ id: "x", label: "X" }, { id: "y", label: "Y" }],
@@ -259,9 +250,7 @@ const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, S
           cells: { x: point.x, y: point.y },
         }))),
       formats: { x: xText, y: yText } as Record<string, (value: number) => string>,
-    };
-    if (table) updateDataTable(table, model);
-    else tableHost.append((table = createDataTable(model)));
+    }, options.ariaLabel);
   };
 
   return {

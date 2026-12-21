@@ -69,6 +69,36 @@ describe("chart frame contract", () => {
     expect(() => createChart({} as ChartConfig<BarChartType>)).toThrow(TypeError);
   });
 
+  test("places part hosts in title, summary, legend, figure, table, status order and defaults svg to role=img", () => {
+    const chart = createChart({ type: chartBar, data });
+    const children = [...chart.element.children];
+    expect(children.map((n) => n.tagName)).toEqual(["H3", "P", "DIV", "DIV", "DIV", "DIV"]);
+    expect(children[0].className).toBe("mtrl-chart__title");
+    expect(children[1].className).toBe("mtrl-chart__summary");
+    expect(children[2].querySelector(".mtrl-chart__legend")).toBeTruthy();
+    expect(children[3].className).toBe("mtrl-chart__figure");
+    expect(children[4].querySelector("table")).toBeTruthy();
+    expect(children[5].getAttribute("role")).toBe("status");
+    chart.destroy();
+
+    const minimal = createChart({
+      type: {
+        name: "minimal",
+        className: "mtrl-chart--minimal",
+        normalizeData: (d) => d ?? {},
+        resolveOptions: (o) => ({ ariaLabel: "Minimal", ...o }),
+        feature: () => ({ render() {}, destroy() {} }),
+      },
+      data: {},
+    });
+    const svg = minimal.element.querySelector("svg");
+    expect(svg?.getAttribute("role")).toBe("img");
+    expect(svg?.getAttribute("aria-label")).toBe("Minimal");
+    expect(svg?.hasAttribute("aria-hidden")).toBe(false);
+    expect(minimal.element.children.length).toBe(3);
+    minimal.destroy();
+  });
+
   test("applies shared and type-specific classes on a div root and accepts class/className lists", () => {
     const chart = mount({ className: ["custom-chart", "extra-chart"] });
     expect(chart.element.tagName).toBe("DIV");
