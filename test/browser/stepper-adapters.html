@@ -22,7 +22,7 @@
     function App() {
       const [value, setValue] = useState("one");
       return h("div", null,
-        h(Stepper, { value, display: value === "one" ? "count" : "dots", onBeforechange: recordBefore, onChange: event => {
+        h(Stepper, { value, display: value === "one" ? "progress" : "labels", onBeforechange: recordBefore, onChange: event => {
           recordChange(event);
           setValue(event.detail.value);
         } },
@@ -39,7 +39,7 @@
         const value = ref("one");
         return () => h("div", [
           h(MStepper, {
-            modelValue: value.value, display: value.value === "one" ? "count" : "dots",
+            modelValue: value.value, display: value.value === "one" ? "progress" : "labels",
             "onUpdate:modelValue": next => { value.value = next; },
             onBeforechange: recordBefore, onChange: recordChange,
           }, () => [
@@ -59,7 +59,7 @@
       return [
         createComponent(Stepper, {
           get value() { return value(); },
-          get display() { return value() === "one" ? "count" : "dots"; },
+          get display() { return value() === "one" ? "progress" : "labels"; },
           onBeforechange: recordBefore,
           onChange(event) { recordChange(event); setValue(event.detail.value); },
           get children() { return [

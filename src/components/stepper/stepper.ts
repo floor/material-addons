@@ -65,7 +65,7 @@ const withStepperCore =
     const setDisplay = (next: NonNullable<StepperConfig["display"]> | null): void => {
       // Presentation only: the step states stay exactly as they are. Clearing
       // the display (a removed attribute, a null property) is the default
-      settings.display = next === "count" || next === "dots" || next === "progress" ? next : "labels";
+      settings.display = next === "progress" ? "progress" : "labels";
       sync();
     };
 

@@ -81,14 +81,9 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
   live.setAttribute("aria-atomic", "true");
   element.appendChild(live);
 
-  // The compact read-outs are always built and shown by the `hidden`
-  // attribute: with no stylesheet at all, a hidden list is out of the tab
-  // order and out of the accessibility tree, which CSS alone cannot promise.
-  const count = document.createElement("p");
-  count.className = cls(STEPPER_CLASSES.COUNT);
-  count.hidden = true;
-  element.appendChild(count);
-
+  // The compact read-out is always built and shown by the `hidden` attribute:
+  // with no stylesheet at all, a hidden list is out of the tab order and out
+  // of the accessibility tree, which CSS alone cannot promise.
   const progress = document.createElement("div");
   progress.className = cls(STEPPER_CLASSES.PROGRESS);
   progress.setAttribute("role", "progressbar");
@@ -217,128 +212,6 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
     });
   };
 
-  // Compact labels: when the measured labels do not fit the row, the inactive
-  // steps show their indicator only and the active step keeps its label. The
-  // decision is a pure function of the labels' own measured widths and the
-  // row's width, so it cannot depend on the mode it is measured in: it does
-  // not go stale when the steps change, and it cannot flap
-  let compact = false;
-  let iconOnly = false;
-  let lastResolved: "horizontal" | "vertical" = "horizontal";
-
-  const measureLabels = (resolved: "horizontal" | "vertical"): void => {
-    lastResolved = resolved;
-    const reset = (): void => {
-      compact = false;
-      iconOnly = false;
-      element.classList.remove(cls(STEPPER_MODIFIERS.COMPACT_LABELS), cls(STEPPER_MODIFIERS.COMPACT_ICONS));
-    };
-    lastWidth = element.clientWidth;
-    if (resolved !== "horizontal" || settings.display !== "labels" || element.clientWidth === 0) {
-      reset();
-      return;
-    }
-    // Measure the full row with its natural header widths and minimum rails.
-    element.classList.remove(
-      cls(STEPPER_MODIFIERS.COMPACT_LABELS),
-      cls(STEPPER_MODIFIERS.COMPACT_ICONS),
-      cls(STEPPER_MODIFIERS.DISPLAY_DOTS),
-      cls(STEPPER_MODIFIERS.COMPACT_DOTS),
-    );
-    const style = getComputedStyle(element);
-    const value = (name: string, fallback: number): number =>
-      Number.parseFloat(style.getPropertyValue(name)) || fallback;
-    const padding = value("--mtrl-stepper-header-padding", 16);
-    const indicator = value("--mtrl-stepper-indicator-size", 24);
-    const gap = value("--mtrl-stepper-header-gap", 12);
-    const fixed = 2 * padding + indicator + gap;
-    const indicatorOnly = 2 * padding + indicator;
-    const railMin = 8 + 4;
-    const items = Array.from(list.children) as HTMLElement[];
-    const labels = items
-      .map((item) => item.querySelector<HTMLElement>(`.${cls(STEPPER_CLASSES.LABEL)}`))
-      .filter((label): label is HTMLElement => Boolean(label && (label.textContent ?? "").trim()));
-    const overflows = list.scrollWidth > element.clientWidth + 1;
-    const labelDoesNotFit = !overflows && labels.some((label) => {
-      if (label.scrollWidth > label.clientWidth + 1) return true;
-      const box = label.getBoundingClientRect();
-      const header = label.closest(`.${cls(STEPPER_CLASSES.HEADER)}`);
-      if (header && box.width > 0) {
-        const frame = header.getBoundingClientRect();
-        if (box.left < frame.left - 1 || box.right > frame.right + 1) return true;
-      }
-      const labelStyle = getComputedStyle(label);
-      if (labelStyle.overflowWrap === "normal" && labelStyle.wordBreak === "normal") return false;
-
-      // A consumer can override the label's wrapping rules directly. Measure
-      // the smallest width with ordinary break opportunities so splitting a
-      // word cannot hide a label that needs compact mode.
-      const probe = label.cloneNode(true) as HTMLElement;
-      probe.style.cssText = "position:absolute;visibility:hidden;inline-size:min-content;min-inline-size:0;max-inline-size:none;overflow-wrap:normal;word-break:normal";
-      label.after(probe);
-      const minWidth = probe.getBoundingClientRect().width;
-      probe.remove();
-      return box.width + 1 < minWidth;
-    });
-    if (!overflows && !labelDoesNotFit) {
-      compact = false;
-      iconOnly = false;
-      return;
-    }
-    compact = true;
-    // Not even a small label box beside the indicators: the active label goes
-    // too. The icon row has its own tighter padding, and when even that row
-    // cannot hold the steps the dots display takes over
-    let compactFootprint = 0;
-    let rails = 0;
-    for (const item of items) {
-      const rail = item.querySelector(`.${cls(STEPPER_CLASSES.CONNECTOR)}`);
-      const active = item.classList.contains(cls(STEPPER_MODIFIERS.ACTIVE));
-      compactFootprint += active ? fixed : indicatorOnly;
-      if (rail) {
-        compactFootprint += railMin;
-        rails += 1;
-      }
-    }
-    const width = element.clientWidth;
-    iconOnly = compactFootprint + 16 > width + 1;
-    const iconFootprint = items.length * (2 * 8 + indicator) + rails * railMin;
-    const dotsFallback = iconOnly && iconFootprint > width + 1;
-    element.classList.toggle(cls(STEPPER_MODIFIERS.DISPLAY_DOTS), dotsFallback);
-    element.classList.toggle(cls(STEPPER_MODIFIERS.COMPACT_DOTS), dotsFallback);
-    element.classList.toggle(cls(STEPPER_MODIFIERS.COMPACT_LABELS), compact);
-    element.classList.toggle(cls(STEPPER_MODIFIERS.COMPACT_ICONS), iconOnly);
-  };
-
-  // A forced horizontal stepper has no orientation observer to lean on, so
-  // the renderer watches its own width for the compact threshold. Only an
-  // inline-size change re-decides — the class change itself alters the height,
-  // which would otherwise feed straight back — and the class write is deferred
-  // to the next frame, out of the observer callback, so a transition cannot
-  // raise a resize loop
-  let lastWidth = -1;
-  let measureFrame: number | null = null;
-  const scheduleMeasure = (): void => {
-    if (measureFrame !== null) return;
-    const raf = typeof requestAnimationFrame === "function"
-      ? requestAnimationFrame
-      : (callback: (time: number) => void) => setTimeout(() => callback(0), 0) as unknown as number;
-    measureFrame = raf(() => {
-      measureFrame = null;
-      measureLabels(lastResolved);
-    });
-  };
-  let labelObserver: ResizeObserver | null = null;
-  if (typeof ResizeObserver === "function") {
-    labelObserver = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width ?? element.clientWidth;
-      if (Math.abs(width - lastWidth) < 1) return;
-      lastWidth = width;
-      scheduleMeasure();
-    });
-    labelObserver.observe(element);
-  }
-
   const sync = (steps: StepState[], resolved: "horizontal" | "vertical"): void => {
     const vertical = resolved === "vertical";
     element.classList.toggle(cls(STEPPER_MODIFIERS.VERTICAL), vertical);
@@ -346,7 +219,6 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
     element.classList.toggle(cls(STEPPER_MODIFIERS.VALIDATING), steps.some((step) => step.validating));
     const active = steps.find((step) => step.active);
     const readout = active ? `Step ${active.index + 1} of ${steps.length}: ${active.label}` : "";
-    count.textContent = readout;
     progress.setAttribute("aria-valuemax", String(steps.length));
     progress.setAttribute("aria-valuenow", String(active ? active.index + 1 : 0));
     progress.setAttribute("aria-valuetext", readout);
@@ -366,23 +238,12 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
       cls(STEPPER_MODIFIERS.LABEL_END),
       labelPlacement !== "bottom",
     );
-    element.classList.toggle(
-      cls(STEPPER_MODIFIERS.HEADER_BOTTOM),
-      settings.headerPlacement === "bottom",
-    );
-    element.classList.toggle(
-      cls(STEPPER_MODIFIERS.HEADER_TOP),
-      settings.headerPlacement !== "bottom",
-    );
     element.classList.toggle(cls(STEPPER_MODIFIERS.AUTO), settings.orientation === "auto");
     element.classList.toggle(cls(STEPPER_MODIFIERS.DISPLAY_LABELS), settings.display === "labels");
-    element.classList.toggle(cls(STEPPER_MODIFIERS.DISPLAY_COUNT), settings.display === "count");
-    element.classList.toggle(cls(STEPPER_MODIFIERS.DISPLAY_DOTS), settings.display === "dots");
     element.classList.toggle(cls(STEPPER_MODIFIERS.DISPLAY_PROGRESS), settings.display === "progress");
-    const compactDisplay = settings.display === "count" || settings.display === "progress";
+    const compactDisplay = settings.display === "progress";
     list.hidden = compactDisplay;
-    count.hidden = settings.display !== "count";
-    progress.hidden = settings.display !== "progress";
+    progress.hidden = !compactDisplay;
     const off = element.getAttribute("aria-disabled") === "true";
 
     steps.forEach((step, index) => {
@@ -406,8 +267,6 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
 
       if (step.active) header.setAttribute("aria-current", "step");
       else header.removeAttribute("aria-current");
-      if (vertical) header.setAttribute("aria-expanded", String(step.active));
-      else header.removeAttribute("aria-expanded");
       if (step.error) {
         header.setAttribute("aria-invalid", "true");
         if (supporting.textContent) header.setAttribute("aria-errormessage", supporting.id);
@@ -433,9 +292,7 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
       const glyph = step.error
         ? settings.icons?.error ?? STEPPER_ICONS.ERROR
         : step.completed
-          ? step.editable && !step.active
-            ? settings.icons?.edit ?? STEPPER_ICONS.EDIT
-            : settings.icons?.check ?? STEPPER_ICONS.CHECK
+          ? settings.icons?.check ?? STEPPER_ICONS.CHECK
           : step.icon ?? String(index + 1);
       if (glyph.trim().startsWith("<")) setHTML(indicator, glyph);
       else indicator.textContent = glyph;
@@ -454,8 +311,6 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
         if (wrapper.parentElement !== parent) parent.appendChild(wrapper);
       }
     });
-    // Active font weight and supporting text can change the row's footprint.
-    measureLabels(resolved);
   };
 
   return {
@@ -469,13 +324,6 @@ export const withRenderer = (settings: StepperSettings) => (component: StepperHo
     render,
     sync,
     destroy: () => {
-      labelObserver?.disconnect();
-      labelObserver = null;
-      if (measureFrame !== null) {
-        if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(measureFrame);
-        else clearTimeout(measureFrame);
-        measureFrame = null;
-      }
       element.replaceChildren();
     },
   };

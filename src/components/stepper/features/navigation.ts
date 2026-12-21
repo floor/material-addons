@@ -60,16 +60,10 @@ export interface Navigation {
   goTo: (target: number | string) => Promise<boolean>;
   reset: () => void;
   validate: (target?: number | string) => Promise<boolean>;
-  completeStep: (target?: number | string, completed?: boolean) => void;
   setError: (target: number | string, error: boolean, supportingText?: string) => void;
   setStepState: (target: number | string, patch: Partial<StepConfig>) => void;
   setSteps: (steps: StepConfig[]) => void;
-  addStep: (step: StepConfig, index?: number) => void;
-  removeStep: (target: number | string) => void;
   setLinear: (linear: boolean) => void;
-  getPanelElement: (target: number | string) => HTMLElement | null;
-  getHeaderElement: (target: number | string) => HTMLButtonElement | null;
-  getActiveIndex: () => number;
   destroy: () => void;
 }
 
@@ -370,15 +364,6 @@ export const withNavigation = (
     });
   };
 
-  const completeStep = (target?: number | string, completed = true): void => {
-    const index = target === undefined ? activeIndex() : resolveTarget(ctx.steps, target);
-    const step = ctx.steps[index];
-    if (!step) return;
-    step.completed = completed;
-    if (completed) step.error = false;
-    sync();
-  };
-
   const setError = (target: number | string, error: boolean, supportingText?: string): void => {
     const index = resolveTarget(ctx.steps, target);
     const step = ctx.steps[index];
@@ -424,19 +409,6 @@ export const withNavigation = (
     renderer.render(ctx.steps, steps.map((declaration) => declaration.content));
     sync();
     live(ctx.steps.find((step) => step.active) ?? null);
-  };
-
-  const addStep = (step: StepConfig, index?: number): void => {
-    const at = index === undefined ? ctx.declarations.length : Math.max(0, Math.min(index, ctx.declarations.length));
-    ctx.declarations = [...ctx.declarations.slice(0, at), step, ...ctx.declarations.slice(at)];
-    setSteps(ctx.declarations);
-  };
-
-  const removeStep = (target: number | string): void => {
-    const index = resolveTarget(ctx.steps, target);
-    if (index < 0) return;
-    ctx.declarations = ctx.declarations.filter((_step, i) => i !== index);
-    setSteps(ctx.declarations);
   };
 
   /**
@@ -527,25 +499,13 @@ export const withNavigation = (
     goTo,
     reset,
     validate,
-    completeStep,
     setError,
     setStepState,
     setSteps,
-    addStep,
-    removeStep,
     setLinear: (linear: boolean) => {
       settings.linear = linear;
       sync();
     },
-    getPanelElement: (target: number | string) => {
-      const index = resolveTarget(ctx.steps, target);
-      return renderer.panelElements[index] ?? null;
-    },
-    getHeaderElement: (target: number | string) => {
-      const index = resolveTarget(ctx.steps, target);
-      return renderer.headers[index] ?? null;
-    },
-    getActiveIndex: activeIndex,
     destroy: () => {
       destroyed = true;
       component.element.removeEventListener("click", onActionClick);

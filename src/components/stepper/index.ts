@@ -27,7 +27,6 @@ export type {
   StepperErrorEvent,
   StepperEventName,
   StepperEvents,
-  StepperHeaderPlacement,
   StepperLabelPlacement,
   StepperOrientation,
   StepperOrientationChangeEvent,

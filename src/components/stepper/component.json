@@ -16,7 +16,6 @@
     "  StepperErrorEvent,",
     "  StepperEventName,",
     "  StepperEvents,",
-    "  StepperHeaderPlacement,",
     "  StepperLabelPlacement,",
     "  StepperOrientation,",
     "  StepperOrientationChangeEvent,",
@@ -43,12 +42,6 @@
     {
       "order": 11,
       "title": "Stepper browser behavior"
-    },
-    {
-      "order": 12,
-      "title": "Stepper label widths in Chromium and WebKit",
-      "script": "check:stepper-label-width",
-      "command": "bun scripts/check-stepper-label-width.ts"
     },
     {
       "order": 27,
