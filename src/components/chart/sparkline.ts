@@ -44,9 +44,9 @@ const normalizeSparklineData = (data?: SparklineData): SparklineData => {
     points: input
       .filter((point) => point && typeof point === "object")
       .map((point, index) => ({
-        id: point.id || `point:${index}`,
+        id: typeof point.id === "string" && point.id !== "" ? point.id : `point:${index}`,
         value: finiteValue(point.value),
-        label: point.label || undefined,
+        label: typeof point.label === "string" && point.label !== "" ? point.label : undefined,
       })),
   };
 };
@@ -62,13 +62,15 @@ const resolveSparklineOptions = (
       ? [patched.domain[0], patched.domain[1]] as const
       : undefined);
   return {
-    ...prev,
-    ...patched,
-    area: patched.area !== undefined ? patched.area === true : prev.area,
-    ariaLabel: patched.ariaLabel ? String(patched.ariaLabel) : prev.ariaLabel,
-    table: patched.table !== undefined ? patched.table !== false : prev.table,
+    area: patched.area === undefined ? prev.area : patched.area === true,
+    title: patched.title === undefined ? prev.title : patched.title || undefined,
+    summary: patched.summary === undefined ? prev.summary : patched.summary || undefined,
+    ariaLabel: patched.ariaLabel === undefined ? prev.ariaLabel : String(patched.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
+    unit: patched.unit === undefined ? prev.unit : patched.unit || undefined,
+    formatValue: patched.formatValue ?? prev.formatValue,
+    table: patched.table === undefined ? prev.table : patched.table !== false,
     height: positive(patched.height, prev.height),
-    includeZero: patched.includeZero !== undefined ? patched.includeZero !== false : prev.includeZero,
+    includeZero: patched.includeZero === undefined ? prev.includeZero : patched.includeZero !== false,
     domain,
   };
 };

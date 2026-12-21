@@ -1,5 +1,12 @@
 // test/components/chart.test.ts - the unified chart frame and chartBar renderer
 import { beforeEach, describe, expect, test } from "bun:test";
+import { createBarChart } from "../../src/components/bar-chart";
+import { createLineChart } from "../../src/components/line-chart";
+import { createScatterChart } from "../../src/components/scatter-chart";
+import { createPieChart } from "../../src/components/pie-chart";
+import { createRadarChart } from "../../src/components/radar-chart";
+import { createGauge } from "../../src/components/gauge";
+import { createSparkline } from "../../src/components/sparkline";
 import {
   createChart,
   chartBar,
@@ -18,10 +25,12 @@ import type {
   ChartConfig,
   LineData,
   LineDetail,
+  LineOptions,
   PieDetail,
   RadarDetail,
   ScatterData,
   ScatterDetail,
+  ScatterOptions,
 } from "../../src/components/chart";
 import { installDom } from "../utils/dom";
 
@@ -117,6 +126,125 @@ describe("chart frame contract", () => {
     expect(chart.getOptions().ariaLabel).toBe("Bar chart");
     expect(chart.element.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label")).toBe("Bar chart");
     chart.destroy();
+  });
+
+  test("draws the same data, options, attributes and markup as createBarChart across clean and dirty configs", () => {
+    const snapshot = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--bar").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      svgAriaHidden: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-hidden"),
+      marks: [...el.querySelectorAll(".mtrl-chart__marks .mtrl-chart__mark")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        point: m.getAttribute("data-point"),
+        hatch: m.getAttribute("data-hatch"),
+        x: m.getAttribute("x"),
+        y: m.getAttribute("y"),
+        width: m.getAttribute("width"),
+        height: m.getAttribute("height"),
+      })),
+      ticks: [...el.querySelectorAll(".mtrl-chart__tick-label")].map((n) => n.textContent),
+      axisTitles: [...el.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent),
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const configs: Array<{ name: string; config: Record<string, unknown> }> = [
+      {
+        name: "grouped with axis titles",
+        config: { data, options: { title: "Revenue", unit: "M", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" } },
+      },
+      {
+        name: "stacked",
+        config: { data, options: { stacked: true, unit: "M" } },
+      },
+      {
+        name: "horizontal with axis titles",
+        config: { data, options: { orientation: "horizontal", categoryAxisLabel: "Quarter", valueAxisLabel: "Amount" } },
+      },
+      {
+        name: "dirty data (missing series id, missing category, missing point id, numeric string, null, NaN)",
+        config: {
+          data: {
+            categories: ["q1", 99, "q2"],
+            series: [
+              { id: "", points: [{ category: "q1", value: 5 }] },
+              { points: [{ category: "q1", value: 5 }] },
+              {
+                id: "north",
+                points: [
+                  { category: "q1", value: "12" },
+                  { category: "q2", value: null },
+                  { category: "q3", value: Number.NaN },
+                  { value: 8 },
+                  { category: 42, value: 9 },
+                ],
+              },
+            ],
+          },
+        },
+      },
+      {
+        name: "equal domain ends and title without ariaLabel (table off)",
+        config: { data, options: { title: "Revenue", domain: [5, 5], table: false } },
+      },
+      {
+        name: "legend/table/stacked/includeZero as undefined, 0 and 'true', height as string",
+        config: {
+          data,
+          options: {
+            legend: 0,
+            table: "true",
+            stacked: "true",
+            includeZero: undefined,
+            height: "240",
+          },
+        },
+      },
+      {
+        name: "legend/table/stacked/includeZero as 'true', 0, 0, 0",
+        config: {
+          data,
+          options: {
+            legend: "true",
+            table: 0,
+            stacked: 0,
+            includeZero: 0,
+          },
+        },
+      },
+      {
+        name: "class as string",
+        config: { data, class: "one-class" },
+      },
+      {
+        name: "class as list",
+        config: { data, class: ["a-class", "b-class"] },
+      },
+      {
+        name: "className as string",
+        config: { data, className: "cn-single" },
+      },
+      {
+        name: "className as list",
+        config: { data, className: ["cn-one", "cn-two"] },
+      },
+      {
+        name: "empty series",
+        config: { data: { series: [] } },
+      },
+    ];
+    for (const { config } of configs) {
+      const legacy = createBarChart(config as never);
+      const unified = createChart({ type: chartBar, ...(config as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snapshot(unified.element)).toEqual(snapshot(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
   });
 });
 
@@ -533,6 +661,138 @@ describe("chartScatter", () => {
     expect(activated[0]).toEqual(expect.objectContaining({ id: "n1", x: 1, y: 4, value: 4 }));
     chart.destroy();
   });
+
+  test("draws the same data, options, attributes and markup as createLineChart across clean and dirty configs", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--line").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      lines: [...el.querySelectorAll(".mtrl-chart__mark--line")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        segments: m.getAttribute("data-segments"),
+        d: m.getAttribute("d"),
+      })),
+      areas: [...el.querySelectorAll(".mtrl-chart__mark--area")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        d: m.getAttribute("d"),
+      })),
+      ticks: [...el.querySelectorAll(".mtrl-chart__tick-label")].map((n) => n.textContent),
+      axisTitles: [...el.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent),
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const baseLine: LineData = {
+      categories: ["q1", "q2", "q3"],
+      series: [
+        { id: "n", label: "North", points: [{ x: "q1", y: 12 }, { x: "q2", y: null }, { x: "q3", y: 18 }] },
+        { id: "s", label: "South", points: [{ x: "q1", y: 9 }, { x: "q2", y: 14 }, { x: "q3", y: 7 }] },
+      ],
+    };
+    const cases: Record<string, unknown>[] = [
+      { data: baseLine, options: { title: "Trend", unit: "M", xAxisLabel: "Quarter", valueAxisLabel: "Revenue" } },
+      { data: { series: [{ id: "a", points: [{ x: 1, y: 5 }, { x: 2, y: 15 }, { x: 4, y: 10 }] }] }, options: { area: true, includeZero: true, domain: [0, 20] } },
+      {
+        data: {
+          categories: ["q1", 99, "q2"],
+          series: [
+            { id: "", points: [{ x: "q1", y: 5 }] },
+            { points: [{ x: "q1", y: 5 }] },
+            {
+              id: "north",
+              points: [
+                { x: "q1", y: "12" },
+                { x: "q2", y: null },
+                { x: "q3", y: Number.NaN },
+                { y: 8 },
+                { x: "", y: 9 },
+              ],
+            },
+          ],
+        },
+      },
+      { data: baseLine, options: { title: "Trend", domain: [5, 5], table: false } },
+      { data: baseLine, options: { legend: 0, table: "true", area: "true", includeZero: undefined, height: "240" } },
+      { data: baseLine, options: { legend: "true", table: 0, area: 0, includeZero: 0 } },
+      { data: baseLine, class: "one-class" },
+      { data: baseLine, class: ["a-class", "b-class"] },
+      { data: baseLine, className: "cn-single" },
+      { data: baseLine, className: ["cn-one", "cn-two"] },
+      { data: { series: [] } },
+    ];
+    for (const c of cases) {
+      const legacy = createLineChart(c as never);
+      const unified = createChart({ type: chartLine, ...(c as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
+  });
+
+  test("draws the same data, options, attributes and markup as createScatterChart across clean and dirty configs", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--scatter").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      markers: [...el.querySelectorAll(".mtrl-scatter-chart__point")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        point: m.getAttribute("data-point"),
+        marker: m.getAttribute("data-marker"),
+        cx: m.getAttribute("cx"),
+        cy: m.getAttribute("cy"),
+        d: m.getAttribute("d"),
+      })),
+      ticks: [...el.querySelectorAll(".mtrl-chart__tick-label")].map((n) => n.textContent),
+      axisTitles: [...el.querySelectorAll(".mtrl-chart__axis-title")].map((n) => n.textContent),
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const cases: Record<string, unknown>[] = [
+      { data: scatterData, options: { title: "Pairs", unit: "M", xAxisLabel: "X", valueAxisLabel: "Y", xDomain: [0, 5], domain: [0, 20] } },
+      {
+        data: {
+          series: [
+            { id: "", points: [{ x: 1, y: 2 }] },
+            { points: [{ x: 1, y: 2 }] },
+            {
+              id: "north",
+              points: [
+                { x: "1", y: "12" },
+                { x: 2, y: null },
+                { x: 3, y: Number.NaN },
+                { y: 8 },
+                { x: Number.NaN, y: 9 },
+              ],
+            },
+          ],
+        },
+      },
+      { data: scatterData, options: { title: "Pairs", domain: [5, 5], xDomain: [2, 2], table: false } },
+      { data: scatterData, options: { legend: 0, table: "true", includeZero: undefined, height: "240" } },
+      { data: scatterData, options: { legend: "true", table: 0, includeZero: 0 } },
+      { data: scatterData, class: "one-class" },
+      { data: scatterData, class: ["a-class", "b-class"] },
+      { data: scatterData, className: "cn-single" },
+      { data: scatterData, className: ["cn-one", "cn-two"] },
+      { data: { series: [] } },
+    ];
+    for (const c of cases) {
+      const legacy = createScatterChart(c as never);
+      const unified = createChart({ type: chartScatter, ...(c as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
+  });
 });
 
 describe("chartPie", () => {
@@ -606,6 +866,140 @@ describe("chartGauge", () => {
     expect(svg?.getAttribute("aria-label")).toContain("thresholds 50, 85 %");
     chart.destroy();
   });
+
+  test("draws the same data, options, attributes and markup as createPieChart across clean and dirty configs", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--pie").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      slices: [...el.querySelectorAll(".mtrl-chart__mark--slice")].map((m) => ({
+        slice: m.getAttribute("data-slice"),
+        value: m.getAttribute("data-value"),
+        d: m.getAttribute("d"),
+      })),
+      emptyHidden: el.querySelector<HTMLElement>(".mtrl-pie-chart__empty")?.hidden,
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const base = { slices: [{ id: "a", label: "Alpha", value: 30 }, { id: "b", label: "Beta", value: 70 }] };
+    const cases: Record<string, unknown>[] = [
+      { data: base, options: { title: "Share", unit: "%" } },
+      { data: base, options: { doughnut: true, innerRadius: 0.6, table: false } },
+      {
+        data: {
+          slices: [
+            { id: "", value: 10 },
+            { value: 10 },
+            { id: "a", value: "25" },
+            { id: "b", value: -5 },
+            { id: "c", value: Number.NaN },
+          ],
+        },
+      },
+      { data: base, options: { legend: 0, table: "true", doughnut: "true", height: "240" } },
+      { data: base, options: { legend: "true", table: 0, doughnut: 0 } },
+      { data: base, class: ["a-class", "b-class"] },
+      { data: base, className: ["cn-one", "cn-two"] },
+      { data: { slices: [] } },
+    ];
+    for (const c of cases) {
+      const legacy = createPieChart(c as never);
+      const unified = createChart({ type: chartPie, ...(c as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
+  });
+
+  test("draws the same data, options, attributes and markup as createRadarChart across clean and dirty configs", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--radar").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      marks: [...el.querySelectorAll(".mtrl-chart__mark--radar")].map((m) => ({
+        series: m.getAttribute("data-series"),
+        d: m.getAttribute("d"),
+      })),
+      spokes: el.querySelectorAll(".mtrl-radar-chart__spoke").length,
+      legend: [...el.querySelectorAll(".mtrl-chart__legend-item")].map((n) => n.textContent),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const base = {
+      dimensions: ["Speed", "Quality", "Cost"],
+      series: [
+        { id: "v1", label: "V1", values: { Speed: 80, Quality: 90, Cost: 60 } },
+        { id: "v2", label: "V2", values: { Speed: 70, Quality: null, Cost: 85 } },
+      ],
+    };
+    const cases: Record<string, unknown>[] = [
+      { data: base, options: { title: "Compare", unit: "pts", min: 0, max: 100 } },
+      {
+        data: {
+          dimensions: ["Speed", "", 42, "Quality", "Cost"],
+          series: [
+            { id: "", values: { Speed: 10 } },
+            { id: "v1", values: { Speed: "40", Quality: null, Cost: Number.NaN } },
+          ],
+        },
+      },
+      { data: base, options: { title: "Compare", table: false } },
+      { data: base, options: { legend: 0, table: "true", height: "260" } },
+      { data: base, class: ["a-class", "b-class"] },
+      { data: base, className: "cn-single" },
+      { data: { series: [] } },
+    ];
+    for (const c of cases) {
+      const legacy = createRadarChart(c as never);
+      const unified = createChart({ type: chartRadar, ...(c as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
+  });
+
+  test("draws the same data, options, attributes and markup as createGauge across clean and dirty configs", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--gauge").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      track: el.querySelector(".mtrl-gauge__track")?.getAttribute("d"),
+      valueArc: el.querySelector(".mtrl-gauge__value")?.getAttribute("d"),
+      thresholds: el.querySelectorAll(".mtrl-gauge__threshold").length,
+      valueText: el.querySelector(".mtrl-gauge__value-text")?.textContent,
+      rangeText: el.querySelector(".mtrl-gauge__range-text")?.textContent,
+      thresholdText: el.querySelector(".mtrl-gauge__threshold-text")?.textContent,
+    });
+    const cases: Record<string, unknown>[] = [
+      { data: { value: 72 }, options: { title: "CPU", unit: "%", min: 0, max: 100, thresholds: [50, 85] } },
+      { data: { value: "42" }, options: { min: 10, max: 10, thresholds: [5, 50, 50, 120] } },
+      { data: { value: null }, options: { height: "180" } },
+      { data: { value: Number.NaN }, class: ["a-class", "b-class"] },
+      { data: { value: 150 }, className: "cn-single" },
+    ];
+    for (const c of cases) {
+      const legacy = createGauge(c as never);
+      const unified = createChart({ type: chartGauge, ...(c as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      const { table: _ignored, ...unifiedOpts } = unified.getOptions();
+      expect(unifiedOpts).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
+  });
 });
 
 describe("chartSparkline", () => {
@@ -635,5 +1029,60 @@ describe("chartSparkline", () => {
     chart.element.focus();
     expect(focused[0]).toBe("p1");
     chart.destroy();
+  });
+
+  test("draws the same data, options, attributes and markup as createSparkline across clean and dirty configs", () => {
+    const snap = (el: HTMLElement) => ({
+      tag: el.tagName,
+      classes: [...el.classList].filter((c) => c !== "mtrl-chart--sparkline").sort(),
+      ariaLabel: el.getAttribute("aria-label"),
+      svgRole: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("role"),
+      svgAriaLabel: el.querySelector("svg.mtrl-chart__plot")?.getAttribute("aria-label"),
+      line: el.querySelector(".mtrl-chart__mark--line")?.getAttribute("d"),
+      areas: [...el.querySelectorAll(".mtrl-chart__mark--area")].map((m) => m.getAttribute("d")),
+      dots: [...el.querySelectorAll(".mtrl-chart__dot")].map((d) => ({
+        point: d.getAttribute("data-point"),
+        cx: d.getAttribute("cx"),
+        cy: d.getAttribute("cy"),
+      })),
+      rows: [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent)),
+    });
+    const base = {
+      points: [
+        { id: "p1", value: 10, label: "Mon" },
+        { id: "p2", value: null, label: "Tue" },
+        { id: "p3", value: 25, label: "Wed" },
+      ],
+    };
+    const cases: Record<string, unknown>[] = [
+      { data: base, options: { title: "Trend", unit: "ms" } },
+      { data: base, options: { area: true, includeZero: true, domain: [0, 30] } },
+      {
+        data: {
+          points: [
+            { id: "", value: "12", label: "" },
+            { value: null },
+            { id: 99, value: Number.NaN, label: 123 },
+            { id: "ok", value: 20, label: "Thu" },
+          ],
+        },
+      },
+      { data: base, options: { title: "Trend", domain: [5, 5], table: false } },
+      { data: base, options: { area: "true", table: 0, includeZero: undefined, height: "64" } },
+      { data: base, options: { area: 0, table: "true", includeZero: 0 } },
+      { data: base, class: ["a-class", "b-class"] },
+      { data: base, className: "cn-single" },
+      { data: { points: [] } },
+    ];
+    for (const c of cases) {
+      const legacy = createSparkline(c as never);
+      const unified = createChart({ type: chartSparkline, ...(c as never) });
+      document.body.append(legacy.element, unified.element);
+      expect(unified.getData()).toEqual(legacy.getData());
+      expect(unified.getOptions()).toEqual(legacy.getOptions());
+      expect(snap(unified.element)).toEqual(snap(legacy.element));
+      legacy.destroy();
+      unified.destroy();
+    }
   });
 });
