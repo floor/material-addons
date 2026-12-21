@@ -1,59 +1,62 @@
+@use "material/src/styles/abstract/base" as base;
 @use "material/src/styles/abstract/functions" as f;
 @use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 @use "material/src/styles/abstract/variables" as v;
 
+$_prefix: base.$prefix;
+
 $row-start: 16px;
 $pad: 12px 16px;
 
-.mtrl-accordion-list {
-  font: 400 14px/20px var(--mtrl-ref-typeface-plain, sans-serif);
+.#{$_prefix}-accordion-list {
+  font: 400 14px/20px var(--#{$_prefix}-ref-typeface-plain, sans-serif);
   letter-spacing: 0.25px;
   position: relative;
   color: t.color("on-surface");
   background-color: t.color("surface");
-  --mtrl-drawer-section-motion-duration: var(--mtrl-accordion-motion-duration, #{v.motion("duration-medium1")});
-  --mtrl-drawer-section-motion-easing: var(--mtrl-accordion-motion-easing, #{v.motion("easing-emphasized")});
-  --mtrl-drawer-section-reveal-scale: var(--mtrl-accordion-reveal-scale, 0);
+  --#{$_prefix}-drawer-section-motion-duration: var(--#{$_prefix}-accordion-motion-duration, #{v.motion("duration-medium1")});
+  --#{$_prefix}-drawer-section-motion-easing: var(--#{$_prefix}-accordion-motion-easing, #{v.motion("easing-emphasized")});
+  --#{$_prefix}-drawer-section-reveal-scale: var(--#{$_prefix}-accordion-reveal-scale, 0);
   --_divider-color: #{t.color("outline-variant")};
   --_divider-start: 0px;
 
-  .mtrl-accordion__panel { grid-template-rows: minmax(0, 0fr); }
+  .#{$_prefix}-accordion__panel { grid-template-rows: minmax(0, 0fr); }
 
-  .mtrl-accordion__item--expanded > .mtrl-accordion__panel { grid-template-rows: minmax(0, 1fr); }
+  .#{$_prefix}-accordion__item--expanded > .#{$_prefix}-accordion__panel { grid-template-rows: minmax(0, 1fr); }
 
-  &.mtrl-accordion--plain { background-color: transparent; }
+  &.#{$_prefix}-accordion--plain { background-color: transparent; }
 
-  &.mtrl-accordion--dividers-inset {
+  &.#{$_prefix}-accordion--dividers-inset {
     --_divider-start: #{$row-start};
   }
 
-  &.mtrl-accordion--dividers-none {
+  &.#{$_prefix}-accordion--dividers-none {
     --_divider-color: transparent;
   }
 
-  &.mtrl-accordion--surface-container {
+  &.#{$_prefix}-accordion--surface-container {
     background-color: t.color("surface-container-low");
-    .mtrl-accordion__panel-inner { background-color: t.color("surface"); }
+    .#{$_prefix}-accordion__panel-inner { background-color: t.color("surface"); }
   }
 }
 
-.mtrl-accordion__heading {
+.#{$_prefix}-accordion__heading {
   position: relative;
   margin: 0;
   font: inherit;
 }
 
-.mtrl-accordion__row {
+.#{$_prefix}-accordion__row {
   position: relative;
   display: flex;
 }
 
-.mtrl-accordion__content,
-.mtrl-accordion__tr,
-.mtrl-accordion__subrow { position: relative; }
+.#{$_prefix}-accordion__content,
+.#{$_prefix}-accordion__tr,
+.#{$_prefix}-accordion__subrow { position: relative; }
 
-.mtrl-accordion__header {
+.#{$_prefix}-accordion__header {
   display: flex;
   position: relative;
   align-items: center;
@@ -71,7 +74,7 @@ $pad: 12px 16px;
 
 }
 
-.mtrl-accordion__row > .mtrl-accordion__toggle {
+.#{$_prefix}-accordion__row > .#{$_prefix}-accordion__toggle {
   width: 48px;
   height: auto;
   min-height: f.density(64px, 44px);
@@ -79,52 +82,52 @@ $pad: 12px 16px;
   border-radius: initial;
 }
 
-.mtrl-accordion__item .mtrl-accordion__indicator::before { content: none; }
+.#{$_prefix}-accordion__item .#{$_prefix}-accordion__indicator::before { content: none; }
 
-.mtrl-accordion__chevron { margin-inline: 0; }
+.#{$_prefix}-accordion__chevron { margin-inline: 0; }
 
-.mtrl-accordion__item--expanded .mtrl-accordion__chevron { transform: rotate(180deg); }
+.#{$_prefix}-accordion__item--expanded .#{$_prefix}-accordion__chevron { transform: rotate(180deg); }
 
-.mtrl-accordion__header:has(> .mtrl-ripple > .mtrl-ripple-wave.active:not(.fade-out)) > .mtrl-accordion__indicator::after,
-.mtrl-accordion__toggle:has(> .mtrl-ripple > .mtrl-ripple-wave.active:not(.fade-out))::before {
+.#{$_prefix}-accordion__header:has(> .#{$_prefix}-ripple > .#{$_prefix}-ripple-wave.active:not(.fade-out)) > .#{$_prefix}-accordion__indicator::after,
+.#{$_prefix}-accordion__toggle:has(> .#{$_prefix}-ripple > .#{$_prefix}-ripple-wave.active:not(.fade-out))::before {
   opacity: 0;
   transition: none;
 }
 
-.mtrl-accordion__text {
+.#{$_prefix}-accordion__text {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.mtrl-accordion__title,
-.mtrl-accordion__description {
+.#{$_prefix}-accordion__title,
+.#{$_prefix}-accordion__description {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.mtrl-accordion__description {
+.#{$_prefix}-accordion__description {
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0.4px;
   color: t.color("on-surface-variant");
 }
 
-.mtrl-accordion__badge { white-space: nowrap; }
+.#{$_prefix}-accordion__badge { white-space: nowrap; }
 
-.mtrl-accordion__item--disabled :is(.mtrl-accordion__header--static, .mtrl-accordion__toggle) {
+.#{$_prefix}-accordion__item--disabled :is(.#{$_prefix}-accordion__header--static, .#{$_prefix}-accordion__toggle) {
   opacity: 0.38;
   pointer-events: none;
 }
 
-.mtrl-accordion__content {
+.#{$_prefix}-accordion__content {
   padding: $pad;
   min-inline-size: 0;
 
   &--rows { padding: 0; }
 }
 
-.mtrl-accordion__subrow {
+.#{$_prefix}-accordion__subrow {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -134,33 +137,33 @@ $pad: 12px 16px;
   box-sizing: border-box;
 }
 
-.mtrl-accordion--table {
+.#{$_prefix}-accordion--table {
   display: block;
   inline-size: 100%;
   overflow-x: auto;
 
-  .mtrl-accordion__thead,
-  .mtrl-accordion__item,
-  .mtrl-accordion__total {
+  .#{$_prefix}-accordion__thead,
+  .#{$_prefix}-accordion__item,
+  .#{$_prefix}-accordion__total {
     min-inline-size: min-content;
   }
 
-  .mtrl-accordion__tr,
-  .mtrl-accordion__subrow {
+  .#{$_prefix}-accordion__tr,
+  .#{$_prefix}-accordion__subrow {
     display: grid;
-    grid-template-columns: var(--mtrl-accordion-columns, minmax(0, 1fr));
+    grid-template-columns: var(--#{$_prefix}-accordion-columns, minmax(0, 1fr));
     min-block-size: f.density(64px, 44px);
     box-sizing: border-box;
   }
 
-  .mtrl-accordion__thead .mtrl-accordion__tr {
+  .#{$_prefix}-accordion__thead .#{$_prefix}-accordion__tr {
     min-block-size: 44px;
     background-color: t.color("surface-container");
     color: t.color("on-surface-variant");
   }
 
-  .mtrl-accordion__th,
-  .mtrl-accordion__td {
+  .#{$_prefix}-accordion__th,
+  .#{$_prefix}-accordion__td {
     display: flex;
     align-items: center;
     min-inline-size: 0;
@@ -170,37 +173,37 @@ $pad: 12px 16px;
     box-sizing: border-box;
   }
 
-  .mtrl-accordion__th {
+  .#{$_prefix}-accordion__th {
     font-size: 14px;
     line-height: 20px;
     font-weight: 500;
     letter-spacing: 0.1px;
   }
 
-  .mtrl-accordion__td--disclosure { padding: 0; }
+  .#{$_prefix}-accordion__td--disclosure { padding: 0; }
 
-  .mtrl-accordion__cell--end {
+  .#{$_prefix}-accordion__cell--end {
     justify-content: flex-end;
     text-align: end;
     font-variant-numeric: tabular-nums;
   }
 
-  .mtrl-accordion__cell-button {
+  .#{$_prefix}-accordion__cell-button {
     min-block-size: f.density(64px, 44px);
   }
 
-  .mtrl-accordion__cell-text,
-  .mtrl-accordion__td-text {
+  .#{$_prefix}-accordion__cell-text,
+  .#{$_prefix}-accordion__td-text {
     position: relative;
     z-index: 2;
     min-inline-size: 0;
   }
 
-  .mtrl-accordion__subrow { gap: 0; padding: 0; }
+  .#{$_prefix}-accordion__subrow { gap: 0; padding: 0; }
 
-  .mtrl-accordion__subrow-indent { padding-inline-start: 32px; }
+  .#{$_prefix}-accordion__subrow-indent { padding-inline-start: 32px; }
 
-  .mtrl-accordion__tr--total {
+  .#{$_prefix}-accordion__tr--total {
     background-color: t.color("surface");
     border-block-start: 1px solid t.color("outline-variant");
     font-size: 14px;
@@ -209,7 +212,7 @@ $pad: 12px 16px;
     letter-spacing: 0.1px;
   }
 
-  .mtrl-accordion__sort {
+  .#{$_prefix}-accordion__sort {
     padding: 0;
     border: 0;
     background: none;
@@ -222,7 +225,7 @@ $pad: 12px 16px;
   }
 }
 
-.mtrl-accordion__line::after {
+.#{$_prefix}-accordion__line::after {
   content: "";
   position: absolute;
   inset-block-end: 0;
@@ -233,21 +236,21 @@ $pad: 12px 16px;
 }
 
 @include m.reduced-motion {
-  .mtrl-accordion__toggle,
-  .mtrl-accordion__toggle::before { transition: none; }
+  .#{$_prefix}-accordion__toggle,
+  .#{$_prefix}-accordion__toggle::before { transition: none; }
 }
 
-.mtrl-accordion-list.mtrl-accordion--no-motion :is(*, *::before, *::after) { transition: none !important; }
+.#{$_prefix}-accordion-list.#{$_prefix}-accordion--no-motion :is(*, *::before, *::after) { transition: none !important; }
 
 @include m.high-contrast {
-  .mtrl-accordion__item { border: 1px solid CanvasText; }
+  .#{$_prefix}-accordion__item { border: 1px solid CanvasText; }
 
-  .mtrl-accordion__item--expanded .mtrl-accordion__indicator {
+  .#{$_prefix}-accordion__item--expanded .#{$_prefix}-accordion__indicator {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
 
-  .mtrl-accordion__header:hover:not(:disabled) { outline: 1px solid CanvasText; }
+  .#{$_prefix}-accordion__header:hover:not(:disabled) { outline: 1px solid CanvasText; }
 
-  .mtrl-accordion--table .mtrl-accordion__sort:focus-visible { outline: 3px solid CanvasText; }
+  .#{$_prefix}-accordion--table .#{$_prefix}-accordion__sort:focus-visible { outline: 3px solid CanvasText; }
 }

@@ -334,6 +334,52 @@ describe("Material Sortable recipe", () => {
     }
   });
 
+  for (const prefix of ["mtrl", "acme"] as const) {
+    test(`starts a pointer drag from the default ${prefix} sort handle`, () => {
+      const container = mount();
+      const items = contacts(6).map((item) => {
+        const control = createVirtualListSortHandle(`Reorder ${item.headline}`, prefix);
+        return { ...item, trailing: { type: "control" as const, content: control } };
+      });
+      const list = createVirtualList({
+        container,
+        prefix,
+        ariaLabel: "Sort contacts",
+        items,
+        item: { height: 56 },
+      }, [selection({ mode: "single" }), materialSortable()]);
+      const proto = window.HTMLElement.prototype as unknown as {
+        setPointerCapture?: (id: number) => void;
+        releasePointerCapture?: (id: number) => void;
+      };
+      const originalSet = proto.setPointerCapture;
+      const originalRelease = proto.releasePointerCapture;
+      proto.setPointerCapture = () => {};
+      proto.releasePointerCapture = () => {};
+      try {
+        const handle = container.querySelector<HTMLElement>(`.${prefix}-virtual-list__sort-handle`)!;
+        expect(handle).not.toBeNull();
+        const pointer = (type: string, y: number): MouseEvent => {
+          const event = new window.MouseEvent(type, {
+            bubbles: true, cancelable: true, button: 0, buttons: 1, clientX: 10, clientY: y,
+          });
+          for (const [name, value] of Object.entries({ pointerId: 1, isPrimary: true, pointerType: "mouse" })) {
+            Object.defineProperty(event, name, { value });
+          }
+          return event;
+        };
+        handle.dispatchEvent(pointer("pointerdown", 10));
+        document.dispatchEvent(pointer("pointermove", 30));
+        expect(list.isSorting()).toBe(true);
+        expect(container.querySelector(`.${prefix}-virtual-list__sort-ghost`)).not.toBeNull();
+      } finally {
+        proto.setPointerCapture = originalSet;
+        proto.releasePointerCapture = originalRelease;
+        list.destroy();
+      }
+    });
+  }
+
   test("rejects carousel and duplicate sortable plugins", () => {
     const container = mount();
     expect(() => createVirtualList({ container, items: contacts(4) }, [materialSortable(), materialCarousel()]))

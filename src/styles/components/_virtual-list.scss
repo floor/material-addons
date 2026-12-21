@@ -1,8 +1,11 @@
+@use "material/src/styles/abstract/base" as base;
 @use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 @use "material/src/styles/abstract/variables" as v;
 
-.mtrl-virtual-list {
+$_prefix: base.$prefix;
+
+.#{$_prefix}-virtual-list {
   // vlist reads these scrollbar geometry variables from the root; Material
   // supplies the structural defaults so the component does not load the
   // default vlist theme.
@@ -16,34 +19,34 @@
   block-size: 100%;
   overflow: clip;
 
-  > .mtrl-virtual-list-engine-viewport {
+  > .#{$_prefix}-virtual-list-engine-viewport {
     box-sizing: border-box;
     // vlist accounts for the two 8 dp insets in its scroll model.
     padding-block: 0;
   }
 
-  .mtrl-virtual-list-engine-content {
+  .#{$_prefix}-virtual-list-engine-content {
     contain: layout style;
   }
 
-  .mtrl-virtual-list-engine-item,
-  .mtrl-virtual-list-engine-group-header {
+  .#{$_prefix}-virtual-list-engine-item,
+  .#{$_prefix}-virtual-list-engine-group-header {
     position: absolute;
     inset-block-start: 0;
     inset-inline: 0;
     box-sizing: border-box;
   }
 
-  &.mtrl-virtual-list-engine--horizontal .mtrl-virtual-list-engine-item {
+  &.#{$_prefix}-virtual-list-engine--horizontal .#{$_prefix}-virtual-list-engine-item {
     inset-inline-end: auto;
   }
 
-  .mtrl-virtual-list-engine-viewport--gutter-stable {
+  .#{$_prefix}-virtual-list-engine-viewport--gutter-stable {
     scrollbar-gutter: stable;
   }
 
-  .mtrl-virtual-list-engine-viewport--custom-scrollbar,
-  .mtrl-virtual-list-engine-viewport--no-scrollbar {
+  .#{$_prefix}-virtual-list-engine-viewport--custom-scrollbar,
+  .#{$_prefix}-virtual-list-engine-viewport--no-scrollbar {
     scrollbar-width: none;
 
     &::-webkit-scrollbar { display: none; }
@@ -51,21 +54,21 @@
 
   // Page mode owns the document scrollport: the viewport must not trap wheel
   // or touch scrolling inside a second scrollbar.
-  &.mtrl-virtual-list-engine--page {
+  &.#{$_prefix}-virtual-list-engine--page {
     overflow: visible;
 
-    > .mtrl-virtual-list-engine-viewport {
+    > .#{$_prefix}-virtual-list-engine-viewport {
       overflow: visible;
     }
 
-    > .mtrl-virtual-list__status {
+    > .#{$_prefix}-virtual-list__status {
       position: sticky;
       inset-block-start: var(--vlist-page-pad, 0px);
       z-index: 6;
     }
   }
 
-  .mtrl-virtual-list__status {
+  .#{$_prefix}-virtual-list__status {
     position: absolute;
     inset: 0;
     z-index: 6;
@@ -79,17 +82,17 @@
     color: t.color("on-surface-variant");
   }
 
-  .mtrl-virtual-list__status[hidden],
-  .mtrl-virtual-list__status [hidden] {
+  .#{$_prefix}-virtual-list__status[hidden],
+  .#{$_prefix}-virtual-list__status [hidden] {
     display: none;
   }
 
-  .mtrl-virtual-list__status-text {
+  .#{$_prefix}-virtual-list__status-text {
     margin: 0;
     padding: 0;
   }
 
-  .mtrl-list__item--placeholder {
+  .#{$_prefix}-list__item--placeholder {
     pointer-events: none;
   }
 
@@ -99,11 +102,11 @@
   // surface-container-low role gives the alternate row its tonal separation
   // (m3.material.io/styles/color/roles, read 2026-12-21). Selected rows keep
   // the core secondary-container colour.
-  .mtrl-virtual-list-engine-content > .mtrl-list__item.mtrl-virtual-list-engine-item--odd:not(.mtrl-list__item--selected) {
+  .#{$_prefix}-virtual-list-engine-content > .#{$_prefix}-list__item.#{$_prefix}-virtual-list-engine-item--odd:not(.#{$_prefix}-list__item--selected) {
     background-color: t.color("surface-container-low");
   }
 
-  &.mtrl-virtual-list--restoring {
+  &.#{$_prefix}-virtual-list--restoring {
     *,
     *::before,
     *::after {
@@ -112,41 +115,41 @@
     }
   }
 
-  .mtrl-list--segmented > .mtrl-list__content > .mtrl-list__item[data-segment]:not(:is(
+  .#{$_prefix}-list--segmented > .#{$_prefix}-list__content > .#{$_prefix}-list__item[data-segment]:not(:is(
     :hover,
     :active,
     :has(:focus-visible),
-    .mtrl-virtual-list-engine-item--focused,
-    .mtrl-list__item--selected
+    .#{$_prefix}-virtual-list-engine-item--focused,
+    .#{$_prefix}-list__item--selected
   )) {
-    border-radius: var(--mtrl-list-item-shape, #{v.shape("extra-small")});
+    border-radius: var(--#{$_prefix}-list-item-shape, #{v.shape("extra-small")});
 
     &:is([data-segment="first"], [data-segment="only"]) {
-      border-start-start-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
-      border-start-end-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
+      border-start-start-radius: var(--#{$_prefix}-list-item-shape-outer, #{v.shape("large")});
+      border-start-end-radius: var(--#{$_prefix}-list-item-shape-outer, #{v.shape("large")});
     }
 
     &:is([data-segment="last"], [data-segment="only"]) {
-      border-end-start-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
-      border-end-end-radius: var(--mtrl-list-item-shape-outer, #{v.shape("large")});
+      border-end-start-radius: var(--#{$_prefix}-list-item-shape-outer, #{v.shape("large")});
+      border-end-end-radius: var(--#{$_prefix}-list-item-shape-outer, #{v.shape("large")});
     }
   }
 
-  .mtrl-virtual-list-engine-item--focused {
+  .#{$_prefix}-virtual-list-engine-item--focused {
     @include m.focus-ring($offset: -3px, $wrap: false);
   }
 
-  .mtrl-virtual-list-engine-viewport--gutter {
+  .#{$_prefix}-virtual-list-engine-viewport--gutter {
     padding-inline-end: calc(8px + var(--vlist-custom-scrollbar-padding-left, 2px) + var(--vlist-custom-scrollbar-padding-right, 2px));
   }
 
-  .mtrl-virtual-list-engine-sticky-header,
-  .mtrl-virtual-list-engine-group-header {
+  .#{$_prefix}-virtual-list-engine-sticky-header,
+  .#{$_prefix}-virtual-list-engine-group-header {
     background: t.color("surface");
     border-block-end: 1px solid t.color("outline-variant");
   }
 
-  .mtrl-virtual-list-engine-scrollbar {
+  .#{$_prefix}-virtual-list-engine-scrollbar {
     position: absolute;
     inset-block: var(--vlist-custom-scrollbar-padding-top, 2px) var(--vlist-custom-scrollbar-padding-bottom, 2px);
     inset-inline-end: var(--vlist-custom-scrollbar-padding-right, 2px);
@@ -158,8 +161,8 @@
     transition: m.spring(opacity, fast-effects);
 
     &:focus-visible,
-    &.mtrl-virtual-list-engine-scrollbar--visible,
-    &.mtrl-virtual-list-engine-scrollbar--dragging {
+    &.#{$_prefix}-virtual-list-engine-scrollbar--visible,
+    &.#{$_prefix}-virtual-list-engine-scrollbar--dragging {
       opacity: 1;
       pointer-events: auto;
     }
@@ -169,14 +172,14 @@
     }
   }
 
-  .mtrl-virtual-list-engine-scrollbar__hover {
+  .#{$_prefix}-virtual-list-engine-scrollbar__hover {
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;
     z-index: 1;
   }
 
-  .mtrl-virtual-list-engine-scrollbar__thumb {
+  .#{$_prefix}-virtual-list-engine-scrollbar__thumb {
     position: absolute;
     inset-block-start: 0;
     inset-inline: 1px;
@@ -184,42 +187,42 @@
     border-radius: v.shape("full");
   }
 
-  .mtrl-virtual-list-engine-scrollbar--horizontal {
+  .#{$_prefix}-virtual-list-engine-scrollbar--horizontal {
     inset-block: auto;
     inset-inline-end: var(--vlist-custom-scrollbar-padding-right, 2px);
     bottom: var(--vlist-custom-scrollbar-padding-bottom, 2px);
     inline-size: auto;
     block-size: 8px;
 
-    .mtrl-virtual-list-engine-scrollbar__thumb {
+    .#{$_prefix}-virtual-list-engine-scrollbar__thumb {
       inset-block: 1px;
       inset-inline: 0;
     }
   }
 
-  .mtrl-virtual-list-engine-scrollbar:hover .mtrl-virtual-list-engine-scrollbar__thumb,
-  .mtrl-virtual-list-engine-scrollbar--dragging .mtrl-virtual-list-engine-scrollbar__thumb {
+  .#{$_prefix}-virtual-list-engine-scrollbar:hover .#{$_prefix}-virtual-list-engine-scrollbar__thumb,
+  .#{$_prefix}-virtual-list-engine-scrollbar--dragging .#{$_prefix}-virtual-list-engine-scrollbar__thumb {
     inset-inline: 0;
     background: t.color("outline");
   }
 
-  .mtrl-virtual-list-engine-scrollbar--horizontal:hover .mtrl-virtual-list-engine-scrollbar__thumb,
-  .mtrl-virtual-list-engine-scrollbar--horizontal.mtrl-virtual-list-engine-scrollbar--dragging .mtrl-virtual-list-engine-scrollbar__thumb {
+  .#{$_prefix}-virtual-list-engine-scrollbar--horizontal:hover .#{$_prefix}-virtual-list-engine-scrollbar__thumb,
+  .#{$_prefix}-virtual-list-engine-scrollbar--horizontal.#{$_prefix}-virtual-list-engine-scrollbar--dragging .#{$_prefix}-virtual-list-engine-scrollbar__thumb {
     inset-block: 0;
     inset-inline: 0;
   }
 
-  .mtrl-virtual-list-engine-scrollbar__thumb:active {
+  .#{$_prefix}-virtual-list-engine-scrollbar__thumb:active {
     background: t.color("on-surface-variant");
   }
 
   @media (forced-colors: active) {
-    .mtrl-virtual-list-engine-item--focused,
-    .mtrl-virtual-list-engine-scrollbar:focus-visible { outline-color: Highlight; }
-    .mtrl-virtual-list-engine-scrollbar__thumb { background: ButtonText; }
+    .#{$_prefix}-virtual-list-engine-item--focused,
+    .#{$_prefix}-virtual-list-engine-scrollbar:focus-visible { outline-color: Highlight; }
+    .#{$_prefix}-virtual-list-engine-scrollbar__thumb { background: ButtonText; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .mtrl-virtual-list-engine-scrollbar { transition: none; }
+    .#{$_prefix}-virtual-list-engine-scrollbar { transition: none; }
   }
 }

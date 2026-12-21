@@ -17,6 +17,7 @@ import { gzipSync } from "node:zlib";
 import { chromium, webkit } from "playwright";
 import * as sass from "sass";
 import { createServer } from "vite";
+import { MATERIAL_DEPS } from "./vite-deps.mjs";
 
 const fixture = "test/browser/accordion.html";
 const gallery = "test/browser/accordion-variants.html";
@@ -43,7 +44,7 @@ for (const [label, bytes, ceiling] of [["JS", js, 4608], ["CSS", css, 1536]]) {
 const axeSource = readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const server = await createServer({
   configFile: false,
-  optimizeDeps: { entries: [fixture, gallery, reference, demo, table, conformance] },
+  optimizeDeps: { include: MATERIAL_DEPS, entries: [fixture, gallery, reference, demo, table, conformance] },
   server: { host: "127.0.0.1", port: 0, hmr: false },
 });
 

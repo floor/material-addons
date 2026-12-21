@@ -17,31 +17,33 @@ const expectMaterialTokens = (source: string) => {
   expect(source).not.toMatch(/border(?:-[a-z]+)*-radius\s*:\s*(?!\s*(?:var\(|v\.shape\(|inherit))/);
   expect(source).toContain("t.color(");
   expect(source).toContain("m.focus-ring(");
+  expect(source).not.toContain("--mtrl-");
 };
 
 test("virtual list base styles use Material tokens and springs with no literal colour, duration or radius", () => {
   expectMaterialTokens(base);
-  expect(base).toMatch(/border-radius:\s*var\(--mtrl-list-item-shape/);
+  expect(base).toMatch(/border-radius:\s*var\(--#\{\$_prefix\}-list-item-shape/);
+  expect(base).toContain("--#{$_prefix}-list-item-shape-outer");
   expect(base).toContain('v.shape("full")');
   expect(base).toContain("m.spring(opacity, fast-effects)");
   expect(base).not.toContain("150ms");
 
   for (const marker of [
-    "mtrl-virtual-list-engine--page",
+    "#{$_prefix}-virtual-list-engine--page",
     "overflow: visible",
-    "mtrl-virtual-list__status",
-    "mtrl-list__item--placeholder",
-    "mtrl-virtual-list--restoring",
+    "#{$_prefix}-virtual-list__status",
+    "#{$_prefix}-list__item--placeholder",
+    "#{$_prefix}-virtual-list--restoring",
     "transition: none !important",
   ]) expect(base).toContain(marker);
-  expect(base).toContain("mtrl-virtual-list-engine-item--odd");
+  expect(base).toContain("#{$_prefix}-virtual-list-engine-item--odd");
   expect(base).toContain('t.color("surface-container-low")');
   for (const marker of [
-    "mtrl-virtual-list-engine-search-match",
-    "mtrl-virtual-list__search-status",
-    "mtrl-virtual-list__sort-handle",
-    "mtrl-virtual-list__sort-ghost",
-    "mtrl-virtual-list--carousel",
+    "#{$_prefix}-virtual-list-engine-search-match",
+    "#{$_prefix}-virtual-list__search-status",
+    "#{$_prefix}-virtual-list__sort-handle",
+    "#{$_prefix}-virtual-list__sort-ghost",
+    "#{$_prefix}-virtual-list--carousel",
   ]) expect(base).not.toContain(marker);
 });
 
@@ -52,14 +54,15 @@ test("optional virtual list recipe styles use Material tokens and springs", () =
   expect(recipes).toContain("m.elevation(3)");
 
   for (const marker of [
-    "mtrl-virtual-list-engine-search-match",
-    "mtrl-virtual-list__search-status",
-    "mtrl-virtual-list__sort-handle",
-    "mtrl-virtual-list__sort-ghost",
-    "mtrl-virtual-list--carousel",
-    "mtrl-virtual-list--carousel-full",
-    "mtrl-carousel-corner",
+    "#{$_prefix}-virtual-list-engine-search-match",
+    "#{$_prefix}-virtual-list__search-status",
+    "#{$_prefix}-virtual-list__sort-handle",
+    "#{$_prefix}-virtual-list__sort-ghost",
+    "#{$_prefix}-virtual-list--carousel",
+    "#{$_prefix}-virtual-list--carousel-full",
+    "--#{$_prefix}-carousel-corner",
+    "--#{$_prefix}-list-item-shape-hover",
     "var(--vlist-carousel-role-weight",
-    "mtrl-virtual-list-engine-sort-ghost--touch",
+    "#{$_prefix}-virtual-list-engine-sort-ghost--touch",
   ]) expect(recipes).toContain(marker);
 });
