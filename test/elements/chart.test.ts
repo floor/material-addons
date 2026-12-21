@@ -75,9 +75,7 @@ describe("<m-chart> custom element", () => {
     expect(ok.shadowRoot?.querySelector(".mtrl-chart--gauge")).toBeTruthy();
     expect(ok.shadowRoot?.querySelectorAll(".mtrl-gauge__threshold").length).toBe(2);
 
-    const bad = document.createElement("x-chart") as ChartElement;
-    bad.setAttribute("type", "bar");
-    expect(() => document.body.appendChild(bad)).toThrow(/Unknown chart type "bar".*defineChart/);
+    expect(() => { ok.type = "bar"; }).toThrow(/Unknown chart type "bar".*defineChart/);
   });
 
   test("changing the type attribute rebuilds the inner chart from current data and options", () => {
