@@ -14,14 +14,13 @@ import { createBandScale, createLinearScale, tickCount } from "./shared/scale";
 import { createHatches, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { finiteValue, positive } from "./config";
+import { normalizeData as normalizeBarData, orderedCategories, resolveOptions as resolveBarOptions } from "../bar-chart/config";
 import { CHART_EVENTS } from "./constants";
 import type {
   BarChartType,
   BarData,
   BarDetail,
   BarEvents,
-  BarOptions,
   BarPoint,
   BarResolvedOptions,
   BarSeries,
@@ -43,84 +42,6 @@ const DEFAULT_OPTIONS: BarResolvedOptions = {
   legend: true,
   table: true,
   ariaLabel: "Bar chart",
-};
-
-const resolveDomain = (domain?: readonly [number, number]): readonly [number, number] | undefined =>
-  Array.isArray(domain) && domain.length === 2 && domain.every((value) => Number.isFinite(value))
-    ? [domain[0], domain[1]] as const
-    : undefined;
-
-const normalizeBarData = (data?: BarData): BarData => {
-  const input: readonly BarSeries[] = Array.isArray(data?.series) ? data.series : [];
-  const series = input
-    .filter((entry) => entry && typeof entry.id === "string" && entry.id !== "" && Array.isArray(entry.points))
-    .map((entry) => ({
-      id: entry.id,
-      label: entry.label,
-      points: entry.points
-        .filter((point) => point && typeof point.category === "string")
-        .map((point) => ({
-          id: typeof point.id === "string" && point.id !== "" ? point.id : `${point.category}:${entry.id}`,
-          category: point.category,
-          value: finiteValue(point.value),
-          label: point.label,
-          unit: typeof point.unit === "string" && point.unit !== "" ? point.unit : undefined,
-        })),
-    }));
-  const categories = Array.isArray(data?.categories)
-    ? data.categories.filter((category): category is string => typeof category === "string")
-    : undefined;
-  return { categories, series };
-};
-
-const resolveBarOptions = (
-  options: BarOptions = {},
-  previous?: BarResolvedOptions,
-): BarResolvedOptions => {
-  const base: BarResolvedOptions = previous ?? DEFAULT_OPTIONS;
-  const orientation = options.orientation === undefined
-    ? base.orientation
-    : (options.orientation === "horizontal" ? "horizontal" : "vertical");
-  return {
-    ...base,
-    ...options,
-    orientation,
-    stacked: options.stacked === undefined ? base.stacked : options.stacked === true,
-    title: options.title === undefined ? base.title : options.title || undefined,
-    summary: options.summary === undefined ? base.summary : options.summary || undefined,
-    ariaLabel: options.ariaLabel === undefined ? base.ariaLabel : String(options.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
-    unit: options.unit === undefined ? base.unit : options.unit || undefined,
-    categoryAxisLabel: options.categoryAxisLabel === undefined ? base.categoryAxisLabel : options.categoryAxisLabel || undefined,
-    valueAxisLabel: options.valueAxisLabel === undefined ? base.valueAxisLabel : options.valueAxisLabel || undefined,
-    includeZero: options.includeZero === undefined ? base.includeZero : options.includeZero !== false,
-    domain: options.domain === undefined ? base.domain : resolveDomain(options.domain),
-    height: options.height === undefined ? base.height : positive(options.height, base.height),
-    minTickSpacing: options.minTickSpacing === undefined
-      ? base.minTickSpacing
-      : positive(options.minTickSpacing, base.minTickSpacing),
-    legend: options.legend === undefined ? base.legend : options.legend !== false,
-    table: options.table === undefined ? base.table : options.table !== false,
-  };
-};
-
-const orderedCategories = (data: BarData): string[] => {
-  const seen = new Set<string>();
-  const order: string[] = [];
-  for (const key of data.categories ?? []) {
-    if (!seen.has(key)) {
-      seen.add(key);
-      order.push(key);
-    }
-  }
-  for (const series of data.series) {
-    for (const point of series.points) {
-      if (!seen.has(point.category)) {
-        seen.add(point.category);
-        order.push(point.category);
-      }
-    }
-  }
-  return order;
 };
 
 const barFeature = (frame: ChartFrame<BarData, BarResolvedOptions, BarEvents>): ChartRenderer => {

@@ -13,7 +13,7 @@ import { createLinearScale, tickCount } from "./shared/scale";
 import { createMarker, createSvg } from "./shared/svg";
 import { createSeriesStyles, type SeriesStyle } from "./shared/theme";
 import type { PointDetail } from "./shared/types";
-import { finiteValue, positive } from "./config";
+import { normalizeData as normalizeScatterData, resolveOptions as resolveScatterOptions } from "../scatter-chart/config";
 import { CHART_EVENTS } from "./constants";
 import type {
   ChartFrame,
@@ -22,8 +22,6 @@ import type {
   ScatterData,
   ScatterDetail,
   ScatterEvents,
-  ScatterOptions,
-  ScatterPoint,
   ScatterResolvedOptions,
   ScatterSeries,
 } from "./types";
@@ -40,61 +38,6 @@ const DEFAULT_OPTIONS: ScatterResolvedOptions = {
   height: 280,
   minTickSpacing: 44,
   includeZero: false,
-};
-
-const domainPair = (value: unknown): readonly [number, number] | undefined => {
-  if (!Array.isArray(value) || value.length !== 2 || !value.every((entry) => Number.isFinite(Number(entry)))) {
-    return undefined;
-  }
-  return [Number(value[0]), Number(value[1])] as const;
-};
-
-const normalizeScatterData = (data?: ScatterData): ScatterData => {
-  const input: readonly ScatterSeries[] = Array.isArray(data?.series) ? data.series : [];
-  const series = input
-    .filter((entry) => entry && typeof entry.id === "string" && entry.id !== "" && Array.isArray(entry.points))
-    .map((entry) => ({
-      id: entry.id,
-      label: entry.label,
-      points: entry.points
-        .map((point, index): ScatterPoint | null => {
-          const x = point ? finiteValue(point.x) : null;
-          if (x === null) return null;
-          return {
-            id: typeof point.id === "string" && point.id !== "" ? point.id : `${entry.id}:${index}`,
-            x,
-            y: finiteValue(point.y),
-            label: typeof point.label === "string" && point.label !== "" ? point.label : undefined,
-            unit: typeof point.unit === "string" && point.unit !== "" ? point.unit : undefined,
-          };
-        })
-        .filter((point): point is ScatterPoint => point !== null),
-    }));
-  return { series };
-};
-
-const resolveScatterOptions = (
-  patched: ScatterOptions = {},
-  base?: ScatterResolvedOptions,
-): ScatterResolvedOptions => {
-  const prev = base ?? DEFAULT_OPTIONS;
-  return {
-    title: patched.title === undefined ? prev.title : patched.title || undefined,
-    summary: patched.summary === undefined ? prev.summary : patched.summary || undefined,
-    ariaLabel: patched.ariaLabel === undefined ? prev.ariaLabel : String(patched.ariaLabel) || DEFAULT_OPTIONS.ariaLabel,
-    unit: patched.unit === undefined ? prev.unit : patched.unit || undefined,
-    formatValue: patched.formatValue ?? prev.formatValue,
-    formatX: patched.formatX ?? prev.formatX,
-    legend: patched.legend === undefined ? prev.legend : patched.legend !== false,
-    table: patched.table === undefined ? prev.table : patched.table !== false,
-    xAxisLabel: patched.xAxisLabel === undefined ? prev.xAxisLabel : patched.xAxisLabel || undefined,
-    valueAxisLabel: patched.valueAxisLabel === undefined ? prev.valueAxisLabel : patched.valueAxisLabel || undefined,
-    height: positive(patched.height, prev.height),
-    minTickSpacing: positive(patched.minTickSpacing, prev.minTickSpacing),
-    includeZero: patched.includeZero === undefined ? prev.includeZero : patched.includeZero !== false,
-    domain: patched.domain === undefined ? prev.domain : domainPair(patched.domain),
-    xDomain: patched.xDomain === undefined ? prev.xDomain : domainPair(patched.xDomain),
-  };
 };
 
 const scatterFeature = (frame: ChartFrame<ScatterData, ScatterResolvedOptions, ScatterEvents>): ChartRenderer => {
