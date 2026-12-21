@@ -102,6 +102,7 @@ interface ChartController {
   setType: (name: string) => void;
   getType: () => string;
   defaultOption: (key: string) => unknown;
+  resetOption: (key: string) => void;
   update: (next: { data?: unknown; options?: Record<string, unknown> }) => ChartController;
   setData: (data: unknown) => ChartController;
   setOptions: (options: Record<string, unknown>) => ChartController;
@@ -185,6 +186,19 @@ const createController = (
       const chartType = typeMap.get(currentTypeName);
       if (!chartType) return undefined;
       return (chartType.resolveOptions({}) as Record<string, unknown>)[key];
+    },
+    resetOption(key: string) {
+      delete currentOptions[key];
+      if (!inner) return;
+      const def = controller.defaultOption(key);
+      if (def !== undefined) {
+        inner.setOptions({ [key]: def } as never);
+      } else {
+        inner.setOptions({ [key]: "" } as never);
+        if ((inner.getOptions() as Record<string, unknown>)[key] !== undefined) {
+          mount(currentTypeName);
+        }
+      }
     },
     update(next) {
       if (next.data !== undefined) currentData = next.data;
@@ -273,35 +287,34 @@ export function defineChart(options: DefineChartOptions): string {
     },
     title: {
       type: "string",
-      update: (c, value) => c.setOptions({ title: value === null ? "" : String(value) }),
+      update: (c, value) => (value === null ? c.resetOption("title") : c.setOptions({ title: String(value) })),
     },
     summary: {
       type: "string",
-      update: (c, value) => c.setOptions({ summary: value === null ? "" : String(value) }),
+      update: (c, value) => (value === null ? c.resetOption("summary") : c.setOptions({ summary: String(value) })),
     },
     unit: {
       type: "string",
-      update: (c, value) => c.setOptions({ unit: value === null ? "" : String(value) }),
+      update: (c, value) => (value === null ? c.resetOption("unit") : c.setOptions({ unit: String(value) })),
     },
     height: {
       type: "number",
       update: (c, value) => {
-        c.setOptions({
-          height: typeof value === "number" && Number.isFinite(value) ? value : c.defaultOption("height"),
-        });
+        if (typeof value === "number" && Number.isFinite(value)) c.setOptions({ height: value });
+        else c.resetOption("height");
       },
     },
     "aria-label": {
       type: "string",
-      update: (c, value) => c.setOptions({ ariaLabel: value === null ? "" : String(value) }),
+      update: (c, value) => (value === null ? c.resetOption("ariaLabel") : c.setOptions({ ariaLabel: String(value) })),
     },
     "no-legend": {
       type: "boolean",
-      update: (c, value) => c.setOptions({ legend: !Boolean(value) }),
+      update: (c, value) => (Boolean(value) ? c.setOptions({ legend: false }) : c.resetOption("legend")),
     },
     "no-table": {
       type: "boolean",
-      update: (c, value) => c.setOptions({ table: !Boolean(value) }),
+      update: (c, value) => (Boolean(value) ? c.setOptions({ table: false }) : c.resetOption("table")),
     },
     value: {
       type: "number",
@@ -317,17 +330,17 @@ export function defineChart(options: DefineChartOptions): string {
       type: entry.kind === "numbers" ? "string" : entry.kind,
       update: (c, value) => {
         if (entry.kind === "boolean") {
-          c.setOptions({ [entry.option]: Boolean(value) });
+          if (Boolean(value)) c.setOptions({ [entry.option]: true });
+          else c.resetOption(entry.option);
         } else if (entry.kind === "number") {
-          c.setOptions({
-            [entry.option]: typeof value === "number" && Number.isFinite(value) ? value : c.defaultOption(entry.option),
-          });
+          if (typeof value === "number" && Number.isFinite(value)) c.setOptions({ [entry.option]: value });
+          else c.resetOption(entry.option);
         } else if (entry.kind === "numbers") {
-          c.setOptions({
-            [entry.option]: value === null ? (c.defaultOption(entry.option) ?? []) : parseNumbers(String(value)),
-          });
+          if (value === null) c.resetOption(entry.option);
+          else c.setOptions({ [entry.option]: parseNumbers(String(value)) });
         } else {
-          c.setOptions({ [entry.option]: value === null ? "" : String(value) });
+          if (value === null) c.resetOption(entry.option);
+          else c.setOptions({ [entry.option]: String(value) });
         }
       },
     };
