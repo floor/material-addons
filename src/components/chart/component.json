@@ -17,7 +17,43 @@
   },
   "checks": [
     {
+      "order": 17,
+      "script": "check:bar-chart",
+      "title": "Bar chart contrast, fallback cues, table and navigation in Chromium",
+      "command": "node scripts/check-bar-chart.mjs"
+    },
+    {
       "order": 18,
+      "script": "check:line-chart",
+      "title": "Line and area chart contrast, gaps, scales, table and navigation in Chromium",
+      "command": "node scripts/check-line-chart.mjs"
+    },
+    {
+      "order": 19,
+      "script": "check:pie-chart",
+      "title": "Pie and doughnut chart contrast, cues, table and navigation in Chromium",
+      "command": "node scripts/check-pie-chart.mjs"
+    },
+    {
+      "order": 20,
+      "script": "check:sparkline",
+      "title": "Sparkline contrast, gaps, flat domains, table and navigation in Chromium",
+      "command": "node scripts/check-sparkline.mjs"
+    },
+    {
+      "order": 22,
+      "script": "check:scatter-chart",
+      "title": "Scatter chart markers, scales, table and navigation in Chromium",
+      "command": "node scripts/check-scatter-chart.mjs"
+    },
+    {
+      "order": 23,
+      "script": "check:radar-chart",
+      "title": "Radar chart stars, rings, table and navigation in Chromium",
+      "command": "node scripts/check-radar-chart.mjs"
+    },
+    {
+      "order": 24,
       "script": "check:chart-bundle",
       "title": "Chart bundle tree-shaking and gzipped JS size",
       "command": "bun scripts/check-chart-bundle.mjs"
