@@ -355,6 +355,165 @@ for (const engine of [chromium, firefox, webkit]) {
       document.getElementById("bordered-host")?.remove();
     });
 
+    // Accessible names, value text, and pointer drag event timing across all 3 engines
+    const timingTargets = await page.evaluate(() => {
+      const host = document.createElement("div");
+      host.id = "timing-host";
+      document.body.appendChild(host);
+      window.timingEvents = [];
+      const picker = window.createColorPicker({
+        value: "#33cccc",
+        opacity: 0.5,
+        showOpacity: true,
+        showInput: false,
+        showSwatches: false,
+        onInput: (hex) => window.timingEvents.push(["onInput", hex]),
+        onChange: (hex) => window.timingEvents.push(["onChange", hex]),
+      });
+      picker.on("input", (hex) => window.timingEvents.push(["input", hex]));
+      picker.on("change", (hex) => window.timingEvents.push(["change", hex]));
+      host.appendChild(picker.element);
+      window.timingPicker = picker;
+
+      const hueTrack = picker.element.querySelector(".mtrl-colorpicker__hue-slider").getBoundingClientRect();
+      const opTrack = picker.element.querySelector(".mtrl-colorpicker__opacity-track").getBoundingClientRect();
+      const hueAria = picker.element.querySelector('[role="slider"][aria-label="Hue"]');
+      const opAria = picker.element.querySelector('[role="slider"][aria-label="Opacity"]');
+      return {
+        hue: {
+          x1: hueTrack.left + hueTrack.width * 0.25,
+          x2: hueTrack.left + hueTrack.width * 0.75,
+          y: hueTrack.top + hueTrack.height / 2,
+          valueNow: hueAria?.getAttribute("aria-valuenow"),
+          valueText: hueAria?.getAttribute("aria-valuetext"),
+        },
+        opacity: {
+          x1: opTrack.left + opTrack.width * 0.25,
+          x2: opTrack.left + opTrack.width * 0.75,
+          y: opTrack.top + opTrack.height / 2,
+          valueNow: opAria?.getAttribute("aria-valuenow"),
+          valueText: opAria?.getAttribute("aria-valuetext"),
+        },
+      };
+    });
+
+    const ariaSnap = await page.locator("#timing-host .mtrl-colorpicker").ariaSnapshot();
+    if (!/- slider "Hue"/.test(ariaSnap) || !/- slider "Opacity"/.test(ariaSnap)) {
+      failures.push(`${engine.name()} ariaSnapshot missing Hue or Opacity slider:\n${ariaSnap}`);
+    }
+    if (timingTargets.hue.valueNow !== "180" || timingTargets.hue.valueText !== "180°") {
+      failures.push(`${engine.name()} Hue aria values mismatch: ${JSON.stringify(timingTargets.hue)}`);
+    }
+    if (timingTargets.opacity.valueNow !== "50" || timingTargets.opacity.valueText !== "50%") {
+      failures.push(`${engine.name()} Opacity aria values mismatch: ${JSON.stringify(timingTargets.opacity)}`);
+    }
+
+    for (const [label, t] of [["hue", timingTargets.hue], ["opacity", timingTargets.opacity]]) {
+      await page.evaluate(() => { window.timingEvents.length = 0; });
+      await page.mouse.move(t.x1, t.y);
+      await page.mouse.down();
+      await page.mouse.move(t.x2, t.y);
+      const duringState = await page.evaluate(() => ({
+        events: [...window.timingEvents],
+        dragging: window.timingPicker.element.classList.contains("mtrl-colorpicker--dragging"),
+      }));
+      await page.mouse.up();
+      const afterUp = await page.evaluate(() => ({
+        events: [...window.timingEvents],
+        dragging: window.timingPicker.element.classList.contains("mtrl-colorpicker--dragging"),
+        value: window.timingPicker.getValue(),
+      }));
+
+      const duringDrag = duringState.events;
+      const inputsDuring = duringDrag.filter(([e]) => e === "input");
+      const onInputsDuring = duringDrag.filter(([e]) => e === "onInput");
+      const changesDuring = duringDrag.filter(([e]) => e === "change" || e === "onChange");
+      const changesAfter = afterUp.events.filter(([e]) => e === "change");
+      const onChangesAfter = afterUp.events.filter(([e]) => e === "onChange");
+      if (
+        !duringState.dragging ||
+        afterUp.dragging ||
+        inputsDuring.length === 0 ||
+        onInputsDuring.length !== inputsDuring.length ||
+        changesDuring.length !== 0 ||
+        changesAfter.length !== 1 ||
+        onChangesAfter.length !== 1 ||
+        changesAfter[0][1] !== afterUp.value ||
+        onChangesAfter[0][1] !== afterUp.value
+      ) {
+        failures.push(
+          `${engine.name()} ${label} pointer event timing mismatch: during=${JSON.stringify(duringState)} after=${JSON.stringify(afterUp)}`,
+        );
+      }
+    }
+
+    await page.evaluate(() => {
+      window.timingPicker.destroy();
+      document.getElementById("timing-host")?.remove();
+    });
+
+    // RTL drag and keyboard parity: gradient and handle stay physical LTR
+    const rtlTargets = await page.evaluate(() => {
+      const host = document.createElement("div");
+      host.id = "rtl-drag-host";
+      host.dir = "rtl";
+      document.body.appendChild(host);
+      const picker = window.createColorPicker({
+        value: "#33cccc",
+        opacity: 0.5,
+        showOpacity: true,
+        showInput: false,
+        showSwatches: false,
+      });
+      host.appendChild(picker.element);
+      window.rtlPicker = picker;
+      const hRect = picker.element.querySelector(".mtrl-colorpicker__hue-slider").getBoundingClientRect();
+      const oRect = picker.element.querySelector(".mtrl-colorpicker__opacity-track").getBoundingClientRect();
+      return {
+        hue: { x1: hRect.left + hRect.width * 0.25, x2: hRect.left + hRect.width * 0.75, y: hRect.top + hRect.height / 2 },
+        opacity: { x1: oRect.left + oRect.width * 0.25, x2: oRect.left + oRect.width * 0.75, y: oRect.top + oRect.height / 2 },
+      };
+    });
+
+    await page.mouse.move(rtlTargets.hue.x1, rtlTargets.hue.y);
+    await page.mouse.down();
+    await page.mouse.move(rtlTargets.hue.x2, rtlTargets.hue.y);
+    await page.mouse.up();
+    const rtlHue = await page.evaluate((targetX) => {
+      const picker = window.rtlPicker;
+      const knob = picker.element.querySelector(".mtrl-colorpicker__hue-handle").getBoundingClientRect();
+      const dragH = picker.getHSV().h;
+      const dist = Math.round(Math.abs(knob.left + knob.width / 2 - targetX) * 100) / 100;
+      const slider = picker.element.querySelector('[role="slider"][aria-label="Hue"]');
+      slider.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+      return { dragH, dist, afterRight: picker.getHSV().h };
+    }, rtlTargets.hue.x2);
+    if (Math.abs(rtlHue.dragH - 270) > 1 || rtlHue.dist > 1 || rtlHue.afterRight !== rtlHue.dragH + 1) {
+      failures.push(`${engine.name()} RTL hue drag/key mismatch: ${JSON.stringify(rtlHue)}`);
+    }
+
+    await page.mouse.move(rtlTargets.opacity.x1, rtlTargets.opacity.y);
+    await page.mouse.down();
+    await page.mouse.move(rtlTargets.opacity.x2, rtlTargets.opacity.y);
+    await page.mouse.up();
+    const rtlOp = await page.evaluate((targetX) => {
+      const picker = window.rtlPicker;
+      const knob = picker.element.querySelector(".mtrl-colorpicker__opacity-handle").getBoundingClientRect();
+      const dragO = picker.getOpacity();
+      const dist = Math.round(Math.abs(knob.left + knob.width / 2 - targetX) * 100) / 100;
+      const slider = picker.element.querySelector('[role="slider"][aria-label="Opacity"]');
+      slider.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+      return { dragO, dist, afterRight: picker.getOpacity() };
+    }, rtlTargets.opacity.x2);
+    if (Math.abs(rtlOp.dragO - 0.75) > 0.01 || rtlOp.dist > 1 || rtlOp.afterRight !== Math.round((rtlOp.dragO + 0.01) * 100) / 100) {
+      failures.push(`${engine.name()} RTL opacity drag/key mismatch: ${JSON.stringify(rtlOp)}`);
+    }
+
+    await page.evaluate(() => {
+      window.rtlPicker.destroy();
+      document.getElementById("rtl-drag-host")?.remove();
+    });
+
     for (const c of results) {
       const okArea = Math.abs(c.area.pctX - 75) <= 0.5 && Math.abs(c.area.pctY - 20) <= 0.5;
       const okHue = Math.abs(c.hue.pctX - 50) <= 0.5;

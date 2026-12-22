@@ -40,10 +40,12 @@ interface ApiOptions {
   };
   hue?: {
     updateHandle: () => void;
+    setDisabled?: (disabled: boolean) => void;
   };
   opacity?: {
     updateBackground: () => void;
     updateHandle: () => void;
+    setDisabled?: (disabled: boolean) => void;
   };
   swatches?: {
     update: () => void;
@@ -226,11 +228,15 @@ export const withAPI =
 
       enable: () => {
         disabled.enable();
+        hue?.setDisabled?.(false);
+        opacity?.setDisabled?.(false);
         return colorPickerComponent;
       },
 
       disable: () => {
         disabled.disable();
+        hue?.setDisabled?.(true);
+        opacity?.setDisabled?.(true);
         return colorPickerComponent;
       },
 
