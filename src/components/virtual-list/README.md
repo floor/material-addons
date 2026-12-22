@@ -56,7 +56,7 @@ The runtime dependency is vlist `^3.12.0`.
 | `scroll` | vlist default | Forwarded to vlist's scroll configuration. |
 | `defer` | vlist default | Forwarded to vlist's initial-render deferral. |
 
-The adapter owns `classPrefix` and `padding`. It also owns `item.template`; caller values for those fields are ignored so Material row painting stays in control. The fixed prefix is `mtrl-virtual-list-engine`; vertical block insets are 8 px and horizontal inline insets are 8 px.
+The adapter owns `classPrefix` and `padding`. It also owns `item.template`; caller values for those fields are ignored so Material row painting stays in control. Its engine prefix follows the active library prefix (default `mtrl-virtual-list-engine`); vertical block insets are 8 px and horizontal inline insets are 8 px.
 
 A missing container throws a "Container not found" error. Heights and widths must be positive numbers. Disabled rows need an `isDisabled` predicate on the Selection or A11y plugin you pass.
 
@@ -183,6 +183,8 @@ Search also pairs with `groups()`.
 `createVirtualListSortHandle()` returns a decorative 24 dp handle icon in a 48 dp pointer target.
 The drag ghost stays in the themed list root and copies Material row modifiers.
 It uses core elevation level 3 and the dragged state layer.
+
+The exported `VIRTUAL_LIST_SORT_HANDLE` and `VIRTUAL_LIST_SORT_GHOST` constants name the default prefix only. Both `createVirtualListSortHandle()` and `materialSortable()` follow the active library prefix.
 The handle adds no second tab stop; the listbox row owns keyboard grab and drop.
 
 The ghost is inert, unnamed and has no copied IDs.

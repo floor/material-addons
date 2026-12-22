@@ -34,8 +34,9 @@ describe("Custom class prefix in accordion and virtual-list (#105)", () => {
         cancelAnimationFrame: (id) => clearTimeout(id),
       });
       const { setPrefix } = await import("material/core");
-      setPrefix("app");
+      // Import component BEFORE setPrefix() so module-load prefix capture is caught.
       const { createAccordion } = await import("./src/components/accordion");
+      setPrefix("app");
 
       const list = createAccordion({
         rows: [
@@ -93,23 +94,33 @@ describe("Custom class prefix in accordion and virtual-list (#105)", () => {
         cancelAnimationFrame: (id) => clearTimeout(id),
       });
       const { setPrefix } = await import("material/core");
-      setPrefix("app");
+      // Import components BEFORE setPrefix() so module-load prefix capture is caught.
       const { createVirtualList } = await import("./src/components/virtual-list");
-      const { VIRTUAL_LIST_SORT_HANDLE, VIRTUAL_LIST_SORT_GHOST } = await import("./src/components/virtual-list/recipes");
+      const {
+        VIRTUAL_LIST_SORT_HANDLE,
+        VIRTUAL_LIST_SORT_GHOST,
+        createVirtualListSortHandle,
+        materialSortable,
+      } = await import("./src/components/virtual-list/recipes");
+      setPrefix("app");
 
+      const handleEl = createVirtualListSortHandle();
       const container = document.createElement("div");
       container.style.height = "300px";
       document.body.appendChild(container);
-      const list = createVirtualList({
-        container,
-        variant: "segmented",
-        items: [
-          { id: "1", headline: "One" },
-          { id: "2", headline: "Two", disabled: true },
-        ],
-        itemHeight: 56,
-        renderItem: (item) => \`<div class="app-list__text"><span class="app-list__headline">\${item.headline}</span></div>\`,
-      });
+      const list = createVirtualList(
+        {
+          container,
+          variant: "segmented",
+          items: [
+            { id: "1", headline: "One" },
+            { id: "2", headline: "Two", disabled: true },
+          ],
+          itemHeight: 56,
+          renderItem: (item) => \`<div class="app-list__text"><span class="app-list__headline">\${item.headline}</span></div>\`,
+        },
+        [materialSortable()],
+      );
       const collect = (el) => {
         const classes = new Set();
         const visit = (node) => {
@@ -129,6 +140,7 @@ describe("Custom class prefix in accordion and virtual-list (#105)", () => {
         hasRoot: appClasses.includes("app-virtual-list"),
         hasList: appClasses.includes("app-list"),
         hasSegmented: appClasses.includes("app-list--segmented"),
+        handleClass: handleEl.className,
         sortHandle: VIRTUAL_LIST_SORT_HANDLE,
         sortGhost: VIRTUAL_LIST_SORT_GHOST,
       }));
@@ -138,6 +150,7 @@ describe("Custom class prefix in accordion and virtual-list (#105)", () => {
       hasRoot: boolean;
       hasList: boolean;
       hasSegmented: boolean;
+      handleClass: string;
       sortHandle: string;
       sortGhost: string;
     };
@@ -147,6 +160,9 @@ describe("Custom class prefix in accordion and virtual-list (#105)", () => {
     expect(result.hasList).toBe(true);
     expect(result.hasSegmented).toBe(true);
     expect(result.appCount).toBeGreaterThan(3);
+    expect(result.handleClass).toBe("app-virtual-list__sort-handle");
+    expect(result.sortHandle).toBe(".mtrl-virtual-list__sort-handle");
+    expect(result.sortGhost).toBe("mtrl-virtual-list__sort-ghost");
   });
 
   test("accordion and virtual-list SCSS emit zero .mtrl- selectors when base.$prefix is 'app'", () => {

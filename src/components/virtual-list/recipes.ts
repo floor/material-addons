@@ -24,9 +24,9 @@ type SearchEvent = { query: string; matches: number; total: number };
 
 /** Material spatial spring duration used for sortable row shifts (fast spatial, 425 ms). */
 export const VIRTUAL_LIST_SPATIAL_DURATION = 425;
-/** Material sort handle selector understood by materialSortable(). */
+/** Default-prefix (`mtrl`) sort handle selector; `createVirtualListSortHandle()` and `materialSortable()` follow the active `PREFIX`. */
 export const VIRTUAL_LIST_SORT_HANDLE = ".mtrl-virtual-list__sort-handle";
-/** Material sortable drag ghost class. */
+/** Default-prefix (`mtrl`) sortable drag ghost class; `materialSortable()` follows the active `PREFIX`. */
 export const VIRTUAL_LIST_SORT_GHOST = "mtrl-virtual-list__sort-ghost";
 
 export interface VirtualListActionDetail<T extends VirtualListItem = VirtualListItem> {
