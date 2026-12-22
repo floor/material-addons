@@ -1,3 +1,4 @@
+import { PREFIX } from "material/core";
 import { renderListRow, type ListItem } from "material/components/list";
 import type { PluginMethods, VList, VListPlugin } from "vlist";
 import { createVirtualListAdapter, type VirtualListConfig } from "./adapter";
@@ -49,7 +50,7 @@ export function createVirtualList<T extends VirtualListItem>(
 ): VList<T> {
   return createVirtualListAdapter((row, item) => {
     const classes = new Set(row.classList);
-    const placeholder = row.classList.contains("mtrl-virtual-list-engine-item--placeholder");
+    const placeholder = row.classList.contains(`${PREFIX}-virtual-list-engine-item--placeholder`);
     renderListRow(placeholder ? placeholderItem(item) : item, row);
 
     const rowClasses = Array.from(row.classList).filter((name) => !classes.has(name));

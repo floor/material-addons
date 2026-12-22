@@ -1,3 +1,4 @@
+import { PREFIX } from "material/core";
 import type { ListVariant } from "material/components/list";
 import { createVList, type CreateVListConfig, type PluginMethods, type VList, type VListPlugin } from "vlist";
 import { materialRows, type PaintListRow, type VirtualListItem } from "./rows";
@@ -33,9 +34,9 @@ const readGap = (
   const host = typeof container === "string" ? document.querySelector<HTMLElement>(container) : container;
   if (!host) return undefined;
   const probe = document.createElement("div");
-  probe.className = variant === "segmented" ? "mtrl-list mtrl-list--segmented" : "mtrl-list";
+  probe.className = variant === "segmented" ? `${PREFIX}-list ${PREFIX}-list--segmented` : `${PREFIX}-list`;
   probe.style.cssText = "position:absolute;visibility:hidden;inline-size:0;block-size:0";
-  probe.innerHTML = '<div class="mtrl-list__content"></div>';
+  probe.innerHTML = `<div class="${PREFIX}-list__content"></div>`;
   host.append(probe);
   const style = getComputedStyle(probe.firstElementChild!);
   const gap = parseFloat(horizontal ? style.columnGap : style.rowGap);
@@ -69,7 +70,7 @@ export function createVirtualListAdapter<
   return createVList(
     {
       ...config,
-      classPrefix: "mtrl-virtual-list-engine",
+      classPrefix: `${PREFIX}-virtual-list-engine`,
       padding: horizontal ? [0, 8, 0, 8] : [8, 0, 8, 0],
       item: { ...size, ...item, gap, template: () => "" },
     },
