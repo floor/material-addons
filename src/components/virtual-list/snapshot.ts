@@ -1,3 +1,4 @@
+import { PREFIX } from "material/core";
 import type { ScrollSnapshot, VList } from "vlist";
 import type { VirtualListItem } from "./rows";
 
@@ -14,7 +15,7 @@ export interface VirtualListSnapshotScope {
  * A different scope reads a different key, so stale state is not restored.
  */
 export const virtualListSnapshotKey = (scope: VirtualListSnapshotScope): string =>
-  `mtrl-virtual-list:${JSON.stringify([
+  `${PREFIX}-virtual-list:${JSON.stringify([
     scope.dataset,
     scope.order ?? "",
     scope.filter ?? "",
@@ -50,11 +51,12 @@ export async function restoreVirtualListSnapshot<T extends VirtualListItem>(
   }
   if (next.focusedId !== undefined && !valid(next.focusedId)) delete next.focusedId;
   const root = list.element;
-  root.classList.add("mtrl-virtual-list--restoring");
+  const restoringClass = `${PREFIX}-virtual-list--restoring`;
+  root.classList.add(restoringClass);
   try {
     await restore.call(list, next, true);
   } finally {
-    root.classList.remove("mtrl-virtual-list--restoring");
+    root.classList.remove(restoringClass);
   }
   return true;
 }

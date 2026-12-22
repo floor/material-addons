@@ -12,9 +12,9 @@
 $_prefix: base.$prefix;
 $_component: "#{$_prefix}-form";
 
-// Transitions
-$_transition-duration: v.motion("duration-medium1");
-$_transition-easing: v.motion("easing-standard");
+// Expressive fast-effects spring for non-spatial opacity fade
+$_transition-duration: v.motion("spring-fast-effects-duration");
+$_transition-easing: v.motion("spring-fast-effects-easing");
 
 // ===========================
 // Form Container
@@ -24,18 +24,17 @@ $_transition-easing: v.motion("easing-standard");
     position: relative;
     display: flex;
     flex-direction: column;
-    height: 100%;
-    width: 100%;
+    block-size: 100%;
+    inline-size: 100%;
 
     // Scroll indicator shadow (visible when scrolled)
     // Positioned at top of body area using CSS variable set by JS
     &::before {
         content: "";
         position: absolute;
-        top: var(--mtrl-form-body-top, 0);
-        left: 0;
-        right: 0;
-        height: 2px;
+        inset-block-start: var(--mtrl-form-body-top, 0);
+        inset-inline: 0;
+        block-size: 0.125rem;
         background: linear-gradient(
             to bottom,
             t.alpha("shadow", 0.2) 0%,
@@ -112,4 +111,25 @@ $_transition-easing: v.motion("easing-standard");
     z-index: 5;
     background: transparent;
     cursor: not-allowed;
+}
+
+// ===========================
+// Accessibility
+// ===========================
+
+@include m.reduced-motion {
+    .#{$_component}::before {
+        transition: none;
+    }
+}
+
+@include m.high-contrast {
+    .#{$_component}--scrolled::before {
+        background: CanvasText;
+        forced-color-adjust: none;
+    }
+
+    .#{$_component}--disabled {
+        color: GrayText;
+    }
 }
