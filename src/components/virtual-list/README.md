@@ -37,7 +37,7 @@ The adapter is factory-only: import `createVirtualList` from `material-addons/vi
 Optional Material helpers live in `material-addons/virtual-list/recipes`.
 Their styles live in `material-addons/virtual-list/recipes.css` and are not in the shared stylesheet.
 Each helper returns or wraps the native vlist plugin without a proxy API.
-The peer range is Material `^3.20.1` for the core row renderer.
+The peer range is Material `^3.22.0` for the core row renderer.
 The runtime dependency is vlist `^3.12.0`.
 
 # Options
