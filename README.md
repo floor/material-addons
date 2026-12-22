@@ -15,7 +15,7 @@ More components for [material](https://github.com/floor/material), the Material 
 npm install material-addons material
 ```
 
-This package's peer range is `material` `^3.20.1`.
+This package's peer range is `material` `^3.22.0`.
 <!-- /install -->
 
 <!-- example: run, shows "Save" -->

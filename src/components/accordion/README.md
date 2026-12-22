@@ -34,7 +34,7 @@ const details = createAccordion({
 document.body.append(title, details.element);
 ```
 
-The default layout is a one-column table: each section header is a table row and its panel opens below it between the same dividers. The factory is imported from `material-addons/components/accordion`; the peer range is Material `^3.20.1`, and the Accordion adds no runtime dependency.
+The default layout is a one-column table: each section header is a table row and its panel opens below it between the same dividers. The factory is imported from `material-addons/components/accordion`; the peer range is Material `^3.22.0`, and the Accordion adds no runtime dependency.
 
 # Options
 

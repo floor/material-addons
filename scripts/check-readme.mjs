@@ -140,7 +140,20 @@ function readPage(FILE, text) {
   linkCount += links.length;
   unitCount += units.length;
 
+  // ── Peer range ────────────────────────────────────────────────────
+  // Any page that states a peer range for `material` must match package.json.
+  const peer = manifest.peerDependencies.material;
+  const peerMentions = [...prose.matchAll(/peer range is (?:`?material`?|Material)\s+`([^`\n]+)`/gi)];
+  for (const match of peerMentions) {
+    if (match[1] !== peer) {
+      fail(`${FILE}: peer range "${match[1]}" does not match package.json peerDependencies.material ("${peer}")`);
+    }
+  }
+
   if (FILE !== README) return;
+  if (peerMentions.length === 0) {
+    fail(`${FILE}: missing peer-range sentence matching package.json peerDependencies.material ("${peer}")`);
+  }
   for (const page of componentPages) {
     if (!text.includes(page)) fail(`${page}: the README does not link to it`);
   }
@@ -148,7 +161,6 @@ function readPage(FILE, text) {
   // ── The install line ──────────────────────────────────────────────
   // While material 3 is a pre-release it installs from the `next` tag; once
   // package.json's peer range no longer names a pre-release, the tag goes.
-  const peer = manifest.peerDependencies.material;
   const tag = /^\d+\.\d+\.\d+$/.test(peer) ? `@${peer}` : /-/.test(peer) ? "@next" : "";
   const install = `npm install material-addons material${tag}`;
   const installed = text.split("<!-- install -->")[1]?.split("<!-- /install -->")[0]?.split("\n").filter((line) => line.startsWith("npm install"));
