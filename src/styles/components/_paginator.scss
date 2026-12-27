@@ -9,11 +9,12 @@
 // (https://m3.material.io/foundations/accessible-design/accessibility-basics,
 // read 2026-12-20) while the mark stays small.
 
+@use "material/src/styles/abstract/base" as base;
 @use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 @use "material/src/styles/abstract/variables" as v;
 
-$-paginator: "mtrl-paginator";
+$-paginator: "#{base.$prefix}-paginator";
 
 .#{$-paginator} {
   --#{$-paginator}-gap: 8px;
@@ -27,14 +28,14 @@ $-paginator: "mtrl-paginator";
   --#{$-paginator}-target: 48px;
   --#{$-paginator}-pill-duration: #{v.motion("duration-medium1")};
   --#{$-paginator}-pill-easing: #{v.motion("easing-emphasized")};
-  --#{$-paginator}-state-hover: var(--mtrl-sys-state-hover-state-layer-opacity, 0.08);
-  --#{$-paginator}-state-pressed: var(--mtrl-sys-state-pressed-state-layer-opacity, 0.1);
+  --#{$-paginator}-state-hover: var(--#{base.$prefix}-sys-state-hover-state-layer-opacity, 0.08);
+  --#{$-paginator}-state-pressed: var(--#{base.$prefix}-sys-state-pressed-state-layer-opacity, 0.1);
 
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--#{$-paginator}-gap);
-  font-family: var(--mtrl-ref-typeface-plain, Roboto, sans-serif);
+  font-family: var(--#{base.$prefix}-ref-typeface-plain, Roboto, sans-serif);
   color: var(--#{$-paginator}-color);
 }
 
@@ -67,9 +68,9 @@ $-paginator: "mtrl-paginator";
   margin-inline-start: 8px;
   margin-inline-end: auto;
   color: var(--#{$-paginator}-range-color);
-  font-size: var(--mtrl-sys-typescale-body-medium-size, 0.875rem);
-  line-height: var(--mtrl-sys-typescale-body-medium-line-height, 1.25rem);
-  letter-spacing: var(--mtrl-sys-typescale-body-medium-tracking, 0.25px);
+  font-size: var(--#{base.$prefix}-sys-typescale-body-medium-size, 0.875rem);
+  line-height: var(--#{base.$prefix}-sys-typescale-body-medium-line-height, 1.25rem);
+  letter-spacing: var(--#{base.$prefix}-sys-typescale-body-medium-tracking, 0.25px);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -98,13 +99,13 @@ $-paginator: "mtrl-paginator";
   min-block-size: var(--#{$-paginator}-target);
   padding: 0;
   border: 0;
-  border-radius: var(--mtrl-sys-shape-corner-full, 9999px);
+  border-radius: var(--#{base.$prefix}-sys-shape-corner-full, 9999px);
   background: none;
   color: var(--#{$-paginator}-color);
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--mtrl-sys-color-secondary);
+    outline: 2px solid var(--#{base.$prefix}-sys-color-secondary);
     outline-offset: -2px;
   }
 
@@ -119,7 +120,7 @@ $-paginator: "mtrl-paginator";
   }
 
   &:disabled {
-    color: color-mix(in srgb, var(--mtrl-sys-color-on-surface) 38%, transparent);
+    color: color-mix(in srgb, var(--#{base.$prefix}-sys-color-on-surface) 38%, transparent);
     cursor: default;
   }
 }
@@ -128,7 +129,7 @@ $-paginator: "mtrl-paginator";
   display: block;
   inline-size: var(--#{$-paginator}-dot);
   block-size: var(--#{$-paginator}-dot);
-  border-radius: var(--mtrl-sys-shape-corner-full, 9999px);
+  border-radius: var(--#{base.$prefix}-sys-shape-corner-full, 9999px);
   background: currentColor;
   transition:
     inline-size var(--#{$-paginator}-pill-duration) var(--#{$-paginator}-pill-easing),
