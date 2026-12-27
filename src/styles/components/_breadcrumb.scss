@@ -7,25 +7,27 @@
 
 // Private: a top-level variable is not forwarded, so it cannot collide with
 // another component's own
-$-breadcrumb: "mtrl-breadcrumb";
+@use "material/src/styles/abstract/base" as base;
+
+$-breadcrumb: "#{base.$prefix}-breadcrumb";
 
 .#{$-breadcrumb} {
   --#{$-breadcrumb}-gap: 8px;
   --#{$-breadcrumb}-min-height: 48px;
   --#{$-breadcrumb}-target: 48px;
   --#{$-breadcrumb}-icon-size: 24px;
-  --#{$-breadcrumb}-font: var(--mtrl-sys-typescale-label-large-size, 0.875rem);
-  --#{$-breadcrumb}-link-color: var(--mtrl-sys-color-on-surface-variant);
-  --#{$-breadcrumb}-current-color: var(--mtrl-sys-color-on-surface);
-  --#{$-breadcrumb}-separator-color: var(--mtrl-sys-color-on-surface-variant);
-  --#{$-breadcrumb}-disabled-color: color-mix(in srgb, var(--mtrl-sys-color-on-surface) 38%, transparent);
-  --#{$-breadcrumb}-focus-outline: 2px solid var(--mtrl-sys-color-secondary);
+  --#{$-breadcrumb}-font: var(--#{base.$prefix}-sys-typescale-label-large-size, 0.875rem);
+  --#{$-breadcrumb}-link-color: var(--#{base.$prefix}-sys-color-on-surface-variant);
+  --#{$-breadcrumb}-current-color: var(--#{base.$prefix}-sys-color-on-surface);
+  --#{$-breadcrumb}-separator-color: var(--#{base.$prefix}-sys-color-on-surface-variant);
+  --#{$-breadcrumb}-disabled-color: color-mix(in srgb, var(--#{base.$prefix}-sys-color-on-surface) 38%, transparent);
+  --#{$-breadcrumb}-focus-outline: 2px solid var(--#{base.$prefix}-sys-color-secondary);
   --#{$-breadcrumb}-state-hover: 0.08;
   --#{$-breadcrumb}-state-pressed: 0.1;
 
   display: block;
   min-block-size: var(--#{$-breadcrumb}-min-height);
-  font-family: var(--mtrl-ref-typeface-plain, Roboto, sans-serif);
+  font-family: var(--#{base.$prefix}-ref-typeface-plain, Roboto, sans-serif);
   font-size: var(--#{$-breadcrumb}-font);
 }
 
@@ -140,7 +142,7 @@ $-breadcrumb: "mtrl-breadcrumb";
 
 // A disabled trail paints its destinations disabled. A link is an anchor, so
 // `:disabled` never matches it; the root's own modifier carries the state.
-.mtrl-breadcrumb--disabled .#{$-breadcrumb}__link {
+.#{base.$prefix}-breadcrumb--disabled .#{$-breadcrumb}__link {
   color: var(--#{$-breadcrumb}-disabled-color);
   cursor: default;
 }
@@ -180,7 +182,7 @@ $-breadcrumb: "mtrl-breadcrumb";
   // material's menu paints its own forced-colours border, but the top
   // layer's [popover] reset outranks that rule; the breadcrumb restates the
   // border for the menu it opens, above that reset's specificity
-  .#{$-breadcrumb} .mtrl-menu {
+  .#{$-breadcrumb} .#{base.$prefix}-menu {
     border: 1px solid ButtonText;
   }
 }
