@@ -6,7 +6,9 @@
 // on logical directions so RTL starts where reading starts. Every number the
 // spec note fixes is a token (skeleton-spec.md, 2026-11-19).
 
-$component: "mtrl-skeleton";
+@use "material/src/styles/abstract/base" as base;
+
+$component: "#{base.$prefix}-skeleton";
 
 .#{$component} {
   // One loop of the wave or the pulse. A library default: M3 publishes none.
@@ -14,8 +16,8 @@ $component: "mtrl-skeleton";
   // The wave writes this after mount, from the group's geometry.
   --#{$component}-delay: 0ms;
   // The reveal fade is the effects spring: no overshoot, fast.
-  --#{$component}-reveal-duration: var(--mtrl-sys-motion-spring-fast-effects-duration, 200ms);
-  --#{$component}-reveal-easing: var(--mtrl-sys-motion-spring-fast-effects-easing, cubic-bezier(0.2, 0, 0, 1));
+  --#{$component}-reveal-duration: var(--#{base.$prefix}-sys-motion-spring-fast-effects-duration, 200ms);
+  --#{$component}-reveal-easing: var(--#{base.$prefix}-sys-motion-spring-fast-effects-easing, cubic-bezier(0.2, 0, 0, 1));
 
   position: relative;
   display: block;
@@ -34,10 +36,10 @@ $component: "mtrl-skeleton";
     linear-gradient(
       100deg,
       transparent 20%,
-      var(--#{$component}-highlight, var(--mtrl-sys-color-surface-container-low)) 45%,
+      var(--#{$component}-highlight, var(--#{base.$prefix}-sys-color-surface-container-low)) 45%,
       transparent 70%
     ) no-repeat,
-    var(--#{$component}-fill, var(--mtrl-sys-color-surface-container-highest));
+    var(--#{$component}-fill, var(--#{base.$prefix}-sys-color-surface-container-highest));
   background-size: 60% 100%, 100% 100%;
   animation: #{$component}-wave var(--#{$component}-pulse-duration) linear infinite;
   animation-delay: var(--#{$component}-delay);
@@ -61,7 +63,7 @@ $component: "mtrl-skeleton";
 
 // Variant and size, from the data attributes the component writes.
 .#{$component}[data-variant="circle"] {
-  --#{$component}-shape: var(--mtrl-sys-shape-corner-full);
+  --#{$component}-shape: var(--#{base.$prefix}-sys-shape-corner-full);
   --#{$component}-inline-size: var(--#{$component}-block-size);
 
   &[data-size="small"] { --#{$component}-block-size: 24px; }
@@ -72,9 +74,9 @@ $component: "mtrl-skeleton";
 .#{$component}[data-variant="text"] {
   --#{$component}-shape: 4px;
 
-  &[data-size="small"] { --#{$component}-block-size: var(--mtrl-sys-typescale-body-small-line-height, 1rem); }
-  &[data-size="medium"] { --#{$component}-block-size: var(--mtrl-sys-typescale-body-medium-line-height, 1.5rem); }
-  &[data-size="large"] { --#{$component}-block-size: var(--mtrl-sys-typescale-body-large-line-height, 1.75rem); }
+  &[data-size="small"] { --#{$component}-block-size: var(--#{base.$prefix}-sys-typescale-body-small-line-height, 1rem); }
+  &[data-size="medium"] { --#{$component}-block-size: var(--#{base.$prefix}-sys-typescale-body-medium-line-height, 1.5rem); }
+  &[data-size="large"] { --#{$component}-block-size: var(--#{base.$prefix}-sys-typescale-body-large-line-height, 1.75rem); }
 
   // The root holds every line: lines * the line height plus the gaps
   // between them, so nothing overflows the box the real text will take.
@@ -100,10 +102,10 @@ $component: "mtrl-skeleton";
     linear-gradient(
       100deg,
       transparent 20%,
-      var(--#{$component}-highlight, var(--mtrl-sys-color-surface-container-low)) 45%,
+      var(--#{$component}-highlight, var(--#{base.$prefix}-sys-color-surface-container-low)) 45%,
       transparent 70%
     ) no-repeat,
-    var(--#{$component}-fill, var(--mtrl-sys-color-surface-container-highest));
+    var(--#{$component}-fill, var(--#{base.$prefix}-sys-color-surface-container-highest));
   background-size: 60% 100%, 100% 100%;
   animation: #{$component}-wave var(--#{$component}-pulse-duration) linear infinite;
   animation-delay: var(--#{$component}-delay);
@@ -115,7 +117,7 @@ $component: "mtrl-skeleton";
 }
 
 .#{$component}[data-variant="rect"] {
-  --#{$component}-shape: var(--mtrl-sys-shape-corner-small);
+  --#{$component}-shape: var(--#{base.$prefix}-sys-shape-corner-small);
 
   &[data-size="small"] { --#{$component}-block-size: 40px; }
   &[data-size="medium"] { --#{$component}-block-size: 80px; }
@@ -126,7 +128,7 @@ $component: "mtrl-skeleton";
 // multi-line placeholder as well as the single-line shape.
 .#{$component}[data-motion="pulse"] .#{$component}__shape,
 .#{$component}[data-motion="pulse"] .#{$component}__line {
-  background: var(--#{$component}-fill, var(--mtrl-sys-color-surface-container-highest));
+  background: var(--#{$component}-fill, var(--#{base.$prefix}-sys-color-surface-container-highest));
   animation: #{$component}-pulse var(--#{$component}-pulse-duration) ease-in-out infinite;
   animation-delay: 0ms;
 
@@ -141,15 +143,15 @@ $component: "mtrl-skeleton";
 // collapse an auto-sized host around it (host from content, content from
 // host) — so the fill is the placeholder's and the fade is the real
 // component's.
-.mtrl-skeleton-host {
+.#{base.$prefix}-skeleton-host {
   display: block;
 }
 
-.mtrl-skeleton-host > .#{$component} {
+.#{base.$prefix}-skeleton-host > .#{$component} {
   inline-size: 100%;
 }
 
-.mtrl-skeleton-host > *:not(.#{$component}) {
+.#{base.$prefix}-skeleton-host > *:not(.#{$component}) {
   animation: #{$component}-reveal var(--#{$component}-reveal-duration, 200ms) var(--#{$component}-reveal-easing, cubic-bezier(0.2, 0, 0, 1)) both;
 }
 
@@ -166,7 +168,7 @@ $component: "mtrl-skeleton";
   .#{$component}[data-motion] .#{$component}__shape,
   .#{$component} .#{$component}__line,
   .#{$component}[data-motion] .#{$component}__line,
-  .mtrl-skeleton-host > *:not(.#{$component}) {
+  .#{base.$prefix}-skeleton-host > *:not(.#{$component}) {
     animation: none;
   }
 }
