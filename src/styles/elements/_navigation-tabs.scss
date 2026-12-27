@@ -1,11 +1,15 @@
+@use "material/src/styles/abstract/base" as base;
+
+$-prefixed-host: "#{base.$prefix}-navigation-tabs";
+
 m-navigation-tabs:not(:defined),
-mtrl-navigation-tabs:not(:defined) {
+#{$-prefixed-host}:not(:defined) {
   display: block;
 }
 
 m-navigation-tabs[sticky]:not(:defined),
-mtrl-navigation-tabs[sticky]:not(:defined) {
+#{$-prefixed-host}[sticky]:not(:defined) {
   position: sticky;
-  inset-block-start: var(--mtrl-navigation-tabs-sticky-offset, 0px);
-  z-index: var(--mtrl-navigation-tabs-sticky-z-index, 1);
+  inset-block-start: var(--#{base.$prefix}-navigation-tabs-sticky-offset, 0px);
+  z-index: var(--#{base.$prefix}-navigation-tabs-sticky-z-index, 1);
 }
