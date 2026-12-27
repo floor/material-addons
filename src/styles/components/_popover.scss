@@ -1,7 +1,8 @@
+@use "material/src/styles/abstract/base" as base;
 @use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 
-.mtrl-popover {
+.#{base.$prefix}-popover {
   @include m.elevation(3);
   position: fixed;
   inset: auto;
