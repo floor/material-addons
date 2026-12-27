@@ -1,19 +1,20 @@
+@use "material/src/styles/abstract/base" as base;
 @use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 
 @mixin avatar-font($role, $size, $line, $weight, $property: font) {
-  #{$property}: var(--mtrl-sys-typescale-#{$role}-font-weight, #{$weight})
-    var(--mtrl-sys-typescale-#{$role}-font-size, #{$size}) /
-    var(--mtrl-sys-typescale-#{$role}-line-height, #{$line})
-    var(--mtrl-sys-typescale-#{$role}-font, system-ui);
-  letter-spacing: var(--mtrl-sys-typescale-#{$role}-letter-spacing, normal);
+  #{$property}: var(--#{base.$prefix}-sys-typescale-#{$role}-font-weight, #{$weight})
+    var(--#{base.$prefix}-sys-typescale-#{$role}-font-size, #{$size}) /
+    var(--#{base.$prefix}-sys-typescale-#{$role}-line-height, #{$line})
+    var(--#{base.$prefix}-sys-typescale-#{$role}-font, system-ui);
+  letter-spacing: var(--#{base.$prefix}-sys-typescale-#{$role}-letter-spacing, normal);
 }
 
-.mtrl-avatar {
-  --_avatar-size: var(--mtrl-avatar-size, 40px);
-  --_avatar-icon-size: var(--mtrl-avatar-icon-size, 24px);
-  --_avatar-corner: var(--mtrl-sys-shape-corner-full, 50%);
-  --_avatar-radius: var(--mtrl-avatar-shape, var(--_avatar-corner));
+.#{base.$prefix}-avatar {
+  --_avatar-size: var(--#{base.$prefix}-avatar-size, 40px);
+  --_avatar-icon-size: var(--#{base.$prefix}-avatar-icon-size, 24px);
+  --_avatar-corner: var(--#{base.$prefix}-sys-shape-corner-full, 50%);
+  --_avatar-radius: var(--#{base.$prefix}-avatar-shape, var(--_avatar-corner));
 
   display: inline-flex;
   align-items: center;
@@ -21,12 +22,12 @@
   vertical-align: middle;
 
   &--small {
-    --_avatar-size: var(--mtrl-avatar-size, 24px);
-    --_avatar-icon-size: var(--mtrl-avatar-icon-size, 18px);
+    --_avatar-size: var(--#{base.$prefix}-avatar-size, 24px);
+    --_avatar-icon-size: var(--#{base.$prefix}-avatar-icon-size, 18px);
   }
 
-  &--medium { --_avatar-size: var(--mtrl-avatar-size, 30px); }
-  &--square { --_avatar-corner: var(--mtrl-sys-shape-corner-small, 8px); }
+  &--medium { --_avatar-size: var(--#{base.$prefix}-avatar-size, 30px); }
+  &--square { --_avatar-corner: var(--#{base.$prefix}-sys-shape-corner-small, 8px); }
 
   &__shape {
     position: relative;
@@ -46,15 +47,15 @@
     inset: 0;
     overflow: hidden;
     border-radius: inherit;
-    mask-image: var(--mtrl-avatar-shape, none);
+    mask-image: var(--#{base.$prefix}-avatar-shape, none);
     mask-size: 100% 100%;
-    background: var(--mtrl-avatar-container-color, var(--mtrl-sys-color-primary-container));
-    color: var(--mtrl-avatar-content-color, var(--mtrl-sys-color-on-primary-container));
+    background: var(--#{base.$prefix}-avatar-container-color, var(--#{base.$prefix}-sys-color-primary-container));
+    color: var(--#{base.$prefix}-avatar-content-color, var(--#{base.$prefix}-sys-color-on-primary-container));
   }
 
   &__text {
     @include avatar-font(title-medium, 1rem, 1.5rem, 500, --_avatar-font);
-    font: var(--mtrl-avatar-font, var(--_avatar-font));
+    font: var(--#{base.$prefix}-avatar-font, var(--_avatar-font));
   }
 
   &--medium &__text { @include avatar-font(title-small, .875rem, 1.25rem, 500, --_avatar-font); }
@@ -70,8 +71,8 @@
   // A failed image hides; the initials or an authored icon take the shape.
   // The failed mark hides it in the image variant AND beside an authored
   // icon, where a displayed broken img would clip the icon.
-  &__content > .mtrl-avatar__img--failed,
-  &__content ::slotted(.mtrl-avatar__img--failed) {
+  &__content > .#{base.$prefix}-avatar__img--failed,
+  &__content ::slotted(.#{base.$prefix}-avatar__img--failed) {
     display: none;
   }
 
@@ -89,28 +90,28 @@
 
   &__meta {
     display: grid;
-    margin-inline-start: var(--mtrl-avatar-gap, 16px);
+    margin-inline-start: var(--#{base.$prefix}-avatar-gap, 16px);
     text-align: start;
   }
 
   &__label {
     @include avatar-font(body-medium, .875rem, 1.25rem, 400);
-    color: var(--mtrl-avatar-label-color, var(--mtrl-sys-color-on-surface));
+    color: var(--#{base.$prefix}-avatar-label-color, var(--#{base.$prefix}-sys-color-on-surface));
   }
 
   &__supporting {
     @include avatar-font(body-small, .75rem, 1rem, 400);
-    color: var(--mtrl-avatar-supporting-color, var(--mtrl-sys-color-on-surface-variant));
+    color: var(--#{base.$prefix}-avatar-supporting-color, var(--#{base.$prefix}-sys-color-on-surface-variant));
   }
 
   &__badge {
     z-index: 1;
     position: absolute;
     &[data-placement="none"] { position: static; }
-    &[data-placement^="top-"] { inset-block-start: var(--mtrl-avatar-badge-offset, 0); }
-    &[data-placement^="bottom-"] { inset-block-end: var(--mtrl-avatar-badge-offset, 0); }
-    &[data-placement$="-start"] { inset-inline-start: var(--mtrl-avatar-badge-offset, 0); }
-    &[data-placement$="-end"] { inset-inline-end: var(--mtrl-avatar-badge-offset, 0); }
+    &[data-placement^="top-"] { inset-block-start: var(--#{base.$prefix}-avatar-badge-offset, 0); }
+    &[data-placement^="bottom-"] { inset-block-end: var(--#{base.$prefix}-avatar-badge-offset, 0); }
+    &[data-placement$="-start"] { inset-inline-start: var(--#{base.$prefix}-avatar-badge-offset, 0); }
+    &[data-placement$="-end"] { inset-inline-end: var(--#{base.$prefix}-avatar-badge-offset, 0); }
   }
 
   &:is(button, a) {
@@ -118,8 +119,8 @@
 
     justify-content: center;
     box-sizing: border-box;
-    min-inline-size: var(--mtrl-avatar-target, 48px);
-    min-block-size: var(--mtrl-avatar-target, 48px);
+    min-inline-size: var(--#{base.$prefix}-avatar-target, 48px);
+    min-block-size: var(--#{base.$prefix}-avatar-target, 48px);
     padding: 0;
     border: 0;
     border-radius: var(--_avatar-radius);
@@ -127,17 +128,17 @@
     color: inherit;
     text-decoration: none;
 
-    .mtrl-avatar__content, .mtrl-avatar__text { mask-image: none; }
+    .#{base.$prefix}-avatar__content, .#{base.$prefix}-avatar__text { mask-image: none; }
 
-    &:not(.mtrl-avatar--disabled) {
+    &:not(.#{base.$prefix}-avatar--disabled) {
       cursor: pointer;
 
-      .mtrl-avatar__shape::after {
+      .#{base.$prefix}-avatar__shape::after {
         content: "";
         position: absolute;
         inset: 0;
         border-radius: inherit;
-        background: var(--mtrl-sys-color-on-surface);
+        background: var(--#{base.$prefix}-sys-color-on-surface);
         pointer-events: none;
         opacity: var(--_avatar-state, 0);
       }
@@ -151,19 +152,19 @@
     }
   }
 
-  &--disabled { opacity: var(--mtrl-avatar-disabled-opacity, .38); }
+  &--disabled { opacity: var(--#{base.$prefix}-avatar-disabled-opacity, .38); }
 
   @media (forced-colors: active) {
     &__shape { border: 1px solid CanvasText; }
     &__content, &__text { color: CanvasText; }
     &--disabled { opacity: 1; }
     &--disabled :is(&__text, &__content, &__label, &__supporting) { color: GrayText; }
-    &:is(button, a):not(.mtrl-avatar--disabled):focus-visible { outline: 2px solid Highlight; }
+    &:is(button, a):not(.#{base.$prefix}-avatar--disabled):focus-visible { outline: 2px solid Highlight; }
   }
 }
 
-.mtrl-avatar-group {
-  --_avatar-group-size: var(--mtrl-avatar-size, 30px);
+.#{base.$prefix}-avatar-group {
+  --_avatar-group-size: var(--#{base.$prefix}-avatar-size, 30px);
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
@@ -181,7 +182,7 @@
     margin-inline-start: -6px;
   }
 
-  .mtrl-avatar__shape,
+  .#{base.$prefix}-avatar__shape,
   &__overflow {
     outline: 2px solid t.color("surface");
   }
