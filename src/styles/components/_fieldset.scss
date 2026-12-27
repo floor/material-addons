@@ -1,7 +1,8 @@
+@use "material/src/styles/abstract/base" as base;
 @use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 
-.mtrl-fieldset {
+.#{base.$prefix}-fieldset {
   min-inline-size: 0;
   margin: 0;
   border: 1px solid t.color("outline-variant");
@@ -9,12 +10,12 @@
   padding: 12px 16px 16px;
   color: t.color("on-surface");
 
-  > .mtrl-fieldset__legend {
+  > .#{base.$prefix}-fieldset__legend {
     @include m.typography("title-small");
     padding-inline: 4px;
   }
 
-  > .mtrl-fieldset__description {
+  > .#{base.$prefix}-fieldset__description {
     @include m.typography("body-small");
     margin-block: 0 8px;
     color: t.color("on-surface-variant");
