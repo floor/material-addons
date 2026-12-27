@@ -1,7 +1,8 @@
+@use "material/src/styles/abstract/base" as base;
 @use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 
-.mtrl-checkbox-group {
+.#{base.$prefix}-checkbox-group {
   margin: 0;
   border: 0;
   padding: 0;
@@ -14,7 +15,7 @@
     padding: 0;
   }
 
-  > .mtrl-checkbox {
+  > .#{base.$prefix}-checkbox {
     display: flex;
     inline-size: fit-content;
     max-inline-size: 100%;
