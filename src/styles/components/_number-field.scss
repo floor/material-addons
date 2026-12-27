@@ -1,25 +1,27 @@
-.mtrl-number-field {
+@use "material/src/styles/abstract/base" as base;
+
+.#{base.$prefix}-number-field {
   display: inline-flex;
   align-items: flex-start;
-  gap: var(--mtrl-number-field-gap, 4px);
+  gap: var(--#{base.$prefix}-number-field-gap, 4px);
   max-inline-size: 100%;
 }
 
-.mtrl-number-field__field {
+.#{base.$prefix}-number-field__field {
   flex: 1 1 auto;
   min-inline-size: 0;
 }
 
-.mtrl-number-field__controls {
+.#{base.$prefix}-number-field__controls {
   display: flex;
   flex: none;
   align-items: center;
-  min-block-size: var(--mtrl-text-field-height, 56px);
+  min-block-size: var(--#{base.$prefix}-text-field-height, 56px);
 }
 
 // The Material controls replace the platform spinner while the input keeps
 // its native numeric semantics, editable value, and form participation.
-.mtrl-number-field input[type="number"] {
+.#{base.$prefix}-number-field input[type="number"] {
   appearance: textfield;
 
   &::-webkit-inner-spin-button,
@@ -29,8 +31,8 @@
   }
 }
 
-.mtrl-number-field__step[aria-disabled="true"]:not(:disabled) {
-  color: var(--mtrl-sys-color-on-surface);
-  opacity: var(--mtrl-sys-state-disabled-content-opacity, 0.38);
+.#{base.$prefix}-number-field__step[aria-disabled="true"]:not(:disabled) {
+  color: var(--#{base.$prefix}-sys-color-on-surface);
+  opacity: var(--#{base.$prefix}-sys-state-disabled-content-opacity, 0.38);
   cursor: default;
 }
