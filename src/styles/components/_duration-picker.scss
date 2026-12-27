@@ -1,7 +1,8 @@
+@use "material/src/styles/abstract/base" as base;
 @use "material/src/styles/abstract/mixins" as m;
 @use "material/src/styles/abstract/theme" as t;
 
-.mtrl-duration-picker {
+.#{base.$prefix}-duration-picker {
   &__row {
     display: flex;
     flex-wrap: wrap;
@@ -24,7 +25,7 @@
     min-block-size: 40px;
     padding-inline: 8px;
     border: 1px solid t.color("outline");
-    border-radius: var(--mtrl-sys-shape-corner-small, 8px);
+    border-radius: var(--#{base.$prefix}-sys-shape-corner-small, 8px);
     background-color: t.color("surface");
     color: t.color("on-surface");
     font: inherit;
@@ -36,7 +37,7 @@
     }
 
     &:disabled {
-      opacity: var(--mtrl-sys-state-disabled-content-opacity, 0.38);
+      opacity: var(--#{base.$prefix}-sys-state-disabled-content-opacity, 0.38);
     }
   }
 
