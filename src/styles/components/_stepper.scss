@@ -1,55 +1,57 @@
 // Stepper: an ordered list of steps over one panel at a time.
 //
-// Every value comes from a `--mtrl-stepper-*` token on the block, mapped to an
-// `--mtrl-sys-*` role, so light and dark themes and a chosen palette apply the
+// Every value comes from a `--<prefix>-stepper-*` token on the block, mapped to an
+// `--<prefix>-sys-*` role, so light and dark themes and a chosen palette apply the
 // same way the rest of material does. The tokens live on the block, not on
 // `:root`: the element renders its own markup inside a shadow root, where a
 // `:root` declaration would not reach.
 
-.mtrl-stepper {
-  --mtrl-stepper-header-padding: 16px;
-  --mtrl-stepper-header-shape: var(--mtrl-sys-shape-corner-medium, 12px);
-  --mtrl-stepper-header-gap: 12px;
-  --mtrl-stepper-indicator-size: 24px;
-  --mtrl-stepper-indicator-shape: var(--mtrl-sys-shape-corner-full, 9999px);
-  --mtrl-stepper-indicator-icon-size: 16px;
-  --mtrl-stepper-indicator-inactive-bg: var(--mtrl-sys-color-surface-container-highest);
-  --mtrl-stepper-indicator-inactive-color: var(--mtrl-sys-color-on-surface-variant);
-  --mtrl-stepper-indicator-active-bg: var(--mtrl-sys-color-primary);
-  --mtrl-stepper-indicator-active-color: var(--mtrl-sys-color-on-primary);
+@use "material/src/styles/abstract/base" as base;
+
+.#{base.$prefix}-stepper {
+  --#{base.$prefix}-stepper-header-padding: 16px;
+  --#{base.$prefix}-stepper-header-shape: var(--#{base.$prefix}-sys-shape-corner-medium, 12px);
+  --#{base.$prefix}-stepper-header-gap: 12px;
+  --#{base.$prefix}-stepper-indicator-size: 24px;
+  --#{base.$prefix}-stepper-indicator-shape: var(--#{base.$prefix}-sys-shape-corner-full, 9999px);
+  --#{base.$prefix}-stepper-indicator-icon-size: 16px;
+  --#{base.$prefix}-stepper-indicator-inactive-bg: var(--#{base.$prefix}-sys-color-surface-container-highest);
+  --#{base.$prefix}-stepper-indicator-inactive-color: var(--#{base.$prefix}-sys-color-on-surface-variant);
+  --#{base.$prefix}-stepper-indicator-active-bg: var(--#{base.$prefix}-sys-color-primary);
+  --#{base.$prefix}-stepper-indicator-active-color: var(--#{base.$prefix}-sys-color-on-primary);
   // A completed indicator is the active one: same role, kept as its own token
-  --mtrl-stepper-indicator-completed-bg: var(--mtrl-stepper-indicator-active-bg);
-  --mtrl-stepper-indicator-completed-color: var(--mtrl-stepper-indicator-active-color);
-  --mtrl-stepper-indicator-error-bg: var(--mtrl-sys-color-error);
-  --mtrl-stepper-indicator-error-color: var(--mtrl-sys-color-on-error);
-  --mtrl-stepper-label-inactive-weight: var(--mtrl-sys-typescale-body-medium-weight, 400);
-  --mtrl-stepper-label-active-weight: var(--mtrl-sys-typescale-title-small-weight, 500);
-  --mtrl-stepper-label-inactive-color: var(--mtrl-sys-color-on-surface-variant);
-  --mtrl-stepper-label-active-color: var(--mtrl-sys-color-on-surface);
-  --mtrl-stepper-supporting-text-color: var(--mtrl-sys-color-on-surface-variant);
-  --mtrl-stepper-error-color: var(--mtrl-sys-color-error);
-  --mtrl-stepper-connector-thickness: 1px;
-  --mtrl-stepper-connector-color: var(--mtrl-sys-color-outline-variant);
-  --mtrl-stepper-connector-completed-color: var(--mtrl-sys-color-primary);
-  --mtrl-stepper-panel-padding: 16px 24px 24px;
-  --mtrl-stepper-panel-gap: 16px;
-  --mtrl-stepper-actions-height: 48px;
-  --mtrl-stepper-actions-gap: 8px;
-  --mtrl-stepper-transition-duration: var(--mtrl-sys-motion-duration-medium2, 300ms);
-  --mtrl-stepper-transition-easing: var(--mtrl-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
-  --mtrl-stepper-disabled-opacity: 0.38;
+  --#{base.$prefix}-stepper-indicator-completed-bg: var(--#{base.$prefix}-stepper-indicator-active-bg);
+  --#{base.$prefix}-stepper-indicator-completed-color: var(--#{base.$prefix}-stepper-indicator-active-color);
+  --#{base.$prefix}-stepper-indicator-error-bg: var(--#{base.$prefix}-sys-color-error);
+  --#{base.$prefix}-stepper-indicator-error-color: var(--#{base.$prefix}-sys-color-on-error);
+  --#{base.$prefix}-stepper-label-inactive-weight: var(--#{base.$prefix}-sys-typescale-body-medium-weight, 400);
+  --#{base.$prefix}-stepper-label-active-weight: var(--#{base.$prefix}-sys-typescale-title-small-weight, 500);
+  --#{base.$prefix}-stepper-label-inactive-color: var(--#{base.$prefix}-sys-color-on-surface-variant);
+  --#{base.$prefix}-stepper-label-active-color: var(--#{base.$prefix}-sys-color-on-surface);
+  --#{base.$prefix}-stepper-supporting-text-color: var(--#{base.$prefix}-sys-color-on-surface-variant);
+  --#{base.$prefix}-stepper-error-color: var(--#{base.$prefix}-sys-color-error);
+  --#{base.$prefix}-stepper-connector-thickness: 1px;
+  --#{base.$prefix}-stepper-connector-color: var(--#{base.$prefix}-sys-color-outline-variant);
+  --#{base.$prefix}-stepper-connector-completed-color: var(--#{base.$prefix}-sys-color-primary);
+  --#{base.$prefix}-stepper-panel-padding: 16px 24px 24px;
+  --#{base.$prefix}-stepper-panel-gap: 16px;
+  --#{base.$prefix}-stepper-actions-height: 48px;
+  --#{base.$prefix}-stepper-actions-gap: 8px;
+  --#{base.$prefix}-stepper-transition-duration: var(--#{base.$prefix}-sys-motion-duration-medium2, 300ms);
+  --#{base.$prefix}-stepper-transition-easing: var(--#{base.$prefix}-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  --#{base.$prefix}-stepper-disabled-opacity: 0.38;
 
   display: block;
   container-type: inline-size;
-  color: var(--mtrl-stepper-label-inactive-color);
-  font-family: var(--mtrl-ref-typeface-plain, Roboto, sans-serif);
-  font-size: var(--mtrl-sys-typescale-body-medium-size, 0.875rem);
-  line-height: var(--mtrl-sys-typescale-body-medium-line-height, 1.25rem);
+  color: var(--#{base.$prefix}-stepper-label-inactive-color);
+  font-family: var(--#{base.$prefix}-ref-typeface-plain, Roboto, sans-serif);
+  font-size: var(--#{base.$prefix}-sys-typescale-body-medium-size, 0.875rem);
+  line-height: var(--#{base.$prefix}-sys-typescale-body-medium-line-height, 1.25rem);
 }
 
 // Announced, not shown: step changes speak from here
-.mtrl-stepper__live,
-.mtrl-stepper__sr-status {
+.#{base.$prefix}-stepper__live,
+.#{base.$prefix}-stepper__sr-status {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -58,7 +60,7 @@
   white-space: nowrap;
 }
 
-.mtrl-stepper__list {
+.#{base.$prefix}-stepper__list {
   display: grid;
   grid-template-columns: repeat(var(--_stepper-gaps, 1), auto 1fr) auto;
   align-items: center;
@@ -67,25 +69,25 @@
   list-style: none;
 }
 
-.mtrl-stepper__list[data-steps="0"],
-.mtrl-stepper__list[data-steps="1"] {
+.#{base.$prefix}-stepper__list[data-steps="0"],
+.#{base.$prefix}-stepper__list[data-steps="1"] {
   grid-template-columns: auto;
 }
 
-.mtrl-stepper__item {
+.#{base.$prefix}-stepper__item {
   display: contents;
 }
 
-.mtrl-stepper__header {
+.#{base.$prefix}-stepper__header {
   grid-row: 1;
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--mtrl-stepper-header-gap);
+  gap: var(--#{base.$prefix}-stepper-header-gap);
   min-width: 0;
-  padding: var(--mtrl-stepper-header-padding);
+  padding: var(--#{base.$prefix}-stepper-header-padding);
   border: 0;
-  border-radius: var(--mtrl-stepper-header-shape);
+  border-radius: var(--#{base.$prefix}-stepper-header-shape);
   background: none;
   color: inherit;
   font: inherit;
@@ -93,17 +95,17 @@
   cursor: pointer;
 }
 
-.mtrl-stepper__header:focus {
+.#{base.$prefix}-stepper__header:focus {
   outline: none;
 }
 
-.mtrl-stepper__header:focus-visible {
-  outline: 2px solid var(--mtrl-sys-color-secondary);
+.#{base.$prefix}-stepper__header:focus-visible {
+  outline: 2px solid var(--#{base.$prefix}-sys-color-secondary);
   outline-offset: 2px;
 }
 
 // The M3 state layer, over the whole header
-.mtrl-stepper__ripple {
+.#{base.$prefix}-stepper__ripple {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -112,189 +114,189 @@
   pointer-events: none;
 }
 
-.mtrl-stepper__header:hover .mtrl-stepper__ripple {
+.#{base.$prefix}-stepper__header:hover .#{base.$prefix}-stepper__ripple {
   opacity: 0.08;
 }
 
-.mtrl-stepper__header:focus-visible .mtrl-stepper__ripple,
-.mtrl-stepper__header:active .mtrl-stepper__ripple {
+.#{base.$prefix}-stepper__header:focus-visible .#{base.$prefix}-stepper__ripple,
+.#{base.$prefix}-stepper__header:active .#{base.$prefix}-stepper__ripple {
   opacity: 0.1;
 }
 
-.mtrl-stepper__indicator {
+.#{base.$prefix}-stepper__indicator {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--mtrl-stepper-indicator-size);
-  height: var(--mtrl-stepper-indicator-size);
-  border-radius: var(--mtrl-stepper-indicator-shape);
-  background: var(--mtrl-stepper-indicator-inactive-bg);
-  color: var(--mtrl-stepper-indicator-inactive-color);
-  font-size: var(--mtrl-sys-typescale-label-medium-size, 0.75rem);
-  font-weight: var(--mtrl-sys-typescale-label-medium-weight, 500);
-  transition: background-color var(--mtrl-stepper-transition-duration) var(--mtrl-stepper-transition-easing);
+  width: var(--#{base.$prefix}-stepper-indicator-size);
+  height: var(--#{base.$prefix}-stepper-indicator-size);
+  border-radius: var(--#{base.$prefix}-stepper-indicator-shape);
+  background: var(--#{base.$prefix}-stepper-indicator-inactive-bg);
+  color: var(--#{base.$prefix}-stepper-indicator-inactive-color);
+  font-size: var(--#{base.$prefix}-sys-typescale-label-medium-size, 0.75rem);
+  font-weight: var(--#{base.$prefix}-sys-typescale-label-medium-weight, 500);
+  transition: background-color var(--#{base.$prefix}-stepper-transition-duration) var(--#{base.$prefix}-stepper-transition-easing);
 }
 
-.mtrl-stepper__indicator svg {
-  width: var(--mtrl-stepper-indicator-icon-size);
-  height: var(--mtrl-stepper-indicator-icon-size);
+.#{base.$prefix}-stepper__indicator svg {
+  width: var(--#{base.$prefix}-stepper-indicator-icon-size);
+  height: var(--#{base.$prefix}-stepper-indicator-icon-size);
   fill: currentColor;
 }
 
-.mtrl-stepper__label-group {
+.#{base.$prefix}-stepper__label-group {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.mtrl-stepper__label {
+.#{base.$prefix}-stepper__label {
   overflow: hidden;
   overflow-wrap: normal;
   word-break: normal;
-  color: var(--mtrl-stepper-label-inactive-color);
-  font-weight: var(--mtrl-stepper-label-inactive-weight);
+  color: var(--#{base.$prefix}-stepper-label-inactive-color);
+  font-weight: var(--#{base.$prefix}-stepper-label-inactive-weight);
 }
 
-.mtrl-stepper__supporting-text {
+.#{base.$prefix}-stepper__supporting-text {
   overflow: hidden;
-  color: var(--mtrl-stepper-supporting-text-color);
-  font-size: var(--mtrl-sys-typescale-body-small-size, 0.75rem);
-  line-height: var(--mtrl-sys-typescale-body-small-line-height, 1rem);
+  color: var(--#{base.$prefix}-stepper-supporting-text-color);
+  font-size: var(--#{base.$prefix}-sys-typescale-body-small-size, 0.75rem);
+  line-height: var(--#{base.$prefix}-sys-typescale-body-small-line-height, 1rem);
 }
 
-.mtrl-stepper__supporting-text:empty {
+.#{base.$prefix}-stepper__supporting-text:empty {
   display: none;
 }
 
-.mtrl-stepper__connector {
+.#{base.$prefix}-stepper__connector {
   flex: 0 0 auto;
   min-width: 32px;
-  height: var(--mtrl-stepper-connector-thickness);
+  height: var(--#{base.$prefix}-stepper-connector-thickness);
   margin-inline: 8px;
-  background: var(--mtrl-stepper-connector-color);
+  background: var(--#{base.$prefix}-stepper-connector-color);
 }
 
-.mtrl-stepper__item:last-child > .mtrl-stepper__connector {
+.#{base.$prefix}-stepper__item:last-child > .#{base.$prefix}-stepper__connector {
   display: none;
 }
 
 // Active and completed steps read at full contrast; the indicator carries the
 // colour, the label only gains weight
-.mtrl-stepper__item--active .mtrl-stepper__label,
-.mtrl-stepper__item--completed .mtrl-stepper__label {
-  color: var(--mtrl-stepper-label-active-color);
-  font-weight: var(--mtrl-stepper-label-active-weight);
+.#{base.$prefix}-stepper__item--active .#{base.$prefix}-stepper__label,
+.#{base.$prefix}-stepper__item--completed .#{base.$prefix}-stepper__label {
+  color: var(--#{base.$prefix}-stepper-label-active-color);
+  font-weight: var(--#{base.$prefix}-stepper-label-active-weight);
 }
 
-.mtrl-stepper__item--active .mtrl-stepper__indicator,
-.mtrl-stepper__item--completed .mtrl-stepper__indicator {
-  background: var(--mtrl-stepper-indicator-active-bg);
-  color: var(--mtrl-stepper-indicator-active-color);
+.#{base.$prefix}-stepper__item--active .#{base.$prefix}-stepper__indicator,
+.#{base.$prefix}-stepper__item--completed .#{base.$prefix}-stepper__indicator {
+  background: var(--#{base.$prefix}-stepper-indicator-active-bg);
+  color: var(--#{base.$prefix}-stepper-indicator-active-color);
 }
 
-.mtrl-stepper__item--completed > .mtrl-stepper__connector {
-  background: var(--mtrl-stepper-connector-completed-color);
+.#{base.$prefix}-stepper__item--completed > .#{base.$prefix}-stepper__connector {
+  background: var(--#{base.$prefix}-stepper-connector-completed-color);
 }
 
 // Error outranks completion, as the indicator's glyph does
-.mtrl-stepper__item--error .mtrl-stepper__label,
-.mtrl-stepper__item--error .mtrl-stepper__supporting-text {
-  color: var(--mtrl-stepper-error-color);
+.#{base.$prefix}-stepper__item--error .#{base.$prefix}-stepper__label,
+.#{base.$prefix}-stepper__item--error .#{base.$prefix}-stepper__supporting-text {
+  color: var(--#{base.$prefix}-stepper-error-color);
 }
 
-.mtrl-stepper__item--error .mtrl-stepper__indicator {
-  background: var(--mtrl-stepper-indicator-error-bg);
-  color: var(--mtrl-stepper-indicator-error-color);
+.#{base.$prefix}-stepper__item--error .#{base.$prefix}-stepper__indicator {
+  background: var(--#{base.$prefix}-stepper-indicator-error-bg);
+  color: var(--#{base.$prefix}-stepper-indicator-error-color);
 }
 
-.mtrl-stepper__item--disabled .mtrl-stepper__indicator {
-  opacity: var(--mtrl-stepper-disabled-opacity);
+.#{base.$prefix}-stepper__item--disabled .#{base.$prefix}-stepper__indicator {
+  opacity: var(--#{base.$prefix}-stepper-disabled-opacity);
 }
 
-.mtrl-stepper--disabled {
+.#{base.$prefix}-stepper--disabled {
   pointer-events: none;
 }
 
-.mtrl-stepper__panel {
+.#{base.$prefix}-stepper__panel {
   grid-row: 2;
   grid-column: 1 / -1;
-  padding: var(--mtrl-stepper-panel-padding);
+  padding: var(--#{base.$prefix}-stepper-panel-padding);
 }
 
-.mtrl-stepper__panel[hidden] {
+.#{base.$prefix}-stepper__panel[hidden] {
   display: none !important;
 }
 
-.mtrl-stepper__panel-inner {
+.#{base.$prefix}-stepper__panel-inner {
   display: flex;
   flex-direction: column;
-  gap: var(--mtrl-stepper-panel-gap);
+  gap: var(--#{base.$prefix}-stepper-panel-gap);
 }
 
 // The author's `<div slot="actions">` inside a step stays in the light DOM and
 // reads these inherited tokens; it is the panel's action bar
-.mtrl-stepper [slot="actions"] {
+.#{base.$prefix}-stepper [slot="actions"] {
   display: flex;
-  gap: var(--mtrl-stepper-actions-gap);
+  gap: var(--#{base.$prefix}-stepper-actions-gap);
   justify-content: flex-end;
-  min-height: var(--mtrl-stepper-actions-height);
+  min-height: var(--#{base.$prefix}-stepper-actions-height);
 }
 
 // Label under the indicator, for a horizontal list that reads as icons over words
-.mtrl-stepper--label-bottom .mtrl-stepper__header {
+.#{base.$prefix}-stepper--label-bottom .#{base.$prefix}-stepper__header {
   flex-direction: column;
   gap: 8px;
   padding-block: 12px;
   text-align: center;
 }
 
-.mtrl-stepper--label-bottom .mtrl-stepper__label-group {
+.#{base.$prefix}-stepper--label-bottom .#{base.$prefix}-stepper__label-group {
   align-items: center;
 }
 
 // Horizontal grid: headers and connectors sit on row 1; the active panel spans
 // row 2 across the full width.
-.mtrl-stepper--horizontal .mtrl-stepper__connector {
+.#{base.$prefix}-stepper--horizontal .#{base.$prefix}-stepper__connector {
   grid-row: 1;
 }
 
 @mixin stepper-vertical {
-  .mtrl-stepper__list,
-  .mtrl-stepper__item {
+  .#{base.$prefix}-stepper__list,
+  .#{base.$prefix}-stepper__item {
     display: flex;
     flex-direction: column;
     align-items: stretch;
   }
 
-  .mtrl-stepper__connector {
-    width: var(--mtrl-stepper-connector-thickness);
+  .#{base.$prefix}-stepper__connector {
+    width: var(--#{base.$prefix}-stepper-connector-thickness);
     min-width: 0;
     min-height: 16px;
     margin-block: 4px;
-    margin-inline: calc(var(--mtrl-stepper-header-padding) + var(--mtrl-stepper-indicator-size) / 2) 0;
+    margin-inline: calc(var(--#{base.$prefix}-stepper-header-padding) + var(--#{base.$prefix}-stepper-indicator-size) / 2) 0;
     align-self: flex-start;
   }
 }
 
 // Vertical: each header over its own panel, with the rail down the items
-.mtrl-stepper--vertical {
+.#{base.$prefix}-stepper--vertical {
   @include stepper-vertical;
 }
 
 // Auto: horizontal above 600px, vertical below 600px by container query
-.mtrl-stepper--auto {
+.#{base.$prefix}-stepper--auto {
   @container (max-width: 599px) {
     @include stepper-vertical;
 
-    &.mtrl-stepper--label-bottom .mtrl-stepper__header {
+    &.#{base.$prefix}-stepper--label-bottom .#{base.$prefix}-stepper__header {
       flex-direction: row;
-      gap: var(--mtrl-stepper-header-gap);
-      padding: var(--mtrl-stepper-header-padding);
+      gap: var(--#{base.$prefix}-stepper-header-gap);
+      padding: var(--#{base.$prefix}-stepper-header-padding);
       text-align: start;
     }
 
-    &.mtrl-stepper--label-bottom .mtrl-stepper__label-group {
+    &.#{base.$prefix}-stepper--label-bottom .#{base.$prefix}-stepper__label-group {
       align-items: flex-start;
     }
   }
@@ -302,79 +304,79 @@
 
 // Compact progress display: the headers and connectors are hidden by attribute,
 // leaving only the active panel visible inside the list.
-.mtrl-stepper--display-progress .mtrl-stepper__list {
+.#{base.$prefix}-stepper--display-progress .#{base.$prefix}-stepper__list {
   display: block;
 }
 
 // Progress display replaces the header list with a read-only status bar.
 // The `hidden` attribute switches the progress bar and the list; the list's
 // own `display` would otherwise beat the user agent's [hidden] rule.
-.mtrl-stepper [hidden] {
+.#{base.$prefix}-stepper [hidden] {
   display: none !important;
 }
 
 // Shown and hidden by the `hidden` attribute, which keeps a stylesheet-less
 // page honest: a hidden list is out of the tab order and the accessibility tree
-.mtrl-stepper__progress {
+.#{base.$prefix}-stepper__progress {
   margin: 0;
-  padding: var(--mtrl-stepper-header-padding);
-  color: var(--mtrl-stepper-label-active-color);
-  font-weight: var(--mtrl-stepper-label-active-weight);
+  padding: var(--#{base.$prefix}-stepper-header-padding);
+  color: var(--#{base.$prefix}-stepper-label-active-color);
+  font-weight: var(--#{base.$prefix}-stepper-label-active-weight);
 }
 
-.mtrl-stepper__progress-label {
+.#{base.$prefix}-stepper__progress-label {
   color: inherit;
 }
 
-.mtrl-stepper__progress-bar {
+.#{base.$prefix}-stepper__progress-bar {
   height: 4px;
   margin-bottom: 8px;
   overflow: hidden;
-  border-radius: var(--mtrl-stepper-indicator-shape);
-  background: var(--mtrl-stepper-indicator-inactive-bg);
+  border-radius: var(--#{base.$prefix}-stepper-indicator-shape);
+  background: var(--#{base.$prefix}-stepper-indicator-inactive-bg);
 }
 
-.mtrl-stepper__progress-bar > span {
+.#{base.$prefix}-stepper__progress-bar > span {
   display: block;
   height: 100%;
-  background: var(--mtrl-stepper-indicator-active-bg);
-  transition: width var(--mtrl-stepper-transition-duration) var(--mtrl-stepper-transition-easing);
+  background: var(--#{base.$prefix}-stepper-indicator-active-bg);
+  transition: width var(--#{base.$prefix}-stepper-transition-duration) var(--#{base.$prefix}-stepper-transition-easing);
 }
 
 // Forced colours: the glyph and the state carry the meaning, so the tokens are
 // replaced with system colours that stay apart
 @media (forced-colors: active) {
-  .mtrl-stepper__indicator {
+  .#{base.$prefix}-stepper__indicator {
     border: 1px solid CanvasText;
     forced-color-adjust: none;
   }
 
-  .mtrl-stepper__item--active .mtrl-stepper__indicator {
+  .#{base.$prefix}-stepper__item--active .#{base.$prefix}-stepper__indicator {
     background: Highlight;
     color: HighlightText;
   }
 
-  .mtrl-stepper__item--disabled .mtrl-stepper__indicator {
+  .#{base.$prefix}-stepper__item--disabled .#{base.$prefix}-stepper__indicator {
     border-color: GrayText;
     color: GrayText;
   }
 
-  .mtrl-stepper__connector {
+  .#{base.$prefix}-stepper__connector {
     background: CanvasText;
   }
 
-  .mtrl-stepper__item--disabled > .mtrl-stepper__connector {
+  .#{base.$prefix}-stepper__item--disabled > .#{base.$prefix}-stepper__connector {
     background: GrayText;
   }
 
-  .mtrl-stepper__header:focus-visible {
+  .#{base.$prefix}-stepper__header:focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mtrl-stepper {
-    --mtrl-stepper-transition-duration: 0ms;
+  .#{base.$prefix}-stepper {
+    --#{base.$prefix}-stepper-transition-duration: 0ms;
   }
 }
