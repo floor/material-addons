@@ -1,19 +1,21 @@
-.mtrl-date-time-picker {
+@use "material/src/styles/abstract/base" as base;
+
+.#{base.$prefix}-date-time-picker {
   display: grid;
-  gap: var(--mtrl-date-time-picker-gap, 12px);
+  gap: var(--#{base.$prefix}-date-time-picker-gap, 12px);
   min-inline-size: 0;
   margin: 0;
   padding: 12px;
-  border: 1px solid var(--mtrl-sys-color-outline-variant, currentColor);
-  border-radius: var(--mtrl-sys-shape-corner-medium, 12px);
-  color: var(--mtrl-sys-color-on-surface, CanvasText);
-  font-family: var(--mtrl-sys-typescale-body-medium-font, system-ui, sans-serif);
-  font-size: var(--mtrl-sys-typescale-body-medium-font-size, 0.875rem);
-  line-height: var(--mtrl-sys-typescale-body-medium-line-height, 1.25rem);
+  border: 1px solid var(--#{base.$prefix}-sys-color-outline-variant, currentColor);
+  border-radius: var(--#{base.$prefix}-sys-shape-corner-medium, 12px);
+  color: var(--#{base.$prefix}-sys-color-on-surface, CanvasText);
+  font-family: var(--#{base.$prefix}-sys-typescale-body-medium-font, system-ui, sans-serif);
+  font-size: var(--#{base.$prefix}-sys-typescale-body-medium-font-size, 0.875rem);
+  line-height: var(--#{base.$prefix}-sys-typescale-body-medium-line-height, 1.25rem);
 
   legend {
     padding-inline: 4px;
-    font-weight: var(--mtrl-sys-typescale-label-large-weight, 500);
+    font-weight: var(--#{base.$prefix}-sys-typescale-label-large-weight, 500);
   }
 
   &__row {
@@ -35,19 +37,19 @@
     min-block-size: 40px;
     max-inline-size: 100%;
     padding: 6px 12px;
-    border: 1px solid var(--mtrl-sys-color-outline, currentColor);
-    border-radius: var(--mtrl-sys-shape-corner-small, 8px);
-    background-color: var(--mtrl-sys-color-surface, Canvas);
+    border: 1px solid var(--#{base.$prefix}-sys-color-outline, currentColor);
+    border-radius: var(--#{base.$prefix}-sys-shape-corner-small, 8px);
+    background-color: var(--#{base.$prefix}-sys-color-surface, Canvas);
     color: inherit;
     font: inherit;
 
     &:focus-visible {
-      outline: 2px solid var(--mtrl-sys-color-primary, Highlight);
+      outline: 2px solid var(--#{base.$prefix}-sys-color-primary, Highlight);
       outline-offset: 2px;
     }
 
     &:disabled {
-      opacity: var(--mtrl-sys-state-disabled-content-opacity, 0.38);
+      opacity: var(--#{base.$prefix}-sys-state-disabled-content-opacity, 0.38);
     }
   }
 
